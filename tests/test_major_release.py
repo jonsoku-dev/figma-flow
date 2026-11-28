@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -85,6 +86,32 @@ class MajorReleaseTests(unittest.TestCase):
             write(root,gate.REGISTRY,graph)
             with self.assertRaisesRegex(ValueError,'authority edge'):
                 gate.inventory(root,{'tools/policy.json'})
+
+    def test_archive_is_identical_across_builder_timezones(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for path in ('plugin.json', '.codex-plugin/plugin.json'):
+                write(root, path, {'version': '0.1.0'})
+            git = ['git', '-C', str(root), '-c', 'user.name=Test', '-c',
+                   'user.email=test@example.invalid', '-c', 'core.hooksPath=/dev/null']
+            subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'add', '.'], check=True)
+            subprocess.run([*git, 'commit', '-qm', 'release fixture'], check=True)
+            commit = subprocess.check_output([*git, 'rev-parse', 'HEAD']).strip()
+            digests = []
+            for zone in ('UTC0', 'JST-9'):
+                archive = root / (zone + '.zip')
+                result = subprocess.run(
+                    [sys.executable, '-B', str(ROOT / 'tools/major_release.py'),
+                     '--repo', str(root), '--ref', 'HEAD', '--if-major', '--archive', str(archive)],
+                    env={**os.environ, 'TZ': zone}, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                with ZipFile(archive) as bundle:
+                    self.assertEqual(bundle.comment, commit)
+                    self.assertEqual(bundle.read('figma-flow-plugin/plugin.json'),
+                                     (root / 'plugin.json').read_bytes())
+                digests.append(hashlib.sha256(archive.read_bytes()).hexdigest())
+            self.assertTrue(digests[0] == digests[1], 'release ZIP must be independent of builder timezone')
 
     def test_tag_packaging_checks_ref_bytes_not_dirty_checkout_or_supplied_same_major_base(self):
         with tempfile.TemporaryDirectory() as tmp:
