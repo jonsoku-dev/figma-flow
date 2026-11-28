@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.1.2",
     "1.1.1",
     "1.1.0",
     "1.0.0",
@@ -18655,6 +18656,82 @@
           "version": "1.1.1"
         }
       ]
+    },
+    {
+      "commit": "d018a3a351a9b3467a6c1426a92a2122a0b83b39",
+      "diff_sha256": "49c9e9ccb25bb7948560dd02e3d66fa5038314573ebc711216a9ed6dea94be82",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/3a58cac5e37bfbf647c494515e62a1069b22bc51.md",
+        "docs/llm-wiki/patches/5080a2b2738fdf5b6300a04b90304cd8f3c0b82a.md",
+        "docs/llm-wiki/patches/7a92ff77d373f561dae71d6e55308607ecac1210.md",
+        "docs/llm-wiki/patches/a78ad0149bdd8d81419e6f14f031a9e353bf6975.md",
+        "docs/llm-wiki/patches/d33465669a67665f2914cedfbad6a6456b5528fe.md"
+      ],
+      "parents": [
+        "5080a2b2738fdf5b6300a04b90304cd8f3c0b82a"
+      ],
+      "subject": "docs(release): record the verified loopback startup change",
+      "tree": "7fe4c56c6a90213e71d61ddb364c9d3ce39aac9a",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.1.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.1.1"
+        }
+      ]
+    },
+    {
+      "commit": "b1f3cdc470049faa1426ae65065cec641f8c3727",
+      "diff_sha256": "5598d211068d5fd2efc6e734b383de9fa4e1846a025bc6aed3a5937a1a5f009f",
+      "files": [
+        "tests/test_major_release.py"
+      ],
+      "parents": [
+        "d018a3a351a9b3467a6c1426a92a2122a0b83b39"
+      ],
+      "subject": "test(release): pin archive checksums across builder timezones",
+      "tree": "e60673cf7ac9703b76f57c43a1d9f37b03245109",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.1.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.1.1"
+        }
+      ]
+    },
+    {
+      "commit": "c9e0ed004d859d9647a7877c05d57dfddcda0ebd",
+      "diff_sha256": "5d139d6ff379ca0dd2cb5e612071d06c52b0ee2fb1c09800466bfa9bf705aef3",
+      "files": [
+        ".codex-plugin/plugin.json",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "docs/llm-wiki/releases.md",
+        "plugin.json",
+        "tools/major_release.py"
+      ],
+      "parents": [
+        "b1f3cdc470049faa1426ae65065cec641f8c3727"
+      ],
+      "subject": "fix(release): normalize archive timestamps to UTC for 1.1.2",
+      "tree": "18799814afd586ac1a81f056b5d503e90c201b7d",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.1.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.1.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -19038,6 +19115,7 @@
     "b1c3824d810a143b6c7eb5e1f6951828e950dfee": "940cfac82c1f43f42d34716af750730c232f4f2a2db4864fd20d313bb0d0da2b",
     "b1dd1d3240435d48cb9f116ca4c1654f210a340c": "9320191b9f4c5111584ef2755d33dbb6d3f31d80c5fa0c26e5828a4e46f455ca",
     "b1e4a06ca97450c729c134644f4fb99fc0af80e5": "802963b00b2d562dc4e1153ada0aef09fb529b6b40c999f61a33713ec3939417",
+    "b1f3cdc470049faa1426ae65065cec641f8c3727": "cf2eed9fc80b0dabf78ce887b225281eb556f775888d640d8fea2973a49c0a91",
     "b275a28ad9b31347b7663485aabc93b19fb00f7b": "13b4ccc01c4842c750272208402b50384ee31f3d064c895a43b0d50cf60d20e5",
     "b27dffc2e923347831d30368faaf8136f2cc3b54": "a7c946ab8627d0bd46d07189436fd7ae49cb767d4eff69f5a69543f8542bf675",
     "b2c998d6f58d8deb59803db42069824d663ceb34": "3fbcf2b645725e9b1e0cae7be079e14a36b19bf47088a691cc4dd0290fffa02e",
@@ -19095,6 +19173,7 @@
     "c860a86f146e3302caeffbcfcfdbbe9d832f052d": "74ae820117eceb9c09aab0b7d290230871a3a367998f3d6dab2cf41c3fec0502",
     "c89403fd4dd5923eb633ff079bf62db4f22861f1": "58686be9fdbbdc36504488cafbcff4710d17e92702d46620ee16ebb6f239bd6a",
     "c8dddce02d17fbbd4b4d4bc26f6e418ec69a7b87": "b123c7b139ff3072358a17664faae06d13e0772a397f245dd4b765880b1f6a93",
+    "c9e0ed004d859d9647a7877c05d57dfddcda0ebd": "a44a6032e7961002ffc3c8ebeda722b84c2eeb9dee2595b4d6b6f1159579eb34",
     "cab5eae313363aa116816b0afc79673f7ffb54fe": "0b80eb0eb5cd7508a140f027a43251f4cd74f26a4b79ddfb7ea4bf7284625d1f",
     "cae9f166bff0a1e888f55f5e943fec224643bf11": "02fe88dd0e52773632b8ce037cf39e18603df5db883c755e84bcb7ca5aefe67d",
     "cb19ac749989bafeda8ca5a75505ebe86abed802": "aa0b0da805dce8ba673cfeac0c4ea0b106068f91a9fbbe31b62dc74f73bb7f33",
@@ -19110,6 +19189,7 @@
     "ce1bc7d2988a7247f61cbf8fd827ed0278e0964d": "6c193b7204aa16ae651956ce75ccde03f2d45d5adf55c2f6317d76dcd7b2cb9a",
     "cfc7fbd1a2867d2665c29e9eaa066b4b18eac254": "fb3af507f949f2cd5fe7bc906a4d8412552dfcb2b5df688287daf280e20ab193",
     "d00b3ac9d5ec90137d9a4f5c83c0ee2f2c9f3999": "4d259ce566853681178ec2b80fada97d6fba6ee7b1f1ec6f0b6e5d13183caa1e",
+    "d018a3a351a9b3467a6c1426a92a2122a0b83b39": "4a71f61899f74777860947ed7e1ad44dd6cc750db97a1538004c77d358dc08d5",
     "d0a5c9fdbc21ccc6d4c20470cff79387427e50af": "52401620a54ad1920168514de776bce94c4030ce4487e3c584e27b70ff577aff",
     "d12b467a821bc1984f3166f646f5359b208171fb": "53a719238ee62586ab01c8ecc53269aa5ab60eb84265679cf52597c76052a781",
     "d161ee42784220bf20a3fb0649fcb7d3c3c3af18": "81899b8b791caf981018417dcb41425411a6356308303a68ecfdca51b6322098",
@@ -19705,6 +19785,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "c9e0ed004d859d9647a7877c05d57dfddcda0ebd",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "cb392ce18d6c6b0654816641b4158dd6eb1291c0",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -20146,18 +20230,28 @@
     },
     {
       "source_commits": [
-        "5080a2b2738fdf5b6300a04b90304cd8f3c0b82a"
+        "d018a3a351a9b3467a6c1426a92a2122a0b83b39"
+      ],
+      "tagged": true,
+      "tags": [
+        "v1.1.1"
+      ],
+      "version": "1.1.1"
+    },
+    {
+      "source_commits": [
+        "c9e0ed004d859d9647a7877c05d57dfddcda0ebd"
       ],
       "tagged": false,
       "tags": [],
-      "version": "1.1.1"
+      "version": "1.1.2"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "5080a2b2738fdf5b6300a04b90304cd8f3c0b82a",
+  "source_commit": "c9e0ed004d859d9647a7877c05d57dfddcda0ebd",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -20298,6 +20392,11 @@
       "commit": "3a58cac5e37bfbf647c494515e62a1069b22bc51",
       "tag": "v1.1.0",
       "version": "1.1.0"
+    },
+    {
+      "commit": "d018a3a351a9b3467a6c1426a92a2122a0b83b39",
+      "tag": "v1.1.1",
+      "version": "1.1.1"
     }
   ]
 }
