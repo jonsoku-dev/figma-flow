@@ -364,7 +364,7 @@ def audit(root, files, deps=None):
 
 def archive_source(repo, commit, target):
     subprocess.run(['git','-C',str(repo),'archive','--format=zip','--prefix=figma-flow-plugin/',
-                    '--output',str(target),commit], check=True)
+                    '--output',str(target),commit], check=True, env={**os.environ, 'TZ': 'UTC'})
 
 
 def inspect_archive(archive, root):

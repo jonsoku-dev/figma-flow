@@ -8,6 +8,10 @@
 
 `catalog.json`과 `patch_knowledge.py inventory`가 실제 커밋·부모·파일·diff 해시·태그·매니페스트를 제공한다. 아래 목록은 본문을 보존하는 사람이 읽는 연결이다. 태그 없는 버전, 겹친 버전, CHANGELOG에만 남은 버전을 명시한다. 과거 테스트 코드의 존재를 당시 성공 실행으로 세지 않는다.
 
+## v1.1.2
+
+1.1.1을 게시할 때 같은 커밋으로 만든 로컬 ZIP과 CI ZIP의 파일 내용과 권한은 일치했지만 항목의 DOS 시각이 달라 SHA-256이 달랐다. 1.1.2에서는 패키징 도구가 Git 아카이브 자식 프로세스의 시간대를 UTC로 지정한다. [배포 절차](../../CONTRIBUTING.md#버전과-github-release)와 [UTC·일본 시간대 회귀 검사](../../tests/test_major_release.py)에서 재현할 수 있다.
+
 ## v1.1.1
 
 macOS 호스트에서 로컬 제어 서버를 시작할 때 시스템 역방향 DNS 조회가 지연되면 기존 20초 준비 검사가 실패했다. 호스트는 이제 주소를 숫자 루프백에 바인딩하고 준비 요청에 현재 구현 지문을 반환한다. 인증 방식과 접속 주소는 같다. [macOS 재현](https://github.com/jonsoku-dev/figma-flow/actions/runs/46141545656) · [회귀 검사](../../tests/test_control_loopback_startup.py)
