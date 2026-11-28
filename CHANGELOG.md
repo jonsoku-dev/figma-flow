@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 미배포 · 버전 미정
+
+- 독립 스킬 `campaign-identity`를 제거했습니다. 로고·아이콘·활자 작업은 Figma Flow의 디자인 라우팅에서 계속 안내합니다. [패치 기록](docs/llm-wiki/patches/b65e2efb2867bfb8cdb7498926fa0825a1384117.md)
+
 ## 1.1.2 · 2026-11-28
 
 - 같은 Git 커밋에서 릴리스 ZIP을 다시 만들면 빌드 시간대가 달라도 공개 SHA-256으로 검증할 수 있습니다. [1.1.2 배포 기록](docs/llm-wiki/releases.md#v1.1.2)

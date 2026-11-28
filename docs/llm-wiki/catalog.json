@@ -18732,6 +18732,61 @@
           "version": "1.1.2"
         }
       ]
+    },
+    {
+      "commit": "a9428fc04b75a66d332e3591b20555618d63811e",
+      "diff_sha256": "4225051a2013647c375a2341b6aed192ab128ee9f54146c098b91d631367233b",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/b1f3cdc470049faa1426ae65065cec641f8c3727.md",
+        "docs/llm-wiki/patches/c9e0ed004d859d9647a7877c05d57dfddcda0ebd.md",
+        "docs/llm-wiki/patches/d018a3a351a9b3467a6c1426a92a2122a0b83b39.md"
+      ],
+      "parents": [
+        "c9e0ed004d859d9647a7877c05d57dfddcda0ebd"
+      ],
+      "subject": "docs(release): record the 1.1.2 archive reproducibility proof",
+      "tree": "2825269fdd4bebfffe9c3109421e2a4689cc3834",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.1.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.1.2"
+        }
+      ]
+    },
+    {
+      "commit": "b65e2efb2867bfb8cdb7498926fa0825a1384117",
+      "diff_sha256": "a6c7d0f01521db309e0c71331d7974b74cb98dbf82c0129bca06710ef5a403cd",
+      "files": [
+        "docs/maintenance-audit.md",
+        "release/reviews/evidence/skills/01-01-skills-campaign-identity-SKILL-md.json",
+        "release/reviews/evidence/skills/01-02-skills-campaign-identity-SKILL-md.json",
+        "release/reviews/skills-partial.json",
+        "release/reviews/skills.json",
+        "skills/campaign-identity/SKILL.md",
+        "skills/figma-flow/SKILL.md",
+        "tests/test_route_design.py",
+        "tools/route_design.py"
+      ],
+      "parents": [
+        "a9428fc04b75a66d332e3591b20555618d63811e"
+      ],
+      "subject": "refactor(skills): retire campaign-identity",
+      "tree": "80ca45f4ba1d4b0a5a1bc2c8037ba0976e71572d",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.1.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.1.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -19092,6 +19147,7 @@
     "a7c6d59b76929d375d7f11c0a88b716cb352adf1": "3a5994d8a8da2e17faa0f6efc710a9ab8de18b3900994e8aafcc3accaddae896",
     "a803681008485f85e9e31c01cf40c6c48f0a26ce": "0ec6d1cbb83a27b8e2763b97516f1355949be5d509a0c9bee223c53b7350388b",
     "a88ced28d85ff9a2483efc2db8954d6f75509a8b": "e817068c1e10f8f8ea90b8bc875d51b0548fc1b30009d23e9b1b52cbc6224e08",
+    "a9428fc04b75a66d332e3591b20555618d63811e": "2b98fd174b788d6e391b2a7c2c4d15b7a30b87e15a1465ea6c295fcc8fe5f9e2",
     "a9521a82e965865cac74777b747dd26260532173": "72618840bd6fbc1767ffd922f49bdb9b160f0e6e2761d04632161772ea06d958",
     "a9abc696ca8d6acc7974dc54076dea5e39d8de48": "7212074526920e097d7ab11da2caf762bf779776361169bf8055a5b68ab0ad58",
     "aa0822c58b548c0b61e33874bada12ce4e2403bf": "22a082b0df42a8d81fc91c274739ac80eb26eb8a9e674082fbfc823fe36222d8",
@@ -19124,6 +19180,7 @@
     "b40d9db3300bf8d7de01a0d70fef408d16f43b98": "43f141411b1d933290a8e7a0b48e0672135b49ee8e9067316c9b127c30521744",
     "b52d107dbd5cbabb0524985462f924517dda1a57": "bbab7983b2eb796f3aaa63bc9ee8a92b23877511d3f2393cab0eadc6686f9c1d",
     "b605165745eee3a4d1f94c3a8677f05a4d7302e3": "9ed9381e591d9719609dea919c0bfc51c929cac364b7a8f237133f4cf558ffd6",
+    "b65e2efb2867bfb8cdb7498926fa0825a1384117": "b4ec52cca6f560f5d1917116d930be0737a0cf25c6c6260f2bf1d1e9e6321484",
     "b69eed9e48f2205c81b6de5afade664069fc2a09": "3d143f4965ef0e10b4a1679ccfab63085aeeee4e747c3d9811417e9f2023d74e",
     "b70f1240f72f5dbe410b72faf9b40d7749f72099": "d687f77e244816f2f16101698d233eb6aaef418b95df77f3be6f710cfd1e4230",
     "b7209c96bfa57c008c59f351d55ac7f2d781811a": "7628f37cf4f54bd2d2df1ecf3b0d13a7ce756859f8c6845278477a26e10afed3",
@@ -19725,6 +19782,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "b65e2efb2867bfb8cdb7498926fa0825a1384117",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "b69eed9e48f2205c81b6de5afade664069fc2a09",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -20240,10 +20301,12 @@
     },
     {
       "source_commits": [
-        "c9e0ed004d859d9647a7877c05d57dfddcda0ebd"
+        "a9428fc04b75a66d332e3591b20555618d63811e"
       ],
-      "tagged": false,
-      "tags": [],
+      "tagged": true,
+      "tags": [
+        "v1.1.2"
+      ],
       "version": "1.1.2"
     }
   ],
@@ -20251,7 +20314,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "c9e0ed004d859d9647a7877c05d57dfddcda0ebd",
+  "source_commit": "b65e2efb2867bfb8cdb7498926fa0825a1384117",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -20397,6 +20460,11 @@
       "commit": "d018a3a351a9b3467a6c1426a92a2122a0b83b39",
       "tag": "v1.1.1",
       "version": "1.1.1"
+    },
+    {
+      "commit": "a9428fc04b75a66d332e3591b20555618d63811e",
+      "tag": "v1.1.2",
+      "version": "1.1.2"
     }
   ]
 }
