@@ -4,36 +4,6 @@
   "status": "incomplete",
   "bindings": [
     {
-      "path": "skills/campaign-identity/SKILL.md",
-      "authorityFields": [
-        "library/design-routes.json#/lanes",
-        "library/campaign-forms.json#/forms"
-      ],
-      "tests": [
-        {
-          "path": "tests/test_route_design.py",
-          "case": "RouteDesignTests.test_explicit_logo_as_image_uses_identity_and_imagegen",
-          "sha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
-          "result": "passed"
-        },
-        {
-          "path": "tests/test_route_design.py",
-          "case": "RouteDesignTests.test_every_action_uses_the_resolved_direction_protocol",
-          "sha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
-          "result": "passed"
-        },
-        {
-          "path": "tests/test_route_design.py",
-          "case": "RouteDesignTests.test_multi_surface_multi_lane_directions_and_dependencies",
-          "sha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
-          "result": "passed"
-        }
-      ],
-      "openClaims": [
-        "Routing is asserted, but no retained real Figma asset placement/export outcome witnesses the production steps."
-      ]
-    },
-    {
       "path": "skills/figma-flow/SKILL.md",
       "authorityFields": [
         "CONSTITUTION.md#/sections/기본 사용 환경",

@@ -318,11 +318,15 @@ class RouteDesignTests(unittest.TestCase):
                 self.assertIn('key_visual', surfaces)
                 self.assertIn('collectible', surfaces)
 
-    def test_explicit_logo_as_image_uses_identity_and_imagegen(self):
+    def test_explicit_logo_and_icon_images_use_imagegen(self):
         for text, key in [('게임 로고를 이미지로 만들어줘', 'logo'), ('아이콘을 이미지로 생성해줘', 'icons')]:
             route = self.lanes(self.plan(text))[key]
-            self.assertIn('imagegen', route['skill_ids'])
-            self.assertIn('campaign-identity', route['skill_ids'])
+            self.assertEqual(route['skill_ids'], ['imagegen', 'figma-flow'])
+
+    def test_identity_deliverables_use_figma_flow_without_raster_requests(self):
+        lanes = self.lanes(self.plan('로고, 아이콘, 일본어 폰트를 검토해줘.'))
+        for key in ('logo', 'icons', 'typography'):
+            self.assertEqual(lanes[key]['skill_ids'], ['figma-flow'])
 
     def test_local_transport_does_not_exclude_logo_generation(self):
         plan = self.plan('로고 이미지를 생성하되 MCP 없이 해줘')

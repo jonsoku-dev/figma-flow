@@ -2,35 +2,11 @@
   "schema": "figma-flow-major-review-v1",
   "surface": "skills",
   "fingerprint": "702c37ab605a69e608f921c1241b1b985b360814d567e6d8482d9dbe2e3c2d49",
-  "status": "complete",
-  "openFindings": [],
+  "status": "incomplete",
+  "openFindings": [
+    "The skills inventory changed. Review the remaining skills and rerun their witnesses before the next major release."
+  ],
   "bindings": [
-    {
-      "authority": "library/design-routes.json#/lanes",
-      "reason": "skills/campaign-identity/SKILL.md derives its user-facing procedure for this concern from the exact registered field library/design-routes.json#/lanes; the linked named cases exercise the published routing, command or guard behavior.",
-      "files": [
-        "skills/campaign-identity/SKILL.md"
-      ],
-      "witnesses": [
-        {
-          "path": "release/reviews/evidence/skills/01-01-skills-campaign-identity-SKILL-md.json",
-          "sha256": "57fd6b1a3d5f4c599823e18439950277a63edd0410e13120546cc035e608d1c6"
-        }
-      ]
-    },
-    {
-      "authority": "library/campaign-forms.json#/forms",
-      "reason": "skills/campaign-identity/SKILL.md derives its user-facing procedure for this concern from the exact registered field library/campaign-forms.json#/forms; the linked named cases exercise the published routing, command or guard behavior.",
-      "files": [
-        "skills/campaign-identity/SKILL.md"
-      ],
-      "witnesses": [
-        {
-          "path": "release/reviews/evidence/skills/01-02-skills-campaign-identity-SKILL-md.json",
-          "sha256": "c5aa100a432b40ade56b35f0fbb9662f18e89ad6251571475879349cd430a1f7"
-        }
-      ]
-    },
     {
       "authority": "CONSTITUTION.md#/sections/기본 사용 환경",
       "reason": "skills/figma-flow/SKILL.md derives its user-facing procedure for this concern from the exact registered field CONSTITUTION.md#/sections/기본 사용 환경; the linked named cases exercise the published routing, command or guard behavior.",
@@ -654,10 +630,6 @@
     "Human visual critique, user-selected design direction and subjective output quality are human outcomes and are not asserted by these automated checks."
   ],
   "scopeObservations": [
-    {
-      "path": "skills/campaign-identity/SKILL.md",
-      "notObserved": "Routing is asserted, but no retained real Figma asset placement/export outcome witnesses the production steps."
-    },
     {
       "path": "skills/figma-flow/SKILL.md",
       "notObserved": "Selected route and graph/trace commands pass; the full orchestrated Figma user workflow and actual host acceptance are not exercised as one scenario."

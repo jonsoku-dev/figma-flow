@@ -17,8 +17,8 @@ DEFAULT_REGISTRY = ROOT / 'library/design-routes.json'
 ORDER = ('direction', 'logo', 'icons', 'images', 'typography', 'motion', 'figma', 'verification')
 SKILLS = {
     'direction': ['figma-flow', 'frontend-design'],
-    'logo': ['campaign-identity'], 'icons': ['campaign-identity'], 'images': ['imagegen'],
-    'typography': ['campaign-identity'], 'motion': ['motion', 'emil-design-eng'],
+    'logo': ['figma-flow'], 'icons': ['figma-flow'], 'images': ['imagegen'],
+    'typography': ['figma-flow'], 'motion': ['motion', 'emil-design-eng'],
     'figma': ['figma-flow'], 'verification': ['figma-flow'],
 }
 TERMS = {
