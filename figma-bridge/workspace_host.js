@@ -743,7 +743,7 @@ function workspaceRelayViewerState(status = workspaceRelayStatus, error = worksp
     page:{id:page?.id || null, name:typeof page?.name === 'string' ? page.name.slice(0, 200) : ''},
     selection, selectionTotal, selectionTruncated:selectionTotal > selection.length,
     profile:workspaceRelayProfile(), lastOkAt:workspaceRelayLastOkAt,
-    lastResult:workspaceRelayLastResult, resultDetail:workspaceRelayResultDetail,
+    lastResult:workspaceRelayLastResult, resultDetail:typeof workspaceRelayResultDetail === 'object' ? workspaceRelayResultDetail : null,
     diagnostics:workspaceRelayDiagnostics(),
     error:typeof error === 'string' ? error.slice(0, 240) : null});
 }
