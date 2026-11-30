@@ -8,6 +8,18 @@
 
 `catalog.json`과 `patch_knowledge.py inventory`가 실제 커밋·부모·파일·diff 해시·태그·매니페스트를 제공한다. 아래 목록은 본문을 보존하는 사람이 읽는 연결이다. 태그 없는 버전, 겹친 버전, CHANGELOG에만 남은 버전을 명시한다. 과거 테스트 코드의 존재를 당시 성공 실행으로 세지 않는다.
 
+## v1.2.2
+
+두 플러그인 매니페스트는 1.2.2이다. 기준은 `472d00c772e5d2bba2ae7787c1292992b0d74916`(v1.2.1)이고, 구현 커밋은 `17c3db7d7c583992ca6a344941bb54c8e20205f0`, 이 Wiki 직전의 최종 제품 기준은 `2edaaa371ca0f15c95289f5856116848f42aae8f`이다. 이후 커밋은 이 기록만 바꾼다. `v1.2.2` 태그, hosted CI, 공개 ZIP, 배포 설치본은 이 기록 시점에 미검증이다. [계약 커밋](patches/17c3db7d7c583992ca6a344941bb54c8e20205f0.md) · [Git 카탈로그](catalog.json)
+
+문서·워크플로 릴리스다. 실행 코드와 검사 파일은 바뀌지 않았다. 설치·업데이트·후보 검수·릴리스 검증마다 [이전 설치 정리와 실제 실행본 확인](../guide.md#install-replacement)을 따른다. 이전 Figma Flow 설치와 이 작업공간·대상 파일의 중복 개발 등록을 확인해 정확한 항목만 해제하고, 검증할 후보나 새 빌드 하나만 남긴다. 고정 ID·manifest 경로, 이전 빌드·백업, 공유 사용자 데이터, 진행 중인 작업, 다른 ID로 만든 문서를 다루는 독립 standalone 등록은 보존한다. 진행 전에 후보 설치에서 실행 중인 서버, readiness의 `observed_native == expected_native`(version·implementation·generation), 대상 파일의 `context`, 실제 읽기 하나를 확인한다. `AGENTS.md`와 `figma-plugin-setup` 스킬이 이 절을 가리킨다.
+
+후보 검수 중 두 문서 수정이 더해졌다. `codex plugin list --json`에는 `installedPath`가 없어 설치 경로를 `plugin add --json`이나 startup `ensure`의 `updated` 결과에서 읽게 했다. 독립 리뷰에 따라 단일 실행본의 범위, 서버 프로세스 경로, readback 파일 비교를 구체화했다. [설치 경로 출처](patches/c1cb4a2fa7bffe34607679d3571df21c041e9c31.md) · [범위·검사 문구](patches/2edaaa371ca0f15c95289f5856116848f42aae8f.md)
+
+`17c3db7`로 준비한 실행본을 실제 Figma Desktop에서 검수했다. 개발 목록의 Figma Flow 항목은 하나였고 바뀌지 않았다. 등록 뷰어는 version `1.2.2`, implementation `e57660ad06db984daf63ddf047a8b3ad5d9fdea464c10f335c09b3573b5064e0`, generation `1a12fd6ada1149919832b8cd619f1dbe`를 보고했다. implementation은 1.2.1 최종 검수와 같다. 읽기 전용 일부 실패 작업 `9c215830752a4e40a303fb6e4f958ec9`(2개 중 1개 `ok`, `outcome: partial`)와 성공 작업 `dd8b76025f97c074f0b0073602cf246f`(1개 `ok`, `outcome: complete`)를 실행했다. 로컬 Ridge SVG 해시는 `dae37dc719705380fd7c5da299706889943aa4cce74312a4f166356fe223a28c`로 이전 검수와 같았고 문서 쓰기는 0건이었다. 검수 뒤 원래 등록 manifest와 보호 파일 7개를 복원했다. 이 검수는 개발자 하네스가 Computer Use로 조작했으며, Computer Use를 끈 사용자 경로는 따로 관찰하지 않았다. 이후 두 커밋은 `docs/guide.md`만 바꿨으므로 실행본 식별값은 같다.
+
+`2edaaa3`의 깨끗한 임시 워크트리에서 `tools/maintenance.py verify --profile release`가 통과했다(guard, graph-properties, journal-properties, artifact-retention). 안내·요구사항·편집기 범위·유지보수 검사 51개, 매니페스트·시작·메이저 릴리스 검사 44개, `tools/maintenance.py check`도 통과했다. 기록과 계약 작성은 Claude Opus 5.5(`claude-opus-5-5`)가 맡았다.
+
 ## v1.2.1
 
 두 플러그인 매니페스트는 1.2.1이며, 이 Wiki의 최종 제품 기준은 `3f270536aa6f8a64a2890d7835796456df5a2505`이다. 이후 커밋은 문서와 이 기록만 바꾼다. 처음 기록한 기준 `d11f03820c9d71bf3974bbe32fac5ed380d83f3f`와 두 번째 기준 `ec4eb36a89cf19af988b0d5b812b3a804bf61a41`는 아래 두 번의 main CI 실패로 대체됐다. `v1.2.1` 태그, 공개 ZIP, 배포 설치본은 이 기록 시점에 미검증이다. [버전 준비](patches/5db2f02288fbe4d577b4c9cdc60ba694906a6d6e.md) · [Git 카탈로그](catalog.json)

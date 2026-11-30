@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.2.2",
     "1.2.1",
     "1.2.0",
     "1.1.2",
@@ -20052,6 +20053,103 @@
           "version": "1.2.1"
         }
       ]
+    },
+    {
+      "commit": "472d00c772e5d2bba2ae7787c1292992b0d74916",
+      "diff_sha256": "03010d13bca05e315a51f657ce956a00eef076b42cd6bc0fcc99d70ae2cbee47",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/3f270536aa6f8a64a2890d7835796456df5a2505.md",
+        "docs/llm-wiki/patches/7e7338d22633e5012102ecc1d16a4e4d65270419.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "3f270536aa6f8a64a2890d7835796456df5a2505"
+      ],
+      "subject": "docs(wiki): record the 1.2.1 host-only result detail fix and second main CI failure",
+      "tree": "d722de3b02ff0a0b54d55f97fa8c191b30e66c17",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "17c3db7d7c583992ca6a344941bb54c8e20205f0",
+      "diff_sha256": "9172ba88dde257cb5ee40c8c3bcc907bf89b25fd317364144e0193d0d17082ea",
+      "files": [
+        ".codex-plugin/plugin.json",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "plugin.json",
+        "skills/figma-plugin-setup/SKILL.md"
+      ],
+      "parents": [
+        "472d00c772e5d2bba2ae7787c1292992b0d74916"
+      ],
+      "subject": "docs(install): require superseded install cleanup and loaded runtime checks for 1.2.2",
+      "tree": "aa86173e09367bc10eca05c3baaea9ad381bb196",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "c1cb4a2fa7bffe34607679d3571df21c041e9c31",
+      "diff_sha256": "baf68665f4988a57749e88fcc1a7f0a5a69917e6f8453da44f269fd4a7a5fda7",
+      "files": [
+        "docs/guide.md"
+      ],
+      "parents": [
+        "17c3db7d7c583992ca6a344941bb54c8e20205f0"
+      ],
+      "subject": "docs(install): read installedPath from the install receipt, not plugin list",
+      "tree": "76dc81d8a4e1c15310db0d92f3f5ab8bf5873018",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "2edaaa371ca0f15c95289f5856116848f42aae8f",
+      "diff_sha256": "e880eee6a846362171eafbbd12d306ad1d0241c8b97da7e4d3c45ebb66b47eb4",
+      "files": [
+        "docs/guide.md"
+      ],
+      "parents": [
+        "c1cb4a2fa7bffe34607679d3571df21c041e9c31"
+      ],
+      "subject": "docs(install): scope the single runtime to the target and name exact checks",
+      "tree": "b10cfde6f4a528ab48891cf4b6a48f31cc1b378e",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -20116,6 +20214,7 @@
     "1713898a4682f94302b2a042cd764497cf083629": "b0342773ddead30f64a1611981ca0759c90781fa314c7830d288fd986623f01a",
     "172924ede1f192cd0f8d42839a1c7d95d2854393": "6ecda83d9ad9ad40abd0bb3cda7d7a45a3d226161f2589ea3901de5d9942670d",
     "175cc0b2a9e232540b201be97ce76f7765610885": "6cd9c36c9d45a5a6f19d96159f85cefeb239ade9dc4e2ee6d1a2e69badfeffef",
+    "17c3db7d7c583992ca6a344941bb54c8e20205f0": "c9d282f2eb0da0b542ce66d2d30e9b9fddd983d085c90d77653c204fcca564be",
     "17ce82dd0150968a183ddbd73b306f8c47364bd3": "91ca3485fc3c9b55e9185c07594c3a6f2678bc23bcd3b39ff97aa15b8a252e65",
     "199683f8c221fcac718991dd91ad96b6a50ab144": "1384f08a99bcf88bec7fc6c4d0912c17f8c2759d827b4da8bd16a8ef4dcf0277",
     "19b6e1a9d879272179c120cd9c0d303a3e765910": "3f491a6365b77d33ca0c8b367bdc5c3d895e96108e622977ff378f0d85c4ef7f",
@@ -20166,6 +20265,7 @@
     "2db4fdafa3e8e337c68cdb4d4dd53f9d1f30a797": "1238da541f9a7c3aea1a35b65a40f48c2dfc85b65633152e151f7a8bc9ed7ee4",
     "2de5f65d63c76054f04155d90201d96129af4433": "ae7568b1c22bb2f51631b74cbcc787efc45e5fc3522d7515522830ef78f4905f",
     "2e974fa58123ab1835b117a55451bf837597182f": "721d67fe90a8e8bcd505c29123ab13fd56647c8c796958f18f562cab6d2c7e11",
+    "2edaaa371ca0f15c95289f5856116848f42aae8f": "a401f55585749b86070b646ef6e5152760110c491d418ed5a89296e01a09b0e9",
     "2f58c8c1722a67e15a08180dc97e424a6e2a91a4": "0a98a16f461f5be5e3044245f9f4eee52a8c43d66f0f9ed012062630efe4b627",
     "2f7e901355faf6a02f4e1b9e3300d608b024ace2": "2186a5a8b417b96795029475bc0baee145e6bc8ee990187c10eba1ac440b45df",
     "2fb34775511c631fb60f9889fea86c01f676578c": "d7d78880c138153ebb791a7445187ab3b5b38b3667e19b1495ede43945e4fab2",
@@ -20227,6 +20327,7 @@
     "45ea99992ade788ed7d25de89982652e863e44c7": "ff680017620f851353098263e029734d60eb1339b3e2c27a9f11ba91966027b3",
     "4621d47b6deb866d913e4430f44fb7f7635827a8": "30e9d78690465a33693207da17e39ce313af2bb36ae2e799c0e1880fe165e433",
     "4696bb1ca6fa7dfd1d538e415ab333d0a28ab350": "f676731d1c6ddf935b528c503021590f36bd6f326efcff70879d67c84e1addc6",
+    "472d00c772e5d2bba2ae7787c1292992b0d74916": "f18ea3b6e157f2c35f5329d0aaaae0a374d16098148227c55ced870be666fe9d",
     "477569a544fe54c8da0fd1ab8d118a16f9807532": "3e4107b3486ce8036ad420320c189d9b23d2b48d127d671ddfc57120fd9f0c18",
     "47bd10f10263a0f7bd2db9bed0511f2532053532": "de6538b6ce1650e2ba88544d4694669b30d85fb9a34b2b6824e31e7df064e691",
     "47edd8f73e47b3e3d605f55fd2cdd11596e2c803": "2d299112a943c73814aa50afd4575357b4c030ca2dcd2063794d45daf401d554",
@@ -20521,6 +20622,7 @@
     "c072439ece24499776eb80e9d74f2e600c7461a6": "7a4904de5db87c2d112d20ce022b47886c1cd175bbc53205412cdc1042fddb8c",
     "c0762491305cc682f39bb7bb15cca26a2f23e60e": "3df45c4ca131b48f2771827b68a08205dce009d678cceb5cd37fbe0fab6e49e6",
     "c1541b8129bdf3e175dd905cddfed39acd52bc2e": "8986a6e93a55e9a8ea388260e2d2dfb6cc4b0fbdfa40d33c503e5989edf50d14",
+    "c1cb4a2fa7bffe34607679d3571df21c041e9c31": "b225dce8798bef6fb5c9355e084d855262408b94fbd2c9c1977acbde0fc433f1",
     "c208a3f3cd8d83266f50b27b7534e9d4274ef900": "c79fa8cf123bbbe1214ecab594ba381a868f9dd317d42bb517c03e4ebbbc54ed",
     "c34128f3a59baa20f6d4f07979d4d3ec58d0180d": "8aad34b3daa4e94b4314cab94175461f748af13c39bd5dd672ee8427916a67d2",
     "c43b4fc6c3958c233ca403769b4ef255bd6708e5": "39a8450f8747becfbdc6c6d80a44fe877ea51041f8f24b14f0d475fa1858169d",
@@ -20794,6 +20896,10 @@
     },
     {
       "observed_at_commit": "2da0b90f8b07cc6fd8ca64d3158f8c62e2f1b078",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "2edaaa371ca0f15c95289f5856116848f42aae8f",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -21166,6 +21272,10 @@
     },
     {
       "observed_at_commit": "c1541b8129bdf3e175dd905cddfed39acd52bc2e",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "c1cb4a2fa7bffe34607679d3571df21c041e9c31",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -21660,18 +21770,28 @@
     },
     {
       "source_commits": [
-        "3f270536aa6f8a64a2890d7835796456df5a2505"
+        "472d00c772e5d2bba2ae7787c1292992b0d74916"
+      ],
+      "tagged": true,
+      "tags": [
+        "v1.2.1"
+      ],
+      "version": "1.2.1"
+    },
+    {
+      "source_commits": [
+        "2edaaa371ca0f15c95289f5856116848f42aae8f"
       ],
       "tagged": false,
       "tags": [],
-      "version": "1.2.1"
+      "version": "1.2.2"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "3f270536aa6f8a64a2890d7835796456df5a2505",
+  "source_commit": "2edaaa371ca0f15c95289f5856116848f42aae8f",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -21827,6 +21947,11 @@
       "commit": "b317076fec384c3cab568970f29c6ed923c626e1",
       "tag": "v1.2.0",
       "version": "1.2.0"
+    },
+    {
+      "commit": "472d00c772e5d2bba2ae7787c1292992b0d74916",
+      "tag": "v1.2.1",
+      "version": "1.2.1"
     }
   ]
 }
