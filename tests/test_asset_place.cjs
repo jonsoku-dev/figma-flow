@@ -60,7 +60,21 @@ function fixture() {
   function makeInstance(main, parent, values, overrides, field) {
     const instance = node('INSTANCE', parent, {
       main, componentProperties: structuredClone(values), overrides: [],
-      async getMainComponentAsync() { return this.main; },
+      async getMainComponentAsync() {
+        if (this.main.getter === 'throw') throw Error('Native main getter unavailable');
+        return this.main.getter === 'null' ? null : this.main;
+      },
+      async exportAsync(settings) {
+        assert.deepEqual(settings, {format: 'JSON_REST_V1'});
+        const main = this.main;
+        const set = main.parent?.type === 'COMPONENT_SET' ? main.parent : null;
+        return {
+          document: {id: this.id, type: this.type, componentId: main.id},
+          components: {[main.id]: {key: main.restKey ?? main.key, name: main.name, remote: main.remote,
+            ...(set ? {componentSetId: set.id} : {})}},
+          componentSets: set ? {[set.id]: {key: set.key}} : {},
+        };
+      },
       setProperties(properties) {
         for (const [name, value] of Object.entries(properties)) this.componentProperties[name].value = value;
       },
@@ -185,6 +199,67 @@ test('find is read-only and uses a signed published set lookup when explicitly a
   assert.equal(figma.currentPage, page);
 });
 
+test('linked instance and placement inspection recover actual main and set keys without importing', async () => {
+  const {frame, main, node, makeInstance, run, before, calls, figma} = fixture();
+  const set = node('COMPONENT_SET', null, {key: 'remote-set', remote: true});
+  const remote = main('Variant', 'remote-main', set, {}, {remote: true, getter: 'throw'});
+  const instance = makeInstance(remote, frame, {}, []);
+  const other = makeInstance(remote, frame, {}, []);
+  let unrelatedReads = 0;
+  other.getMainComponentAsync = other.exportAsync = () => { unrelatedReads++; throw Error('Unrelated'); };
+  const link = {id: 'link', file_key: figma.fileKey, node_id: instance.id};
+  for (const getter of ['throw', 'null']) {
+    remote.getter = getter;
+    const [read] = await run('find', [link]);
+    assert.equal(read.status, 'ok', read.error);
+    assert.equal(read.node_id, instance.id);
+    assert.deepEqual(read.sources.map(({kind, key}) => [kind, key]), [
+      ['component', 'remote-main'], ['component_set', 'remote-set'],
+    ]);
+    const observed = await before(frame, instance);
+    assert.equal(observed.target.instance.main.key, 'remote-main');
+    assert.equal(observed.target.instance.main.variant_set.key, 'remote-set');
+  }
+  assert.equal(unrelatedReads, 0);
+  assert.deepEqual(calls, []);
+
+  const exportInstance = instance.exportAsync;
+  instance.exportAsync = async function(settings) {
+    const response = await exportInstance.call(this, settings);
+    response.document.id = other.id;
+    return response;
+  };
+  const [invalid] = await run('find', [link]);
+  assert.match(invalid.error, /identity is unavailable/);
+  const otherPage = node('PAGE');
+  instance.exportAsync = async function(settings) {
+    const response = await exportInstance.call(this, settings);
+    otherPage.appendChild(this);
+    return response;
+  };
+  const [moved] = await run('find', [link]);
+  assert.match(moved.error, /Instance moved/);
+  assert.deepEqual(calls, []);
+});
+
+test('component creation verifies its own JSON and removes a mismatched instance', async () => {
+  const {frame, sibling, main, page, before, run} = fixture();
+  const remote = main('Remote', 'signed-main', null, {}, {getter: 'throw'});
+  const source = {kind: 'component', key: remote.key, name: remote.name,
+    fingerprint: {width: remote.width, height: remote.height, variant_properties: {}}};
+  const request = {id: 'insert', parent_id: frame.id, before: await before(), position, source};
+  remote.restKey = 'wrong-main';
+  const [failed] = await run('place', [request], 'apply');
+  assert.equal(failed.stage, 'verify');
+  assert.match(failed.error, /different main component/);
+  assert.deepEqual(frame.children, [sibling]);
+  assert.equal(page.children.some(child => child.type === 'INSTANCE'), false);
+  delete remote.restKey;
+  const [placed] = await run('place', [request], 'apply');
+  assert.equal(placed.status, 'ok', placed.error);
+  assert.equal(placed.source.main.key, 'signed-main');
+});
+
 test('published variant swap preserves the original node, layout and unaffected overrides', async () => {
   const {frame, node, sibling, main, makeInstance, published, calls, before, run} = fixture();
   const old = main('Old', 'old', frame, {'Label#old': {type: 'TEXT', value: 'Default'}});
@@ -207,6 +282,51 @@ test('published variant swap preserves the original node, layout and unaffected 
   assert.deepEqual([instance.x, instance.y, instance.width, instance.height, instance.name], [31, 14, 70, 26, 'Original instance']);
   assert.deepEqual(frame.children.map(child => child.id), [sibling.id, old.id, instance.id]);
   assert.deepEqual(calls, ['import-set:set']);
+});
+
+test('swap resolves an original published main only on apply and rolls back a wrong set key', async () => {
+  const {frame, node, sibling, page, nodes, main, makeInstance, published, calls, before, run} = fixture();
+  const old = main('Old', 'old', null, {'Label#old': {type: 'TEXT', value: 'Default'}}, {getter: 'throw'});
+  nodes.delete(old.id);
+  const set = node('COMPONENT_SET', null, {key: 'published-set', name: 'Controls', remote: true});
+  const next = main('New', 'new', set, {'Label#new': {type: 'TEXT', value: 'Default'}}, {remote: true, getter: 'null'});
+  published.set(set.key, set);
+  const retained = {'Label#old': {type: 'TEXT', value: 'Custom'}};
+  const instance = makeInstance(old, frame, retained, [{overriddenFields: ['characters']}], 'Edited');
+  Object.assign(instance, {x: 12, width: 38, height: 26});
+  const snapshot = await before(frame, instance);
+  assert.deepEqual(calls, []);
+  const request = {id: 'swap', parent_id: frame.id, target_id: instance.id, before: snapshot,
+    source: {kind: 'component_set', key: set.key, name: set.name, variant_key: next.key,
+      fingerprint: {width: next.width, height: next.height, variant_properties: {}}}};
+
+  published.delete(old.key);
+  const [unavailable] = await run('place', [request], 'apply');
+  assert.match(unavailable.error, /Published asset unavailable.*access and activation/);
+  assert.deepEqual(await before(frame, instance), snapshot);
+  published.set(old.key, old);
+
+  const exportInstance = instance.exportAsync;
+  instance.exportAsync = async function(settings) {
+    const response = await exportInstance.call(this, settings);
+    if (this.main === next) response.componentSets[set.id].key = 'wrong-set';
+    return response;
+  };
+  const [reverted] = await run('place', [request], 'apply');
+  assert.match(reverted.error, /different or unavailable component set/);
+  assert.deepEqual(await before(frame, instance), snapshot);
+  assert.deepEqual(frame.children, [sibling, instance]);
+  assert.equal(page.children.some(child => child.type === 'INSTANCE'), false);
+
+  instance.exportAsync = exportInstance;
+  const [applied] = await run('place', [request], 'apply');
+  assert.equal(applied.status, 'ok', applied.error);
+  assert.equal(applied.node_id, instance.id);
+  assert.equal(applied.source.key, 'published-set');
+  assert.equal(applied.source.main.key, 'new');
+  assert.equal(instance.componentProperties['Label#new'].value, 'Custom');
+  assert.deepEqual(calls, ['import-set:published-set', 'import:old', 'import-set:published-set', 'import:old',
+    'import-set:published-set', 'import:old']);
 });
 
 test('swap probe rejects a source which would drop a direct layer override', async () => {

@@ -1,6 +1,8 @@
 /* Signed asset actions use only the opened Figma Design file and page. */
 const ASSET_PLACE_LIMITS = typeof ASSET_EXCHANGE_LIMITS !== 'undefined'
   ? ASSET_EXCHANGE_LIMITS.place : require('../library/runtime-limits.json').assetExchange.place;
+const assetPlaceParseIdentity = typeof assetRestInstanceIdentity !== 'undefined'
+  ? assetRestInstanceIdentity : require('./asset_identity.js').assetRestInstanceIdentity;
 const ASSET_PLACE_GEOMETRY = [
   'x', 'y', 'width', 'height', 'rotation', 'relativeTransform', 'absoluteTransform',
   'layoutMode', 'layoutPositioning', 'layoutSizingHorizontal', 'layoutSizingVertical',
@@ -54,8 +56,41 @@ function assetPlaceLink(plan, node) {
 
 function assetPlacePage(node) {
   let current = node;
-  while (current && current.type !== 'PAGE') current = current.parent;
-  return current;
+  while (current && !current.removed) {
+    if (current.type === 'PAGE') return current;
+    current = current.parent;
+  }
+  return null;
+}
+
+function assetPlaceInstanceScope(figma, plan, instance, parent) {
+  assetPlaceScope(figma, plan);
+  if (instance.type !== 'INSTANCE' || instance.parent !== parent || assetPlacePage(instance) !== figma.currentPage) {
+    throw Error('Instance moved or was removed during the native identity read');
+  }
+}
+
+async function assetPlaceNativeMain(figma, plan, instance, parent) {
+  assetPlaceInstanceScope(figma, plan, instance, parent);
+  let main;
+  try { main = await instance.getMainComponentAsync(); }
+  catch (_) { /* The instance can still expose its published identity through JSON export. */ }
+  assetPlaceInstanceScope(figma, plan, instance, parent);
+  return main?.type === 'COMPONENT' && !main.removed && main.key ? main : null;
+}
+
+async function assetPlaceRestMain(figma, plan, instance, parent) {
+  assetPlaceInstanceScope(figma, plan, instance, parent);
+  const id = instance.id;
+  let response;
+  try { response = await instance.exportAsync({format: 'JSON_REST_V1'}); }
+  catch (_) { /* A missing native export is handled by the caller. */ }
+  assetPlaceInstanceScope(figma, plan, instance, parent);
+  return assetPlaceParseIdentity(response, id);
+}
+
+function assetPlaceSet(main) {
+  return main.parent?.type === 'COMPONENT_SET' ? main.parent : null;
 }
 
 function assetPlaceParent(figma, plan, parent) {
@@ -132,12 +167,16 @@ function assetPlaceLayerOverrides(instance) {
   }).sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)));
 }
 
-async function assetPlaceBefore(figma, plan, parent, target) {
+async function assetPlaceBefore(figma, plan, parent, target, expectedMain) {
   let extra = {};
+  assetPlaceParent(figma, plan, parent);
   if (target?.type === 'INSTANCE') {
-    const main = await target.getMainComponentAsync();
-    if (!main) throw Error('Current instance main component is unavailable');
-    extra = {instance: {main: assetPlaceVariant(main), properties: assetPlaceCopy(target.componentProperties),
+    const native = expectedMain?.source === 'json_rest_v1' ? null : await assetPlaceNativeMain(figma, plan, target, parent);
+    const set = native && (!expectedMain || expectedMain.variant_set) ? assetPlaceSet(native) : null;
+    const main = native ? {...assetPlaceVariant(native), ...(set?.key ? {variant_set: {id: set.id, key: set.key}} : {})}
+      : await assetPlaceRestMain(figma, plan, target, parent);
+    if (!main) throw Error('Current instance main component identity is unavailable');
+    extra = {instance: {main: assetPlaceCopy(main), properties: assetPlaceCopy(target.componentProperties),
       overrides: assetPlaceLayerOverrides(target)}};
   } else if (target?.type === 'FRAME') {
     const owned = assetPlaceSvgOwner(target);
@@ -199,10 +238,34 @@ async function assetPlaceImport(figma, plan, kind, key) {
     throw Error('Published asset unavailable. Check its kind and key, publish it, and verify library access and activation in Figma');
   }
   assetPlaceScope(figma, plan);
-  if (node?.type !== ASSET_PLACE_COMPONENT[kind] || node.key !== key) {
+  if (node?.type !== ASSET_PLACE_COMPONENT[kind] || node.removed || node.key !== key) {
     throw Error('Native import did not return the signed asset kind and key');
   }
   return node;
+}
+
+async function assetPlaceFindInstance(figma, plan, instance) {
+  const parent = instance.parent;
+  const main = await assetPlaceNativeMain(figma, plan, instance, parent);
+  const set = main && assetPlaceSet(main);
+  const sources = [];
+  for (const source of [main, set]) {
+    if (source?.key && (source.remote || assetPlacePage(source) === figma.currentPage)) {
+      sources.push(await assetPlaceComponentReceipt(figma, plan, source));
+    }
+  }
+  if (!sources.length || (main?.remote && !sources.some(source => source.kind === 'component_set'))) {
+    const identity = await assetPlaceRestMain(figma, plan, instance, parent);
+    if (identity && (!sources.length || sources[0].key === identity.key)) {
+      const provenance = {node_id: null, url: null, imported: false, identity_source: identity.source,
+        library_scope: identity.remote ? 'published' : identity.remote === false ? 'local' : null};
+      if (!sources.length) sources.push({kind: 'component', key: identity.key, name: identity.name ?? null, ...provenance});
+      if (identity.variant_set) sources.push({kind: 'component_set', key: identity.variant_set.key, name: null, ...provenance});
+    }
+  }
+  assetPlaceInstanceScope(figma, plan, instance, parent);
+  if (!sources.length) throw Error('Linked instance main component identity is unavailable');
+  return {node_id: instance.id, url: assetPlaceLink(plan, instance), sources};
 }
 
 async function assetPlaceFind(figma, plan, item, operation) {
@@ -220,9 +283,11 @@ async function assetPlaceFind(figma, plan, item, operation) {
     }
     const node = await figma.getNodeByIdAsync(item.node_id);
     assetPlaceScope(figma, plan);
-    if (!node || node.remote || !['COMPONENT', 'COMPONENT_SET'].includes(node.type) || assetPlacePage(node) !== page) {
-      throw Error('Open the linked page and use a local main component or component set link');
+    if (!node || node.id !== item.node_id || node.remote || !['COMPONENT', 'COMPONENT_SET', 'INSTANCE'].includes(node.type)
+        || assetPlacePage(node) !== page) {
+      throw Error('Open the linked page and use a local main component, component set or instance link');
     }
+    if (node.type === 'INSTANCE') return assetPlaceFindInstance(figma, plan, node);
     return {node_id: node.id, sources: [await assetPlaceComponentReceipt(figma, plan, node)]};
   }
   let found = assetPlaceLocal(page, item.kind, item.key);
@@ -230,9 +295,8 @@ async function assetPlaceFind(figma, plan, item, operation) {
   if (!found && operation === 'read') {
     const instances = page.findAll(node => node.type === 'INSTANCE');
     for (const instance of instances.slice(0, 128)) {
-      const main = await instance.getMainComponentAsync();
-      assetPlaceScope(figma, plan);
-      const candidate = item.kind === 'component_set' ? main?.parent : main;
+      const main = await assetPlaceNativeMain(figma, plan, instance, instance.parent);
+      const candidate = item.kind === 'component_set' && main ? assetPlaceSet(main) : main;
       if (candidate?.type === ASSET_PLACE_COMPONENT[item.kind] && candidate.key === item.key
           && (candidate.remote || assetPlacePage(candidate) === page)) {
         found = candidate;
@@ -345,8 +409,7 @@ function assetPlaceSetOuterLayout(node, expected) {
 
 function assetPlaceCarryProperties(node, original, originalMain, requested) {
   const current = node.componentProperties;
-  const definitions = originalMain.parent?.type === 'COMPONENT_SET'
-    ? originalMain.parent.componentPropertyDefinitions : originalMain.componentPropertyDefinitions;
+  const definitions = (assetPlaceSet(originalMain) ?? originalMain).componentPropertyDefinitions;
   const updates = Object.entries(requested);
   for (const [key, property] of Object.entries(original)) {
     if (property.type === 'VARIANT' || property.type === 'SLOT') continue;
@@ -364,10 +427,18 @@ function assetPlaceCarryProperties(node, original, originalMain, requested) {
   if (updates.length) assetPlaceOverrides(node, Object.fromEntries(updates));
 }
 
-async function assetPlaceVerifySwap(figma, plan, node, expectedMain, overrides) {
-  const observed = await node.getMainComponentAsync();
-  assetPlaceScope(figma, plan);
-  if (observed?.key !== expectedMain.key) throw Error('Native swap getter returned a different main component');
+async function assetPlaceVerifyMain(figma, plan, node, parent, expectedMain, expectedSetKey) {
+  const observed = await assetPlaceRestMain(figma, plan, node, parent);
+  if (!observed) throw Error('Native instance JSON did not expose its main component identity');
+  if (observed.key !== expectedMain.key) throw Error('Native instance JSON points to a different main component');
+  if (expectedSetKey && observed.variant_set?.key !== expectedSetKey) {
+    throw Error('Native instance JSON points to a different or unavailable component set');
+  }
+  return observed;
+}
+
+async function assetPlaceVerifySwap(figma, plan, node, parent, expectedMain, expectedSetKey, overrides) {
+  const observed = await assetPlaceVerifyMain(figma, plan, node, parent, expectedMain, expectedSetKey);
   const actual = assetPlaceLayerOverrides(node);
   if (overrides.some(row => !actual.some(candidate => assetPlaceEqual(row, candidate)))) {
     throw Error('Swap would change one or more existing direct layer overrides');
@@ -375,14 +446,38 @@ async function assetPlaceVerifySwap(figma, plan, node, expectedMain, overrides) 
   return observed;
 }
 
+async function assetPlaceOriginalMain(figma, plan, parent, target, identity) {
+  const matches = main => main?.type === 'COMPONENT' && !main.removed && main.key === identity.key
+    && (!identity.variant_set || assetPlaceSet(main)?.key === identity.variant_set.key);
+  let main = await assetPlaceNativeMain(figma, plan, target, parent);
+  if (!main && identity.source === 'json_rest_v1') {
+    try { main = await figma.getNodeByIdAsync(identity.id); }
+    catch (_) { /* An observed remote ID need not resolve in the opened file. */ }
+    assetPlaceInstanceScope(figma, plan, target, parent);
+    if (!matches(main) || (!main.remote && assetPlacePage(main) !== figma.currentPage)) {
+      if (identity.remote === false) throw Error('Original local main component is unavailable for swap rollback');
+      if (identity.variant_set) {
+        const set = await assetPlaceImport(figma, plan, 'component_set', identity.variant_set.key);
+        main = set.children.find(child => child.type === 'COMPONENT' && child.key === identity.key);
+      } else {
+        main = await assetPlaceImport(figma, plan, 'component', identity.key);
+      }
+    }
+  }
+  assetPlaceParent(figma, plan, parent);
+  assetPlaceInstanceScope(figma, plan, target, parent);
+  if (!matches(main)) throw Error('Current instance main changed or is unavailable for swap rollback');
+  return main;
+}
+
 async function assetPlaceSwap(figma, plan, item, parent, target, before, component) {
   const original = before.target.instance;
   if (Object.values(original.properties).some(property => property.type === 'SLOT')) {
     throw Error('Instance swap cannot verify preservation of native slot contents');
   }
-  const oldMain = await target.getMainComponentAsync();
-  assetPlaceParent(figma, plan, parent);
-  if (oldMain?.key !== original.main.key) throw Error('Current instance main changed before swap');
+  const oldMain = await assetPlaceOriginalMain(figma, plan, parent, target, original.main);
+  const originalSetKey = assetPlaceSet(oldMain)?.key ?? null;
+  const nextSetKey = assetPlaceSet(component.main)?.key ?? null;
   const requested = item.properties ?? {};
   const change = node => {
     node.swapComponent(component.main);
@@ -397,25 +492,28 @@ async function assetPlaceSwap(figma, plan, item, parent, target, before, compone
     if (Object.keys(overrides).length) assetPlaceOverrides(node, overrides);
   };
 
+  assetPlaceInstanceScope(figma, plan, target, parent);
   const probe = target.clone();
   try {
+    const probeParent = probe.parent;
     change(probe);
-    await assetPlaceVerifySwap(figma, plan, probe, component.main, original.overrides);
+    await assetPlaceVerifySwap(figma, plan, probe, probeParent, component.main, nextSetKey, original.overrides);
     restore(probe);
-    await assetPlaceVerifySwap(figma, plan, probe, oldMain, original.overrides);
+    await assetPlaceVerifySwap(figma, plan, probe, probeParent, oldMain, originalSetKey, original.overrides);
     if (!assetPlaceEqual(probe.componentProperties, original.properties)) throw Error('Native swap could not be reversed on the trial instance');
   } finally {
     probe.remove();
   }
 
-  if (!assetPlaceEqual(before, await assetPlaceBefore(figma, plan, parent, target))) {
+  if (!assetPlaceEqual(before, await assetPlaceBefore(figma, plan, parent, target, original.main))) {
     throw Error('The instance or its parent changed during swap verification');
   }
+  assetPlaceInstanceScope(figma, plan, target, parent);
   assetPlaceAssertSource(item.source, component);
   try {
     change(target);
     assetPlaceSetOuterLayout(target, before.target);
-    const observed = await assetPlaceVerifySwap(figma, plan, target, component.main, original.overrides);
+    const observed = await assetPlaceVerifySwap(figma, plan, target, parent, component.main, nextSetKey, original.overrides);
     assetPlaceParent(figma, plan, parent);
     const after = assetPlaceSnapshot(parent, target);
     const index = before.children.findIndex(child => child.id === target.id);
@@ -432,7 +530,8 @@ async function assetPlaceSwap(figma, plan, item, parent, target, before, compone
       if (target.removed || target.parent?.id !== parent.id) throw Error('Instance moved during swap');
       restore(target);
       assetPlaceSetOuterLayout(target, before.target);
-      if (!assetPlaceEqual(before, await assetPlaceBefore(figma, plan, parent, target))) throw Error('Restored getters differ');
+      await assetPlaceVerifySwap(figma, plan, target, parent, oldMain, originalSetKey, original.overrides);
+      if (!assetPlaceEqual(before, await assetPlaceBefore(figma, plan, parent, target, original.main))) throw Error('Restored getters differ');
     } catch (_) {
       throw Error(String(error.message || error) + '. Swap cleanup could not be verified; inspect the signed instance');
     }
@@ -488,7 +587,7 @@ async function assetPlaceApply(figma, plan, item, parent, target, before, setSta
     setStage('source');
     if (raster) image = figma.createImage(figma.base64Decode(item.source.bytes_base64));
     if (!local) component = await assetPlaceMain(figma, plan, item.source);
-    if (!assetPlaceEqual(before, await assetPlaceBefore(figma, plan, parent, target))) {
+    if (!assetPlaceEqual(before, await assetPlaceBefore(figma, plan, parent, target, before.target?.instance?.main))) {
       throw Error('Pinned layout or target changed while resolving the source');
     }
     if (component) assetPlaceAssertSource(item.source, component);
@@ -566,10 +665,11 @@ async function assetPlaceApply(figma, plan, item, parent, target, before, setSta
 
     setStage('verify');
     const node = target ?? created;
-    const observedMain = component ? await node.getMainComponentAsync() : null;
+    const observedMain = component
+      ? await assetPlaceVerifyMain(figma, plan, node, parent, component.main, assetPlaceSet(component.main)?.key ?? null)
+      : null;
     assetPlaceParent(figma, plan, parent);
     if (node.removed || node.parent !== parent) throw Error('The placed node did not remain in the signed parent');
-    if (component && observedMain?.key !== component.main.key) throw Error('Native instance points to a different main component');
     if (created && (!Object.keys(item.position).every(key => assetPlaceEqual(created[key], item.position[key]))
         || (autoLayout && created.layoutPositioning !== 'ABSOLUTE'))) {
       throw Error('Native placement getters differ from the signed parent-relative geometry');
@@ -606,8 +706,8 @@ async function assetPlaceApply(figma, plan, item, parent, target, before, setSta
 
 function assetPlaceComponentSource(item, node, component, main) {
   return {
-    kind: item.source.kind, key: component.root.key, name: component.root.name,
-    imported: component.imported, main: assetPlaceVariant(main),
+    kind: item.source.kind, key: item.source.kind === 'component_set' ? main.variant_set.key : main.key,
+    name: component.root.name, imported: component.imported, main,
     properties: assetPlaceCopy(node.componentProperties),
     overrides: assetPlaceCopy(node.overrides ?? []),
     ...assetPlaceLibraryLabel(item.source),
@@ -635,7 +735,8 @@ async function assetPlace(figma, plan, operation) {
         const target = item.target_id ? await figma.getNodeByIdAsync(item.target_id) : null;
         assetPlaceParent(figma, plan, parent);
         if (item.target_id && !target) throw Error('The pinned replacement target is unavailable');
-        const before = await assetPlaceBefore(figma, plan, parent, target);
+        const before = await assetPlaceBefore(figma, plan, parent, target,
+          operation === 'apply' ? item.before?.target?.instance?.main : null);
         if (operation === 'read') {
           result = {node_id: target?.id ?? parent.id, url: assetPlaceLink(plan, target ?? parent), before};
         } else {
