@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 
 import asset_exchange_io as asset_io
 from asset_export import EXPORT_LIMITS, validate_export
@@ -17,12 +18,19 @@ import figma_control as control
 import figma_workspace as workspace
 from graph_document import contract, decode_json
 import schema_ids
+from web_design import image_signature, validate_svg
+from web_design_media import CAPTURE_INDEX_SCHEMA, MAX_MEDIA_BYTES, MAX_VIDEO_BYTES
+from web_design_source import video_signature
 
 CONSUMER_SCHEMA = 'figma-flow-asset-consumers-v1'
+MAX_CAPTURE_URL_CHARS = 8192
+MEDIA_TYPES = {'image/png': 'image', 'image/jpeg': 'image', 'image/webp': 'image', 'image/svg+xml': 'image',
+               'video/mp4': 'video', 'video/webm': 'video', 'video/quicktime': 'video'}
 HEX_SHA = re.compile(r'[a-f0-9]{64}')
 OPERATION_ID = re.compile(r'[a-f0-9]{32}')
 CLAIM_FIELDS = ('id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision')
-METADATA_FIELDS = ('node_type', 'main_component', 'main_component_status', 'variant_properties', 'overrides',
+METADATA_FIELDS = ('node_type', 'main_component', 'main_component_status', 'variant_properties',
+                   'component_properties', 'overrides',
                    'explicit_variable_modes', 'resolved_variable_modes', 'image_refs',
                    'image_refs_complete', 'unavailable_fields')
 COMPARE_METADATA = METADATA_FIELDS[:-2]
@@ -152,32 +160,177 @@ def local_bytes(root_fd, path, limit):
         return asset_io.read_file(parent, parts[-1], limit)[0]
 
 
+def validate_pin(pin):
+    if not isinstance(pin, dict) or set(pin) != {'path', 'sha256'} or not sha256(pin['sha256']):
+        raise ValueError('Expected a project-relative path and SHA-256 pin')
+    asset_io.path_parts(pin['path'])
+
+
+def pinned_json(root_fd, pin, label):
+    validate_pin(pin)
+    raw = local_bytes(root_fd, pin['path'], 8_000_000)
+    if workspace.digest(raw) != pin['sha256']:
+        raise ValueError(f'{label} changed after consumer mapping')
+    try:
+        return decode_json(raw)
+    except (ValueError, RecursionError):
+        raise ValueError(f'Invalid {label.lower()} JSON') from None
+
+
+def capture_url(value):
+    if (not isinstance(value, str) or not 0 < len(value) <= MAX_CAPTURE_URL_CHARS
+            or any(ord(char) <= 32 or ord(char) == 127 or char == '\\' for char in value)):
+        raise ValueError('Invalid capture URL')
+    try:
+        return urlsplit(value)
+    except ValueError:
+        raise ValueError('Invalid capture URL') from None
+
+
+def capture_origin(parts):
+    host = parts.hostname or ''
+    if parts.scheme not in ('http', 'https') or not re.fullmatch(r'[a-zA-Z0-9.:-]+', host):
+        raise ValueError('Capture provenance requires an HTTP(S) origin')
+    try:
+        port = parts.port
+    except ValueError:
+        raise ValueError('Invalid capture origin port') from None
+    host = f'[{host}]' if ':' in host else host
+    return f'{parts.scheme}://{host}' + (f':{port}' if port is not None else '')
+
+
+def capture_sources(root_fd, index_pin, graph, graph_pin):
+    sources = {}
+    requests = {}
+
+    def add(pin, owner_path, *, origin, target=None, screens=(), references=()):
+        if not isinstance(pin, dict) or not sha256(pin.get('sha256')):
+            raise ValueError('Capture media requires a local path and SHA-256')
+        path = '/'.join([*asset_io.path_parts(owner_path)[:-1], *asset_io.path_parts(pin.get('path'))])
+        asset_io.path_parts(path)
+        mime = pin.get('mimeType')
+        kind = MEDIA_TYPES.get(mime) if isinstance(mime, str) else None
+        if kind is None or pin.get('mediaKind', kind) != kind:
+            raise ValueError('Unsupported or inconsistent capture media type')
+        digest = pin['sha256']
+        origins = {origin}
+        if target is not None:
+            request = capture_url(target)
+            if request.username is not None or request.password is not None or request.fragment:
+                raise ValueError('Invalid capture media request')
+            origins.add(capture_origin(request))
+            request_key = (origin, target)
+            if requests.setdefault(request_key, (digest, mime)) != (digest, mime):
+                raise ValueError('Conflicting media pins for one capture request')
+        entry = sources.setdefault(path.casefold(), {
+            'path': path, 'sha256': digest, 'mimeType': mime, 'mediaKind': kind,
+            'origins': set(), 'screens': set(), 'references': set(), 'license_status': 'unverified',
+        })
+        if (entry['path'], entry['sha256'], entry['mimeType']) != (path, digest, mime):
+            raise ValueError('Conflicting media pins for one local path')
+        entry['origins'].update(origins)
+        entry['screens'].update(screens)
+        entry['references'].update(references)
+
+    if index_pin is not None:
+        index = pinned_json(root_fd, index_pin, 'Capture index')
+        if (not isinstance(index, dict) or index.get('schema') != CAPTURE_INDEX_SCHEMA
+                or not isinstance(index.get('assets'), list)):
+            raise ValueError('Expected a figma-flow-pinned-media-v1 index')
+        seen = set()
+        for row in index['assets']:
+            if not isinstance(row, dict) or row.get('status') not in ('available', 'unavailable'):
+                raise ValueError('Invalid capture index record')
+            origin = capture_origin(capture_url(row.get('origin')))
+            target = row.get('requestTarget')
+            if not isinstance(target, str) or not target:
+                raise ValueError('Capture index record requires a request target')
+            key = origin, target
+            if key in seen:
+                raise ValueError('Duplicate capture index request')
+            seen.add(key)
+            if row['status'] == 'unavailable':
+                continue
+            if (row.get('fetchUrl') != target or type(row.get('fetchStatus')) is not int
+                    or row['fetchStatus'] != 200):
+                raise ValueError('Capture index requires the exact successful media request')
+            add(row, index_pin['path'], origin=origin, target=target)
+
+    if graph is not None:
+        nodes = {node['id']: node for node in graph['nodes']}
+        observations = {}
+        for edge in graph['edges']:
+            screen, reference = nodes[edge['from']], nodes[edge['to']]
+            if (edge['type'] == 'sourced from' and screen['type'] == 'screen'
+                    and reference['type'] == 'reference' and reference.get('status') == 'observed'
+                    and 'capture_sha256' in reference):
+                if not sha256(reference['capture_sha256']):
+                    raise ValueError('Invalid graph capture SHA-256')
+                if not all(re.fullmatch(r'[\w.:-]{1,164}', node['id']) for node in (screen, reference)):
+                    raise ValueError('Expected bounded screen and reference identifiers in capture graph')
+                observations.setdefault(reference['id'], set()).add(screen['id'])
+        for reference_id, screens in observations.items():
+            reference = nodes[reference_id]
+            origin = capture_origin(capture_url(reference.get('origin')))
+            bound_media = reference.get('bound_media', [])
+            if not isinstance(bound_media, list):
+                raise ValueError('Graph capture bound_media must be a list')
+            for pin in bound_media:
+                if not isinstance(pin, dict) or not isinstance(pin.get('requestTarget'), str):
+                    raise ValueError('Graph capture media requires a request target')
+                add(pin, graph_pin['path'], origin=origin, target=pin['requestTarget'],
+                    screens=screens, references=(reference_id,))
+            for screen_id in screens:
+                layers = nodes[screen_id].get('elements', [])
+                if not isinstance(layers, list) or any(not isinstance(layer, dict) for layer in layers):
+                    raise ValueError('Graph capture elements must be a list of objects')
+                for layer in layers:
+                    for key in ('asset', 'fallbackAsset'):
+                        if key in layer:
+                            add(layer[key], graph_pin['path'], origin=origin,
+                                screens=(screen_id,), references=(reference_id,))
+    return sources
+
+
+def verify_capture_bytes(root_fd, evidence):
+    mime, kind = evidence['mimeType'], evidence['mediaKind']
+    raw = local_bytes(root_fd, evidence['path'], MAX_VIDEO_BYTES if kind == 'video' else MAX_MEDIA_BYTES)
+    if workspace.digest(raw) != evidence['sha256']:
+        raise ValueError('Captured media bytes differ from their SHA-256 pin')
+    if mime == 'image/svg+xml':
+        try:
+            validate_svg(raw.decode('utf-8'))
+        except ValueError:
+            raise ValueError('Captured media does not match its SVG type') from None
+    elif not (video_signature(raw, mime) if kind == 'video' else image_signature(raw, mime)):
+        raise ValueError('Captured media does not match its declared type')
+
+
 def consumer_inventory(root_fd, mapping, assets):
     raw = local_bytes(root_fd, mapping, 256_000)
     value = decode_json(raw)
-    if (not isinstance(value, dict) or value.keys() - {'schema', 'consumers', 'graph'}
+    if (not isinstance(value, dict) or value.keys() - {'schema', 'consumers', 'graph', 'capture_index'}
             or value.get('schema') != CONSUMER_SCHEMA or not isinstance(value.get('consumers'), list)
             or not 1 <= len(value['consumers']) <= 256):
         raise ValueError('Expected a bounded asset consumer mapping')
     graph_pin = value.get('graph')
+    graph = None
     graph_nodes = None
     if 'graph' in value:
-        if not isinstance(graph_pin, dict) or set(graph_pin) != {'path', 'sha256'} or not sha256(graph_pin['sha256']):
-            raise ValueError('Expected a pinned project graph')
-        graph_raw = local_bytes(root_fd, graph_pin['path'], 8_000_000)
-        if workspace.digest(graph_raw) != graph_pin['sha256']:
-            raise ValueError('Canonical graph changed after consumer mapping')
-        graph = decode_json(graph_raw)
+        graph = pinned_json(root_fd, graph_pin, 'Canonical graph')
         errors, _ = contract.validate_graph(graph)
         if errors:
-            raise ValueError('Invalid canonical graph: ' + '; '.join(errors[:3]))
+            raise ValueError('Invalid canonical graph')
         graph_nodes = {node['id']: node for node in graph['nodes']}
+    index_pin = value.get('capture_index')
+    if 'capture_index' in value and index_pin is None:
+        raise ValueError('Expected a project-relative capture index pin')
     consumers = {}
     paths = set()
     required = {'id', 'filename', 'path', 'baseline_sha256'}
     optional = {'screen', 'reference', 'license'}
     for row in value['consumers']:
-        if not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - optional:
+        if not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - optional - {'source_asset'}:
             raise ValueError('Consumer rows require id, filename, path and baseline_sha256')
         key, filename, path, baseline = (row[field] for field in ('id', 'filename', 'path', 'baseline_sha256'))
         if (not isinstance(key, str) or not asset_io.SAFE_NAME.fullmatch(key) or key in consumers
@@ -193,10 +346,31 @@ def consumer_inventory(root_fd, mapping, assets):
                 raise ValueError('Consumer screen, reference and license require bounded text')
             if graph_nodes is not None and field in ('screen', 'reference'):
                 if string not in graph_nodes or graph_nodes[string]['type'] != field:
-                    raise ValueError(f'Consumer {key} {field} must name a graph {field} node: {string}')
+                    raise ValueError(f'Consumer {key} {field} must name a graph {field} node')
         paths.add(path.casefold())
         consumers[key] = row
-    return consumers, workspace.digest(raw), graph_pin
+    if index_pin is not None or any('source_asset' in row for row in consumers.values()):
+        sources = capture_sources(root_fd, index_pin, graph, graph_pin)
+        protected = set(sources) | {mapping.casefold()}
+        protected.update(pin['path'].casefold() for pin in (index_pin, graph_pin) if pin is not None)
+        if paths & protected:
+            raise ValueError('Consumer destinations overlap captured media or pinned input paths')
+        verified = {}
+        for row in consumers.values():
+            if 'source_asset' not in row:
+                continue
+            pin = row['source_asset']
+            validate_pin(pin)
+            path = pin['path']
+            evidence = sources.get(path.casefold())
+            if not evidence or (evidence['path'], evidence['sha256']) != (path, pin['sha256']):
+                raise ValueError('Consumer source asset must match pinned capture media by path and SHA-256')
+            if path not in verified:
+                verify_capture_bytes(root_fd, evidence)
+                verified[path] = {key: sorted(item) if isinstance(item, set) else item
+                                  for key, item in evidence.items()}
+            row['source_evidence'] = verified[path]
+    return consumers, workspace.digest(raw), graph_pin, index_pin
 
 
 def compare_exports(previous, current, consumers):
@@ -280,8 +454,10 @@ def execute(args):
         if args.mapping is None or args.project is None:
             raise ValueError('--project and --mapping are required together')
         with asset_io.root_directory(args.project, write=args.command == 'apply') as root_fd:
-            consumers, mapping_sha, graph_pin = consumer_inventory(root_fd, args.mapping, previous_assets | assets)
+            consumers, mapping_sha, graph_pin, index_pin = consumer_inventory(root_fd, args.mapping, previous_assets | assets)
             report.update(consumers=list(consumers.values()), mapping_sha256=mapping_sha, graph=graph_pin)
+            if index_pin is not None:
+                report['capture_index'] = index_pin
             if args.command == 'index':
                 return report, 0
             selected = sorted(args.select)

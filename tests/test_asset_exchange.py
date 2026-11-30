@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,8 @@ import asset_exchange_io as asset_io
 import figma_control as control
 import figma_workspace as workspace
 import schema_ids
+import web_design_media
+from web_design_source import bind_screens
 
 SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" viewBox="0 0 80 60"><path d="M0 0H80V60H0Z" fill="#123456"/></svg>'
 OTHER = SVG.replace(b'#123456', b'#345678')
@@ -158,6 +161,153 @@ class AssetExchangeCLI(unittest.TestCase):
     def selections(self, *keys):
         return ['--project', str(self.project), '--mapping', 'cards.json',
                 *(arg for key in keys for arg in ('--select', key))]
+
+    def capture_inputs(self):
+        capture_dir = self.project / 'prior'
+        capture_dir.mkdir()
+        index = capture_dir / 'media-index.json'
+        graph = capture_dir / 'graph.json'
+        capture = capture_dir / 'capture.json'
+        raw = png()
+        digest = workspace.digest(raw)
+        target = 'https://cdn.example.test/secret-path/pixel.png?signature=secret-token'
+        capture.write_bytes(workspace.encode({
+            'origin': 'https://example.test', 'pathname': '/', 'observedAt': '2026-11-30T00:00:00Z',
+            'extent': 'document', 'viewport': {'width': 300, 'height': 200},
+            'screen': {'id': 'WEB-card', 'type': 'screen', 'title': 'Card', 'status': 'observed',
+                       'layout': {'width': 300, 'height': 200}, 'elements': []},
+            'images': [{'id': 'photo', 'path': [], 'requestTarget': target, 'position': 0, 'paint': {},
+                        'box': {'x': 0, 'y': 0, 'width': 20, 'height': 20}}],
+        }))
+        with patch.object(web_design_media, '_fetch', return_value={
+            'status': 'available', 'fetchUrl': target, 'fetchStatus': 200, 'mimeType': 'image/png',
+            'sha256': digest, 'sourceSha256': digest, 'sourceBytes': None, 'bytes': raw, 'filename': digest + '.png',
+        }):
+            web_design_media.collect([], capture_dir / 'media', index, captures=[capture])
+        bind_screens([capture], 'fixture', 'Fixture', graph, index)
+        self.mapping['capture_index'] = {
+            'path': 'prior/media-index.json', 'sha256': workspace.digest(index.read_bytes()),
+        }
+        self.mapping['graph'] = {'path': 'prior/graph.json', 'sha256': workspace.digest(graph.read_bytes())}
+        path = f'prior/media/{digest}.png'
+        self.mapping['consumers'][0].update(screen='WEB-card', reference='OBS-WEB-card',
+                                           source_asset={'path': path, 'sha256': digest})
+        self.mapping['consumers'][1].pop('reference')
+        self.write_mapping()
+        return index, self.project / path
+
+    def test_capture_source_evidence_in_index_diff_and_preview(self):
+        index, media = self.capture_inputs()
+        record = json.loads(index.read_bytes())
+        record['assets'][0]['license'] = 'unverified claim'
+        record['assets'][0]['origin'] = 'https://secret-user:secret-password@example.test/private?secret-query'
+        record['assets'].append({'origin': 'https://example.test', 'status': 'unavailable',
+                                 'requestTarget': 'https://cdn.example.test/secret-unavailable',
+                                 'reason': 'secret-failure'})
+        index.write_bytes(workspace.encode(record))
+        self.mapping['capture_index']['sha256'] = workspace.digest(index.read_bytes())
+        self.write_mapping()
+        previous, current = self.finish(), self.finish()
+        evidence = {**self.mapping['consumers'][0]['source_asset'],
+                    'mimeType': 'image/png', 'mediaKind': 'image', 'license_status': 'unverified',
+                    'origins': ['https://cdn.example.test', 'https://example.test'],
+                    'screens': ['WEB-card'], 'references': ['OBS-WEB-card']}
+        for command, flags in (
+            ('index', self.selections()),
+            ('diff', [*self.selections(), '--previous-operation-id', previous]),
+            ('preview', self.selections('card-a')),
+        ):
+            with self.subTest(command=command):
+                result = self.cli(command, current, *flags)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn('secret-', result.stdout + result.stderr)
+                self.assertNotIn('unverified claim', result.stdout)
+                report = json.loads(result.stdout)
+                self.assertEqual(report['capture_index'], self.mapping['capture_index'])
+                self.assertEqual(report['consumers'][0]['source_evidence'], evidence)
+                self.assertNotIn('source_evidence', report['consumers'][1])
+                if command != 'index':
+                    self.assertEqual(report['comparison'][0]['consumers'][0]['source_evidence'], evidence)
+                if command == 'preview':
+                    self.assertEqual(report['targets'][0]['source_evidence'], evidence)
+        for removed, expected in (
+            ('capture_index', evidence),
+            ('graph', {**evidence, 'screens': [], 'references': []}),
+        ):
+            saved = self.mapping.pop(removed)
+            self.write_mapping()
+            result = self.cli('index', current, *self.selections())
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['consumers'][0]['source_evidence'], expected)
+            self.mapping[removed] = saved
+        self.assertEqual(workspace.digest(media.read_bytes()), evidence['sha256'])
+        self.assertEqual((self.a.read_bytes(), self.b.read_bytes()), (OTHER, OTHER))
+
+    def test_capture_sources_reject_tampering_conflicts_and_path_escape(self):
+        index, media = self.capture_inputs()
+        operation = self.finish()
+        selected = self.selections('card-a')
+        preview = self.cli('preview', operation, *selected)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        reviewed = json.loads(preview.stdout)['reviewed_sha256']
+        original = index.read_bytes()
+        index.write_bytes(original + b' ')
+        rejected = self.cli('apply', operation, *selected, '--reviewed-sha256', reviewed)
+        self.assertIn('Capture index changed', rejected.stderr)
+        self.assertEqual((self.a.read_bytes(), self.b.read_bytes()), (OTHER, OTHER))
+        asset = json.loads(original)['assets'][0]
+        for update, error in (
+            ({'status': 'unavailable'}, 'must match pinned capture media'),
+            ({'path': '../outside.png'}, 'without traversal'),
+            ({'path': str(self.directory / 'outside.png')}, 'without traversal'),
+            ({'sha256': '0' * 64}, 'Conflicting media pins'),
+            ({'fetchUrl': 'https://cdn.example.test/a?signature=secret-redirect'}, 'exact successful media request'),
+        ):
+            with self.subTest(update=update):
+                graph_pin = self.mapping.pop('graph') if update.get('status') == 'unavailable' else None
+                index.write_bytes(workspace.encode({'schema': 'figma-flow-pinned-media-v1',
+                                                    'assets': [{**asset, **update}]}))
+                self.mapping['capture_index']['sha256'] = workspace.digest(index.read_bytes())
+                self.write_mapping()
+                rejected = self.cli('index', operation, *self.selections())
+                self.assertEqual(rejected.returncode, 2, rejected.stdout)
+                self.assertIn(error, rejected.stderr)
+                self.assertNotIn('secret-', rejected.stdout + rejected.stderr)
+                if graph_pin:
+                    self.mapping['graph'] = graph_pin
+        index.write_bytes(original)
+        self.mapping['capture_index']['sha256'] = workspace.digest(original)
+        self.write_mapping()
+        raw = media.read_bytes()
+        media.write_bytes(raw + b'changed')
+        rejected = self.cli('preview', operation, *selected)
+        self.assertIn('differ from their SHA-256 pin', rejected.stderr)
+        outside = self.directory / 'outside.png'
+        outside.write_bytes(raw)
+        media.unlink()
+        media.symlink_to(outside)
+        rejected = self.cli('preview', operation, *selected)
+        self.assertEqual(rejected.returncode, 2, rejected.stdout)
+        self.assertEqual(outside.read_bytes(), raw)
+
+    def test_comparison_detects_boolean_value_change_with_same_override_fields(self):
+        before = self.readback()
+        metadata = before['items'][0]['metadata']
+        metadata.update(component_properties={'Show Icon#1:1': {'type': 'BOOLEAN', 'value': False}},
+                        overrides=[{'id': '2:1', 'overriddenFields': ['componentProperties']}])
+        previous = self.finish(before)
+        metadata['component_properties']['Show Icon#1:1']['value'] = True
+        diff = self.cli('diff', self.finish(before), *self.selections(), '--previous-operation-id', previous)
+        self.assertEqual(diff.returncode, 0, diff.stderr)
+        hero, neighbor = json.loads(diff.stdout)['comparison']
+        self.assertEqual(hero['status'], 'changed')
+        self.assertEqual([key for key, changed in hero['changed'].items() if changed], ['component_properties'])
+        self.assertIs(hero['changed']['overrides'], False)
+        self.assertIs(hero['changed']['visual_bytes'], False)
+        self.assertEqual([row['metadata']['component_properties']['Show Icon#1:1']['value']
+                          for row in (hero['old'], hero['new'])], [False, True])
+        self.assertEqual(neighbor['status'], 'unchanged')
+        self.assertEqual(neighbor['old'], neighbor['new'])
 
     def test_cli_saves_previews_selectively_applies_retries_and_serializes_writers(self):
         operation = self.finish()
