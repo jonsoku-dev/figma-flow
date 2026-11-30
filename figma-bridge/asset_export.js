@@ -93,7 +93,86 @@ function assetExportImageRefs(root) {
   return {refs, complete};
 }
 
-function assetExportMetadata(node, owner, main, missingMain) {
+function assetExportRead(read) {
+  try { return read(); }
+  catch (_) { return undefined; }
+}
+
+function assetExportNodeId(value) {
+  return typeof value === 'string' && value.length <= 200 && /^I?\d+:\d+(?:;\d+:\d+)*$/.test(value);
+}
+
+function assetExportKey(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value) ? value : null;
+}
+
+function assetExportName(value) {
+  if (typeof value === 'string' && value.length <= 512 && !/[\x00-\x1f\x7f]/.test(value)) return value;
+}
+
+function assetExportVariantOptions(set) {
+  const definitions = set.componentPropertyDefinitions;
+  if (!definitions) return undefined;
+  const variants = [];
+  for (const name of Object.keys(definitions)) {
+    const {type, variantOptions} = definitions[name];
+    if (type !== 'VARIANT') continue;
+    if (variants.length === 16 || assetExportName(name) === undefined ||
+        !Array.isArray(variantOptions) || variantOptions.length > 32) return undefined;
+    const options = Array.from(variantOptions);
+    if (options.some(value => assetExportName(value) === undefined)) return undefined;
+    variants.push([name, options]);
+  }
+  const options = Object.fromEntries(variants);
+  if (variants.length && JSON.stringify(options).length <= 4096) return options;
+}
+
+function assetExportNativeMain(main, source) {
+  const id = assetExportRead(() => main.id);
+  if (!assetExportNodeId(id)) return null;
+  const component = {
+    id, key: assetExportKey(assetExportRead(() => main.key)),
+    name: assetExportName(assetExportRead(() => main.name)), source,
+  };
+  const remote = assetExportRead(() => main.remote);
+  if (typeof remote === 'boolean') component.remote = remote;
+  const set = assetExportRead(() => main.parent);
+  const setId = assetExportRead(() => set?.type === 'COMPONENT_SET' ? set.id : null);
+  if (assetExportNodeId(setId)) {
+    component.variant_set = {
+      id: setId, key: assetExportKey(assetExportRead(() => set.key)),
+      name: assetExportName(assetExportRead(() => set.name)),
+      variant_options: assetExportRead(() => assetExportVariantOptions(set)),
+    };
+  }
+  return component;
+}
+
+function assetExportRestEntry(entries, id) {
+  if (entries && Object.prototype.hasOwnProperty.call(entries, id)) return entries[id];
+}
+
+function assetExportRestMain(response, nodeId) {
+  const document = response?.document;
+  if (document?.id !== nodeId || document.type !== 'INSTANCE' || !assetExportNodeId(document.componentId)) {
+    return null;
+  }
+  const id = document.componentId;
+  const entry = assetExportRestEntry(response.components, id);
+  const key = assetExportKey(entry?.key);
+  if (!key) return null;
+  const component = {id, key, name: assetExportName(entry.name), source: 'json_rest_v1'};
+  if (typeof entry.remote === 'boolean') component.remote = entry.remote;
+  const setId = entry.componentSetId;
+  if (assetExportNodeId(setId)) {
+    const set = assetExportRestEntry(response.componentSets, setId);
+    const setKey = assetExportKey(set?.key);
+    if (setKey) component.variant_set = {id: setId, key: setKey};
+  }
+  return component;
+}
+
+function assetExportMetadata(node, owner, main, mainComponent, mainStatus) {
   const metadata = {node_type: node.type, main_component: null, unavailable_fields: []};
   function observe(field, read) {
     try {
@@ -104,8 +183,9 @@ function assetExportMetadata(node, owner, main, missingMain) {
       metadata.unavailable_fields.push(field);
     }
   }
-  if (missingMain) metadata.unavailable_fields.push('main_component');
-  if (main) observe('main_component', () => ({id: main.id, key: main.key || null}));
+  if (mainStatus) metadata.main_component_status = mainStatus;
+  if (owner && !mainComponent) metadata.unavailable_fields.push('main_component');
+  if (mainComponent) observe('main_component', () => mainComponent);
   if (owner) observe('variant_properties', () => owner.variantProperties ?? main?.variantProperties ?? null);
   if (owner?.type === 'INSTANCE') observe('overrides', () => owner.overrides);
   observe('explicit_variable_modes', () => node.explicitVariableModes);
@@ -150,18 +230,43 @@ async function assetExport(figma, plan) {
       ensureScope();
       const owner = assetExportTarget(node, node_id, plan.page_id);
       let main = owner;
+      let mainComponent = null;
+      let mainStatus;
       if (owner?.type === 'INSTANCE') {
-        try { main = await owner.getMainComponentAsync(); }
-        catch (_) { main = null; }
-        ensureScope();
-        if (assetExportTarget(node, node_id, plan.page_id)?.id !== owner.id) throw Error('Asset owner changed');
+        const ownerId = owner.id;
+        function ensureOwner() {
+          ensureScope();
+          const current = assetExportTarget(node, node_id, plan.page_id);
+          if (current?.id !== ownerId || current.type !== 'INSTANCE') throw Error('Asset owner changed');
+        }
+        try {
+          main = await owner.getMainComponentAsync();
+          if (main === null) mainStatus = 'getter_null';
+        } catch (_) {
+          main = null;
+          mainStatus = 'getter_error';
+        }
+        ensureOwner();
+        if (main) mainComponent = assetExportNativeMain(main, 'native_getter');
+        if (mainStatus && ownerId === node_id) {
+          let response;
+          try { response = await node.exportAsync({format: 'JSON_REST_V1'}); }
+          catch (_) { /* Metadata is optional for the visual export. */ }
+          ensureOwner();
+          mainComponent = assetExportRead(() => assetExportRestMain(response, node_id));
+          if (mainComponent) {
+            mainStatus = mainStatus === 'getter_null' ? 'rest_recovered_after_null' : 'rest_recovered_after_error';
+          }
+        }
+      } else if (main) {
+        mainComponent = assetExportNativeMain(main, 'native_node');
       }
 
       stage = 'metadata';
       reason = 'Native layer dimensions unavailable';
       const layer_size = {width: node.width, height: node.height};
       if (!Object.values(layer_size).every(value => Number.isFinite(value) && value >= 0)) throw Error(reason);
-      const metadata = assetExportMetadata(node, owner, main, owner?.type === 'INSTANCE' && !main);
+      const metadata = assetExportMetadata(node, owner, main, mainComponent, mainStatus);
       const settings = {format, contentsOnly: true};
       if (format === 'SVG') settings.svgOutlineText = true;
       const constraint = ASSET_EXPORT_CONSTRAINTS.find(key => Object.prototype.hasOwnProperty.call(item, key));

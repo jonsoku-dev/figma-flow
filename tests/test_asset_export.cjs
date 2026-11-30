@@ -61,8 +61,18 @@ test('exports only pinned nodes in plan order using their requested settings', a
 });
 
 test('reads actual linked main, native modes, overrides, and descendant paint references', async () => {
-  const {figma, addNode, plan} = fixture();
-  const main = {id: '92:14', key: 'source-component', type: 'COMPONENT', variantProperties: {State: 'Ready'}};
+  const {figma, addNode, calls, plan} = fixture();
+  const set = {
+    id: '92:13', key: 'local-set-key', name: 'Button', type: 'COMPONENT_SET',
+    componentPropertyDefinitions: {
+      State: {type: 'VARIANT', variantOptions: ['Ready', 'Disabled']},
+      Label: {type: 'TEXT', defaultValue: 'private default text'},
+    },
+  };
+  const main = {
+    id: '92:14', key: 'local-component-key', name: 'State=Ready', remote: false,
+    type: 'COMPONENT', variantProperties: {State: 'Ready'}, parent: set,
+  };
   const instance = addNode('1:2', {
     type: 'INSTANCE', async getMainComponentAsync() { return main; },
     overrides: [{id: 'I1:2;92:15', overriddenFields: ['fills']}],
@@ -73,9 +83,13 @@ test('reads actual linked main, native modes, overrides, and descendant paint re
   });
   instance.children = [child];
   const [result] = await assetExport(figma, plan([output(instance.id, 'icon.png')]));
+  assert.deepEqual(calls, [{id: instance.id, settings: {format: 'PNG', contentsOnly: true}}]);
   assert.deepEqual(result.metadata, {
     node_type: 'INSTANCE',
-    main_component: {id: main.id, key: main.key},
+    main_component: {
+      id: main.id, key: main.key, name: main.name, remote: false, source: 'native_getter',
+      variant_set: {id: set.id, key: set.key, name: set.name, variant_options: {State: ['Ready', 'Disabled']}},
+    },
     variant_properties: {State: 'Ready'},
     overrides: instance.overrides,
     explicit_variable_modes: instance.explicitVariableModes,
@@ -89,9 +103,142 @@ test('reads actual linked main, native modes, overrides, and descendant paint re
   const [partial] = await assetExport(figma, plan([output(instance.id, 'icon.png')]));
   assert.equal(partial.status, 'ok');
   assert.equal(partial.metadata.main_component, null);
+  assert.equal(partial.metadata.main_component_status, 'getter_error');
   assert.ok(partial.metadata.unavailable_fields.includes('main_component'));
   assert.equal(partial.metadata.image_refs_complete, false);
   assert.doesNotMatch(JSON.stringify(partial), /private diagnostics/);
+});
+
+test('keeps native main identity when optional component set properties are unavailable', async () => {
+  const {figma, addNode, plan} = fixture();
+  const set = {
+    id: '92:13', type: 'COMPONENT_SET', name: 'Button',
+    get key() { throw Error('private key error'); },
+    get componentPropertyDefinitions() { throw Error('private variants error'); },
+  };
+  const main = {id: '92:14', key: 'native-component-key', type: 'COMPONENT', remote: true, parent: set};
+  const node = addNode('1:2', {type: 'INSTANCE', async getMainComponentAsync() { return main; }});
+  const [row] = await assetExport(figma, plan([output(node.id, 'icon.png')]));
+  assert.deepEqual(row.metadata.main_component, {
+    id: main.id, key: main.key, remote: true, source: 'native_getter',
+    variant_set: {id: set.id, key: null, name: set.name},
+  });
+  assert.doesNotMatch(JSON.stringify(row), /private/);
+});
+
+test('recovers only the exact instance component and its keyed variant set from JSON_REST_V1', async () => {
+  const {figma, addNode, calls, plan} = fixture();
+  const instance = addNode('1:159', {
+    type: 'INSTANCE',
+    async getMainComponentAsync() { return null; },
+    variantProperties: {Type: 'Selected', State: 'Enabled'},
+    async exportAsync(settings) {
+      calls.push({id: this.id, settings});
+      if (settings.format !== 'JSON_REST_V1') return png;
+      return {
+        document: {
+          id: this.id, type: 'INSTANCE', componentId: '92:14',
+          children: [{id: 'I1:159;92:16', componentId: '92:16', name: 'private child'}],
+        },
+        components: {
+          '92:16': {key: 'unrelated-key', name: 'private unrelated component'},
+          '92:14': {
+            key: 'remote-component-key', name: 'Type=Selected, State=Enabled', remote: true,
+            componentSetId: '92:13', description: 'private description',
+          },
+        },
+        componentSets: {'92:13': {key: 'remote-set-key', name: 'private REST set name'}},
+      };
+    },
+  });
+  const item = output(instance.id, 'icon.png');
+  const [result] = await assetExport(figma, plan([item]));
+  assert.equal(result.status, 'ok');
+  assert.deepEqual(result.metadata.main_component, {
+    id: '92:14', key: 'remote-component-key', name: 'Type=Selected, State=Enabled',
+    remote: true, source: 'json_rest_v1', variant_set: {id: '92:13', key: 'remote-set-key'},
+  });
+  assert.deepEqual(result.metadata.variant_properties, {Type: 'Selected', State: 'Enabled'});
+  assert.equal(result.metadata.main_component_status, 'rest_recovered_after_null');
+  assert.ok(!result.metadata.unavailable_fields.includes('main_component'));
+  assert.deepEqual(calls, [
+    {id: instance.id, settings: {format: 'JSON_REST_V1'}},
+    {id: instance.id, settings: {format: 'PNG', contentsOnly: true}},
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /private|unrelated-key/);
+
+  instance.getMainComponentAsync = async () => { throw Error('private getter error'); };
+  const [recovered] = await assetExport(figma, plan([item]));
+  assert.deepEqual(recovered.metadata.main_component, result.metadata.main_component);
+  assert.equal(recovered.metadata.main_component_status, 'rest_recovered_after_error');
+  assert.doesNotMatch(JSON.stringify(recovered), /private/);
+
+  instance.exportAsync = async ({format}) => {
+    if (format === 'JSON_REST_V1') throw Error('private REST error');
+    return png;
+  };
+  const [unrecovered] = await assetExport(figma, plan([item]));
+  assert.equal(unrecovered.status, 'ok');
+  assert.equal(unrecovered.metadata.main_component, null);
+  assert.equal(unrecovered.metadata.main_component_status, 'getter_error');
+  assert.doesNotMatch(JSON.stringify(unrecovered), /private/);
+});
+
+test('leaves main unavailable when REST evidence is invalid and never exports an ancestor for metadata', async () => {
+  const {figma, addNode, calls, plan} = fixture();
+  const instance = addNode('1:2', {type: 'INSTANCE', async getMainComponentAsync() { return null; }});
+  const child = addNode('I1:2;92:16', {parent: instance});
+  const doc = {id: instance.id, type: 'INSTANCE', componentId: '92:14'};
+  const components = {'92:14': {key: 'remote-component-key'}};
+  const item = output(instance.id, 'icon.png');
+  for (const rest of [
+    {document: {...doc, id: '1:3'}, components},
+    {document: {...doc, type: 'FRAME'}, components},
+    {document: {...doc, componentId: ['92:14']}, components},
+    {document: doc, components: {'92:15': {key: 'wrong-component'}}},
+    {document: doc, components: Object.create(components)},
+    {document: doc, components: {'92:14': {key: 'x'.repeat(129)}}},
+    null,
+  ]) {
+    instance.exportAsync = async ({format}) => format === 'JSON_REST_V1' ? rest : png;
+    const [result] = await assetExport(figma, plan([item]));
+    assert.equal(result.status, 'ok');
+    assert.equal(result.metadata.main_component, null);
+    assert.equal(result.metadata.main_component_status, 'getter_null');
+    assert.ok(result.metadata.unavailable_fields.includes('main_component'));
+  }
+  instance.exportAsync = async () => { assert.fail('ancestor export'); };
+  const [result] = await assetExport(figma, plan([output(child.id, 'child.png')]));
+  assert.equal(result.status, 'ok');
+  assert.equal(result.metadata.main_component_status, 'getter_null');
+  assert.deepEqual(calls, [{id: child.id, settings: {format: 'PNG', contentsOnly: true}}]);
+});
+
+test('checks selection and target scope after JSON_REST_V1 settles, including on rejection', async () => {
+  const {figma, page, foreignPage, addNode, plan} = fixture();
+  const instance = addNode('1:2', {type: 'INSTANCE', async getMainComponentAsync() { return null; }});
+  const current = plan([output(instance.id, 'icon.png')], 'current');
+  page.selection = [instance];
+  let formats = [];
+  instance.exportAsync = async ({format}) => {
+    formats.push(format);
+    page.selection = [];
+    throw Error('private REST failure');
+  };
+  await assert.rejects(assetExport(figma, current), /selection/);
+  assert.deepEqual(formats, ['JSON_REST_V1']);
+
+  formats = [];
+  page.selection = [instance];
+  instance.exportAsync = async ({format}) => {
+    formats.push(format);
+    instance.parent = foreignPage;
+    return {};
+  };
+  const [result] = await assetExport(figma, current);
+  assert.deepEqual(formats, ['JSON_REST_V1']);
+  assert.equal(result.stage, 'target');
+  assert.equal('metadata' in result, false);
 });
 
 test('returns safe per-item failures and retains other items in order within both byte budgets', async () => {
@@ -143,7 +290,11 @@ test('rejects existing scope mismatches and scope changes during every awaited n
   figma.fileKey = 'FILE';
 
   node.getMainComponentAsync = async () => null;
-  node.exportAsync = async () => { page.selection = []; return png; };
+  node.exportAsync = async ({format}) => {
+    if (format === 'JSON_REST_V1') return null;
+    page.selection = [];
+    return png;
+  };
   await assert.rejects(assetExport(figma, current), /selection/);
 });
 
