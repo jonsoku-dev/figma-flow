@@ -1,0 +1,296 @@
+"""Exercise the local CLI through the real workspace control store with synthetic native bytes."""
+import base64
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import asset_exchange
+import asset_exchange_io as asset_io
+import figma_control as control
+import figma_workspace as workspace
+import schema_ids
+
+SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" viewBox="0 0 80 60"><path d="M0 0H80V60H0Z" fill="#123456"/></svg>'
+OTHER = SVG.replace(b'#123456', b'#345678')
+
+
+def png():
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+    header = struct.pack('>IIBBBBB', 3, 2, 8, 0, 0, 0, 0)
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', header)
+            + chunk(b'IDAT', zlib.compress(b'\0' * 8)) + chunk(b'IEND', b''))
+
+
+def pdf():
+    raw = b'%PDF-1.4\n'
+    offsets = [0]
+    for index, obj in enumerate((b'<< /Type /Catalog /Pages 2 0 R >>',
+                b'<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
+                b'<< /Type /Page /Parent 2 0 R /MediaBox [10 5 90 65] >>'), 1):
+        offsets.append(len(raw))
+        raw += f'{index} 0 obj\n'.encode() + obj + b'\nendobj\n'
+    xref = len(raw)
+    raw += b'xref\n0 4\n0000000000 65535 f \n'
+    for offset in offsets[1:]:
+        raw += f'{offset:010d} 00000 n \n'.encode()
+    return raw + f'trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode()
+
+
+class AssetBytes(unittest.TestCase):
+    def test_dimensions_come_from_the_output_formats(self):
+        jpeg = (ROOT / 'examples/regression-program/html/positive-assets/coffee.jpg').read_bytes()
+        for label, data, expected in [
+            ('SVG', SVG, (80, 60, 'px')), ('PNG', png(), (3, 2, 'px')),
+            ('JPG', jpeg, (1600, 900, 'px')), ('PDF', pdf(), (80, 60, 'pt')),
+        ]:
+            with self.subTest(label=label):
+                self.assertEqual(tuple(asset_io.measure(data, label).values()), expected)
+                with self.assertRaises(ValueError):
+                    asset_io.measure(data[:len(data)//2], label)
+
+    def test_native_style_svg_preserves_local_clip_gradient_mask_and_blur(self):
+        raw = b'''<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 80 60" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <g clip-path="url(#clip0)" filter="url(#filter0)" mask="url(#mask0)">
+    <path d="M0 0H80V60H0Z" fill="url(#paint0)" stroke-linejoin="round"/>
+  </g>
+  <defs>
+    <clipPath id="clip0"><rect width="80" height="60" fill="white"/></clipPath>
+    <mask id="mask0" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="80" height="60">
+      <path d="M0 0H80V60H0Z" fill="#D9D9D9"/>
+    </mask>
+    <linearGradient id="paint0" x1="0" y1="0" x2="80" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#123456"/><stop offset="1" stop-color="#654321"/>
+    </linearGradient>
+    <filter id="filter0" x="0" y="0" width="80" height="60" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+</svg>'''
+        self.assertEqual(asset_io.measure(raw, 'SVG'), {'width': 80, 'height': 60, 'unit': 'px'})
+        for unsafe in [
+            raw.replace(b'url(#paint0)', b'url(https://example.test/image)'),
+            raw.replace(b'#paint0', b'#mask0'),
+            raw.replace(b'mask-type:alpha', b'mask-type:alpha;fill:red'),
+            raw.replace(b'<feGaussianBlur', b'<feImage href="https://example.test/image"'),
+            raw.replace(b'<g clip-path=', b'<g onload="alert(1)" clip-path='),
+            raw.replace(b'<g clip-path=', b'<script/><g clip-path='),
+            b'<!DOCTYPE svg [<!ENTITY nested "1">]>' + SVG,
+            b'<?xml-stylesheet type="text/css" href="external.css"?>' + SVG,
+        ]:
+            with self.subTest(unsafe=unsafe[:100]), self.assertRaises(ValueError):
+                asset_io.measure(unsafe, 'SVG')
+
+
+class AssetExchangeCLI(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name).resolve()
+        self.workspace = self.directory / 'workspace'
+        assigned = self.directory / 'assigned.json'
+        assigned.write_text('{"id":"12345"}')
+        workspace.init(self.workspace, assigned)
+        self.items = [
+            {'node_id': '2:1', 'filename': 'hero.svg', 'format': 'SVG'},
+            {'node_id': '2:2', 'filename': 'second.svg', 'format': 'SVG'},
+        ]
+        self.plan_path = self.directory / 'plan.json'
+        self.plan = {'schema': schema_ids.ID['nativeEditPlan'], 'file_key': 'fixturefile', 'page_id': '12:1',
+                     'asset_exchange': {'mode': 'export', 'selection': 'current', 'items': self.items}}
+        self.plan_path.write_bytes(workspace.encode(self.plan))
+        self.plan_sha = workspace.digest(self.plan_path.read_bytes())
+        self.revision = workspace.prepare(self.workspace, 'assets', 'Export fixture assets', 'native-edit',
+                                          ['--plan', str(self.plan_path)], infer_thread=False)['revision']
+        control.enable(self.workspace, 49198)
+        self.project = self.directory / 'two-cards'
+        (self.project / 'assets').mkdir(parents=True)
+        self.a = self.project / 'assets/a.svg'
+        self.b = self.project / 'assets/b.svg'
+        self.a.write_bytes(OTHER)
+        self.b.write_bytes(OTHER)
+        self.mapping = {'schema': asset_exchange.CONSUMER_SCHEMA, 'consumers': [
+            {'id': 'card-a', 'filename': 'hero.svg', 'path': 'assets/a.svg',
+             'baseline_sha256': workspace.digest(OTHER), 'screen': 'card-a', 'license': 'fixture-owned'},
+            {'id': 'card-b', 'filename': 'second.svg', 'path': 'assets/b.svg',
+             'baseline_sha256': workspace.digest(OTHER), 'reference': 'card-b'},
+        ]}
+        self.write_mapping()
+
+    def write_mapping(self):
+        (self.project / 'cards.json').write_bytes(workspace.encode(self.mapping))
+
+    def readback(self):
+        rows = [{**item, 'status': 'ok', 'bytes_base64': base64.b64encode(SVG).decode(),
+                 'layer_size': {'width': 25, 'height': 35},
+                 'metadata': {'main_component': {'id': '9:8'}, 'image_refs': []}} for item in self.items]
+        return {'schema': schema_ids.ID['assetReadback'], 'mode': 'export', 'fileKey': 'fixturefile', 'pageId': '12:1',
+                'plan_sha256': self.plan_sha, 'items': rows,
+                'native_edit': {'applied': False, 'operation': 'read', 'plan_sha256': self.plan_sha}}
+
+    def finish(self, readback=None):
+        request = control.enqueue(self.workspace, 'assets', 'read', 'fixturefile', '12:1', self.revision, 60)
+        claim = control.poll(self.workspace, {'session_id': 'test-session', 'file_key': 'fixturefile',
+                                               'page_id': '12:1'})['operation']
+        payload = {field: claim[field] for field in asset_exchange.CLAIM_FIELDS}
+        payload.update(status='ok', readback_json=json.dumps(readback or self.readback()) + '\n')
+        self.assertTrue(control.result(self.workspace, payload)['accepted'])
+        return request['id']
+
+    def cli(self, command, operation_id, *args, page_id='12:1'):
+        return subprocess.run(
+            [sys.executable, '-B', str(ROOT / 'tools/asset_exchange.py'), command,
+             '--workspace', str(self.workspace), '--operation-id', operation_id, '--task', 'assets',
+             '--file-key', 'fixturefile', '--page-id', page_id, '--expected-revision', self.revision, *args],
+            capture_output=True, text=True, check=False, timeout=20)
+
+    def selections(self, *keys):
+        return ['--project', str(self.project), '--mapping', 'cards.json',
+                *(arg for key in keys for arg in ('--select', key))]
+
+    def test_cli_saves_previews_selectively_applies_retries_and_serializes_writers(self):
+        operation = self.finish()
+        output = self.directory / 'saved'
+        output.mkdir()
+        for expected in ('written', 'unchanged'):
+            saved = self.cli('save', operation, '--out', str(output))
+            self.assertEqual(saved.returncode, 0, saved.stderr)
+            self.assertEqual(json.loads(saved.stdout)['targets'][0]['status'], expected)
+            self.assertEqual((output / 'hero.svg').read_bytes(), SVG)
+        selected = self.selections('card-a')
+        diff = self.cli('diff', operation, *selected)
+        self.assertEqual(diff.returncode, 0, diff.stderr)
+        preview = self.cli('preview', operation, *selected)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        report = json.loads(preview.stdout)
+        self.assertEqual(report['targets'][0]['status'], 'ready')
+        self.assertEqual(report['items'][0]['output_size'], {'width': 80, 'height': 60, 'unit': 'px'})
+        self.assertEqual(report['items'][0]['layer_size'], {'width': 25, 'height': 35})
+        self.assertEqual(self.a.read_bytes(), OTHER)
+        self.assertEqual(self.b.read_bytes(), OTHER)
+        self.assertEqual(json.loads(diff.stdout)['targets'][0]['desired_sha256'], workspace.digest(SVG))
+        reviewed = ['--reviewed-sha256', report['reviewed_sha256']]
+        refused = self.cli('apply', operation, *self.selections('card-b'), *reviewed)
+        self.assertEqual(refused.returncode, 2, refused.stdout)
+        self.assertEqual(self.b.read_bytes(), OTHER)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = [pool.submit(self.cli, 'apply', operation, *selected, *reviewed) for _ in range(2)]
+            outputs = [result.result() for result in results]
+        self.assertEqual([process.returncode for process in outputs], [0, 0],
+                         [process.stderr for process in outputs])
+        self.assertEqual({json.loads(process.stdout)['targets'][0]['status'] for process in outputs},
+                         {'written', 'unchanged'})
+        self.assertEqual(self.a.read_bytes(), SVG)
+        self.assertEqual(self.b.read_bytes(), OTHER)
+
+    def test_partial_failure_preserves_manual_changes_and_gates_bad_native_bytes(self):
+        native = self.readback()
+        native['items'][1]['bytes_base64'] = base64.b64encode(SVG.replace(b'<path', b'<script')).decode()
+        operation = self.finish(native)
+        selected = self.selections('card-a', 'card-b')
+        preview = self.cli('preview', operation, *selected)
+        report = json.loads(preview.stdout)
+        self.assertEqual(preview.returncode, 2, preview.stderr)
+        self.assertEqual(report['items'][1]['stage'], 'validate-bytes')
+        self.assertEqual([row['status'] for row in report['targets']], ['ready', 'error'])
+        self.a.write_bytes(b'manual edit')
+        applied = self.cli('apply', operation, *selected, '--reviewed-sha256', report['reviewed_sha256'])
+        self.assertEqual(applied.returncode, 2, applied.stderr)
+        self.assertEqual([row['status'] for row in json.loads(applied.stdout)['targets']], ['conflict', 'error'])
+        self.assertEqual(self.a.read_bytes(), b'manual edit')
+        self.assertEqual(self.b.read_bytes(), OTHER)
+        self.a.write_bytes(OTHER)
+        applied = self.cli('apply', operation, *selected, '--reviewed-sha256', report['reviewed_sha256'])
+        self.assertEqual(applied.returncode, 2, applied.stderr)
+        self.assertEqual([row['status'] for row in json.loads(applied.stdout)['targets']], ['written', 'error'])
+        self.assertEqual(self.a.read_bytes(), SVG)
+
+    def test_rejects_forged_scope_readback_and_changed_plan(self):
+        operation = self.finish()
+        self.assertEqual(self.cli('index', operation, page_id='12:2').returncode, 2)
+        self.assertEqual(self.cli('index', '0' * 32).returncode, 2)
+        directory = self.workspace / '.control'
+        receipt = directory / 'receipts' / (operation + '.json')
+        moved = directory / 'receipt.saved'
+        receipt.rename(moved)
+        self.assertEqual(self.cli('index', operation).returncode, 2)
+        moved.rename(receipt)
+        raw_path = directory / 'readbacks' / (operation + '.json')
+        original = raw_path.read_bytes()
+        raw_path.write_bytes(original + b' ')
+        tampered = self.cli('index', operation)
+        self.assertEqual(tampered.returncode, 2)
+        self.assertIn('accepted control result', tampered.stderr)
+        raw_path.write_bytes(original)
+        bad = self.readback()
+        bad['items'][0]['node_id'] = '5:5'
+        mismatched = self.cli('index', self.finish(bad))
+        self.assertIn('signed item', mismatched.stderr)
+        self.plan_path.write_bytes(self.plan_path.read_bytes() + b' ')
+        stale = self.cli('index', operation)
+        self.assertIn('changed', stale.stderr)
+
+    def test_rejects_path_escape_symlink_directory_and_changed_mapping(self):
+        operation = self.finish()
+        selected = self.selections('card-a')
+        preview = self.cli('preview', operation, *selected)
+        reviewed = ['--reviewed-sha256', json.loads(preview.stdout)['reviewed_sha256']]
+        self.mapping['consumers'][0]['path'] = '../outside.svg'
+        self.write_mapping()
+        self.assertEqual(self.cli('apply', operation, *selected, *reviewed).returncode, 2)
+        self.mapping['consumers'][0]['path'] = 'assets/a.svg'
+        self.mapping['consumers'][0]['license'] = 'changed mapping'
+        self.write_mapping()
+        self.assertIn('exact receipt', self.cli('apply', operation, *selected, *reviewed).stderr)
+        outside = self.directory / 'outside.svg'
+        outside.write_bytes(OTHER)
+        self.a.unlink()
+        self.a.symlink_to(outside)
+        symlink = self.cli('preview', operation, *selected)
+        self.assertEqual(symlink.returncode, 2, symlink.stderr)
+        self.assertEqual(json.loads(symlink.stdout)['targets'][0]['status'], 'error')
+        self.assertEqual(outside.read_bytes(), OTHER)
+        link = self.directory / 'linked-project'
+        link.symlink_to(self.project, target_is_directory=True)
+        self.assertEqual(self.cli('save', operation, '--out', str(link)).returncode, 2)
+
+    def test_pinned_graph_inventory_and_absent_baseline(self):
+        operation = self.finish()
+        graph = self.project / 'graph.json'
+        graph.write_bytes(workspace.encode({'version': 1, 'nodes': [
+            {'type': 'screen', 'id': 'card-a', 'title': 'Card A', 'status': 'planned'},
+            {'type': 'reference', 'id': 'card-b', 'title': 'Card B reference', 'status': 'planned'},
+        ], 'edges': []}))
+        self.mapping['graph'] = {'path': 'graph.json', 'sha256': workspace.digest(graph.read_bytes())}
+        self.mapping['consumers'][0]['baseline_sha256'] = None
+        self.write_mapping()
+        self.a.unlink()
+        index = self.cli('index', operation, '--project', str(self.project), '--mapping', 'cards.json')
+        self.assertEqual(index.returncode, 0, index.stderr)
+        self.assertEqual(json.loads(index.stdout)['graph'], self.mapping['graph'])
+        self.assertEqual(json.loads(index.stdout)['consumers'][0]['license'], 'fixture-owned')
+        selected = self.selections('card-a')
+        preview = self.cli('preview', operation, *selected)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        reviewed = ['--reviewed-sha256', json.loads(preview.stdout)['reviewed_sha256']]
+        self.a.write_bytes(b'manually added')
+        blocked = self.cli('apply', operation, *selected, *reviewed)
+        self.assertEqual(blocked.returncode, 2, blocked.stderr)
+        self.assertEqual(json.loads(blocked.stdout)['targets'][0]['status'], 'conflict')
+        self.a.unlink()
+        written = self.cli('apply', operation, *selected, *reviewed)
+        self.assertEqual(written.returncode, 0, written.stderr)
+        self.assertEqual(self.a.read_bytes(), SVG)
+        graph.write_bytes(graph.read_bytes() + b' ')
+        broken = self.cli('apply', operation, *selected, *reviewed)
+        self.assertIn('Canonical graph changed', broken.stderr)

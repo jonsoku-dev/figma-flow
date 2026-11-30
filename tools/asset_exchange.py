@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Save, inspect and selectively apply a receipt-bound Figma asset export."""
+import argparse
+import base64
+import fcntl
+import hashlib
+import hmac
+import json
+import math
+import os
+from pathlib import Path
+import re
+
+import asset_exchange_io as asset_io
+from asset_export import validate_export
+import figma_control as control
+import figma_workspace as workspace
+from graph_document import contract, decode_json
+import schema_ids
+
+CONSUMER_SCHEMA = 'figma-flow-asset-consumers-v1'
+HEX_SHA = re.compile(r'[a-f0-9]{64}')
+OPERATION_ID = re.compile(r'[a-f0-9]{32}')
+CLAIM_FIELDS = ('id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision')
+METADATA_FIELDS = ('node_type', 'main_component', 'variant_properties', 'overrides',
+                   'explicit_variable_modes', 'resolved_variable_modes', 'image_refs',
+                   'image_refs_complete', 'unavailable_fields')
+MAX_EXPORT_READBACK_BYTES = 8_000_000
+
+
+def accepted_export(root, operation_id, key, file_key, page_id, revision):
+    """Resolve only the normal control store and its current signed task admission."""
+    control.scope(file_key, page_id, revision)
+    if not OPERATION_ID.fullmatch(operation_id):
+        raise ValueError('Exact native control operation ID required')
+    parts = Path(root).expanduser().absolute().parts[1:]
+    if '..' in parts:
+        raise ValueError('Workspace path must be explicit without traversal')
+    with asset_io.directory(parts) as root_fd, workspace.locked(root) as root:
+        workspace.private_dir(workspace.child(root, '.control'))
+        filename = operation_id + '.json'
+        records = []
+        for folder in ('requests', 'receipts'):
+            workspace.private_dir(workspace.child(root, f'.control/{folder}'))
+            with asset_io.directory(('.control', folder), start=root_fd) as parent:
+                records.append(decode_json(asset_io.read_file(parent, filename, 32768, private=True)[0]))
+        request, receipt = records
+        expected = {'schema': control.SCHEMA, 'id': operation_id, 'key': key, 'operation': 'read',
+                    'file_key': file_key, 'page_id': page_id, 'revision': revision, 'state': 'ok',
+                    'evidence': 'authenticated-running-plugin-result; not independent origin authentication'}
+        if (not isinstance(receipt, dict) or request != receipt
+                or any(receipt.get(field) != value for field, value in expected.items())):
+            raise ValueError('No matching successful terminal export in this workspace')
+        control.validate_lifecycle(receipt)
+        if [event['phase'] for event in receipt['phase_events']][-1:] != ['result-received']:
+            raise ValueError('Export is missing its terminal native result event')
+        if not OPERATION_ID.fullmatch(receipt.get('claim_id', '')):
+            raise ValueError('Export is missing its native claim')
+        control.identity(receipt.get('session_id'), 'plugin session')
+        task = next((row for row in workspace.current(root, repair=False)['tasks']
+                     if (row['key'], row['revision']) == (key, revision)), None)
+        if not task or (task['kind'], task.get('fileKey'), task.get('pageId')) != ('native-edit', file_key, page_id):
+            raise ValueError('Export task is stale or outside the exact signed file/page scope')
+        bundle = workspace.task_artifacts(root, task)
+        plan_raw = workspace.regular(bundle / 'native-edit-plan.json', private=True, limit=128_000).read_bytes()
+        plan_sha = workspace.digest(plan_raw)
+        if plan_sha != task.get('input_pins', {}).get('--plan'):
+            raise ValueError('Export plan differs from its signed source pin')
+        plan = decode_json(plan_raw)
+        if (not isinstance(plan, dict) or set(plan) != {'schema', 'file_key', 'page_id', 'asset_exchange'}
+                or (plan['schema'], plan['file_key'], plan['page_id']) != (
+                    schema_ids.ID['nativeEditPlan'], file_key, page_id)):
+            raise ValueError('Signed plan lacks the exact asset exchange scope')
+        exchange = plan['asset_exchange']
+        validate_export(exchange)
+        if receipt.get('readback') != str(root / '.control' / 'readbacks' / filename):
+            raise ValueError('Terminal export points outside its canonical readback')
+        workspace.private_dir(workspace.child(root, '.control/readbacks'))
+        with asset_io.directory(('.control', 'readbacks'), start=root_fd) as parent:
+            raw = asset_io.read_file(parent, filename, MAX_EXPORT_READBACK_BYTES, private=True)[0]
+        payload = {field: receipt[field] for field in CLAIM_FIELDS}
+        payload.update(status='ok', readback_json=raw.decode('utf-8'))
+        accepted_sha = hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        if not hmac.compare_digest(accepted_sha, str(receipt.get('result_payload_sha256', ''))):
+            raise ValueError('Native asset bytes differ from the accepted control result')
+        readback = decode_json(raw)
+    native = readback.get('native_edit') if isinstance(readback, dict) else None
+    if (not isinstance(native, dict) or native.get('applied') is not False
+            or native.get('plan_sha256') != plan_sha or native.get('operation') != 'read'
+            or any(readback.get(field) != value for field, value in {
+                'schema': schema_ids.ID['assetReadback'], 'mode': 'export', 'fileKey': file_key,
+                'pageId': page_id, 'plan_sha256': plan_sha}.items())):
+        raise ValueError('Native export readback scope, operation or plan hash differs')
+    rows = readback.get('items')
+    if not isinstance(rows, list) or len(rows) != len(exchange['items']):
+        raise ValueError('Native export rows differ from the signed item sequence')
+    identities = ('node_id', 'filename', 'format')
+    byte_budget = 5_000_000
+    for pinned, row in zip(exchange['items'], rows):
+        if (not isinstance(row, dict) or row.get('status') not in ('ok', 'error')
+                or any(row.get(field) != pinned[field] for field in identities)):
+            raise ValueError('Native export row identity differs from the signed item')
+        if row['status'] == 'ok':
+            encoded = row.get('bytes_base64')
+            if not isinstance(encoded, str) or len(encoded) > byte_budget:
+                raise ValueError('Native export exceeds its aggregate base64 bound or has no bytes')
+            byte_budget -= len(encoded)
+    source = {'operation_id': operation_id, 'task': key, 'file_key': file_key, 'page_id': page_id,
+              'revision': revision, 'plan_sha256': plan_sha, 'readback_sha256': workspace.digest(raw)}
+    assets, contents = {}, {}
+    for row in rows:
+        projected = {field: row[field] for field in (*identities, 'status')}
+        try:
+            if row['status'] == 'error':
+                if not all(isinstance(row.get(field), str) and 0 < len(row[field]) <= 512
+                           for field in ('stage', 'reason')) or 'bytes_base64' in row:
+                    raise ValueError('Malformed native item failure')
+                projected.update(stage=row['stage'], reason=row['reason'])
+            else:
+                data = base64.b64decode(row['bytes_base64'], validate=True)
+                if base64.b64encode(data).decode('ascii') != row['bytes_base64']:
+                    raise ValueError('Noncanonical export byte encoding')
+                layer = row.get('layer_size')
+                metadata = row.get('metadata')
+                if (not isinstance(layer, dict) or set(layer) != {'width', 'height'}
+                        or any(type(value) not in (int, float) or not 0 <= value <= 1e9 or not math.isfinite(value)
+                               for value in layer.values()) or not isinstance(metadata, dict)):
+                    raise ValueError('Native layer dimensions and metadata required')
+                output_size = asset_io.measure(data, row['format'])
+                projected.update(sha256=workspace.digest(data), size_bytes=len(data), output_size=output_size,
+                                 layer_size=layer, metadata={field: metadata[field]
+                                                           for field in METADATA_FIELDS if field in metadata})
+                contents[row['filename']] = data
+        except ValueError as error:
+            projected.update(status='error', stage='validate-bytes', reason=str(error))
+        assets[row['filename']] = projected
+    return source, assets, contents, task.get('input_summary', [])
+
+
+def sha256(value):
+    return isinstance(value, str) and HEX_SHA.fullmatch(value)
+
+
+def local_bytes(root_fd, path, limit):
+    parts = asset_io.path_parts(path)
+    with asset_io.directory(parts[:-1], start=root_fd) as parent:
+        return asset_io.read_file(parent, parts[-1], limit)[0]
+
+
+def consumer_inventory(root_fd, mapping, assets):
+    raw = local_bytes(root_fd, mapping, 256_000)
+    value = decode_json(raw)
+    if (not isinstance(value, dict) or value.keys() - {'schema', 'consumers', 'graph'}
+            or value.get('schema') != CONSUMER_SCHEMA or not isinstance(value.get('consumers'), list)
+            or not 1 <= len(value['consumers']) <= 256):
+        raise ValueError('Expected a bounded asset consumer mapping')
+    graph_pin = value.get('graph')
+    graph_nodes = None
+    if graph_pin is not None:
+        if not isinstance(graph_pin, dict) or set(graph_pin) != {'path', 'sha256'} or not sha256(graph_pin['sha256']):
+            raise ValueError('Expected a pinned project graph')
+        graph_raw = local_bytes(root_fd, graph_pin['path'], 8_000_000)
+        if workspace.digest(graph_raw) != graph_pin['sha256']:
+            raise ValueError('Canonical graph changed after consumer mapping')
+        graph = decode_json(graph_raw)
+        errors, _ = contract.validate_graph(graph)
+        if errors:
+            raise ValueError('Invalid canonical graph: ' + '; '.join(errors[:3]))
+        graph_nodes = {node['id']: node for node in graph['nodes']}
+    consumers = {}
+    paths = set()
+    required = {'id', 'filename', 'path', 'baseline_sha256'}
+    optional = {'screen', 'reference', 'license'}
+    for row in value['consumers']:
+        if not isinstance(row, dict) or not required <= row.keys() or row.keys() - required - optional:
+            raise ValueError('Consumer rows require id, filename, path and baseline_sha256')
+        key, filename, path, baseline = (row[field] for field in ('id', 'filename', 'path', 'baseline_sha256'))
+        if (not isinstance(key, str) or not asset_io.SAFE_NAME.fullmatch(key) or key in consumers
+                or not isinstance(filename, str) or filename not in assets
+                or baseline is not None and not sha256(baseline)):
+            raise ValueError('Invalid consumer identity, filename or baseline')
+        asset_io.check_filename(asset_io.path_parts(path)[-1], assets[filename]['format'])
+        if path.casefold() in paths:
+            raise ValueError('Consumer destinations must be unique')
+        for field in row.keys() & optional:
+            string = row[field]
+            if not isinstance(string, str) or not 0 < len(string) <= 256 or any(ord(c) < 32 for c in string):
+                raise ValueError('Consumer screen, reference and license require bounded text')
+            if graph_nodes is not None and field in ('screen', 'reference'):
+                if string not in graph_nodes or graph_nodes[string]['type'] != field:
+                    raise ValueError('Consumer graph reference must name an existing node of the declared type')
+        paths.add(path.casefold())
+        consumers[key] = row
+    return consumers, workspace.digest(raw), graph_pin
+
+
+def target_result(root_fd, target, contents, *, write):
+    filename = target['filename']
+    if filename not in contents:
+        return {**target, 'status': 'error', 'reason': 'Export item has no validated bytes'}
+    parts = asset_io.path_parts(target['path'])
+    try:
+        with asset_io.directory(parts[:-1], start=root_fd) as parent:
+            fcntl.flock(parent, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
+            status, current = asset_io.publish(parent, parts[-1], contents[filename],
+                                               target['baseline_sha256'], write=write)
+    except (OSError, ValueError) as error:
+        return {**target, 'status': 'error', 'reason': error.strerror if isinstance(error, OSError) else str(error)}
+    return {**target, 'status': status, 'current_sha256': current,
+            'desired_sha256': workspace.digest(contents[filename])}
+
+
+def execute(args):
+    source, assets, contents, input_inventory = accepted_export(
+        args.workspace, args.operation_id, args.task, args.file_key, args.page_id, args.expected_revision)
+    report = {'source': source, 'items': list(assets.values()), 'admitted_input_inventory': input_inventory}
+    if args.command == 'save':
+        with asset_io.root_directory(args.out, write=True) as root_fd:
+            report['targets'] = [target_result(root_fd, {'filename': name, 'path': name, 'baseline_sha256': None},
+                                               contents, write=True) for name in assets]
+    elif args.command != 'index' or args.mapping is not None or args.project is not None:
+        if args.mapping is None or args.project is None:
+            raise ValueError('--project and --mapping are required together')
+        with asset_io.root_directory(args.project, write=args.command == 'apply') as root_fd:
+            consumers, mapping_sha, graph_pin = consumer_inventory(root_fd, args.mapping, assets)
+            report.update(consumers=list(consumers.values()), mapping_sha256=mapping_sha, graph=graph_pin)
+            if args.command == 'index':
+                return report, 0
+            selected = sorted(args.select)
+            if len(set(selected)) != len(selected) or not set(selected) <= consumers.keys():
+                raise ValueError('Select distinct known consumer IDs')
+            root_info = os.fstat(root_fd)
+            reviewed = workspace.digest(workspace.encode({
+                'source': source, 'mapping': mapping_sha, 'selected': selected,
+                'project': [root_info.st_dev, root_info.st_ino],
+            }))
+            if args.command == 'apply' and not hmac.compare_digest(args.reviewed_sha256, reviewed):
+                raise ValueError('Apply requires the preview SHA of this exact receipt, mapping, root and selection')
+            if args.command != 'diff':
+                report['reviewed_sha256'] = reviewed
+            report['targets'] = [target_result(root_fd, consumers[key], contents, write=args.command == 'apply')
+                                 for key in selected]
+    failed = any(row['status'] in ('error', 'conflict') for row in report.get('targets', []))
+    return report, 2 if failed else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for command in ('index', 'save', 'diff', 'preview', 'apply'):
+        action = sub.add_parser(command)
+        for field in ('workspace', 'operation-id', 'task', 'file-key', 'page-id', 'expected-revision'):
+            action.add_argument('--' + field, required=True)
+        if command == 'save':
+            action.add_argument('--out', required=True, help='Existing output directory; existing bytes are preserved')
+        else:
+            action.add_argument('--project', required=command != 'index', help='Existing consumer project root')
+            action.add_argument('--mapping', required=command != 'index', help='Mapping JSON relative to --project')
+        if command in ('diff', 'preview', 'apply'):
+            action.add_argument('--select', action='append', required=True, help='Consumer ID; repeat to select more')
+        if command == 'apply':
+            action.add_argument('--reviewed-sha256', required=True)
+    args = parser.parse_args(argv)
+    try:
+        report, code = execute(args)
+    except (ValueError, OSError, TypeError, KeyError, RecursionError) as error:
+        parser.exit(2, f'Asset exchange could not run. {error}\n')
+    print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))
+    return code
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
