@@ -734,7 +734,7 @@ Codex는 실행 결과의 실제 `readback`을 확인하고 성공·실패·불�
 
 | 보이는 현상 | 확인할 위치와 다음 행동 |
 |---|---|
-| Codex에서 플러그인이 보이지 않음 | `codex plugin list --marketplace figma-flow-local`에서 설치 경로·버전·활성 여부를 확인하고 새 Codex 채팅을 엽니다. |
+| Codex에서 플러그인이 보이지 않음 | `codex plugin list --marketplace figma-flow-local --json`에서 설치·버전·활성 여부를 확인하고 새 Codex 채팅을 엽니다. 설치 경로는 `plugin add --json`이 반환한 `installedPath`를 사용합니다. |
 | Figma에서 manifest 오류, 다른 파일 문맥 표시 | 고정 `WORKSPACE/manifest.json`의 등록 경로·ID를 확인합니다. Codex에서 `context`와 `figma_workspace.py list`를 다시 실행합니다. 패널은 작업을 선택하지 않습니다. |
 | 품질 검사에서 패키지 생성 중단 | `design-quality.json`의 오류가 지목한 레이어·버튼·폰트를 고친 다음 원본과 검토 패킷을 다시 생성합니다. |
 | 임베드 에셋 용량 경고 | base64 합계가 4 MB를 넘었다는 뜻입니다. 생성된 ZIP은 사용할 수 있습니다. 줄일 경우 원본이 달라지므로 다시 패키징·검증합니다. |
@@ -917,7 +917,7 @@ Codex 갱신 결과가 `current` 또는 `updated`일 때만 Figma 파일 갱신�
 
 ## 업데이트와 되돌리기
 
-1. `plugin list`·`marketplace list`의 소스·설치 경로·버전·활성과 workspace 전체(숨김 `.generations` 포함), 고정 manifest·ID·등록 경로, 작업 키/revision, 실제 Figma 페이지·선택·읽기 자료를 보존합니다. 캐시 경로만으로는 재설치 가능한 롤백 사본이 되지 않으므로 이전의 깨끗한 소스와 태그도 확보합니다.
+1. `marketplace list`의 소스, `plugin list`의 버전·활성, `plugin add --json`이 반환했던 설치 경로와 workspace 전체(숨김 `.generations` 포함), 고정 manifest·ID·등록 경로, 작업 키/revision, 실제 Figma 페이지·선택·읽기 자료를 보존합니다. 캐시 경로만으로는 재설치 가능한 롤백 사본이 되지 않으므로 이전의 깨끗한 소스와 태그도 확보합니다.
 2. [변경 기록](../CHANGELOG.md)과 실제 정식 릴리스 또는 지정한 회사 릴리스를 확인하고 새 전용 클론에 받습니다. `main`이나 태그 문자열 정렬을 최신 배포판으로 간주하지 않습니다. 기존 작업에서 강제 checkout·reset·stash를 하지 않습니다.
 3. 현재 `codex plugin ... --help`를 확인해 정확한 소스만 갱신합니다. `marketplace upgrade NAME`은 소스 갱신이며 설치 캐시 교체를 보장하지 않습니다. 태그를 바꿀 때는 새 클론을 등록하거나 지원되는 ref 변경 절차를 사용합니다. 이전 소스를 기록하고 필요하면 해당 marketplace만 remove/add합니다. 새 소스와 롤백 수단을 준비한 뒤 해당 플러그인만 재설치합니다.
 
@@ -988,7 +988,7 @@ capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습
 
 설치·업데이트·후보 검수·릴리스 검증마다 이 절차를 따릅니다. 선택 사항이 아닙니다. 끝나면 Codex에는 검증할 정확한 후보나 새 빌드 하나만 설치되어 있고, Figma Desktop의 개발 목록에는 고정 `WORKSPACE/manifest.json` 하나만 Figma Flow로 등록되어 있습니다. 실제로 로드된 실행본을 확인하기 전에는 다음 작업으로 넘어가지 않습니다. 기본 경로는 Computer Use 없이 CLI와 사용자의 Figma 조작으로 진행합니다.
 
-1. **목록 작성(읽기만):** `codex plugin marketplace list --json`과 `codex plugin list --json`에서 `figma-flow`의 마켓플레이스·소스·`installedPath`·버전·활성 상태를 모두 기록합니다. `setup-status`로 PC에 등록된 작업공간을 확인하고, 사용자가 Figma Desktop의 **플러그인 → 개발** 목록에서 Figma Flow 항목의 이름·ID·manifest 경로를 알려 줍니다. 이 기록은 Git이 아닌 비공개 증거 폴더에 둡니다.
+1. **목록 작성(읽기만):** `codex plugin marketplace list --json`에서 마켓플레이스와 소스를, `codex plugin list --json`에서 `figma-flow` 항목마다 `pluginId`·설치·활성·버전을 모두 기록합니다. 이 목록에는 `installedPath`가 없습니다. 설치 경로는 그 설치를 만든 `codex plugin add --json`이나 `plugin_startup.py ensure`의 `updated` 결과에서 읽고, 근거가 없으면 경로를 추측하지 않고 미확인으로 둡니다. `setup-status`로 PC에 등록된 작업공간을 확인하고, 사용자가 Figma Desktop의 **플러그인 → 개발** 목록에서 Figma Flow 항목의 이름·ID·manifest 경로를 알려 줍니다. 이 기록은 Git이 아닌 비공개 증거 폴더에 둡니다.
 2. **분류:** 각 항목을 다음 중 하나로 정확히 분류합니다. 출처나 ID가 확실하지 않으면 지우지 않고 예외로 보고합니다.
 
 | 분류 | 예 | 처리 |
@@ -1001,7 +1001,7 @@ capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습
 
 3. **해제:** 해제 전에 이전 설치의 재설치 가능한 소스·태그와 등록 manifest·전체 패키지를 영구 상태 폴더에 보관합니다. `codex plugin remove`는 설치 캐시도 지우므로 캐시가 유일한 사본이면 먼저 복사합니다. Codex에서는 `codex plugin remove "figma-flow@$OLD_MARKETPLACE" --json`으로 대체된 설치만 해제하고, 그 마켓플레이스가 Figma Flow만 제공할 때만 `codex plugin marketplace remove "$OLD_MARKETPLACE"`를 실행합니다. 캐시를 직접 삭제하지 않습니다. Figma에서는 사용자가 개발 목록의 확인된 ID·경로 항목만 제거합니다. 등록 해제는 문서의 private plugin data를 지우지 않지만 그 데이터는 원래 ID로만 읽을 수 있으므로, 원래 manifest로 다시 등록할 수 있게 보관합니다. 고정 등록은 해제하지 않고 같은 ID·경로를 [업데이트](#updates)의 `prepare`·`refresh`로 갱신합니다.
 4. **실제 실행본 확인:** 다음을 모두 대조합니다. 하나라도 다르면 `loaded: unverified`로 두고 진행하지 않습니다.
-   - `codex plugin list --json`에 설치·활성 상태의 `figma-flow`가 하나만 있고, `installedPath`가 후보 설치이며, 그 안의 두 매니페스트 버전이 후보 버전과 같습니다. 새 채팅에서 그 설치의 스킬을 읽습니다.
+   - `codex plugin list --json`에 설치·활성 상태의 `figma-flow`가 하나만 있고 버전이 후보 버전입니다. 목록은 개수와 버전만 확인합니다. 후보를 설치한 `codex plugin add --json` 또는 `plugin_startup.py ensure`의 `updated` 결과가 반환한 `installedPath`에서 두 매니페스트 버전이 후보 버전과 같은지 대조합니다. 새 채팅에서 그 설치의 스킬을 읽습니다.
    - 이전 `figma_control.py serve`를 정상 종료하고 후보 `installedPath`의 도구로 다시 시작합니다. CLI는 서버가 로드한 버전·구현이 다르면 실행을 거부합니다.
    - 사용자가 같은 고정 Figma Flow를 다시 엽니다. 후보 설치의 `plugin_startup.py native --workspace "$WORKSPACE" --figma-access allowed --read-only`가 `loaded: current-self-reported`와 `server_online: true`를 반환합니다. 이 값은 인증된 readiness의 `observed_native`가 작업공간이 예상한 `version`·`implementation`·`generation`과 모두 같을 때만 나옵니다. 기록할 세 값은 같은 readiness 응답에서 읽고, `version`이 후보 버전인지 확인합니다.
    - 대상 파일의 `context --workspace "$WORKSPACE" --file-key "$FILE_KEY"`가 `native_status: current-self-reported`, `native_session_matches: true`를 반환하고 `native_generation`이 `expected_generation`과 같습니다. `context`는 세 값 전체가 아니라 이 범위와 generation만 보여 줍니다.
