@@ -8,6 +8,12 @@
 
 `catalog.json`과 `patch_knowledge.py inventory`가 실제 커밋·부모·파일·diff 해시·태그·매니페스트를 제공한다. 아래 목록은 본문을 보존하는 사람이 읽는 연결이다. 태그 없는 버전, 겹친 버전, CHANGELOG에만 남은 버전을 명시한다. 과거 테스트 코드의 존재를 당시 성공 실행으로 세지 않는다.
 
+## v1.2.0
+
+`d0055f6d1040d294835c30913e49e75adf9a4aa2`에서 두 플러그인 매니페스트를 1.2.0으로 맞췄다. 이 Wiki의 제품 기준은 `5989af3e89a6035bc9b35f6c4d8c31f0062eb32b`이다. 이 기록 시점에는 `v1.2.0` 태그, 공개 ZIP과 설치 결과를 확인하지 않았다. [버전 준비](patches/d0055f6d1040d294835c30913e49e75adf9a4aa2.md) · [Git 카탈로그](catalog.json)
+
+등록된 Design 작업의 에셋 교환은 지정한 노드의 네 형식 내보내기, 게시 컴포넌트와 로컬 파일 배치, 선택한 로컬 파일의 검토·갱신을 제공한다. 앞선 후보의 실제 Desktop 왕복은 확인했다. 최신 빌드의 창 제목과 45초 렌더 상한의 Desktop 검수는 이 기록 시점에 대기 중이다. [Desktop 왕복 검수](patches/94dabdfc3f349e0e9a89a9d3066cc1516b7bd207.md) · [렌더 시간 조정](patches/be29c553a1fc0c2f4fb843a6d2e16485500fc52b.md) · [중복 제목 제거](patches/5989af3e89a6035bc9b35f6c4d8c31f0062eb32b.md)
+
 ## v1.1.2
 
 1.1.1을 게시할 때 같은 커밋으로 만든 로컬 ZIP과 CI ZIP의 파일 내용과 권한은 일치했지만 항목의 DOS 시각이 달라 SHA-256이 달랐다. 1.1.2에서는 패키징 도구가 Git 아카이브 자식 프로세스의 시간대를 UTC로 지정한다. [배포 절차](../../CONTRIBUTING.md#버전과-github-release)와 [UTC·일본 시간대 회귀 검사](../../tests/test_major_release.py)에서 재현할 수 있다.
