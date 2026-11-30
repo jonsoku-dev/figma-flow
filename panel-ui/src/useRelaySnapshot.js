@@ -32,6 +32,9 @@ export function useRelaySnapshot(send) {
         generation: nonempty(rawDiag.generation),
         runtimeStatus: nonempty(rawDiag.runtimeStatus),
       } : null;
+      const rawDetail = msg.resultDetail && typeof msg.resultDetail === 'object' ? msg.resultDetail : null;
+      const counted = Number.isInteger(rawDetail?.failed) && Number.isInteger(rawDetail?.total) &&
+        rawDetail.failed > 0 && rawDetail.failed <= rawDetail.total;
       const snapshot = {
         status:msg.status, file:msg.file, page:msg.page, selection,
         selectionTotal:Number.isInteger(msg.selectionTotal) ? Math.max(selection.length,msg.selectionTotal) : selection.length,
@@ -40,6 +43,9 @@ export function useRelaySnapshot(send) {
         profile:msg.profile && typeof msg.profile === 'object' ? msg.profile : null,
         diagnostics,
         error:nonempty(msg.error),
+        // Absent only from hosts that still put the result detail in error.
+        ...(Object.hasOwn(msg, 'resultDetail') ? {resultDetail:counted ? {failed:rawDetail.failed, total:rawDetail.total}
+          : nonempty(rawDetail?.message) ? {message:rawDetail.message.slice(0, 240)} : null} : {}),
       };
       if (Object.hasOwn(msg, 'locale')) {
         const languages = navigator.languages.map(tag => tag.toLowerCase().split('-')[0]);

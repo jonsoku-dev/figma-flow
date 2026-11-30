@@ -53,6 +53,7 @@
   "relay.caption.unconfirmed": {"ko":"아직 실행 중일 수 있습니다. 다시 실행하기 전에 Codex에서 결과를 확인하세요.","en":"It may still be running. Check the result in Codex before running it again.","ja":"まだ実行中の可能性があります。もう一度実行する前に Codex で結果を確認してください。"},
   "relay.stale": {"ko":"{time}에 마지막으로 확인된 상태","en":"Last known state from {time}","ja":"{time} 時点で最後に確認した状態"},
   "relay.selection.details": {"ko":"레이어 상세","en":"Layer details","ja":"レイヤーの詳細"},
+  "relay.result.items": {"ko":"{total}개 중 {failed}개 항목 실패","en":"{failed} of {total} items failed","ja":"{total} 件中 {failed} 件の項目が失敗"},
   "relay.result.partial": {"ko":"마지막 작업 일부 실패","en":"Last operation partly failed","ja":"直近の操作は一部失敗しました"},
   "relay.diag.control-auth-rejected": {"ko":"로컬 제어 서버가 이 플러그인의 인증을 거절했습니다. Codex에서 setup-status 또는 enable --refresh를 실행한 뒤 플러그인을 다시 여세요.","en":"The local control server rejected this plugin's authentication. Run setup-status or enable --refresh in Codex, then reopen the plugin.","ja":"ローカル制御サーバーがこのプラグインの認証を拒否しました。Codex で setup-status または enable --refresh を実行してからプラグインを開き直してください。"},
   "relay.diag.control-request-rejected": {"ko":"로컬 제어 서버가 요청을 거절했습니다. Codex에서 거절 사유를 확인하세요.","en":"The local control server rejected the request. Check the reason in Codex.","ja":"ローカル制御サーバーがリクエストを拒否しました。Codex で理由を確認してください。"},

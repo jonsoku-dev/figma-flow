@@ -24,8 +24,12 @@ export default function RelayViewer({ locale, t, send }) {
     ? t(`relay.diag.${diagReason}`, diagReason === 'server-unreachable' ? { port: text(diag.port) || t('relay.unknown') } : undefined)
     : t(`relay.caption.${unconfirmed ? 'unconfirmed' : statusKey}`);
   const result = attentionResults.has(state.lastResult) ? state.lastResult : null;
-  const resultDetail = result && result !== 'uncertain' ? state.error : '';
-  const detailError = resultDetail ? '' : state.error;
+  const detail = state.resultDetail;
+  const legacyDetail = detail === undefined && result && result !== 'uncertain' ? state.error : '';
+  const resultDetail = !result ? '' : detail === undefined ? legacyDetail
+    : detail?.total ? t('relay.result.items', { failed: detail.failed, total: detail.total }) : text(detail?.message);
+  // With a result detail, error is the connection fault; a live post repeats the result there only once.
+  const detailError = detail === undefined ? (legacyDetail ? '' : state.error) : state.status === 'live' ? '' : state.error;
   const hasDiagMeta = Boolean(diag && (text(diag.pluginId) || text(diag.port) || text(diag.generation)));
   const selected = state.selection;
   const selectionLabel = selected.length
