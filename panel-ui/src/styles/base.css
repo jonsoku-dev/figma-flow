@@ -51,38 +51,6 @@ h2 {
 .metadata {
   font-variant-numeric: tabular-nums;
 }
-.brand {
-  white-space: nowrap;
-}
-.brand-mark {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  width: var(--dimension-24px);
-  height: var(--dimension-24px);
-  border-radius: var(--dimension-5px);
-  color: var(--on-accent);
-  background: var(--accent);
-}
-.brand-mark::before,
-.brand-mark::after {
-  content: '';
-  position: absolute;
-  width: var(--dimension-8px);
-  height: var(--dimension-10px);
-  border: var(--dimension-2px) solid currentColor;
-  border-radius: var(--dimension-2px);
-  transform: skewY(var(--angle-neg12deg));
-}
-.brand-mark::before {
-  left: var(--dimension-5px);
-  top: var(--dimension-8px);
-}
-.brand-mark::after {
-  left: var(--dimension-10px);
-  top: var(--dimension-5px);
-  background: var(--accent);
-}
 button,
 input,
 select,

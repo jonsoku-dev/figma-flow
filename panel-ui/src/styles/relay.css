@@ -35,6 +35,7 @@
   white-space: nowrap;
 }
 .relay-status[data-state='offline'],
+.relay-status[data-state='stale'],
 .relay-status[data-state='uncertain'] { color: var(--relay-status-muted); }
 .relay-status[data-state='busy'] { color: var(--relay-brand); }
 .relay-status[data-state='error'] { color: var(--relay-status-error); }
@@ -61,7 +62,12 @@
   border-top: var(--relay-border-width) solid var(--relay-divider);
   font-size: var(--relay-body-text-size);
 }
-.relay-caption + .relay-context-row { margin-top: var(--relay-caption-context-spacing); }
+.relay-result + .relay-context-row,
+.relay-stale + .relay-context-row { margin-top: var(--relay-caption-context-spacing); }
+.relay-stale {
+  color: var(--relay-caption);
+  font-size: var(--relay-small-text-size);
+}
 .relay-context-row > span {
   flex: var(--relay-zero) var(--relay-zero) var(--relay-context-label-width);
   display: flex;
@@ -77,7 +83,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.relay-error {
+.relay-result[data-result] {
   margin-top: var(--relay-error-margin-top);
   padding: var(--relay-error-padding);
   border-radius: var(--relay-error-radius);
@@ -108,12 +114,12 @@
   .relay-card { border-color: var(--relay-border-dark); background: var(--relay-card-dark); }
   .relay-footer, .relay-context-row { border-color: var(--relay-divider-dark); }
   .relay-context-row > strong { color: var(--relay-context-ink-dark); }
-  .relay-caption, .relay-context-row > span, .relay-footer { color: var(--relay-caption-dark); }
+  .relay-caption, .relay-stale, .relay-context-row > span, .relay-footer { color: var(--relay-caption-dark); }
   .relay-status { color: var(--relay-status-dark); }
-  .relay-status[data-state='offline'], .relay-status[data-state='uncertain'] { color: var(--relay-status-muted-dark); }
+  .relay-status[data-state='offline'], .relay-status[data-state='stale'], .relay-status[data-state='uncertain'] { color: var(--relay-status-muted-dark); }
   .relay-status[data-state='error'] { color: var(--relay-status-error-dark); }
   .relay-status[data-state='ok'] { color: var(--relay-status-ok-dark); }
-  .relay-error { color: var(--relay-error-ink-dark); background: var(--relay-error-surface-dark); }
+  .relay-result[data-result] { color: var(--relay-error-ink-dark); background: var(--relay-error-surface-dark); }
   .relay-footer summary { color: var(--relay-footer-link-dark); }
 }
 @media (max-width: __PANEL_TOKEN_relay-mobile-breakpoint__) {

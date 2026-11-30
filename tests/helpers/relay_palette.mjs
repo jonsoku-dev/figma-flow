@@ -53,8 +53,9 @@ async function openRelay(command, evaluate, scheme, width) {
     status.className = 'relay-status';
     status.dataset.state = 'error';
     status.dataset.paletteProbe = 'status-error';
-    const error = document.createElement('div');
-    error.className = 'relay-error';
+    const error = document.createElement('p');
+    error.className = 'relay-result';
+    error.dataset.result = 'error';
     for (const element of [status, error]) {
       element.style.position = 'absolute';
       element.style.visibility = 'hidden';
@@ -89,8 +90,8 @@ try {
             card: getComputedStyle(document.querySelector('.relay-card')).backgroundColor,
             cardBorder: getComputedStyle(document.querySelector('.relay-card')).borderTopColor,
             statusError: getComputedStyle(document.querySelector('.relay-status[data-palette-probe=status-error]')).color,
-            errorText: getComputedStyle(document.querySelector('.relay-error')).color,
-            errorSurface: getComputedStyle(document.querySelector('.relay-error')).backgroundColor,
+            errorText: getComputedStyle(document.querySelector('.relay-result[data-result]')).color,
+            errorSurface: getComputedStyle(document.querySelector('.relay-result[data-result]')).backgroundColor,
           },
           metrics: {
             pagePadding: computed('.relay-view').paddingTop,
@@ -111,8 +112,8 @@ try {
             contextHeight: computed('.relay-context-row').minHeight,
             contextLabelWidth: computed('.relay-context-row > span').flexBasis,
             contextWeight: computed('.relay-context-row > strong').fontWeight,
-            errorRadius: computed('.relay-error').borderTopLeftRadius,
-            errorFontSize: computed('.relay-error').fontSize,
+            errorRadius: computed('.relay-result[data-result]').borderTopLeftRadius,
+            errorFontSize: computed('.relay-result[data-result]').fontSize,
             footerHeight: computed('.relay-footer').minHeight,
             summaryHeight: computed('.relay-footer summary').minHeight,
             detailsPadding: computed('.relay-details').padding,
@@ -136,8 +137,8 @@ try {
       card: getComputedStyle(document.querySelector('.relay-card')).backgroundColor,
       cardBorder: getComputedStyle(document.querySelector('.relay-card')).borderTopColor,
       statusError: getComputedStyle(document.querySelector('.relay-status[data-palette-probe=status-error]')).color,
-      errorText: getComputedStyle(document.querySelector('.relay-error')).color,
-      errorSurface: getComputedStyle(document.querySelector('.relay-error')).backgroundColor,
+      errorText: getComputedStyle(document.querySelector('.relay-result[data-result]')).color,
+      errorSurface: getComputedStyle(document.querySelector('.relay-result[data-result]')).backgroundColor,
     }))()`);
     const darkMetrics = await evaluate(`(() => {
       const computed = selector => getComputedStyle(document.querySelector(selector));

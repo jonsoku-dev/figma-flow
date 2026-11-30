@@ -40,3 +40,10 @@ class RelayPublicationTests(unittest.TestCase):
             if result.returncode == 77:
                 self.skipTest('Chromium executable unavailable')
             self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_viewer_presents_stale_results_and_standalone_titles(self):
+        result = subprocess.run(['node', str(ROOT / 'tests/relay_presentation_oracle.mjs')],
+                                cwd=ROOT, capture_output=True, text=True, timeout=180)
+        if result.returncode == 77:
+            self.skipTest('Chromium executable unavailable')
+        self.assertEqual(result.returncode, 0, result.stderr)

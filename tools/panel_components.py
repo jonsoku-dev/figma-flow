@@ -48,7 +48,7 @@ def navigation():
 
 def shell():
     language = localized('label', 'workspace.language', **{'for': 'workspace-locale'})
-    return ('<header class="panel-shell masthead"><div class="brand"><span class="brand-mark" aria-hidden="true"></span>' + escape(display_name()) + '</div>'
+    return ('<header class="panel-shell masthead" aria-label="' + escape(display_name(), quote=True) + '">'
             '<span id="context" class="context" hidden></span><div class="workspace-toolbar">' + language +
             '<select id="workspace-locale" class="panel-input" data-i18n-aria="workspace.language" aria-label="' + escape(message('workspace.language'), quote=True) + '">'
             + locale_options() + '</select></div></header>' + navigation())

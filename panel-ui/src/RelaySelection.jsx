@@ -7,7 +7,7 @@ const columns = ['name', 'type', 'id'].map(key => ({accessorKey:key, header:key}
 export default function RelaySelection({ selection, t }) {
   const table = useTable({features, columns, data:selection, getRowId:row => row.id});
   return <table className="relay-layers">
-    <caption>{t('relay.selection.title')}</caption>
+    <caption>{t('relay.selection.details')}</caption>
     <thead><tr>{table.getAllLeafColumns().map(col =>
       <th scope="col" key={col.id}>{t('relay.column.' + col.id)}</th>)}</tr></thead>
     <tbody>{table.getRowModel().rows.map(row => <tr key={row.id}>

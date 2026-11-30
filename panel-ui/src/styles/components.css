@@ -8,21 +8,9 @@
   min-height: var(--dimension-48px);
   border-bottom: var(--dimension-1px) solid var(--line);
 }
-.panel .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--dimension-8px);
-  font-size: var(--dimension-14px);
-  font-weight: var(--number-570);
-  letter-spacing: var(--number-0);
-}
-.panel .brand-mark {
-  width: var(--dimension-24px);
-  height: var(--dimension-24px);
-  border-radius: var(--dimension-5px);
-}
 .panel .workspace-toolbar {
   display: flex;
+  margin-left: auto;
   align-items: center;
   gap: var(--dimension-8px);
   color: var(--muted);
@@ -150,12 +138,6 @@
   }
 }
 
-.react-panel .brand-mark {
-  display: inline-grid;
-  place-items: center;
-}
-.react-panel .brand-mark::before,
-.react-panel .brand-mark::after,
 .react-panel .status-title::before {
   content: none;
 }

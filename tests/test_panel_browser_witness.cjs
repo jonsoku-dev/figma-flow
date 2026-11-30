@@ -93,7 +93,7 @@ test('compiled panel runs localized partial read and dependency evidence in inst
           'Relay view did not render the host selection table');
         const relay = await evaluate(`({text:document.querySelector('.relay-view').textContent,caption:document.querySelector('.relay-layers caption').textContent,cell:document.querySelector('.relay-layers tbody').textContent,errors:window.__errors})`);
         assert.match(relay.text, /Sample file/);
-        assert.equal(relay.caption, catalog['relay.selection.title'].en);
+        assert.equal(relay.caption, catalog['relay.selection.details'].en);
         assert.match(relay.cell, /Hero frame/);
         assert.deepEqual(relay.errors, []);
       }

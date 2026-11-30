@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useId } from 'react';
 import {
-  PanelsTopLeft,
   ListTodo,
   History,
   MessagesSquare,
@@ -59,13 +58,8 @@ export function Shell({
   }
   return (
     <>
-      <header className="masthead panel-shell">
-        <div className="brand">
-          <span className="brand-mark">
-            <PanelsTopLeft size={panelDesignMetrics.iconStandard} aria-hidden="true" />
-          </span>
-          {__FLOW_DISPLAY_NAME__}
-        </div>
+      {/* Figma's window chrome already shows the product name; keep it for assistive tech only. */}
+      <header className="masthead panel-shell" aria-label={__FLOW_DISPLAY_NAME__}>
         <label className="workspace-toolbar">
           <span>{t('workspace.language')}</span>
           <select id="workspace-locale" value={locale} onChange={(e) => language(e.target.value)}>

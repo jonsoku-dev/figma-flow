@@ -114,7 +114,6 @@ lucide-react/dist/esm/icons/loader-circle.mjs:
 lucide-react/dist/esm/icons/message-square.mjs:
 lucide-react/dist/esm/icons/messages-square.mjs:
 lucide-react/dist/esm/icons/minus.mjs:
-lucide-react/dist/esm/icons/panels-top-left.mjs:
 lucide-react/dist/esm/icons/plus.mjs:
 lucide-react/dist/esm/icons/radio.mjs:
 lucide-react/dist/esm/icons/refresh-cw.mjs:

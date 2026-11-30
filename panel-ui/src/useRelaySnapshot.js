@@ -36,7 +36,7 @@ export function useRelaySnapshot(send) {
         status:msg.status, file:msg.file, page:msg.page, selection,
         selectionTotal:Number.isInteger(msg.selectionTotal) ? Math.max(selection.length,msg.selectionTotal) : selection.length,
         selectionTruncated:msg.selectionTruncated === true,
-        lastOkAt:nonempty(msg.lastOkAt), lastResult:['ok','error','uncertain'].includes(msg.lastResult) ? msg.lastResult : null,
+        lastOkAt:nonempty(msg.lastOkAt), lastResult:['ok','partial','error','uncertain'].includes(msg.lastResult) ? msg.lastResult : null,
         profile:msg.profile && typeof msg.profile === 'object' ? msg.profile : null,
         diagnostics,
         error:nonempty(msg.error),
@@ -74,6 +74,7 @@ export function useRelaySnapshot(send) {
     retry:false, refetchInterval:1000, refetchIntervalInBackground:true, refetchOnWindowFocus:false,
     refetchOnReconnect:false, networkMode:'always', gcTime:0,
   }, client);
-  if (query.isError && query.data?.status !== 'busy') return empty;
-  return query.data || empty;
+  // A silent host keeps its last snapshot, marked stale with the time it was last confirmed.
+  if (!query.data) return empty;
+  return query.isError ? {...query.data, staleSince:query.dataUpdatedAt} : query.data;
 }

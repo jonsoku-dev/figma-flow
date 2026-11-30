@@ -6,17 +6,26 @@ import './styles/relay.css';
 import { panelDesignMetrics } from './panelContracts.mjs';
 
 const text = (value) => typeof value === 'string' && value.trim() ? value : '';
-const diagReasons = new Set(['missing-control-config', 'server-unreachable', 'stale-runtime', 'file-key-unavailable']);
+const diagReasons = new Set(['missing-control-config', 'server-unreachable', 'stale-runtime', 'file-key-unavailable',
+  'control-auth-rejected', 'control-request-rejected', 'context-mismatch']);
+const attentionResults = new Set(['partial', 'error', 'uncertain']);
 
 export default function RelayViewer({ locale, t, send }) {
   const state = useRelaySnapshot(send);
 
+  const stale = Boolean(state.staleSince);
+  // A silent host may still be running or may have applied the change, so never present it as running or retryable.
+  const unconfirmed = stale && (state.status === 'busy' || state.status === 'uncertain' || state.lastResult === 'uncertain');
   const statusKey = state.status === 'busy' ? 'running' : state.status === 'live' ? 'connected' : state.status;
+  const headlineKey = unconfirmed ? 'unconfirmed' : stale ? 'stale' : statusKey;
   const diag = state.diagnostics;
   const diagReason = diag && diagReasons.has(diag.reason) ? diag.reason : null;
   const captionText = diagReason
     ? t(`relay.diag.${diagReason}`, diagReason === 'server-unreachable' ? { port: text(diag.port) || t('relay.unknown') } : undefined)
-    : t(`relay.caption.${statusKey}`);
+    : t(`relay.caption.${unconfirmed ? 'unconfirmed' : statusKey}`);
+  const result = attentionResults.has(state.lastResult) ? state.lastResult : null;
+  const resultDetail = result && result !== 'uncertain' ? state.error : '';
+  const detailError = resultDetail ? '' : state.error;
   const hasDiagMeta = Boolean(diag && (text(diag.pluginId) || text(diag.port) || text(diag.generation)));
   const selected = state.selection;
   const selectionLabel = selected.length
@@ -30,12 +39,17 @@ export default function RelayViewer({ locale, t, send }) {
       <section className="relay-card" aria-label={t('relay.title')}>
         <div className="relay-content">
           <div className="relay-heading">
-            <h1>{t(`relay.headline.${statusKey}`)}</h1>
-            <span className="relay-status" data-state={state.status} role="status">
-              <Circle size={panelDesignMetrics.iconTiny} fill="currentColor" aria-hidden="true" />{t(`relay.status.${statusKey}`)}
+            <h1>{t(`relay.headline.${headlineKey}`)}</h1>
+            <span className="relay-status" data-state={stale ? 'stale' : state.status} role="status">
+              <Circle size={panelDesignMetrics.iconTiny} fill="currentColor" aria-hidden="true" />{t(`relay.status.${stale ? 'stale' : statusKey}`)}
             </span>
           </div>
           <p className="relay-caption">{captionText}</p>
+          {/* Always mounted so identical polls never re-announce it; empty means nothing needs attention. */}
+          <p className="relay-result" role="status" data-result={result || undefined}>
+            {result ? t(`relay.result.${result}`) + (resultDetail ? ` · ${resultDetail}` : '') : ''}
+          </p>
+          {stale && <p className="relay-stale">{t('relay.stale', { time: new Date(state.staleSince).toLocaleTimeString(locale) })}</p>}
           <div className="relay-context-row">
             <span><FileText size={panelDesignMetrics.iconMedium} aria-hidden="true" />{t('relay.file')}</span>
             <strong title={state.file?.name || ''}>{text(state.file?.name) || t('relay.unknown')}</strong>
@@ -58,10 +72,10 @@ export default function RelayViewer({ locale, t, send }) {
               {state.profile?.needsSetup && <p>{t('relay.profileNeedsSetup')}</p>}
               {state.profile && <p>{t(`relay.storage.${state.profile.storage === 'local' ? 'local' : 'session'}`)}</p>}
               {state.lastOkAt && <p>{t('relay.lastResult', { time: state.lastOkAt })}</p>}
-              {state.lastResult && <p role={state.lastResult === 'error' ? 'alert' : undefined}>{t(`relay.result.${state.lastResult}`)}{state.lastResult === 'error' && state.error ? ` · ${state.error}` : ''}</p>}
-              {state.error && state.lastResult !== 'error' && <p role="alert">{state.error}</p>}
+              {state.lastResult === 'ok' && <p>{t('relay.result.ok')}</p>}
+              {detailError && <p>{detailError}</p>}
               {hasDiagMeta && <p>{t('relay.diag.meta', { pluginId: text(diag.pluginId) || t('relay.unknown'), port: text(diag.port) || t('relay.unknown'), generation: text(diag.generation) || t('relay.unknown') })}</p>}
-              {!selected.length && !state.profile && !state.lastOkAt && !state.lastResult && !state.error && !hasDiagMeta && <p>{t('relay.noDetails')}</p>}
+              {!selected.length && !state.profile && !state.lastOkAt && state.lastResult !== 'ok' && !detailError && !hasDiagMeta && <p>{t('relay.noDetails')}</p>}
             </div>
           </details>
         </footer>
