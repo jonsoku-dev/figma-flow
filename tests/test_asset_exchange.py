@@ -415,15 +415,24 @@ class AssetExchangeCLI(unittest.TestCase):
         target = json.loads(preview.stdout)['targets'][0]
         self.assertEqual(target['baseline_sha256'], workspace.digest(SVG))
         reviewed = ['--reviewed-sha256', json.loads(preview.stdout)['reviewed_sha256']]
-        self.assertEqual(self.cli('apply', current, *selected, *reviewed).returncode, 2)
+        # The unchanged mapping still names second.svg, which this export lacks; only the review SHA may refuse.
+        wrong_review = self.cli('apply', current, *selected, *reviewed)
+        self.assertEqual(wrong_review.returncode, 2, wrong_review.stdout)
+        self.assertIn('Apply requires the preview SHA', wrong_review.stderr)
+        self.assertEqual(self.a.read_bytes(), SVG)
         self.a.write_bytes(b'custom edit')
         conflict = self.cli('apply', current, *update, *reviewed)
         self.assertEqual(conflict.returncode, 2, conflict.stderr)
-        self.assertEqual(json.loads(conflict.stdout)['targets'][0]['status'], 'conflict')
+        refused = json.loads(conflict.stdout)['targets'][0]
+        self.assertEqual((refused['status'], refused['reason'], refused['after_sha256']),
+                         ('conflict', 'Target bytes differ from the reviewed baseline', workspace.digest(b'custom edit')))
         self.assertEqual(self.a.read_bytes(), b'custom edit')
         self.a.write_bytes(SVG)
         applied = self.cli('apply', current, *update, *reviewed)
         self.assertEqual(applied.returncode, 0, applied.stderr)
+        written = json.loads(applied.stdout)['targets'][0]
+        self.assertEqual((written['before_sha256'], written['after_sha256'], written['current_sha256']),
+                         (workspace.digest(SVG), target['desired_sha256'], target['desired_sha256']))
         self.assertEqual(workspace.digest(self.a.read_bytes()), target['desired_sha256'])
         self.assertEqual(self.b.read_bytes(), OTHER)
 
@@ -451,6 +460,15 @@ class AssetExchangeCLI(unittest.TestCase):
         self.assertEqual(preview.returncode, 2, preview.stderr)
         self.assertEqual(report['items'][1]['stage'], 'validate-bytes')
         self.assertEqual([row['status'] for row in report['targets']], ['ready', 'error'])
+        self.assertEqual({key: report['targets'][1][key] for key in ('stage', 'reason')},
+                         {key: report['items'][1][key] for key in ('stage', 'reason')})
+        self.assertEqual(report['summary']['targets'],
+                         {'total': 2, 'succeeded': 1, 'conflict': 0, 'error': 1, 'outcome': 'partial'})
+        self.assertEqual(report['summary']['items']['outcome'], 'partial')
+        indexed = self.cli('index', operation)
+        self.assertEqual(indexed.returncode, 0, indexed.stderr)
+        self.assertEqual(json.loads(indexed.stdout)['summary']['items'],
+                         {'total': 2, 'ok': 1, 'error': 1, 'outcome': 'partial'})
         self.a.write_bytes(b'manual edit')
         applied = self.cli('apply', operation, *selected, '--reviewed-sha256', report['reviewed_sha256'])
         self.assertEqual(applied.returncode, 2, applied.stderr)
@@ -462,6 +480,46 @@ class AssetExchangeCLI(unittest.TestCase):
         self.assertEqual(applied.returncode, 2, applied.stderr)
         self.assertEqual([row['status'] for row in json.loads(applied.stdout)['targets']], ['written', 'error'])
         self.assertEqual(self.a.read_bytes(), SVG)
+
+    def test_subset_export_keeps_the_full_mapping_checked_and_only_needs_selected_input(self):
+        self.task, self.items = 'hero-only', self.items[:1]
+        self.plan['asset_exchange']['items'] = self.items
+        plan = self.directory / 'hero-only.json'
+        plan.write_bytes(workspace.encode(self.plan))
+        self.plan_sha = workspace.digest(plan.read_bytes())
+        self.revision = workspace.prepare(self.workspace, self.task, 'Export one asset', 'native-edit',
+                                          ['--plan', str(plan)], project='cards', infer_thread=False)['revision']
+        operation = self.finish()
+        preview = self.cli('preview', operation, *self.selections('card-a'))
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        report = json.loads(preview.stdout)
+        self.assertEqual(report['summary']['inputs'], {'total': 2, 'available': 1, 'error': 0, 'absent': 1})
+        absent = self.cli('preview', operation, *self.selections('card-a', 'card-b'))
+        self.assertEqual(absent.returncode, 2, absent.stderr)
+        missing = json.loads(absent.stdout)['targets'][1]
+        self.assertEqual((missing['status'], missing['stage']), ('error', 'select-input'))
+        for update, error in (({'path': '../b.svg'}, 'without traversal'),
+                              ({'path': 'assets/b.png'}, 'matching its format'),
+                              ({'filename': 'second'}, 'matching its format')):
+            with self.subTest(update=update):
+                self.mapping['consumers'][1].update(update)
+                self.write_mapping()
+                rejected = self.cli('preview', operation, *self.selections('card-a'))
+                self.assertEqual(rejected.returncode, 2, rejected.stdout)
+                self.assertIn(error, rejected.stderr)
+                self.mapping['consumers'][1].update(filename='second.svg', path='assets/b.svg')
+        self.assertEqual((self.a.read_bytes(), self.b.read_bytes()), (OTHER, OTHER))
+
+    def test_hard_linked_target_conflicts_with_its_reason(self):
+        operation = self.finish()
+        linked = self.project / 'linked.svg'
+        linked.hardlink_to(self.a)
+        preview = self.cli('preview', operation, *self.selections('card-a'))
+        self.assertEqual(preview.returncode, 2, preview.stderr)
+        target = json.loads(preview.stdout)['targets'][0]
+        self.assertEqual(target['status'], 'conflict')
+        self.assertIn('2 hard links', target['reason'])
+        self.assertEqual((linked.read_bytes(), self.a.read_bytes()), (OTHER, OTHER))
 
     def test_rejects_forged_scope_readback_and_changed_plan(self):
         operation = self.finish()

@@ -334,10 +334,12 @@ def consumer_inventory(root_fd, mapping, assets):
             raise ValueError('Consumer rows require id, filename, path and baseline_sha256')
         key, filename, path, baseline = (row[field] for field in ('id', 'filename', 'path', 'baseline_sha256'))
         if (not isinstance(key, str) or not asset_io.SAFE_NAME.fullmatch(key) or key in consumers
-                or not isinstance(filename, str) or filename not in assets
-                or baseline is not None and not sha256(baseline)):
+                or not isinstance(filename, str) or baseline is not None and not sha256(baseline)):
             raise ValueError('Invalid consumer identity, filename or baseline')
-        asset_io.check_filename(asset_io.path_parts(path)[-1], assets[filename]['format'])
+        # A subset export may omit unselected rows, so their format comes from the mapped filename.
+        export_format = assets[filename]['format'] if filename in assets else asset_io.filename_format(filename)
+        asset_io.check_filename(filename, export_format)
+        asset_io.check_filename(asset_io.path_parts(path)[-1], export_format)
         if path.casefold() in paths:
             raise ValueError('Consumer destinations must be unique')
         for field in row.keys() & optional:
@@ -416,20 +418,45 @@ def compare_exports(previous, current, consumers):
                }, 'consumers': [row for row in consumers.values() if row['filename'] == filename]}
 
 
-def target_result(root_fd, target, contents, *, write):
+def target_result(root_fd, target, assets, contents, *, write):
     filename = target['filename']
     if filename not in contents:
-        return {**target, 'status': 'error', 'reason': 'Export item has no validated bytes'}
+        item = assets.get(filename)
+        failure = ({'stage': item['stage'], 'reason': item['reason']} if item else
+                   {'stage': 'select-input', 'reason': 'Selected consumer file is absent from this export'})
+        return {**target, 'status': 'error', **failure}
     parts = asset_io.path_parts(target['path'])
     try:
         with asset_io.directory(parts[:-1], start=root_fd) as parent:
             fcntl.flock(parent, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
-            status, current = asset_io.publish(parent, parts[-1], contents[filename],
-                                               target['baseline_sha256'], write=write)
+            published = asset_io.publish(parent, parts[-1], contents[filename], target['baseline_sha256'], write=write)
     except (OSError, ValueError) as error:
-        return {**target, 'status': 'error', 'reason': error.strerror if isinstance(error, OSError) else str(error)}
-    return {**target, 'status': status, 'current_sha256': current,
+        return {**target, 'status': 'error', 'stage': 'publish',
+                'reason': error.strerror if isinstance(error, OSError) else str(error)}
+    # current_sha256 is the disk state when this call finished, the same value as after_sha256.
+    return {**target, **published, 'current_sha256': published['after_sha256'],
             'desired_sha256': workspace.digest(contents[filename])}
+
+
+def outcome(total, failed):
+    return 'none' if not total else 'complete' if not failed else 'failed' if failed == total else 'partial'
+
+
+def summarize(report):
+    items = {row['filename']: row['status'] for row in report['items']}
+    failed_items = sum(status == 'error' for status in items.values())
+    targets = report.get('targets', [])
+    tally = {status: sum(row['status'] == status for row in targets) for status in ('conflict', 'error')}
+    failed = sum(tally.values())
+    summary = {'items': {'total': len(items), 'ok': len(items) - failed_items, 'error': failed_items,
+                         'outcome': outcome(len(items), failed_items)},
+               'targets': {'total': len(targets), 'succeeded': len(targets) - failed, **tally,
+                           'outcome': outcome(len(targets), failed)}}
+    if 'consumers' in report:
+        inputs = [{'ok': 'available', 'error': 'error'}.get(items.get(row['filename']), 'absent')
+                  for row in report['consumers']]
+        summary['inputs'] = {'total': len(inputs), **{key: inputs.count(key) for key in ('available', 'error', 'absent')}}
+    return summary
 
 
 def execute(args):
@@ -449,7 +476,7 @@ def execute(args):
     if args.command == 'save':
         with asset_io.root_directory(args.out, write=True) as root_fd:
             report['targets'] = [target_result(root_fd, {'filename': name, 'path': name, 'baseline_sha256': None},
-                                               contents, write=True) for name in assets]
+                                               assets, contents, write=True) for name in assets]
     elif args.command != 'index' or args.mapping is not None or args.project is not None:
         if args.mapping is None or args.project is None:
             raise ValueError('--project and --mapping are required together')
@@ -485,17 +512,20 @@ def execute(args):
                 report['comparison'] = list(compare_exports(previous_assets, assets, consumers))
             if args.command != 'diff':
                 report['reviewed_sha256'] = reviewed
-            report['targets'] = [target_result(root_fd, target, contents, write=args.command == 'apply')
+            report['targets'] = [target_result(root_fd, target, assets, contents, write=args.command == 'apply')
                                  for target in targets.values()]
     failed = any(row['status'] in ('error', 'conflict') for row in report.get('targets', []))
     return report, 2 if failed else 0
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    exits = ('Exit status 2 means the run was refused or a saved, previewed or applied target ended in conflict or '
+             'error. index and diff without --select only read and exit 0 even when export items failed; read '
+             'summary.items.outcome (complete, partial, failed or none) for completeness.')
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False, epilog=exits)
     sub = parser.add_subparsers(dest='command', required=True)
     for command in ('index', 'save', 'diff', 'preview', 'apply'):
-        action = sub.add_parser(command, allow_abbrev=False)
+        action = sub.add_parser(command, allow_abbrev=False, epilog=exits)
         for field in ('workspace', 'operation-id', 'task', 'file-key', 'page-id', 'expected-revision'):
             action.add_argument('--' + field, required=True)
         if command == 'save':
@@ -520,6 +550,7 @@ def main(argv=None):
         parser.error('--previous-task, --previous-revision and --rebaseline require --previous-operation-id')
     try:
         report, code = execute(args)
+        report = {'summary': summarize(report), **report}
     except (ValueError, OSError, TypeError, KeyError, RecursionError) as error:
         parser.exit(2, f'Asset exchange could not run. {error}\n')
     print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))

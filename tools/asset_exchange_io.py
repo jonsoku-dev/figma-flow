@@ -39,9 +39,14 @@ def path_parts(value):
 
 
 def check_filename(filename, format):
-    if (len(path_parts(filename)) != 1 or format not in EXTENSIONS
+    if (not isinstance(filename, str) or not SAFE_NAME.fullmatch(filename) or format not in EXTENSIONS
             or Path(filename).suffix.lower() not in EXTENSIONS[format]):
         raise ValueError('Asset requires a safe basename matching its format')
+
+
+def filename_format(filename):
+    suffix = Path(filename).suffix.lower()
+    return next((name for name, suffixes in EXTENSIONS.items() if suffix in suffixes), None)
 
 
 def svg_size(data):
@@ -295,15 +300,41 @@ class PublishConflict(ValueError):
                          f'{recovery_path} relative to the target directory for recovery.')
 
 
+def observed_sha(parent, name):
+    """Digest of the entry now at name, or None when it is absent or no longer a readable regular file."""
+    try:
+        data = read_file(parent, name, MAX_ASSET_BYTES, missing=True)[0]
+    except (OSError, ValueError):
+        return None
+    return None if data is None else workspace.digest(data)
+
+
 def publish(parent, name, data, baseline, *, write):
+    """Compare-and-swap one file and report the hashes this call observed before and after it."""
     before, info = read_file(parent, name, MAX_ASSET_BYTES, missing=True)
     current = workspace.digest(before) if before is not None else None
+
+    def result(status, reason=None, after=current):
+        return {'status': status, 'before_sha256': current, 'after_sha256': after} | (
+            {'reason': reason} if reason else {})
+
+    def raced(reason):
+        return result('conflict', reason, observed_sha(parent, name))
+
+    def written():
+        after = observed_sha(parent, name)
+        if after != workspace.digest(data):
+            return result('conflict', 'Target changed after publication', after)
+        return result('written', after=after)
+
     if before == data:
-        return 'unchanged', current
-    if current != baseline or (info is not None and info.st_nlink != 1):
-        return 'conflict', current
+        return result('unchanged')
+    if current != baseline:
+        return result('conflict', 'Target bytes differ from the reviewed baseline')
+    if info is not None and info.st_nlink != 1:
+        return result('conflict', f'Target has {info.st_nlink} hard links; replacing it would detach the other links')
     if not write:
-        return 'ready', current
+        return result('ready')
     temporary = '.asset-exchange-' + secrets.token_hex(16)
     os.mkdir(temporary, 0o700, dir_fd=parent)
     keep = False
@@ -315,8 +346,8 @@ def publish(parent, name, data, baseline, *, write):
                     try:
                         os.link(name, name, src_dir_fd=staging, dst_dir_fd=parent, follow_symlinks=False)
                     except FileExistsError:
-                        return 'conflict', current
-                    return 'written', current
+                        return raced('Target was created by another writer during publication')
+                    return written()
 
                 with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=staging), 'rb') as stream:
                     os.fchmod(stream.fileno(), stat.S_IMODE(info.st_mode) & 0o777)
@@ -324,9 +355,9 @@ def publish(parent, name, data, baseline, *, write):
                 try:
                     latest = os.stat(name, dir_fd=parent, follow_symlinks=False)
                 except FileNotFoundError:
-                    return 'conflict', current
+                    return raced('Target was removed during publication')
                 if signature(latest) != signature(info):
-                    return 'conflict', current
+                    return raced('Target changed during publication')
 
                 # After the exchange even an unverified entry belongs to the editor.
                 recovery = f'{temporary}/{name}'
@@ -342,7 +373,7 @@ def publish(parent, name, data, baseline, *, write):
                         raise PublishConflict(recovery) from error
                     keep = False
                     if isinstance(error, FileNotFoundError):
-                        return 'conflict', current
+                        return raced('Target was removed during publication')
                     raise
 
                 try:
@@ -354,7 +385,7 @@ def publish(parent, name, data, baseline, *, write):
                     raise PublishConflict(recovery)
                 # shortcut: atomic saves are covered, later writes through old descriptors need retained backups.
                 keep = False
-                return 'written', current
+                return written()
             finally:
                 if not keep:
                     try:
