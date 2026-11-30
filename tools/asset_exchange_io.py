@@ -1,5 +1,7 @@
 """Validate native export bytes and publish files relative to opened directories."""
 from contextlib import contextmanager
+import ctypes
+import errno
 import fcntl
 import math
 import os
@@ -7,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import stat
+import sys
 import xml.etree.ElementTree as ET
 
 import figma_workspace as workspace
@@ -263,7 +266,33 @@ def read_file(parent, name, limit, *, missing=False, private=False):
 
 
 def signature(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_mode,
+            info.st_uid, info.st_gid, info.st_nlink, info.st_ctime_ns)
+
+
+def exchange_files(source, destination, name):
+    library = ctypes.CDLL(None, use_errno=True)
+    if sys.platform == 'darwin':
+        exchange = getattr(library, 'renameatx_np', None)  # RENAME_SWAP
+    elif sys.platform.startswith('linux'):
+        exchange = getattr(library, 'renameat2', None)  # RENAME_EXCHANGE
+    else:
+        exchange = None
+    if exchange is None:
+        raise OSError(errno.ENOTSUP, 'Atomic file exchange is unavailable')
+    exchange.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    exchange.restype = ctypes.c_int
+    encoded = os.fsencode(name)
+    if exchange(source, encoded, destination, encoded, 2) != 0:
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
+
+
+class PublishConflict(ValueError):
+    def __init__(self, recovery_path):
+        self.recovery_path = recovery_path
+        super().__init__(f'Could not verify the displaced entry after publication. Check '
+                         f'{recovery_path} relative to the target directory for recovery.')
 
 
 def publish(parent, name, data, baseline, *, write):
@@ -271,32 +300,67 @@ def publish(parent, name, data, baseline, *, write):
     current = workspace.digest(before) if before is not None else None
     if before == data:
         return 'unchanged', current
-    if current != baseline:
+    if current != baseline or (info is not None and info.st_nlink != 1):
         return 'conflict', current
     if not write:
         return 'ready', current
     temporary = '.asset-exchange-' + secrets.token_hex(16)
+    os.mkdir(temporary, 0o700, dir_fd=parent)
+    keep = False
     try:
-        private_io.atomic_write_dir_fd(parent, temporary, data, exclusive=True)
-        if info is None:
+        with directory([temporary], start=parent) as staging:
             try:
-                os.link(temporary, name, src_dir_fd=parent, dst_dir_fd=parent, follow_symlinks=False)
-            except FileExistsError:
-                return 'conflict', current
-        else:
-            with os.fdopen(os.open(temporary, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=parent), 'rb') as stream:
-                os.fchmod(stream.fileno(), stat.S_IMODE(info.st_mode) & 0o777)
-            try:
-                latest = os.stat(name, dir_fd=parent, follow_symlinks=False)
-            except FileNotFoundError:
-                return 'conflict', current
-            if signature(latest) != signature(info):
-                return 'conflict', current
-            # shortcut: exchange writers share a lock, so external editors must avoid the final stat/rename window.
-            os.replace(temporary, name, src_dir_fd=parent, dst_dir_fd=parent)
-        return 'written', current
+                private_io.atomic_write_dir_fd(staging, name, data, exclusive=True)
+                if info is None:
+                    try:
+                        os.link(name, name, src_dir_fd=staging, dst_dir_fd=parent, follow_symlinks=False)
+                    except FileExistsError:
+                        return 'conflict', current
+                    return 'written', current
+
+                with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=staging), 'rb') as stream:
+                    os.fchmod(stream.fileno(), stat.S_IMODE(info.st_mode) & 0o777)
+                    prepared = os.fstat(stream.fileno())
+                try:
+                    latest = os.stat(name, dir_fd=parent, follow_symlinks=False)
+                except FileNotFoundError:
+                    return 'conflict', current
+                if signature(latest) != signature(info):
+                    return 'conflict', current
+
+                # After the exchange even an unverified entry belongs to the editor.
+                recovery = f'{temporary}/{name}'
+                keep = True
+                try:
+                    exchange_files(staging, parent, name)
+                except OSError as error:
+                    try:
+                        staged = os.stat(name, dir_fd=staging, follow_symlinks=False)
+                    except OSError:
+                        raise PublishConflict(recovery) from error
+                    if signature(staged) != signature(prepared):
+                        raise PublishConflict(recovery) from error
+                    keep = False
+                    if isinstance(error, FileNotFoundError):
+                        return 'conflict', current
+                    raise
+
+                try:
+                    displaced, moved = read_file(staging, name, MAX_ASSET_BYTES)
+                except (OSError, ValueError) as error:
+                    raise PublishConflict(recovery) from error
+                # Exchange can change ctime even if the inode and bytes match.
+                if displaced != before or signature(moved)[:-1] != signature(info)[:-1]:
+                    raise PublishConflict(recovery)
+                # shortcut: atomic saves are covered, later writes through old descriptors need retained backups.
+                keep = False
+                return 'written', current
+            finally:
+                if not keep:
+                    try:
+                        os.unlink(name, dir_fd=staging)
+                    except FileNotFoundError:
+                        pass
     finally:
-        try:
-            os.unlink(temporary, dir_fd=parent)
-        except FileNotFoundError:
-            pass
+        if not keep:
+            os.rmdir(temporary, dir_fd=parent)
