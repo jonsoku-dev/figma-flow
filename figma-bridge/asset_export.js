@@ -166,7 +166,10 @@ function assetExportMetadata(node, owner, main, mainComponent, mainStatus) {
   if (owner && !mainComponent) metadata.unavailable_fields.push('main_component');
   if (mainComponent) observe('main_component', () => mainComponent);
   if (owner) observe('variant_properties', () => owner.variantProperties ?? main?.variantProperties ?? null);
-  if (owner?.type === 'INSTANCE') observe('overrides', () => owner.overrides);
+  if (owner?.type === 'INSTANCE') {
+    observe('overrides', () => owner.overrides);
+    observe('component_properties', () => owner.componentProperties);
+  }
   observe('explicit_variable_modes', () => node.explicitVariableModes);
   observe('resolved_variable_modes', () => node.resolvedVariableModes);
   let imageRefsComplete = false;
@@ -279,8 +282,10 @@ async function assetExport(figma, plan) {
       if (typeof bytes_base64 !== 'string' || bytes_base64.length !== encodedLength) throw Error(reason);
       remaining -= encodedLength;
       rows.push({...identity, status: 'ok', bytes_base64, layer_size, metadata});
-    } catch (_) {
+    } catch (error) {
       ensureScope();
+      if (error?.message === 'Native read timed out') reason = 'Native ' + stage + ' timed out; keep this file open and retry the failed item';
+      if (error?.message === 'Asset read deadline reached') reason = 'The batch deadline was reached; retry the remaining items';
       rows.push({...identity, status: 'error', stage, reason});
     }
   }

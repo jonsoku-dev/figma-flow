@@ -76,3 +76,19 @@ python3 -B tools/asset_library.py diagnose "$SOURCE_URL" --auth pat
 `resolve`는 `library_content:read` 권한으로 게시 컴포넌트와 세트를 조회합니다. 최대 8개 파일 키나 링크를 받고 `--library`, `--kind component_set`, `--name`, `--key`, `--node-id`로 범위를 좁힐 수 있습니다. 이름 비교는 대소문자를 구분한 완전 일치입니다. 게시 조회가 불가능하고 매치가 없을 때 명시한 `--fallback-key`가 `verified: false`로 반환될 수 있습니다. 성공적으로 조회했지만 일치 항목이 없을 때는 이 대체 키를 내놓지 않습니다. 키가 유효한지는 서명된 `find`의 네이티브 결과에서 확인합니다.
 
 `diagnose`는 링크의 `node-id` 또는 `--node-id`를 사용하며 `file_content:read` 권한이 필요합니다. `nodes`와 `render_url`을 따로 호출하고, 발급된 URL이 있을 때만 허용된 호스트에서 토큰 없이 SVG를 내려받아 확인합니다. 응답에 토큰이나 서명 URL은 실리지 않습니다. `403 forbidden`은 해당 단계의 응답입니다. 토큰 종류·scope와 계정의 파일 권한을 확인하세요. 렌더 URL 발급 단계에서 403이면 `download`는 `skipped`입니다. 저장소의 403 검사는 모의 응답을 사용합니다. [REST 단계별 검사](../tests/test_asset_library.py#L149)
+
+## 실제 Design 왕복 검수
+
+2026-11-30에 등록된 Flow로 [Material 3 Design Kit](https://www.figma.com/community/file/1035203688168086460/material-3-design-kit)의 Checkboxes를 산책로 카드 두 장에 배치했습니다. 명시적인 게시 키 가져오기에서 컴포넌트와 컴포넌트 세트 모두 원격 정의를 반환했습니다. 세트의 실제 변형은 30개였습니다. SVG 왕복에는 REST 자격 증명을 사용하지 않았습니다.
+
+| Design에서 한 일 | 실제 관찰 |
+|---|---|
+| Ridge walk에 Selected, Quiet inlet에 Unselected 배치 | 서로 다른 게시 main 키가 같은 세트에 연결됐습니다. 두 SVG 모두 48 × 48 px로 해석됐고 로컬 브라우저에서 둘 다 디코딩됐습니다. |
+| Quiet inlet에서 Indeterminate로 교체하고 포커스 표시 설정 | 인스턴스 ID, 부모 기준 위치 (18, 20), 크기 48 × 48 px가 유지됐습니다. 새 main 키와 BOOLEAN 속성 true를 읽었습니다. 이 카드의 SVG만 바뀌었습니다. |
+| 로컬 파일을 수동으로 바꾼 뒤 선택 적용 | 해당 파일은 conflict였고 수동 수정의 해시는 유지됐습니다. 같은 정상 적용을 반복하면 unchanged였습니다. |
+| 두 번째 노드 ID를 누락된 노드로 지정 | 첫 번째 SVG는 저장됐고 두 번째는 target 단계 오류였습니다. |
+| 로컬 SVG와 PNG 삽입 | SVG는 편집 가능한 벡터 자식, PNG는 이미지 채우기로 생성됐습니다. 두 레이어 모두 (136, 20), 48 × 48 px였으며 PNG는 FILL과 항등 이미지 변환을 반환했습니다. |
+
+실제 출력의 치수는 SVG 48 × 48 px, PNG 96 × 96 px(2배), JPG 48 × 48 px 및 96 × 96 px(너비 지정), PDF 48 × 48 pt였습니다. 변수 모드는 인스턴스에서 읽을 수 있는 명시적 모드와 해석된 모드를 기록합니다. 외부 라이브러리의 스타일이나 변수를 독립적으로 복제하거나 원본을 다시 게시하는 기능은 이 경로의 범위 밖입니다.
+
+처음에는 외부 main getter가 실패해 인스턴스의 네이티브 JSON에서 키를 확인했습니다. 한 번의 라이브러리 가져오기는 실행 시작 후 만료됐습니다. 원래 서명된 작업으로 키 두 개를 다시 읽고 확인한 뒤 후속 배치를 진행했습니다. 첫 JPG와 한 SVG 읽기에서도 일부 실패가 있었고, 재검사에서 위 치수를 얻었습니다. REST 403 검사는 응답을 주입해 단계별로 검증했습니다.

@@ -76,6 +76,7 @@ test('reads actual linked main, native modes, overrides, and descendant paint re
   const instance = addNode('1:2', {
     type: 'INSTANCE', async getMainComponentAsync() { return main; },
     overrides: [{id: 'I1:2;92:15', overriddenFields: ['fills']}],
+    componentProperties: {Active: {type: 'BOOLEAN', value: true}},
     explicitVariableModes: {Theme: 'Dark'}, resolvedVariableModes: {Theme: 'Dark', Density: 'Dense'},
   });
   const child = addNode('I1:2;92:15', {
@@ -92,6 +93,7 @@ test('reads actual linked main, native modes, overrides, and descendant paint re
     },
     variant_properties: {State: 'Ready'},
     overrides: instance.overrides,
+    component_properties: instance.componentProperties,
     explicit_variable_modes: instance.explicitVariableModes,
     resolved_variable_modes: instance.resolvedVariableModes,
     image_refs: [{node_id: child.id, field: 'fills', index: 1, image_hash: 'native-image-hash'}],
