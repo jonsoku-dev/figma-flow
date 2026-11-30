@@ -8421,11 +8421,11 @@
     },
     {
       "path": "figma-bridge/workspace_control.js",
-      "sha256": "58f67ac4df29d597f22f793412d91c1ce57bc765874af59b55bb9300bb5e7bd2"
+      "sha256": "9d3822339f03690551b6e2c07a997e3569d8350706c07e78b6f0e09b6823e3b7"
     },
     {
       "path": "figma-bridge/workspace_host.js",
-      "sha256": "207d924a04006d71cddb1937fe6f06f8e962a953b6fd16c2fd608edbee2fbb47"
+      "sha256": "378c33a57dc69161413c446b673bba44946fd19154571f7e66f9559f1b60fce5"
     },
     {
       "path": "figma-bridge/workspace_profile.js",
