@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.2.1",
     "1.2.0",
     "1.1.2",
     "1.1.1",
@@ -19457,6 +19458,457 @@
           "version": "1.2.0"
         }
       ]
+    },
+    {
+      "commit": "b317076fec384c3cab568970f29c6ed923c626e1",
+      "diff_sha256": "0e69e5b13047617fefd30c90d99b92c9030a2828ecc84758877daebfce029aac",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/3e581266d47877719fd1d32b1caa7a4594c0cb11.md",
+        "docs/llm-wiki/patches/7334235e347ce9f9bbc9a6c40d9f6bb7fa55c304.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "3e581266d47877719fd1d32b1caa7a4594c0cb11"
+      ],
+      "subject": "docs(wiki): record final 1.2.0 Desktop and API evidence",
+      "tree": "a20f5fa1c8eb5292617edd784d3459bd4bcb8d87",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "commit": "5db2f02288fbe4d577b4c9cdc60ba694906a6d6e",
+      "diff_sha256": "fb64d69b859672012d8c8780b919b107cb0d3b2fe766c55b1a97148b712b5857",
+      "files": [
+        ".codex-plugin/plugin.json",
+        "plugin.json"
+      ],
+      "parents": [
+        "b317076fec384c3cab568970f29c6ed923c626e1"
+      ],
+      "subject": "chore(release): prepare Figma Flow 1.2.1",
+      "tree": "40abd336119209780ffad435512d7b721f0616a6",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "175cc0b2a9e232540b201be97ce76f7765610885",
+      "diff_sha256": "701075f6475b2cf80684e4ff00ef75cd1df09d779ae99cda42a8063c8c17abe8",
+      "files": [
+        "tests/asset_exchange_subset_oracle.py"
+      ],
+      "parents": [
+        "5db2f02288fbe4d577b4c9cdc60ba694906a6d6e"
+      ],
+      "subject": "test(assets): reproduce subset export rejection and ambiguous target hashes",
+      "tree": "266c93893956c8e692c53b40486c9154499a42fb",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "e15e0eabb5ee3860b28f554aa010e363554accfb",
+      "diff_sha256": "c885fa0e05288e79ede690d751a663442c07533dde012da1dde7ef7210722e8d",
+      "files": [
+        "tests/relay_host_followup_oracle.cjs"
+      ],
+      "parents": [
+        "175cc0b2a9e232540b201be97ce76f7765610885"
+      ],
+      "subject": "test(relay): reproduce host backoff, rejection and asset result gaps",
+      "tree": "4d6391b41f2dd35db21c4047662875c4559e5c54",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "a3f73316d7783b6bf69354149fc9cf5f7fdb47d5",
+      "diff_sha256": "d36896d07717c38af851062c72f5ae032aab5ece1303a02f876f1b0d45f41e71",
+      "files": [
+        "figma-bridge/workspace_control.js"
+      ],
+      "parents": [
+        "e15e0eabb5ee3860b28f554aa010e363554accfb"
+      ],
+      "subject": "fix(relay): keep host relay state through backoff and classify failures",
+      "tree": "4bc641d0284588e020b29984b582dc2bfc12bc19",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "0c1abb0b18cc0ab859c62ac05b7f20fce96ca961",
+      "diff_sha256": "6127fac0b0618d4234587542e058c5b0a099a82f5cc659b5381fbaa88ec4a632",
+      "files": [
+        "tests/test_asset_exchange.py",
+        "tools/asset_exchange.py",
+        "tools/asset_exchange_io.py"
+      ],
+      "parents": [
+        "a3f73316d7783b6bf69354149fc9cf5f7fdb47d5"
+      ],
+      "subject": "fix(assets): accept subset exports and report honest per-target results",
+      "tree": "1c778edf0bbfbe78e6e1f480d10eee97f9020ade",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "9803a24869dd9992aa2294f4a96795a352b2c7d0",
+      "diff_sha256": "1f2f68d7dc0a9d9470686d3ea05aefc91ad57baecaa526c4f4ae6db4e63406b1",
+      "files": [
+        "tests/relay_presentation_oracle.mjs"
+      ],
+      "parents": [
+        "0c1abb0b18cc0ab859c62ac05b7f20fce96ca961"
+      ],
+      "subject": "test(relay): reproduce stale, busy, result and title presentation gaps",
+      "tree": "3b18ca3ceb951b122034a6e3830d99b53a191670",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "3cf6e44e92d59c34f1bd1963bac7f5618f80654c",
+      "diff_sha256": "52d6e2361fbe87fe96a29945b4c4ee074ff91e80d472e159214e8c8187022b59",
+      "files": [
+        "tests/relay_presentation_oracle.mjs"
+      ],
+      "parents": [
+        "9803a24869dd9992aa2294f4a96795a352b2c7d0"
+      ],
+      "subject": "test(relay): accept task-qualified standalone document titles",
+      "tree": "f5aa44020c8c4b4f3367078142bc71432d832134",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "4c0666548a46169680f08ab6e93073d872d61e9e",
+      "diff_sha256": "8e16c4d61202fb329e797ea10131dbb2e805548f1a940cdc266ea4a84baf02af",
+      "files": [
+        "docs/asset-exchange.md",
+        "specs/codex-relay/graph.json",
+        "specs/codex-relay/spec.md"
+      ],
+      "parents": [
+        "3cf6e44e92d59c34f1bd1963bac7f5618f80654c"
+      ],
+      "subject": "docs(relay): specify 1.2.1 relay failure and asset outcome contracts",
+      "tree": "8f401dceef50d1ad252b2b003089b0d4444a8f6f",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "362900b623e750646c73493393b84cb08be53b04",
+      "diff_sha256": "7cccc608a451ca2b44d46888181203d91237972ac9c8665713e10654ae9ff843",
+      "files": [
+        "figma-bridge/assets/panel-shell.css",
+        "figma-bridge/assets/panels.css",
+        "figma-bridge/assets/panels.js",
+        "figma-bridge/assets/panels.js.LEGAL.txt",
+        "figma-bridge/locales/relay.json",
+        "panel-ui/src/RelaySelection.jsx",
+        "panel-ui/src/RelayViewer.jsx",
+        "panel-ui/src/components.jsx",
+        "panel-ui/src/styles/base.css",
+        "panel-ui/src/styles/components.css",
+        "panel-ui/src/styles/relay.css",
+        "panel-ui/src/useRelaySnapshot.js",
+        "tests/helpers/relay_palette.mjs",
+        "tests/test_panel_browser_witness.cjs",
+        "tests/test_relay_publication.py",
+        "tools/panel_components.py"
+      ],
+      "parents": [
+        "4c0666548a46169680f08ab6e93073d872d61e9e"
+      ],
+      "subject": "fix(relay): keep stale context, surface failed results and drop repeated brand",
+      "tree": "8dae06f8f73a9701906909d84c1fcff0c58517b2",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "4d0a1195a59d7b74b6745a0003f5280caff499e2",
+      "diff_sha256": "8c636e233f95264705c9a349ba3f5405c5225200af22b95304ca12de11b82d4a",
+      "files": [
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "specs/codex-relay/spec.md"
+      ],
+      "parents": [
+        "362900b623e750646c73493393b84cb08be53b04"
+      ],
+      "subject": "docs(relay): guide the 1.2.1 viewer states and record user changes",
+      "tree": "9393ffa97ca2b0b590a4d2948e8a3c88386a46e3",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "071c114790aed5dd800758cf9bd6ea964260ea89",
+      "diff_sha256": "ea964bbf701b35c7294a8225f578b4e41894a6083da68868641d166e50562a59",
+      "files": [
+        "tests/relay_host_quiet_oracle.cjs"
+      ],
+      "parents": [
+        "4d0a1195a59d7b74b6745a0003f5280caff499e2"
+      ],
+      "subject": "test(relay): reproduce hung-poll reposts, size refusal blame and lost result detail",
+      "tree": "876eab38d7f33a3c50802a5d830430a9796aaec2",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "d4747516cf1b83413d6a555563331cfa45be25f0",
+      "diff_sha256": "7de5fd23a46a4ba29247498f2bf4d09e7eddcad0aab1238e7759a1ef64fb1511",
+      "files": [
+        "tests/relay_result_detail_oracle.mjs"
+      ],
+      "parents": [
+        "071c114790aed5dd800758cf9bd6ea964260ea89"
+      ],
+      "subject": "test(relay): reproduce viewer losing the result item count",
+      "tree": "8b33e8abb723a3cd99caeb0140fc529bd470698e",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "b770844ecb1fefef5b5053436ae0b973c69e7576",
+      "diff_sha256": "7b950d88da1fbf4b5287ad7c6bebe2c4f4bc8bb0fe3134b28f51dc30e1ac8454",
+      "files": [
+        "figma-bridge/assets/panels.js",
+        "figma-bridge/locales/relay.json",
+        "figma-bridge/workspace_control.js",
+        "figma-bridge/workspace_host.js",
+        "panel-ui/src/RelayViewer.jsx",
+        "panel-ui/src/useRelaySnapshot.js"
+      ],
+      "parents": [
+        "d4747516cf1b83413d6a555563331cfa45be25f0"
+      ],
+      "subject": "fix(relay): go quiet while unanswered and keep result detail apart from faults",
+      "tree": "948a4901a0c871285071744462dade67e1c10fc7",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "b5dc28ff8e1ecde8f9cec69fcad2398de88cce5a",
+      "diff_sha256": "f163ef73765c9140734709c5fd245b889b334e1bdfba313bb1c40537419ffad9",
+      "files": [
+        "library/figma-api/coverage-baseline.json"
+      ],
+      "parents": [
+        "b770844ecb1fefef5b5053436ae0b973c69e7576"
+      ],
+      "subject": "chore(api): refresh pinned coverage source hashes for relay host changes",
+      "tree": "2d475606bafa58b8ac6a0a7eb2efb6face51c1f1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "ed45c477daf391eeb6fdb0a09ce319ff1d71f1d4",
+      "diff_sha256": "038df61e8b7bc1b000deef1694356c6a1ce67ab5486d3d7d830c1b04797a2e03",
+      "files": [
+        "docs/guide.md",
+        "specs/codex-relay/graph.json",
+        "specs/codex-relay/spec.md"
+      ],
+      "parents": [
+        "b5dc28ff8e1ecde8f9cec69fcad2398de88cce5a"
+      ],
+      "subject": "docs(relay): record quiet polling, size refusal text and persistent result detail",
+      "tree": "cfe7a8a92f275f153454430f33642df3eb8f20a4",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "d11f03820c9d71bf3974bbe32fac5ed380d83f3f",
+      "diff_sha256": "03eede19842d458c0f1146bd8c5c5b85134b04957f9d34bfda456e26f46cfb40",
+      "files": [
+        "figma-bridge/locales/relay.json"
+      ],
+      "parents": [
+        "ed45c477daf391eeb6fdb0a09ce319ff1d71f1d4"
+      ],
+      "subject": "fix(relay): stop blaming the server for an unsent oversized request",
+      "tree": "d1a43095c73abcd25321d3586c24619b62775d02",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "6ec02b361471ed9d9053db42ddca08a435616626",
+      "diff_sha256": "193b5062f8eb849193f8ee07046a0cecaf0da8969e380480011ef2c4e7a5c68a",
+      "files": [
+        "docs/guide.md",
+        "specs/codex-relay/spec.md"
+      ],
+      "parents": [
+        "d11f03820c9d71bf3974bbe32fac5ed380d83f3f"
+      ],
+      "subject": "docs(relay): match the request rejection guidance to the new caption",
+      "tree": "00414deb99ef450067930f86a02797a7fe50a15c",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "17ce82dd0150968a183ddbd73b306f8c47364bd3",
+      "diff_sha256": "ef3df720a574991d9e06ec2f3dbb68599102813641e6bae8696f74de385a23a1",
+      "files": [
+        "specs/codex-relay/spec.md"
+      ],
+      "parents": [
+        "6ec02b361471ed9d9053db42ddca08a435616626"
+      ],
+      "subject": "docs(relay): attribute the result message cap to the viewer",
+      "tree": "aee65d774db5ff1a9371f9b44d6fd235e9c6c0cc",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
     }
   ],
   "pages": {
@@ -19478,6 +19930,7 @@
     "06976347ca2b75b089c99c50d40b30b153d709ff": "b60b00e97f8a5724339f2a970f53b43fb0a94a99c3afa7deca54a4296bcade51",
     "06a40a1b83fac2f94b540d24e081ee87779e79ae": "aa00f0a77fa6212eaab136e81aa427bb4e25bd3148cfef6797ee7e2672943fe6",
     "06ce2b5439d18b0d0b2483cabce4f097a5b68945": "0b417a5a4f4cfd9b16f41c0b387685436f8658f7fd3aa8db66e1b7ee2213c4ea",
+    "071c114790aed5dd800758cf9bd6ea964260ea89": "ac6777f3c95baa93303b9bd918cc927cc3bb70cd334f940d86f9c9c875cde17d",
     "074fbba12678a336817d2337f07d3a3dbc0a5e8a": "0e7dda881321ecd5c9e379ced8c8b8bd7a0474613fb0d2d8ac099ee33810ae67",
     "07befb0bfc019d46ef53b1dcc76311f14873bb90": "f9ad366631d8b46be0b7e15f828eddf0213a25e55fe1a642b4418d4ac6067922",
     "07d32a81eb3523babd7d4039cdb6a39857b7517c": "38f5b574949617f2c492ec2979dbd4b85046c1ccaf0591a1867f3131a036948e",
@@ -19487,6 +19940,7 @@
     "0b2ad20d935fbf2d7e4d5406c806a1e12697c6a5": "3bb95264db91a826c01932f7a07232d30609f16485807a796c76217ca72a4260",
     "0b46cdbd575cfe17d901d33925fd03c45c643782": "23ac33368336f6c6ead2f7c1ca145be5b6cec148d9c3ce9ab56766e4d5f693be",
     "0bd817701f3df66673e314007f768a6de404fd78": "9d53150b4ff855df60f4b0df145e74d177e4215637aac93b471a8ed2bf8b008c",
+    "0c1abb0b18cc0ab859c62ac05b7f20fce96ca961": "0c762857261e4ed886be09ca36b4f5f0efb4b2d6659da76771842b2f71a3659d",
     "0ce837ccf732354cf2a0f94cbb42042c9ca6fda2": "384f7bc05cbe9ff28dde0a705a63a18cb94b89ebb6da20c8abadce3dfc6d8913",
     "0cf1823f9225b694b40961f2b6fb5d6eaa79834c": "fa2b919c9277a10c3eb30ed75c61256da3c8c215b241bc189a72082bd3c68e76",
     "0d344a1f55f15a20a9d6057c79cface9c2aae13c": "b6f329976a0dea90260c58084abae3307e7072b61153d63780e7b1ac6d8e3867",
@@ -19518,6 +19972,8 @@
     "16f728ae07a92f515225020fe61779e852eba285": "bb010fa919b222861483a5219962e89c732aec5e1178e5862910ecf3edc7e07b",
     "1713898a4682f94302b2a042cd764497cf083629": "b0342773ddead30f64a1611981ca0759c90781fa314c7830d288fd986623f01a",
     "172924ede1f192cd0f8d42839a1c7d95d2854393": "6ecda83d9ad9ad40abd0bb3cda7d7a45a3d226161f2589ea3901de5d9942670d",
+    "175cc0b2a9e232540b201be97ce76f7765610885": "6cd9c36c9d45a5a6f19d96159f85cefeb239ade9dc4e2ee6d1a2e69badfeffef",
+    "17ce82dd0150968a183ddbd73b306f8c47364bd3": "91ca3485fc3c9b55e9185c07594c3a6f2678bc23bcd3b39ff97aa15b8a252e65",
     "199683f8c221fcac718991dd91ad96b6a50ab144": "1384f08a99bcf88bec7fc6c4d0912c17f8c2759d827b4da8bd16a8ef4dcf0277",
     "19b6e1a9d879272179c120cd9c0d303a3e765910": "3f491a6365b77d33ca0c8b367bdc5c3d895e96108e622977ff378f0d85c4ef7f",
     "1a04a5fc1fc9826998682d90a0cc829c952570ca": "ef2501db40f4569a757c3078fd0b11ba954bc1110768dd6423d5090be554fd81",
@@ -19584,6 +20040,7 @@
     "35572d449d50223437c95ba95e430a2a101c456c": "1e9f6b6c5f08c158e899645278b84fcbc9f0c816338e39b5bb52f39004ffd12b",
     "35c6d3e3e798dee10c51335719d6ef9cd0539fb8": "57e66fd038cc6cfae4611ad95a163464d18dfa3c6e7217c6431a9b34e75a66d8",
     "35ce92863e8977aa18969133b24b715d145f405a": "62761ed60a1c6c34629424e4d8a5f4c9c6616c3b0066991b84f307e93a05c5b1",
+    "362900b623e750646c73493393b84cb08be53b04": "31d5d641a779a9bea9a8522c5481fd179e0b72ae93c6689171c6fb2186d97fb3",
     "368db1a9826de1455fe1d4598671ddd57bb9aa77": "85c68530537fe7fe3677352ac0a3b80c7e3e9c66353e241572d69cf29d57e5c6",
     "375988904b40854a90adf8ef9c654beb4e6faa5c": "64bc581d0dfce99b695b47a0a972d5a58b3a58d3403a746c59254a2e7baedffe",
     "37f3fde2e8ab54ba82e54bbbba81f82f3956b661": "f4a36ee84c1fe8be3378876d6d78c0a198f93d3b1ff289a9de6f9d9a93de818e",
@@ -19597,6 +20054,7 @@
     "3b3fa8f0d986ee3d2b8dae1d37b2a7e2f377965e": "aba8b186d087bcf6e875939df85358ca9c5814ee1bd1d14e10f7f6dc96a4502a",
     "3c6a0f004ed0a1994a55bc98e59f0efa7647d377": "80478c9ed9713a8cfb011f1f371fe16080b8a8a685ccd3f521b58c1066a716a8",
     "3c99d8ae62d6943ac5fc266e16e72c5f037ff4a6": "dadbfcef47b6e4d890a5b87c40ca2fb030d14d193a3316671548a588ba227546",
+    "3cf6e44e92d59c34f1bd1963bac7f5618f80654c": "d7fdf73420077daf890e8f2f0a389500eb62669e6a8ece0655102250818cb1bc",
     "3cfe367783a7715917562c11d1a0c27d1701cd4f": "fa9715dc04b18c8beace9aaa605c62d530ddc6ee287495f045d9e5f25a09c30b",
     "3d44aa2aae27fc8032c7e0d88ecfa02d124cbc19": "93c49b9ecacf7d84fa730bbe6051d94aee3ece32beddc7e06062ffe38106dc9c",
     "3d72453c628224f3e4d3b1a4a291802e7e759278": "9b035e18525c7fe899c6d23a66e485f0674c81d0032cc4cba084e2d8b1b6bea9",
@@ -19632,9 +20090,11 @@
     "494f63f62cea516fb5c626e183a0584b0e00c834": "16abce4e1a5d643c04ce1162c9a56583ca8ef8c12f54c0953118f9d64177652e",
     "4a6314c0584daf8ae1615ea73d8e3d79b60a73f6": "d760ff1beea172e5f9d98a2ee29c912124e17628e5f04b32b876aaa6f49a6533",
     "4aadf135a82d1bd4a0dde2fbdd525cfffcd93a6a": "2bfa8003fb557d7d884bba577c3bb1e99ebf97b817b3a251ae4d57ced8589d1a",
+    "4c0666548a46169680f08ab6e93073d872d61e9e": "60eb4b1cdd6030afef24118265d6a50ced11f37a0b13641d65df08523a8eb02f",
     "4c3b39218e5b214e0e21b762678a23dc55a3cd1f": "d51b1d7b1c8c10cc870b3792f6ea9db33aecba738ec9dc93ce03ebd2b6793b88",
     "4c49dc395ec0f6f8a3bfbc1137da714f1f2b92f8": "735d532e57d6d25be49eb1f77a22c06d8c5d040702971962265d3fce003c7d24",
     "4cf19fe6d9e8f20e9f256c238fca3f5a072ca9c3": "d87d9197acf7e107e3986fdb175b95f59e3262383bec955165f74e43257a4fde",
+    "4d0a1195a59d7b74b6745a0003f5280caff499e2": "91a7c28acef8ac93f88927754a0a4f8c23ad2017555a1e9c0a974549ce27345a",
     "4db8c67d0f44f8be50b696ae7dc63d4e7f96a02a": "326480bffbb42c4ce4dbb32c8d1f677a40060d3a5ffe546b54e57e674df852e3",
     "4dc23d6d98a7953572228b6bbf829e54c5417d13": "4614f0de857de2a6a8366f20a635591e74458142ba2573fd747d067cf84ec7f6",
     "4de75426dcdeeaccb336b227bbade370ae2dffdc": "03e71c36cf710eeb087df1787bf6cfe2efc964fb846974db2319a2f651362b3f",
@@ -19673,6 +20133,7 @@
     "5d068b010d5fb53147a15913efbd458737eb8281": "dc7b7fe997ea3bdf74a44c66eca76111484d6866b44adb9db16eb616f153dbcc",
     "5d3a088c6becc62fef08ecd0fc8fd857ed850957": "cf1b781e084cfc9364e58a7e554e52ee6dd3d411ba3ced3e0cc072a13fa9b713",
     "5d92cd61d7e09a444c5045ddc26911829d92b060": "b3125664aa5026b887cd3647dc65e2790d1569b668781732fb3deb369fb6e98a",
+    "5db2f02288fbe4d577b4c9cdc60ba694906a6d6e": "19899da6e81106c7c7d5c42c5c7bed13576c7ab793878f7e7ebc60ae2d8d90bc",
     "5dfc365a6ab9b7e27fed8a8b9d03e2cce9990225": "ea5d5862d55abc48a4eecb298248d2aab86855d38f10378095ddebd0d23f3874",
     "5e89c53918a01646bd693fcd96cef5502d0e8718": "98baad18661cf604bd082520c2ce546c1c9a3e94e556051fac9801b1659d5e49",
     "5e9e227fd6f307ba03dfb899c036f939a52b858b": "ec13c55358cc2714460acb716b2f113721efcd3bec12584b6b9a8c02394729e4",
@@ -19712,6 +20173,7 @@
     "6deaaf123c4f65d436fe5bb75a8f9f5711ee72f7": "d5e87c8db6e51c1c83dc220a58edc95b52bbf61d3172b6b17fe39f4f239ce3a7",
     "6df3d7849b82bd36526022e47a276e49f9e0faeb": "5de4e85f36ca52686ae7655313ac78e326c7dff764261b32834030f500b91ebb",
     "6e7b2174eac971cf8fb391edabeaee07866a83a7": "0057d00e26f588355c7c8c7ffc173b63a2efed64d02cba968d48a45702174a16",
+    "6ec02b361471ed9d9053db42ddca08a435616626": "5f962b5ee8db8dff517af374985a343f0e74c823211ec1c03b8d54c2890ca8cf",
     "6efda0fe6fb092f0f0672817101610194d90f400": "ab1adc325e57ddc7e1d27ad5b0ee6dea01a8eb0beade3d284276781ba06bee40",
     "709f11042d3aa621dd47a064168828f6aa4f828d": "d54437dbbde2e4f42c8b83d2b46aa7db79c0cffa48eeaea18e1a3bd8386ce0b3",
     "721627bcc9a6eca2e283f879026d942a93a05a20": "6ba953710de7f712d7774c957971f57ee2c54a29c1f9b69b59924ad851c4014d",
@@ -19792,6 +20254,7 @@
     "978ccf034c00b2dd43c9ecd290aaf5a8d6a4ea7b": "d8ad0244f86ff50046dc31fcfdb7b2d869ab242a18623c603abc83bb2461323b",
     "97d7bbb661578a32b6cb5b7b77a42771e59eeef5": "0bca0b58385d1ac9108fb9fe94f46c566717bc984adfcc36750ced04003efa1a",
     "97f1e29baba2695995705b8001115f774d31214a": "3171079195dd81e0e604a327fdc7921fc49ec70dc83aa6b901eccdbfeb0591bc",
+    "9803a24869dd9992aa2294f4a96795a352b2c7d0": "469218c8744ed11b184fdfa5932a9c73364ebf772a946168242ac52477e21200",
     "9962afa5d201fa1b299340aed813968aa6d07fcf": "a39c07c0018328021e262bfdf72ecacb460b97fce096cf9b9061e708d80d8035",
     "9974579407d29dd6072fcb9f1cf515115c954cb6": "d0a78212bf3184be2d9649789fe45d327c6ea43e4ea7eabe7bf1b19d8e105a68",
     "9983aab6bfca1bb70ddb9dc1573a6efb054845df": "d8e02ee6d2cac0bb33a492e79c6067bfc73b50ad9814717b42e26a1adb1fd23f",
@@ -19827,6 +20290,7 @@
     "a1ede2a37a03f631dbad93047488031f661a29ca": "f88c676103d3f5b834186eec7e1b1179133e11c3d2877056da20059505bc05f6",
     "a24adcc9b6a7930702e82eb4d7d439f84f601aa3": "0f9346a277fc8731ca3431b5d1c08d80476547a10d85cd94a48a43fba68e2b2a",
     "a2a88ff32191f8cec67cb3d93be008689ae7d266": "a4f71c261351c9b939e823eff11ec67f549ecf934ec522e4cd230299aa5782dd",
+    "a3f73316d7783b6bf69354149fc9cf5f7fdb47d5": "6f4fed5bdc8b1b6eb9ea75725fd13391b627a0f52db792e4c6efcd4b48ec5d67",
     "a447283ab18da87a078dbacb2b9ea937f820d100": "1c4c1b923809036605a83d8ea4cee8a57dcca82c67c309e4e8baa34865b04288",
     "a46a608d94731afdf0af5f1214d6e7b00dd495af": "bbf9829a5ee582ccafd43f5f4177b56e714794e9ca5cc7f5a21b944f13153132",
     "a49dd1d1b5794a295aa7e71a3983c5777adc5dc5": "bfeac968a5f411fa9fe1d03c0cfeac469b78ac1f0a9209c22e163db7225b520d",
@@ -19867,15 +20331,18 @@
     "b275a28ad9b31347b7663485aabc93b19fb00f7b": "13b4ccc01c4842c750272208402b50384ee31f3d064c895a43b0d50cf60d20e5",
     "b27dffc2e923347831d30368faaf8136f2cc3b54": "a7c946ab8627d0bd46d07189436fd7ae49cb767d4eff69f5a69543f8542bf675",
     "b2c998d6f58d8deb59803db42069824d663ceb34": "3fbcf2b645725e9b1e0cae7be079e14a36b19bf47088a691cc4dd0290fffa02e",
+    "b317076fec384c3cab568970f29c6ed923c626e1": "aed45e0938f6271143c447a3b1d3beccc046aa9597ddc5bc7bf261d16bdeb059",
     "b3285c42f1189f69ea52d1f7b65ccf71d594a842": "3f4e12c435623cdc6da2c3b3f65da54f78b4e6f1e095865c08be12bff37628ee",
     "b40278221d8c023249462cd628edbdc51c0b041f": "5615997535ba8209c68b39455603c55b069a57148d9c64181dc8b017b26d0f0f",
     "b40d9db3300bf8d7de01a0d70fef408d16f43b98": "43f141411b1d933290a8e7a0b48e0672135b49ee8e9067316c9b127c30521744",
     "b52d107dbd5cbabb0524985462f924517dda1a57": "bbab7983b2eb796f3aaa63bc9ee8a92b23877511d3f2393cab0eadc6686f9c1d",
+    "b5dc28ff8e1ecde8f9cec69fcad2398de88cce5a": "10db9f9a68fe65f24f8612c75746164349550d30cc22e4794cfea357588f51fe",
     "b605165745eee3a4d1f94c3a8677f05a4d7302e3": "9ed9381e591d9719609dea919c0bfc51c929cac364b7a8f237133f4cf558ffd6",
     "b65e2efb2867bfb8cdb7498926fa0825a1384117": "b4ec52cca6f560f5d1917116d930be0737a0cf25c6c6260f2bf1d1e9e6321484",
     "b69eed9e48f2205c81b6de5afade664069fc2a09": "3d143f4965ef0e10b4a1679ccfab63085aeeee4e747c3d9811417e9f2023d74e",
     "b70f1240f72f5dbe410b72faf9b40d7749f72099": "d687f77e244816f2f16101698d233eb6aaef418b95df77f3be6f710cfd1e4230",
     "b7209c96bfa57c008c59f351d55ac7f2d781811a": "7628f37cf4f54bd2d2df1ecf3b0d13a7ce756859f8c6845278477a26e10afed3",
+    "b770844ecb1fefef5b5053436ae0b973c69e7576": "d115e6baed436966f34d4cd78e3916b20dae8c7242217f73a5c07ad33101085e",
     "b772bc508c6d36db040584cbd6247d5e1640dfb3": "b821973e3b5f265ea4290f1301566f4ccfd898f916f0474a24fdc2b86a7f00f3",
     "b7c4de81869b8b5ba05bcf6a86b0707884adcecf": "04394e003d6e41c7e5657d65e94b299c86cc63af78e6f05ea927776bf3dab846",
     "b89ee860423de1716456931197d1adffac0dba89": "bb0d5493febe7552de1d29dd9a52e222da2b7637898e328097e796579728c283",
@@ -19943,6 +20410,7 @@
     "d00b3ac9d5ec90137d9a4f5c83c0ee2f2c9f3999": "4d259ce566853681178ec2b80fada97d6fba6ee7b1f1ec6f0b6e5d13183caa1e",
     "d018a3a351a9b3467a6c1426a92a2122a0b83b39": "4a71f61899f74777860947ed7e1ad44dd6cc750db97a1538004c77d358dc08d5",
     "d0a5c9fdbc21ccc6d4c20470cff79387427e50af": "52401620a54ad1920168514de776bce94c4030ce4487e3c584e27b70ff577aff",
+    "d11f03820c9d71bf3974bbe32fac5ed380d83f3f": "44c6f107acb680d07473499dbd959dbc9415d01976940a2f79eb7882a9a50ce7",
     "d12b467a821bc1984f3166f646f5359b208171fb": "53a719238ee62586ab01c8ecc53269aa5ab60eb84265679cf52597c76052a781",
     "d161ee42784220bf20a3fb0649fcb7d3c3c3af18": "81899b8b791caf981018417dcb41425411a6356308303a68ecfdca51b6322098",
     "d2035bc66468b51fef14f8e1c7902391cc0a41fa": "9343ed92444ecdee1737b27c9dd5ad9a42cab7fef8962ad84ba51efa1e24bf22",
@@ -19952,6 +20420,7 @@
     "d2e1b384ffe60e403c111b542df688b5e238deac": "bc2e241d5e1ab51e158e0ad9ebf0f02e9dcdb59bc9fcdc878a0244529ac35320",
     "d33465669a67665f2914cedfbad6a6456b5528fe": "9fe0e278091af262243f445c086c700f06fc45814ff02c6565081d00b8b313e8",
     "d44a2a6f2eb4051dc8dceb4f1db1bc1f8336462a": "d4e9b6a58dcf1004b438375ccf1a77267a208edc7e63c24c70a791156ffc9503",
+    "d4747516cf1b83413d6a555563331cfa45be25f0": "fc8859387aa30bb3ff71bc55df0c030ccc39e27f36db9703db592f96a687cb6c",
     "d5b26f079e3b2a38ba141877eca8b5782a1bd895": "51e3737b69e692203b3793ec87ac79b7a59adcf0c7c97a42c63e848340ce1a9a",
     "d6b32a64bffc0004267f1b09fbc456443862f967": "40d2ca9ed18e54c11fde41a4276d3a8c27f2e531afa9ee6b359f37dd6fdc9016",
     "d6bbffe1e59e69184d2188e84ab694b736516f01": "6330d2d1e557456f41e35af3042b74cf5a3a3f0277a68dcd687f6bf0c5fefb7f",
@@ -19983,6 +20452,7 @@
     "dfa773981fa58ddee662b36a3db8ece4960bee4d": "70f5951ff69a93d09162986940a5ea40e350668303c6145e37cb59ecbcc2c639",
     "e0aeed2ce67caf6570ba37bcf0beda22165cdc32": "f3a9b960239b65c2d01317f2d1bc8976bcd749462b66da6403a93f37a5a7f657",
     "e0f34c2d2db5673cc17a63bf8bb99489445c2492": "8645b1223ce0695b4bdc76c801660ed704bdf3cfbe05f238a0ba56552c9aeb7a",
+    "e15e0eabb5ee3860b28f554aa010e363554accfb": "b1ccfbb8fd6cc247846104b862be09b9650fae104aaf7a0ca7c5e5aa58aa4fa7",
     "e179df281a870086582ad25cf649931af5a8eaa2": "de33cc89a9d33c7501cc86e72de532a079cd21535201fd327717cd04a323c63e",
     "e1e228cc1139f48120d32f04dc01362a98e15854": "aa30b05f1be5ebcb4aaeeb36b3169898cde5edce0fad3829d5224b0e27a9f3de",
     "e218e68b9870dde760cb2d5ae27e05b817ee58d9": "b0e98d3ec11700be4794eb854a34f014dd56c869dac1d76868ff08b78f133ebd",
@@ -20015,6 +20485,7 @@
     "ea5f87b5c52b19b82522866335f2bc4e46de5e53": "bc7bce7a2418b4321d350bf56c7d01806e988f34f30b2352fe07ba127faacb1c",
     "eb59c03eb370eaf1effdd10d9ff8f02d3d56abfb": "2dc3defe4fb53fae84e7d6d875b73e00d0e4f010e1ac236d011c11d4160d12e5",
     "ec9eb9ba1610ddad2bf568c8ec528aa44c1fbf43": "b7f9ede927112b6bc2fc91150bb439371a1171bca2f97cedc4a56584fa9decb7",
+    "ed45c477daf391eeb6fdb0a09ce319ff1d71f1d4": "56a1070a9e09604c3e4d823e0321d3b0ebb2b028db9147be09170bce0fd93c57",
     "ed846239ebafe20621f61d44517ec0eb8b3737eb": "a648e5f836f0edb32b4244917953ce83478429ace3cc5caab41858f542b8aaa1",
     "edaaf32817fecf6df4172798054b7ab4d113c671": "85150e6a930439e6ed4d8c07896160d1262032940fb6d098e94bb14fb107d834",
     "ede4614b7cc87ab2ba1bee27d7a180889f022c92": "74c4545b5471ee788fb9d23518d90c7adbd398cea22778ef4c61c69461353bf3",
@@ -20103,6 +20574,10 @@
     },
     {
       "observed_at_commit": "172924ede1f192cd0f8d42839a1c7d95d2854393",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "17ce82dd0150968a183ddbd73b306f8c47364bd3",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -21019,18 +21494,28 @@
     },
     {
       "source_commits": [
-        "3e581266d47877719fd1d32b1caa7a4594c0cb11"
+        "b317076fec384c3cab568970f29c6ed923c626e1"
+      ],
+      "tagged": true,
+      "tags": [
+        "v1.2.0"
+      ],
+      "version": "1.2.0"
+    },
+    {
+      "source_commits": [
+        "17ce82dd0150968a183ddbd73b306f8c47364bd3"
       ],
       "tagged": false,
       "tags": [],
-      "version": "1.2.0"
+      "version": "1.2.1"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "3e581266d47877719fd1d32b1caa7a4594c0cb11",
+  "source_commit": "17ce82dd0150968a183ddbd73b306f8c47364bd3",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -21181,6 +21666,11 @@
       "commit": "a9428fc04b75a66d332e3591b20555618d63811e",
       "tag": "v1.1.2",
       "version": "1.1.2"
+    },
+    {
+      "commit": "b317076fec384c3cab568970f29c6ed923c626e1",
+      "tag": "v1.2.0",
+      "version": "1.2.0"
     }
   ]
 }
