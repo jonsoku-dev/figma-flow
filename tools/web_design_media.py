@@ -21,6 +21,7 @@ import runtime_limits
 MEDIA_LIMITS = runtime_limits.LIMITS['media']
 WEB_LIMITS = runtime_limits.WEB_DESIGN
 FETCH_TIMEOUT_SEC = MEDIA_LIMITS['fetchTimeoutMs'] / 1000
+CAPTURE_INDEX_SCHEMA = 'figma-flow-pinned-media-v1'
 MAX_MEDIA_BYTES = 8_000_000
 MAX_VIDEO_BYTES = 100_000_000
 SVG_TAGS = {'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'defs', 'clipPath', 'linearGradient', 'radialGradient', 'stop'}
@@ -476,7 +477,7 @@ def collect(surveys, directory, index_path, captures=()):
         else:
             record.update(status=result['status'], reason=result['reason'])
         records.append(record)
-    Path(index_path).write_text(json.dumps({'schema': 'figma-flow-pinned-media-v1', 'assets': records}, indent=2) + '\n')
+    Path(index_path).write_text(json.dumps({'schema': CAPTURE_INDEX_SCHEMA, 'assets': records}, indent=2) + '\n')
     return {'requests': len(records), 'available': sum(r['status'] == 'available' for r in records),
             'unavailable': sum(r['status'] != 'available' for r in records), 'index': str(index_path)}
 
