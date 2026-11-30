@@ -279,7 +279,11 @@ async function controlExecute(task, cmd, beforeDispatch) {
 }
 
 async function workspaceControlTick() {
-  if (controlPolling || workspaceActive || Date.now() < controlRetryAt) return;
+  if (controlPolling || workspaceActive || Date.now() < controlRetryAt) {
+    // The viewer blanks after 5 s without a reply; answer skipped ticks with the last known state.
+    if (typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer && typeof workspaceRelayViewerState === 'function') workspaceRelayViewerState();
+    return;
+  }
   const home = workspaceHomeSession;
   const relayMode = typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer;
   if (typeof WORKSPACE_CONTROL_CONFIG === 'undefined' || !WORKSPACE_CONTROL_CONFIG) {
@@ -384,7 +388,9 @@ async function workspaceControlTick() {
         }
         workspaceRelayStatus = 'live';
       }
-      if (context && !matches(context)) { workspaceRelayStatus = 'uncertain'; workspaceRelayError = 'Figma context changed during relay'; }
+      if (context && !matches(context)) {
+        workspaceRelayStatus = 'uncertain'; workspaceRelayDiagReason = 'context-mismatch'; workspaceRelayError = 'Figma context changed during relay';
+      }
       workspaceRelayViewerState(workspaceRelayStatus);
     }
     cmd = reply.operation;
@@ -392,6 +398,7 @@ async function workspaceControlTick() {
     const receipt = Object.fromEntries(['id','claim_id','session_id','revision','file_key','page_id'].map(k=>[k,cmd[k]]));
     if (home === workspaceHomeSession) controlState('running', true);
     if (relayMode) {workspaceRelayStatus = 'busy'; workspaceRelayError = null; workspaceRelayViewerState('busy');}
+    let failedItems = 0, totalItems = 0;
     try {
       if (workspaceActive || home !== workspaceHomeSession || cmd.session_id !== controlRunSession) throw Error('The open workspace session changed.');
       const data = await controlExecute(workspaceTasks.get(cmd.key), cmd, async () => {
@@ -400,6 +407,11 @@ async function workspaceControlTick() {
       });
       receipt.status = 'ok';
       receipt.readback_json = JSON.stringify(data);
+      // Asset receipts are transport-ok even when individual rows failed.
+      if (data?.native_edit && Array.isArray(data.items)) {
+        totalItems = data.items.length;
+        failedItems = data.items.filter(row => row?.status === 'error').length;
+      }
     } catch (error) {
       receipt.status = 'error';
       receipt.error = String(error.message || error).slice(0,1900);
@@ -411,21 +423,25 @@ async function workspaceControlTick() {
     await controlRequest('result', receipt, cmd.operation === 'read');
     if (relayMode) {
       workspaceRelayStatus = 'live';
-      workspaceRelayLastResult = receipt.status === 'ok' ? 'ok' : 'error';
-      workspaceRelayError = receipt.status === 'ok' ? null : (receipt.error || 'Native task failed');
+      workspaceRelayLastResult = receipt.status !== 'ok' || (totalItems && failedItems === totalItems) ? 'error' : failedItems ? 'partial' : 'ok';
+      workspaceRelayError = receipt.status !== 'ok' ? (receipt.error || 'Native task failed')
+        : failedItems ? 'Asset items failed: ' + failedItems + ' of ' + totalItems : null;
       if (receipt.status === 'ok') workspaceRelayLastOkAt = new Date().toISOString();
       workspaceRelayViewerState(workspaceRelayStatus, workspaceRelayError);
     }
     if (!relayMode) await workspaceRefreshJournal();
     if (typeof workspaceHandleScopeChange === 'function') await workspaceHandleScopeChange();
     if (home === workspaceHomeSession) controlState(receipt.status === 'ok' ? 'finished' : 'failed', false);
-  } catch (_error) {
+  } catch (error) {
     controlRetryAt = Date.now() + 8000;
     if (typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer) {
+      // workspace_transport.js sets status only for an HTTP reply; anything else never reached the server.
+      const auth = error?.status === 401 || error?.status === 403;
+      const rejected = Number.isInteger(error?.status) || error?.code === 'payload-limit-exceeded';
       workspaceRelayStatus = cmd ? 'uncertain' : 'offline';
-      workspaceRelayDiagReason = 'server-unreachable';
+      workspaceRelayDiagReason = auth ? 'control-auth-rejected' : rejected ? 'control-request-rejected' : 'server-unreachable';
       if (cmd) workspaceRelayLastResult = 'uncertain';
-      workspaceRelayError = 'Local relay is unavailable';
+      workspaceRelayError = auth ? 'Local relay rejected authentication' : rejected ? 'Local relay rejected the request' : 'Local relay is unavailable';
       workspaceRelayViewerState(workspaceRelayStatus, workspaceRelayError);
     }
     if (!(typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer)) await workspaceRefreshJournal();
