@@ -51,9 +51,9 @@ AC-RELAY-FAILURE-REASONS — 연결 진단 사유는 원인에 따라 나눈다.
 
 호스트의 영어 대체 문구는 `Local relay rejected authentication`, `Local relay rejected the request`, `Local relay is unavailable`, `Figma context changed during relay`이며 Figma 원문 오류를 그대로 싣지 않는다.
 
-AC-RELAY-RESULT-OUTCOME — 연결 상태와 마지막 작업 결과는 따로 표시한다. 전송이 성공한 에셋 영수증에서 일부 항목이 `error`이면 마지막 결과는 `partial`, 모든 항목이 `error`이면 `error`이고 오류 문구는 `Asset items failed: N of M`이다. 영수증 자체는 `status: ok`와 모든 항목을 유지한다. 결과 줄은 `연결 정보`를 펼치지 않아도 보이는 상태 영역에 있으며, 실패가 있어도 연결 표시는 `연결됨`으로 남는다. 같은 내용의 폴링은 화면을 다시 그리지 않는다.
+AC-RELAY-RESULT-OUTCOME — 연결 상태와 마지막 작업 결과는 따로 표시한다. 전송이 성공한 에셋 영수증에서 일부 항목이 `error`이면 마지막 결과는 `partial`, 모든 항목이 `error`이면 `error`이고 오류 문구는 `Asset items failed: N of M`이다. 영수증 자체는 `status: ok`와 모든 항목을 유지한다. 실패·일부 실패·확인 필요 결과는 `연결 정보`를 펼치지 않아도 보이는 상태 영역에 표시한다. 성공 결과와 마지막 확인 시각은 `연결 정보` 안에 남는다. 실패가 있어도 연결 표시는 `연결됨`으로 남는다. 같은 내용의 폴링은 화면을 다시 그리지 않는다.
 
-AC-PANEL-STANDALONE-TITLE — 가져오기·방향 검토·그래프 등 따로 실행하는 패널의 머리글에는 제품명을 반복하지 않는다. 문서 제목과 머리글의 접근 가능한 이름에는 제품명을 유지한다. 선택 상세 표의 이름은 `레이어 상세`이다. 결과가 불확실할 때 상태 표시는 `미확인`, 제목은 `Codex에서 최신 상태를 확인하세요`로 역할을 나눈다.
+AC-PANEL-STANDALONE-TITLE — 가져오기·방향 검토·그래프 등 따로 실행하는 패널의 머리글에는 제품명을 반복하지 않고 언어 도구만 끝쪽에 둔다. 작업 이름은 바로 아래 화면 제목(예: `디자인 가져오기`)이 맡는다. 문서 제목과 머리글의 접근 가능한 이름에는 제품명을 유지한다. 선택 상세 표의 이름은 `레이어 상세`이다. 결과가 불확실할 때 상태 표시는 `미확인`, 제목은 `Codex에서 최신 상태를 확인하세요`로 역할을 나눈다.
 
 [요구사항 연결](graph.json) · [기능 정책](../../library/figma-profile/policy.json) · [로컬 사용 안내](../../docs/guide.md)
 
