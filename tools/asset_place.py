@@ -12,6 +12,7 @@ import stat
 from urllib.parse import parse_qs, urlsplit
 import xml.etree.ElementTree as ET
 
+from runtime_limits import LIMITS
 from web_design import image_signature, valid_png, validate_svg
 
 NODE_ID = re.compile(r'I?\d+:\d+(?:;\d+:\d+)*\Z')
@@ -19,9 +20,10 @@ KEY = re.compile(r'[A-Za-z0-9_-]{1,128}\Z')
 SHA256 = re.compile(r'[a-f0-9]{64}\Z')
 FORMAT_SUFFIXES = {'svg': {'.svg'}, 'png': {'.png'}, 'jpeg': {'.jpg', '.jpeg'}}
 COMPONENT_KINDS = ('component', 'component_set')
-MAX_ITEMS = 32
-MAX_BYTES = 4_000_000
-MAX_RASTER_DIMENSION = 4096
+PLACE_LIMITS = LIMITS['assetExchange']['place']
+MAX_ITEMS = PLACE_LIMITS['maxItems']
+MAX_BYTES = PLACE_LIMITS['maxInputBytes']
+MAX_RASTER_DIMENSION = PLACE_LIMITS['maxRasterDimension']
 
 
 def _matches(pattern, value):
@@ -67,7 +69,7 @@ def _validate_source(source):
             raise ValueError('Component source needs an exact observed name, key and, for a set, variant key')
         observed = source['fingerprint']
         if (not _shape(observed, ('width', 'height', 'variant_properties'))
-                or not all(_number(observed[key], 0, 32_768) for key in ('width', 'height'))
+                or not all(_number(observed[key], 0, PLACE_LIMITS['maxDimension']) for key in ('width', 'height'))
                 or not isinstance(observed['variant_properties'], dict)
                 or len(observed['variant_properties']) > 32
                 or any(not _label(key) or not isinstance(value, str) or len(value) > 200
@@ -128,8 +130,9 @@ def _validate_item(mode, item):
     else:
         position = item.get('position')
         if (not _shape(position, ('x', 'y', 'width', 'height'))
-                or any(not _number(position[field], -100_000, 100_000) for field in ('x', 'y'))
-                or any(not _number(position[field], 0.01, 32_768) for field in ('width', 'height'))):
+                or any(not _number(position[field], -PLACE_LIMITS['maxAbsPosition'], PLACE_LIMITS['maxAbsPosition'])
+                       for field in ('x', 'y'))
+                or any(not _number(position[field], 0.01, PLACE_LIMITS['maxDimension']) for field in ('width', 'height'))):
             raise ValueError('Insert needs a bounded parent-relative x, y, width and height')
     if 'crop' in item:
         crop = item['crop']
@@ -237,7 +240,7 @@ def _validate_bytes(kind, data):
         elif kind == 'jpeg':
             dimensions = _jpeg_dimensions(data)
     if dimensions is None or not all(1 <= side <= MAX_RASTER_DIMENSION for side in dimensions):
-        raise ValueError('Raster signature, structure or image dimensions are invalid (maximum 4096 px per side)')
+        raise ValueError(f'Raster signature, structure or image dimensions are invalid (maximum {MAX_RASTER_DIMENSION} px per side)')
 
 
 def prepare_place(exchange, source_dir):

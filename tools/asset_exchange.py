@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 import asset_exchange_io as asset_io
-from asset_export import validate_export
+from asset_export import EXPORT_LIMITS, validate_export
 import figma_control as control
 import figma_workspace as workspace
 from graph_document import contract, decode_json
@@ -27,8 +27,8 @@ METADATA_FIELDS = ('node_type', 'main_component', 'variant_properties', 'overrid
                    'image_refs_complete', 'unavailable_fields')
 COMPARE_METADATA = METADATA_FIELDS[:-2]
 COMPARE_FIELDS = ('node_id', 'main_component_key', 'visual_bytes', *COMPARE_METADATA)
-MAX_EXPORT_READBACK_BYTES = 8_000_000
-MAX_LAYER_DIMENSION = 1_000_000_000
+MAX_EXPORT_READBACK_BYTES = EXPORT_LIMITS['maxReadbackBytes']
+MAX_LAYER_DIMENSION = EXPORT_LIMITS['maxLayerDimension']
 
 
 def accepted_export(root, operation_id, key, file_key, page_id, revision):
@@ -98,7 +98,7 @@ def accepted_export(root, operation_id, key, file_key, page_id, revision):
     if not isinstance(rows, list) or len(rows) != len(exchange['items']):
         raise ValueError('Native export rows differ from the signed item sequence')
     identities = ('node_id', 'filename', 'format')
-    byte_budget = 5_000_000
+    byte_budget = EXPORT_LIMITS['maxBase64Chars']
     for pinned, row in zip(exchange['items'], rows):
         if (not isinstance(row, dict) or row.get('status') not in ('ok', 'error')
                 or any(row.get(field) != pinned[field] for field in identities)):

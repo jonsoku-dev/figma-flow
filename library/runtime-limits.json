@@ -32,6 +32,32 @@
   "nativeEdit": {
     "maxRoots": 4000
   },
+  "assetExchange": {
+    "export": {
+      "maxItems": 32,
+      "maxRasterDimension": 4096,
+      "maxItemBytes": 2000000,
+      "maxBase64Chars": 5000000,
+      "maxMetadataFieldChars": 8192,
+      "maxReadbackBytes": 8000000,
+      "maxSvgElements": 10000,
+      "maxOutputDimension": 32768,
+      "maxLayerDimension": 1000000000
+    },
+    "place": {
+      "maxItems": 32,
+      "maxInputBytes": 4000000,
+      "maxRasterDimension": 4096,
+      "maxDimension": 32768,
+      "maxAbsPosition": 100000,
+      "maxComparableSvgChars": 48000
+    },
+    "library": {
+      "maxResponseBytes": 4000000,
+      "maxFileSourceChars": 4096,
+      "maxDownloadUrlChars": 8192
+    }
+  },
   "workspace": {
     "maxPreviewDataUrlChars": 600000,
     "maxChangedPathChars": 2048

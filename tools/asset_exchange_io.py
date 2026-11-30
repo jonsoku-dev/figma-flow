@@ -11,10 +11,11 @@ import xml.etree.ElementTree as ET
 
 import figma_workspace as workspace
 import private_io
+from asset_export import EXPORT_LIMITS
 from web_design import valid_png
 from web_design_media import SVG_ATTRS
 
-MAX_ASSET_BYTES = 2_000_000
+MAX_ASSET_BYTES = EXPORT_LIMITS['maxItemBytes']
 EXTENSIONS = {'PNG': {'.png'}, 'JPG': {'.jpg', '.jpeg'}, 'SVG': {'.svg'}, 'PDF': {'.pdf'}}
 SAFE_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,127}')
 SVG_NS = '{http://www.w3.org/2000/svg}'
@@ -69,7 +70,7 @@ def svg_size(data):
     for count, node in enumerate(root.iter(), 1):
         tag = node.tag.removeprefix(SVG_NS)
         parent_tag = parent[node].tag.removeprefix(SVG_NS) if node in parent else None
-        if (count > 10_000 or node.tag != SVG_NS + tag or node.text and node.text.strip()
+        if (count > EXPORT_LIMITS['maxSvgElements'] or node.tag != SVG_NS + tag or node.text and node.text.strip()
                 or node.tail and node.tail.strip()):
             raise ValueError('SVG must contain bounded standalone vector geometry')
         if tag == 'svg':
@@ -214,7 +215,7 @@ def measure(data, format):
         dimensions, unit = pdf_size(data)
     else:
         raise ValueError('Invalid or unsupported export format')
-    if any(not math.isfinite(size) or not 0 < size <= 32768 for size in dimensions):
+    if any(not math.isfinite(size) or not 0 < size <= EXPORT_LIMITS['maxOutputDimension'] for size in dimensions):
         raise ValueError('Export dimensions are outside supported bounds')
     return dict(zip(('width', 'height', 'unit'), (*dimensions, unit)))
 

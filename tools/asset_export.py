@@ -1,7 +1,13 @@
 """Validate the export variant of a signed native-edit plan."""
 import re
 
+if __package__:
+    from .runtime_limits import LIMITS
+else:
+    from runtime_limits import LIMITS
 
+
+EXPORT_LIMITS = LIMITS['assetExchange']['export']
 _NODE_ID = re.compile(r'I?\d+:\d+(?:;\d+:\d+)*', re.ASCII)
 _FILENAME = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9_.-]{0,119}')
 _DEVICE = re.compile(r'CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]', re.IGNORECASE)
@@ -13,8 +19,9 @@ _CONSTRAINTS = {'scale', 'width', 'height'}
 def validate_export(exchange):
     if (not isinstance(exchange, dict) or exchange.keys() != {'mode', 'selection', 'items'}
             or exchange['mode'] != 'export' or exchange['selection'] not in ('ids', 'current')
-            or not isinstance(exchange['items'], list) or not 1 <= len(exchange['items']) <= 32):
-        raise ValueError('Asset export requires ids or current selection and 1 to 32 pinned items')
+            or not isinstance(exchange['items'], list)
+            or not 1 <= len(exchange['items']) <= EXPORT_LIMITS['maxItems']):
+        raise ValueError(f"Asset export requires ids or current selection and 1 to {EXPORT_LIMITS['maxItems']} pinned items")
 
     filenames = set()
     for item in exchange['items']:
@@ -43,5 +50,6 @@ def validate_export(exchange):
         if field == 'scale':
             if type(value) not in (int, float) or not 0 < value <= 4:
                 raise ValueError('Asset export scale must be greater than zero and at most four')
-        elif type(value) not in (int, float) or not 1 <= value <= 4096 or value != int(value):
-            raise ValueError('Asset export width and height must be whole numbers from 1 to 4096')
+        elif (type(value) not in (int, float) or not 1 <= value <= EXPORT_LIMITS['maxRasterDimension']
+              or value != int(value)):
+            raise ValueError(f"Asset export width and height must be whole numbers from 1 to {EXPORT_LIMITS['maxRasterDimension']}")

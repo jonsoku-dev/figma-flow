@@ -1,4 +1,6 @@
 /* Signed asset actions use only the opened Figma Design file and page. */
+const ASSET_PLACE_LIMITS = typeof ASSET_EXCHANGE_LIMITS !== 'undefined'
+  ? ASSET_EXCHANGE_LIMITS.place : require('../library/runtime-limits.json').assetExchange.place;
 const ASSET_PLACE_GEOMETRY = [
   'x', 'y', 'width', 'height', 'rotation', 'relativeTransform', 'absoluteTransform',
   'layoutMode', 'layoutPositioning', 'layoutSizingHorizontal', 'layoutSizingVertical',
@@ -98,7 +100,9 @@ function assetPlaceSvgOwner(node) {
 
 async function assetPlaceSvgSnapshot(node) {
   const svg = await node.exportAsync({format: 'SVG_STRING'});
-  if (typeof svg !== 'string' || svg.length > 48_000) throw Error('Editable SVG exceeds the bounded native comparison size');
+  if (typeof svg !== 'string' || svg.length > ASSET_PLACE_LIMITS.maxComparableSvgChars) {
+    throw Error('Editable SVG exceeds the bounded native comparison size');
+  }
   return {geometry: assetPlaceGeometry(node), svg};
 }
 
@@ -614,7 +618,7 @@ async function assetPlace(figma, plan, operation) {
   assetPlaceScope(figma, plan);
   const {mode, items} = plan.asset_exchange;
   if (!['place', 'find'].includes(mode) || !['read', 'apply'].includes(operation)
-      || !Array.isArray(items) || items.length < 1 || items.length > 32) {
+      || !Array.isArray(items) || items.length < 1 || items.length > ASSET_PLACE_LIMITS.maxItems) {
     throw Error('Expected a bounded signed asset find or place operation');
   }
   const results = [];

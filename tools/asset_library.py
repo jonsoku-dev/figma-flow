@@ -10,7 +10,13 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
+if __package__:
+    from .runtime_limits import LIMITS
+else:
+    from runtime_limits import LIMITS
 
+
+LIBRARY_LIMITS = LIMITS['assetExchange']['library']
 API = 'https://api.figma.com'
 KINDS = {'component': 'components', 'component_set': 'component_sets'}
 DOWNLOAD_HOSTS = frozenset({
@@ -20,7 +26,7 @@ DOWNLOAD_HOSTS = frozenset({
 })
 KEY = re.compile(r'[A-Za-z0-9_-]{1,128}')
 NODE = re.compile(r'I?\d{1,15}:\d{1,15}(?:;\d{1,15}:\d{1,15}){0,3}', re.ASCII)
-MAX_RESPONSE_BYTES = 4_000_000
+MAX_RESPONSE_BYTES = LIBRARY_LIMITS['maxResponseBytes']
 TIMEOUT_SECONDS = 10
 MAX_LIBRARIES = 8
 
@@ -44,7 +50,7 @@ class NoRedirect(HTTPRedirectHandler):
 def file_source(value):
     if KEY.fullmatch(value):
         return value, None
-    if len(value) > 4096 or any(ord(char) <= 32 or ord(char) == 127 for char in value):
+    if len(value) > LIBRARY_LIMITS['maxFileSourceChars'] or any(ord(char) <= 32 or ord(char) == 127 for char in value):
         raise Failure('invalid_source')
     try:
         url = urlsplit(value)
@@ -175,7 +181,7 @@ def resolve(args, opener, token, sources, explicit_node):
 
 
 def download_svg(opener, value):
-    if len(value) > 8192 or any(ord(char) <= 32 or ord(char) >= 127 for char in value):
+    if len(value) > LIBRARY_LIMITS['maxDownloadUrlChars'] or any(ord(char) <= 32 or ord(char) >= 127 for char in value):
         raise Failure('download_url_blocked')
     try:
         url = urlsplit(value)
