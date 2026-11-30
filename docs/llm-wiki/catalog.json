@@ -19909,6 +19909,98 @@
           "version": "1.2.1"
         }
       ]
+    },
+    {
+      "commit": "b58981df7f5dc4795a5b9a01f2ccc8bcb4499cda",
+      "diff_sha256": "8d5f9361e08c5f2b60804e027a590e56e3ea6e525ef5dd2d6a392976269d0f01",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/071c114790aed5dd800758cf9bd6ea964260ea89.md",
+        "docs/llm-wiki/patches/0c1abb0b18cc0ab859c62ac05b7f20fce96ca961.md",
+        "docs/llm-wiki/patches/175cc0b2a9e232540b201be97ce76f7765610885.md",
+        "docs/llm-wiki/patches/17ce82dd0150968a183ddbd73b306f8c47364bd3.md",
+        "docs/llm-wiki/patches/362900b623e750646c73493393b84cb08be53b04.md",
+        "docs/llm-wiki/patches/3cf6e44e92d59c34f1bd1963bac7f5618f80654c.md",
+        "docs/llm-wiki/patches/4c0666548a46169680f08ab6e93073d872d61e9e.md",
+        "docs/llm-wiki/patches/4d0a1195a59d7b74b6745a0003f5280caff499e2.md",
+        "docs/llm-wiki/patches/5db2f02288fbe4d577b4c9cdc60ba694906a6d6e.md",
+        "docs/llm-wiki/patches/6ec02b361471ed9d9053db42ddca08a435616626.md",
+        "docs/llm-wiki/patches/9803a24869dd9992aa2294f4a96795a352b2c7d0.md",
+        "docs/llm-wiki/patches/a3f73316d7783b6bf69354149fc9cf5f7fdb47d5.md",
+        "docs/llm-wiki/patches/b317076fec384c3cab568970f29c6ed923c626e1.md",
+        "docs/llm-wiki/patches/b5dc28ff8e1ecde8f9cec69fcad2398de88cce5a.md",
+        "docs/llm-wiki/patches/b770844ecb1fefef5b5053436ae0b973c69e7576.md",
+        "docs/llm-wiki/patches/d11f03820c9d71bf3974bbe32fac5ed380d83f3f.md",
+        "docs/llm-wiki/patches/d4747516cf1b83413d6a555563331cfa45be25f0.md",
+        "docs/llm-wiki/patches/e15e0eabb5ee3860b28f554aa010e363554accfb.md",
+        "docs/llm-wiki/patches/ed45c477daf391eeb6fdb0a09ce319ff1d71f1d4.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "17ce82dd0150968a183ddbd73b306f8c47364bd3"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.2.1 patch history and Desktop acceptance",
+      "tree": "3cd27418020c1dae1e128b06aea9f2cf0c7853ad",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "b817f98446303a4cc5af16e2930aa12130935a1d",
+      "diff_sha256": "9722a0331b2995f974fd94ee978663186a04e9d50db089cdf65c1e2427c3033c",
+      "files": [
+        "specs/codex-relay/graph.json",
+        "tests/relay_empty_result_oracle.mjs",
+        "tests/test_relay_publication.py"
+      ],
+      "parents": [
+        "b58981df7f5dc4795a5b9a01f2ccc8bcb4499cda"
+      ],
+      "subject": "test(relay): pin the cleared result line inset seen on hosted Chrome",
+      "tree": "972750e588a86a0346b309707615a26d24086800",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
+    },
+    {
+      "commit": "ec4eb36a89cf19af988b0d5b812b3a804bf61a41",
+      "diff_sha256": "60a3188e86aeaba611f659349b37506b06add3688f458e6b6c26438dbf3e340a",
+      "files": [
+        "figma-bridge/assets/panels.css",
+        "figma-bridge/assets/panels.js",
+        "panel-ui/src/RelayViewer.jsx",
+        "panel-ui/src/styles/relay.css"
+      ],
+      "parents": [
+        "b817f98446303a4cc5af16e2930aa12130935a1d"
+      ],
+      "subject": "fix(relay): let the result notice inset follow its message",
+      "tree": "b17ac064cca47eaf4dcaf90b7a15f2c1ddeb4c11",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.1"
+        }
+      ]
     }
   ],
   "pages": {
@@ -20336,6 +20428,7 @@
     "b40278221d8c023249462cd628edbdc51c0b041f": "5615997535ba8209c68b39455603c55b069a57148d9c64181dc8b017b26d0f0f",
     "b40d9db3300bf8d7de01a0d70fef408d16f43b98": "43f141411b1d933290a8e7a0b48e0672135b49ee8e9067316c9b127c30521744",
     "b52d107dbd5cbabb0524985462f924517dda1a57": "bbab7983b2eb796f3aaa63bc9ee8a92b23877511d3f2393cab0eadc6686f9c1d",
+    "b58981df7f5dc4795a5b9a01f2ccc8bcb4499cda": "e5461d5da96a4af554421ad34740f381c560a14ffbc5cbf2756b7648a0a42c19",
     "b5dc28ff8e1ecde8f9cec69fcad2398de88cce5a": "10db9f9a68fe65f24f8612c75746164349550d30cc22e4794cfea357588f51fe",
     "b605165745eee3a4d1f94c3a8677f05a4d7302e3": "9ed9381e591d9719609dea919c0bfc51c929cac364b7a8f237133f4cf558ffd6",
     "b65e2efb2867bfb8cdb7498926fa0825a1384117": "b4ec52cca6f560f5d1917116d930be0737a0cf25c6c6260f2bf1d1e9e6321484",
@@ -20345,6 +20438,7 @@
     "b770844ecb1fefef5b5053436ae0b973c69e7576": "d115e6baed436966f34d4cd78e3916b20dae8c7242217f73a5c07ad33101085e",
     "b772bc508c6d36db040584cbd6247d5e1640dfb3": "b821973e3b5f265ea4290f1301566f4ccfd898f916f0474a24fdc2b86a7f00f3",
     "b7c4de81869b8b5ba05bcf6a86b0707884adcecf": "04394e003d6e41c7e5657d65e94b299c86cc63af78e6f05ea927776bf3dab846",
+    "b817f98446303a4cc5af16e2930aa12130935a1d": "abeb6da4d45a721a82991a0cf935017b4717cb0220e67677202a86e3ef099aae",
     "b89ee860423de1716456931197d1adffac0dba89": "bb0d5493febe7552de1d29dd9a52e222da2b7637898e328097e796579728c283",
     "b91d26553b3343a61f8094a1ac041e3043506787": "1961375a350b6519167bf425c5123b0aa2532d8dd42e975ef9118f79387abb2c",
     "b9495234cdbc4547f083f5ee21cbd623c67a381f": "75028b56cfb85ace6ecd2576189d8cc27fb19b62522f6dfb181818c4670470e7",
@@ -20410,7 +20504,7 @@
     "d00b3ac9d5ec90137d9a4f5c83c0ee2f2c9f3999": "4d259ce566853681178ec2b80fada97d6fba6ee7b1f1ec6f0b6e5d13183caa1e",
     "d018a3a351a9b3467a6c1426a92a2122a0b83b39": "4a71f61899f74777860947ed7e1ad44dd6cc750db97a1538004c77d358dc08d5",
     "d0a5c9fdbc21ccc6d4c20470cff79387427e50af": "52401620a54ad1920168514de776bce94c4030ce4487e3c584e27b70ff577aff",
-    "d11f03820c9d71bf3974bbe32fac5ed380d83f3f": "44c6f107acb680d07473499dbd959dbc9415d01976940a2f79eb7882a9a50ce7",
+    "d11f03820c9d71bf3974bbe32fac5ed380d83f3f": "7d59b2db6650075a38a898215267f3607960f4f703ebe503b37788aaf471d825",
     "d12b467a821bc1984f3166f646f5359b208171fb": "53a719238ee62586ab01c8ecc53269aa5ab60eb84265679cf52597c76052a781",
     "d161ee42784220bf20a3fb0649fcb7d3c3c3af18": "81899b8b791caf981018417dcb41425411a6356308303a68ecfdca51b6322098",
     "d2035bc66468b51fef14f8e1c7902391cc0a41fa": "9343ed92444ecdee1737b27c9dd5ad9a42cab7fef8962ad84ba51efa1e24bf22",
@@ -20484,6 +20578,7 @@
     "ea574f67f1a2fe1ba75f1ce767829d5b6af591d2": "f3819c88d81a79d44ba359b49fe032922050866e36bfe8da7264ecefe345e2f7",
     "ea5f87b5c52b19b82522866335f2bc4e46de5e53": "bc7bce7a2418b4321d350bf56c7d01806e988f34f30b2352fe07ba127faacb1c",
     "eb59c03eb370eaf1effdd10d9ff8f02d3d56abfb": "2dc3defe4fb53fae84e7d6d875b73e00d0e4f010e1ac236d011c11d4160d12e5",
+    "ec4eb36a89cf19af988b0d5b812b3a804bf61a41": "015021112b8f4f0437aae3d8f24e7db018acae1deb4d8b389263d6b81c756918",
     "ec9eb9ba1610ddad2bf568c8ec528aa44c1fbf43": "b7f9ede927112b6bc2fc91150bb439371a1171bca2f97cedc4a56584fa9decb7",
     "ed45c477daf391eeb6fdb0a09ce319ff1d71f1d4": "56a1070a9e09604c3e4d823e0321d3b0ebb2b028db9147be09170bce0fd93c57",
     "ed846239ebafe20621f61d44517ec0eb8b3737eb": "a648e5f836f0edb32b4244917953ce83478429ace3cc5caab41858f542b8aaa1",
@@ -21097,6 +21192,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "ec4eb36a89cf19af988b0d5b812b3a804bf61a41",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "edaaf32817fecf6df4172798054b7ab4d113c671",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -21504,7 +21603,7 @@
     },
     {
       "source_commits": [
-        "17ce82dd0150968a183ddbd73b306f8c47364bd3"
+        "ec4eb36a89cf19af988b0d5b812b3a804bf61a41"
       ],
       "tagged": false,
       "tags": [],
@@ -21515,7 +21614,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "17ce82dd0150968a183ddbd73b306f8c47364bd3",
+  "source_commit": "ec4eb36a89cf19af988b0d5b812b3a804bf61a41",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",

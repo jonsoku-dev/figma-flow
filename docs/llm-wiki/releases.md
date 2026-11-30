@@ -10,13 +10,19 @@
 
 ## v1.2.1
 
-두 플러그인 매니페스트는 1.2.1이며, 이 Wiki의 최종 제품 기준은 `d11f03820c9d71bf3974bbe32fac5ed380d83f3f`이다. 이후 커밋은 문서와 이 기록만 바꾼다. `v1.2.1` 태그, 공개 ZIP, 배포 설치본은 이 기록 시점에 미검증이다. [버전 준비](patches/5db2f02288fbe4d577b4c9cdc60ba694906a6d6e.md) · [Git 카탈로그](catalog.json)
+두 플러그인 매니페스트는 1.2.1이며, 이 Wiki의 최종 제품 기준은 `ec4eb36a89cf19af988b0d5b812b3a804bf61a41`이다. 이후 커밋은 문서와 이 기록만 바꾼다. 처음 기록한 기준 `d11f03820c9d71bf3974bbe32fac5ed380d83f3f`는 아래 main CI 실패 뒤 결과 줄 수정으로 대체됐다. `v1.2.1` 태그, 공개 ZIP, 배포 설치본은 이 기록 시점에 미검증이다. [버전 준비](patches/5db2f02288fbe4d577b4c9cdc60ba694906a6d6e.md) · [Git 카탈로그](catalog.json)
 
 1.2.0 후속 검토에서 찾은 결함을 고쳤다. 호스트가 응답하지 않으면 뷰어는 마지막 파일·페이지·선택을 지우지 않고 응답 끊김과 마지막 확인 시각을 표시한다. 결과를 확인하지 못한 작업은 다시 실행하기 전에 Codex에서 확인하라고 안내한다. 인증·요청 거절, 크기 한도, 서버 미연결, 중계 중 문맥 변경을 서로 다른 사유와 문구로 구분한다. 마지막 작업 결과는 연결 상태와 따로 보이고, 일부 실패한 에셋 결과의 실패 수는 이후 폴링과 연결 오류 뒤에도 남는다. 에셋 교환은 한 카드만 다시 내보내도 그 카드를 선택해 적용할 수 있고, 대상마다 실행 전후 해시와 충돌 원인, 모든 명령에 집계와 `outcome`을 반환한다. [호스트 수정](patches/a3f73316d7783b6bf69354149fc9cf5f7fdb47d5.md) · [호스트·뷰어 보정](patches/b770844ecb1fefef5b5053436ae0b973c69e7576.md) · [뷰어 수정](patches/362900b623e750646c73493393b84cb08be53b04.md) · [에셋 수정](patches/0c1abb0b18cc0ab859c62ac05b7f20fce96ca961.md) · [중계 계약](../../specs/codex-relay/spec.md#연결-실패와-마지막-결과)
 
 각 결함은 수정 전에 재현 검사로 고정했다. 다섯 재현 검사(`tests/relay_host_followup_oracle.cjs`, `tests/relay_host_quiet_oracle.cjs`, `tests/relay_presentation_oracle.mjs`, `tests/relay_result_detail_oracle.mjs`, `tests/asset_exchange_subset_oracle.py`)가 수정 직전 커밋에서 실패하고 수정 커밋에서 통과함을 기록 작업 중 임시 워크트리에서 다시 확인했다. 각 검사는 codex-relay graph의 인수 조건에 `checked by`로 직접 연결된다.
 
 고정한 `d11f038`의 Git 아카이브로 실제 Figma Desktop을 검수했다. 등록 뷰어는 준비한 1.2.1 런타임(`361def6ebc1535a85125fa7186f4c96e6d7fdf4d2a5e93d8f92b1eb26db9a28a`)을 보고했다. 읽기 전용 내보내기 작업은 `applied: false`였고 실제 노드의 SVG는 저장했으며, 없는 노드는 target 단계 오류였다. 한국어 패널은 폴링이 이어진 뒤에도 `연결됨`과 `마지막 작업 일부 실패 · 2개 중 1개 항목 실패`를 함께 표시했다. 따로 실행하는 가져오기·방향 검토·그래프 패널 세 개를 실제 Figma에서 열었고, 각각 `디자인 가져오기`, `검토할 방향 2개`, `컴포넌트 동기화` 제목을 보였다. 이 검수에서 쓰기와 패널 버튼 조작은 없었다. 네 번의 임시 등록 복원마다 보호한 파일 7개의 해시를 확인하고 실행한 서버를 종료했다. 이전 HTML 패널의 머리글은 Chromium 렌더로만 확인했다.
+
+첫 기록 커밋 `b58981d`의 main CI [Test Figma Flow 46402439305](https://github.com/jonsoku-dev/figma-flow/actions/runs/46402439305)는 실패했다. Python 1,751개 중 1개 실패, 6개 건너뜀이다. `macos-15-arm64` hosted Chrome에서 `tests/relay_presentation_oracle.mjs`의 `an empty result region must not leave a gap`가 결과 줄 높이를 0 대신 14로 측정했다. 이 값은 `[data-result]` 알림 스타일의 위·아래 여백과 같다. 같은 커밋의 Patch knowledge와 Reference distribution guard는 성공했다. [첫 CI 실패 기록](patches/b58981df7f5dc4795a5b9a01f2ccc8bcb4499cda.md)
+
+작성 작업자는 로컬 Chrome 135~159에서 원래 실패가 재현되지 않는다고 보고했다. 그래서 빈 결과 줄에 알림 스타일을 직접 남기는 재현 검사 `tests/relay_empty_result_oracle.mjs`를 추가하고 `AC-RELAY-RESULT-OUTCOME`에 `checked by`로 직접 연결했다. 기존 oracle은 바꾸지 않았다. 수정 커밋은 여백을 메시지가 있을 때만 렌더되는 자식으로 옮긴다. 이 Wiki 작성 중 Git 아카이브와 로컬 Chrome 158.0.8127.37로 같은 검사를 실행했다. 재현 커밋 `b817f98`에서는 높이 14, 첫 문맥 행 22px 밀림으로 실패했고, `ec4eb36`에서는 통과했다. `ec4eb36`에서 `tests.test_relay_publication` 4개도 통과했다. 이 수정의 hosted main CI는 이 기록 시점에 실행되지 않았다. [재현 검사](patches/b817f98446303a4cc5af16e2930aa12130935a1d.md) · [결과 줄 수정](patches/ec4eb36a89cf19af988b0d5b812b3a804bf61a41.md)
+
+`ec4eb36`의 Git 아카이브로 실제 Figma Desktop을 다시 검수했다. 등록 뷰어는 준비한 런타임(`054e77e014fcc9be4453d54d146e417daf5ff67b116f981945b71b78fb35670b`, generation `2e31b4d374aa441db1be285d6bc357ec`)을 보고했다. 같은 런타임에서 읽기 전용 작업 두 개를 실행했다. 일부 실패 작업 `3c737947763967a972d53b7a6c9fd52d`는 2개 중 1개 `ok`, 없는 노드 1개 target 오류였다. 이어 실행한 성공 작업 `e17b3c08c7821b50cfd2e741b5990fa7`는 1개 `ok`, `outcome: complete`였다. 실제 화면은 먼저 `연결됨`과 `마지막 작업 일부 실패 · 2개 중 1개 항목 실패`를 함께 보였다. 성공 뒤에는 결과 줄이 비고 `현재 파일` 행이 빈 공간 없이 위로 올라왔다. 두 작업의 Ridge SVG 해시는 `dae37dc719705380fd7c5da299706889943aa4cce74312a4f166356fe223a28c`로 같았다. 두 작업 모두 결과 조회가 읽기 전용이었고 완료 뒤 폴링이 이어졌다. 검수 뒤 선택 `3:25`를 복원했다. 안정 매니페스트와 보호 파일 7개의 해시를 확인했고, 임시 등록과 실행한 서버를 정리했다.
 
 ## v1.2.0
 
