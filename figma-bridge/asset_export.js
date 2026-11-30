@@ -1,18 +1,18 @@
 /* Read the pinned native asset targets without editing the document. */
+const ASSET_EXPORT_LIMITS = typeof ASSET_EXCHANGE_LIMITS !== 'undefined'
+  ? ASSET_EXCHANGE_LIMITS.export : require('../library/runtime-limits.json').assetExchange.export;
 const ASSET_EXPORT_EXTENSIONS = new Map([
   ['SVG', ['svg']], ['PNG', ['png']], ['JPG', ['jpg', 'jpeg']], ['PDF', ['pdf']],
 ]);
 const ASSET_EXPORT_CONSTRAINTS = ['scale', 'width', 'height'];
-const ASSET_EXPORT_ITEM_BYTES = 2_000_000;
-const ASSET_EXPORT_BASE64_BUDGET = 5_000_000;
 
 function assetExportValidate(exchange) {
   const fields = ['mode', 'selection', 'items'];
   if (!exchange || Object.keys(exchange).length !== fields.length ||
       !fields.every(key => Object.prototype.hasOwnProperty.call(exchange, key)) || exchange.mode !== 'export' ||
       !['ids', 'current'].includes(exchange.selection) ||
-      !Array.isArray(exchange.items) || exchange.items.length < 1 || exchange.items.length > 32) {
-    throw Error('Asset export requires ids or current selection and 1 to 32 pinned items');
+      !Array.isArray(exchange.items) || exchange.items.length < 1 || exchange.items.length > ASSET_EXPORT_LIMITS.maxItems) {
+    throw Error(`Asset export requires ids or current selection and 1 to ${ASSET_EXPORT_LIMITS.maxItems} pinned items`);
   }
 
   const filenames = new Set();
@@ -43,7 +43,7 @@ function assetExportValidate(exchange) {
     const field = constraints[0];
     const value = item[field];
     if (field === 'scale' ? !Number.isFinite(value) || value <= 0 || value > 4
-                          : !Number.isInteger(value) || value < 1 || value > 4096) {
+                          : !Number.isInteger(value) || value < 1 || value > ASSET_EXPORT_LIMITS.maxRasterDimension) {
       throw Error('Asset export sizing constraint is outside supported bounds');
     }
   }
@@ -124,7 +124,7 @@ function assetExportVariantOptions(set) {
     variants.push([name, options]);
   }
   const options = Object.fromEntries(variants);
-  if (variants.length && JSON.stringify(options).length <= 4096) return options;
+  if (variants.length && JSON.stringify(options).length <= ASSET_EXPORT_LIMITS.maxMetadataFieldChars / 2) return options;
 }
 
 function assetExportNativeMain(main, source) {
@@ -177,7 +177,7 @@ function assetExportMetadata(node, owner, main, mainComponent, mainStatus) {
   function observe(field, read) {
     try {
       const value = JSON.stringify(read());
-      if (value === undefined || value.length > 8192) throw Error('Metadata unavailable or oversized');
+      if (value === undefined || value.length > ASSET_EXPORT_LIMITS.maxMetadataFieldChars) throw Error('Metadata unavailable or oversized');
       metadata[field] = JSON.parse(value);
     } catch (_) {
       metadata.unavailable_fields.push(field);
@@ -218,7 +218,7 @@ async function assetExport(figma, plan) {
   }
 
   const rows = [];
-  let remaining = ASSET_EXPORT_BASE64_BUDGET;
+  let remaining = ASSET_EXPORT_LIMITS.maxBase64Chars;
   for (const item of exchange.items) {
     ensureScope();
     const {node_id, filename, format} = item;
@@ -286,7 +286,7 @@ async function assetExport(figma, plan) {
       stage = 'limit';
       reason = 'Asset exceeds the per-item or aggregate export byte limit';
       const encodedLength = Math.ceil(bytes.byteLength / 3) * 4;
-      if (bytes.byteLength > ASSET_EXPORT_ITEM_BYTES || encodedLength > remaining) throw Error(reason);
+      if (bytes.byteLength > ASSET_EXPORT_LIMITS.maxItemBytes || encodedLength > remaining) throw Error(reason);
 
       stage = 'encode';
       reason = 'Native asset could not be encoded';
