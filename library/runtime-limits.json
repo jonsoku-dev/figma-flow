@@ -39,7 +39,7 @@
       "maxItemBytes": 2000000,
       "metadataTimeoutMs": 1500,
       "replyReserveMs": 1000,
-      "renderTimeoutMs": 15000,
+      "renderTimeoutMs": 45000,
       "maxBase64Chars": 5000000,
       "maxMetadataFieldChars": 8192,
       "maxReadbackBytes": 8000000,
