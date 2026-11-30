@@ -358,6 +358,20 @@
       "title": "Local asset preview, apply and summary",
       "source": "../../tools/asset_exchange.py",
       "status": "unverified"
+    },
+    {
+      "id": "TEST-RELAY-HOST-QUIET-ORACLE",
+      "type": "test",
+      "title": "Hung poll freshness, size refusal and persistent result detail oracle",
+      "source": "../../tests/relay_host_quiet_oracle.cjs",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-RELAY-RESULT-DETAIL-ORACLE",
+      "type": "test",
+      "title": "Viewer keeps the localized result item count across polls and faults",
+      "source": "../../tests/relay_result_detail_oracle.mjs",
+      "status": "unverified"
     }
   ],
   "edges": [
@@ -765,6 +779,31 @@
       "from": "AC-RELAY-RESULT-OUTCOME",
       "type": "exercised through",
       "to": "QUERY"
+    },
+    {
+      "from": "AC-RELAY-RETRY-STATE",
+      "type": "checked by",
+      "to": "TEST-RELAY-HOST-QUIET-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-FAILURE-REASONS",
+      "type": "checked by",
+      "to": "TEST-RELAY-HOST-QUIET-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-RELAY-HOST-QUIET-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "exercised through",
+      "to": "NATIVE"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-RELAY-RESULT-DETAIL-ORACLE"
     }
   ]
 }

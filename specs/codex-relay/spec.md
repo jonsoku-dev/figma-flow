@@ -38,20 +38,20 @@ Codex가 같은 입력과 범위를 전달하고 실제 결과를 돌려받는�
 
 ### 연결 실패와 마지막 결과
 
-AC-RELAY-RETRY-STATE — 호스트가 결과 전송에 실패하면 8초 동안 재시도를 기다린다. 그동안 뷰어 요청마다 마지막 연결 상태, 마지막 결과, 진단 사유와 포트를 그대로 돌려주고 파일·페이지·선택만 새로 읽는다. 잃은 결과를 다시 보내지 않는다. 다시 연결되면 연결 상태는 live가 되고 사유는 지워지지만, `uncertain` 결과는 다음 명령 결과가 올 때까지 남는다. 뷰어는 응답이 끊겨도 마지막 문맥을 비우지 않고 `응답 없음`과 마지막으로 확인한 시각을 표시한다. 실행 중에 응답이 끊기면 `실행 중`을 계속 표시하지 않는다. 작업 결과를 확인하지 못했다는 제목과 함께, 다시 실행하기 전에 Codex에서 결과를 확인하라고 안내한다.
+AC-RELAY-RETRY-STATE — 호스트가 결과 전송에 실패하면 8초 동안 재시도를 기다린다. 그동안 뷰어 요청마다 마지막 연결 상태, 마지막 결과, 진단 사유와 포트를 그대로 돌려주고 파일·페이지·선택만 새로 읽는다. 잃은 결과를 다시 보내지 않는다. 응답을 기다리는 폴링이나 실행 중인 작업이 있을 때는 상태를 다시 보내지 않는다. 그래서 뷰어는 마지막 응답 5초 뒤 스스로 응답 끊김을 표시한다. 호스트의 폴링 제한 시간은 15초다. 다시 연결되면 연결 상태는 live가 되고 사유는 지워지지만, `uncertain` 결과는 다음 명령 결과가 올 때까지 남는다. 뷰어는 응답이 끊겨도 마지막 문맥을 비우지 않고 `응답 없음`과 마지막으로 확인한 시각을 표시한다. 실행 중에 응답이 끊기면 `실행 중`을 계속 표시하지 않는다. 작업 결과를 확인하지 못했다는 제목과 함께, 다시 실행하기 전에 Codex에서 결과를 확인하라고 안내한다.
 
 AC-RELAY-FAILURE-REASONS — 연결 진단 사유는 원인에 따라 나눈다. 정상 폴링이 같은 문맥으로 돌아오면 사유를 지운다.
 
 | 사유 | 조건 | 뷰어 안내 |
 |---|---|---|
 | `control-auth-rejected` | HTTP 401·403 | `setup-status` 또는 `enable --refresh` 후 플러그인 다시 열기 |
-| `control-request-rejected` | HTTP 409와 그 밖의 실패 응답(2xx 외), 로컬 요청 크기 한도 | Codex에서 거절 사유 확인 |
+| `control-request-rejected` | HTTP 409와 그 밖의 실패 응답(2xx 외). 메시지 크기 한도를 넘어 보내지 않은 요청이나 받은 뒤 거절한 응답도 이 사유를 쓰지만 오류 문구가 다르다 | Codex에서 거절 사유 확인 |
 | `server-unreachable` | 네트워크 실패와 시간 초과 | 포트를 표시하고 `serve` 실행 여부 확인 |
 | `context-mismatch` | 응답이 다른 세션·파일·페이지·사용자의 문맥 | Codex에서 대상 확인 |
 
-호스트의 영어 대체 문구는 `Local relay rejected authentication`, `Local relay rejected the request`, `Local relay is unavailable`, `Figma context changed during relay`이며 Figma 원문 오류를 그대로 싣지 않는다.
+호스트의 영어 대체 문구는 `Local relay rejected authentication`, `Local relay rejected the request`, `Local relay message exceeded its size limit`, `Local relay is unavailable`, `Figma context changed during relay`이며 Figma 원문 오류를 그대로 싣지 않는다.
 
-AC-RELAY-RESULT-OUTCOME — 연결 상태와 마지막 작업 결과는 따로 표시한다. 전송이 성공한 에셋 영수증에서 일부 항목이 `error`이면 마지막 결과는 `partial`, 모든 항목이 `error`이면 `error`이고 오류 문구는 `Asset items failed: N of M`이다. 영수증 자체는 `status: ok`와 모든 항목을 유지한다. 실패·일부 실패·확인 필요 결과는 `연결 정보`를 펼치지 않아도 보이는 상태 영역에 표시한다. 성공 결과와 마지막 확인 시각은 `연결 정보` 안에 남는다. 실패가 있어도 연결 표시는 `연결됨`으로 남는다. 같은 내용의 폴링은 화면을 다시 그리지 않는다.
+AC-RELAY-RESULT-OUTCOME — 연결 상태와 마지막 작업 결과는 따로 표시한다. 전송이 성공한 에셋 영수증에서 일부 항목이 `error`이면 마지막 결과는 `partial`, 모든 항목이 `error`이면 `error`이다. 실패 수는 `resultDetail: {failed, total}`, 작업 실패와 프로필 저장 안내는 `resultDetail: {message}`(최대 240자)로 보낸다. `error`는 연결 문제만 담는다. 이후 폴링과 연결 오류는 `lastResult`와 `resultDetail`을 바꾸지 않는다. 영수증을 잃으면 `lastResult`는 `uncertain`, `resultDetail`은 `null`이 된다. 뷰어는 실패 수를 `2개 중 1개 항목 실패`처럼 현지화해 결과 줄에 붙인다. 영수증 자체는 `status: ok`와 모든 항목을 유지한다. 실패·일부 실패·확인 필요 결과는 `연결 정보`를 펼치지 않아도 보이는 상태 영역에 표시한다. 성공 결과와 마지막 확인 시각은 `연결 정보` 안에 남는다. 실패가 있어도 연결 표시는 `연결됨`으로 남는다. 같은 내용의 폴링은 화면을 다시 그리지 않는다.
 
 AC-PANEL-STANDALONE-TITLE — 가져오기·방향 검토·그래프 등 따로 실행하는 패널의 머리글에는 제품명을 반복하지 않고 언어 도구만 끝쪽에 둔다. 작업 이름은 바로 아래 화면 제목(예: `디자인 가져오기`)이 맡는다. 문서 제목과 머리글의 접근 가능한 이름에는 제품명을 유지한다. 선택 상세 표의 이름은 `레이어 상세`이다. 결과가 불확실할 때 상태 표시는 `미확인`, 제목은 `Codex에서 최신 상태를 확인하세요`로 역할을 나눈다.
 
