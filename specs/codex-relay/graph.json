@@ -267,6 +267,97 @@
       "title": "Prepare asset exchange using registered workspace entry point",
       "source": "../../tests/test_registered_asset_exchange.py",
       "status": "unverified"
+    },
+    {
+      "id": "AC-RELAY-RETRY-STATE",
+      "type": "acceptance",
+      "title": "Keep the last relay state during host retry without prompting a re-run",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-RELAY-FAILURE-REASONS",
+      "type": "acceptance",
+      "title": "Separate HTTP rejection, unreachable relay and context mismatch",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-RELAY-RESULT-OUTCOME",
+      "type": "acceptance",
+      "title": "Show the last task result apart from the connection state",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-PANEL-STANDALONE-TITLE",
+      "type": "acceptance",
+      "title": "Name the task, not the product, inside standalone panels",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-SELECTED-INPUTS",
+      "type": "acceptance",
+      "title": "Check the whole mapping but require only selected consumer inputs",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-APPLY-HASHES",
+      "type": "acceptance",
+      "title": "Report before and after target hashes and the conflict cause",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-OUTCOME",
+      "type": "acceptance",
+      "title": "Summarize item, input and target outcomes with original stages",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-RELAY-HOST-ORACLE",
+      "type": "test",
+      "title": "Host relay backoff, rejection and asset result oracle",
+      "source": "../../tests/relay_host_followup_oracle.cjs",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-RELAY-PRESENTATION-ORACLE",
+      "type": "test",
+      "title": "Viewer stale, busy, result, chrome and label oracle",
+      "source": "../../tests/relay_presentation_oracle.mjs",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-ASSET-SUBSET-ORACLE",
+      "type": "test",
+      "title": "Subset export, target hash and outcome oracle",
+      "source": "../../tests/asset_exchange_subset_oracle.py",
+      "status": "unverified"
+    },
+    {
+      "id": "CODE-RELAY-CONTROL",
+      "type": "code",
+      "title": "Host relay polling, retry and failure classification",
+      "source": "../../figma-bridge/workspace_control.js",
+      "status": "unverified"
+    },
+    {
+      "id": "CODE-PANEL-SHELL",
+      "type": "code",
+      "title": "Shared standalone panel shell",
+      "source": "../../panel-ui/src/components.jsx",
+      "status": "unverified"
+    },
+    {
+      "id": "CODE-ASSET-EXCHANGE",
+      "type": "code",
+      "title": "Local asset preview, apply and summary",
+      "source": "../../tools/asset_exchange.py",
+      "status": "unverified"
     }
   ],
   "edges": [
@@ -514,6 +605,166 @@
       "from": "AC-ASSET-ADMISSION",
       "type": "checked by",
       "to": "TEST-ASSET-ADMISSION"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-RELAY-RETRY-STATE"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-RELAY-FAILURE-REASONS"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-RELAY-RESULT-OUTCOME"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-PANEL-STANDALONE-TITLE"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-SELECTED-INPUTS"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-APPLY-HASHES"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-OUTCOME"
+    },
+    {
+      "from": "AC-RELAY-RETRY-STATE",
+      "type": "exercised through",
+      "to": "CODE-RELAY-CONTROL"
+    },
+    {
+      "from": "AC-RELAY-RETRY-STATE",
+      "type": "exercised through",
+      "to": "CODE-VIEWER-SCREEN"
+    },
+    {
+      "from": "AC-RELAY-RETRY-STATE",
+      "type": "checked by",
+      "to": "TEST-RELAY-HOST-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-RETRY-STATE",
+      "type": "checked by",
+      "to": "TEST-RELAY-PRESENTATION-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-FAILURE-REASONS",
+      "type": "exercised through",
+      "to": "CODE-RELAY-CONTROL"
+    },
+    {
+      "from": "AC-RELAY-FAILURE-REASONS",
+      "type": "exercised through",
+      "to": "CODE-VIEWER-SCREEN"
+    },
+    {
+      "from": "AC-RELAY-FAILURE-REASONS",
+      "type": "checked by",
+      "to": "TEST-RELAY-HOST-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-FAILURE-REASONS",
+      "type": "checked by",
+      "to": "TEST-RELAY-PRESENTATION-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "exercised through",
+      "to": "CODE-RELAY-CONTROL"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "exercised through",
+      "to": "CODE-VIEWER-SCREEN"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-RELAY-HOST-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-RELAY-PRESENTATION-ORACLE"
+    },
+    {
+      "from": "AC-PANEL-STANDALONE-TITLE",
+      "type": "exercised through",
+      "to": "CODE-PANEL-SHELL"
+    },
+    {
+      "from": "AC-PANEL-STANDALONE-TITLE",
+      "type": "checked by",
+      "to": "TEST-RELAY-PRESENTATION-ORACLE"
+    },
+    {
+      "from": "AC-ASSET-SELECTED-INPUTS",
+      "type": "exercised through",
+      "to": "CODE-ASSET-EXCHANGE"
+    },
+    {
+      "from": "AC-ASSET-SELECTED-INPUTS",
+      "type": "checked by",
+      "to": "TEST-ASSET-SUBSET-ORACLE"
+    },
+    {
+      "from": "AC-ASSET-SELECTED-INPUTS",
+      "type": "checked by",
+      "to": "TEST-ASSET-LOCAL"
+    },
+    {
+      "from": "AC-ASSET-APPLY-HASHES",
+      "type": "exercised through",
+      "to": "CODE-ASSET-EXCHANGE"
+    },
+    {
+      "from": "AC-ASSET-APPLY-HASHES",
+      "type": "checked by",
+      "to": "TEST-ASSET-SUBSET-ORACLE"
+    },
+    {
+      "from": "AC-ASSET-APPLY-HASHES",
+      "type": "checked by",
+      "to": "TEST-ASSET-LOCAL"
+    },
+    {
+      "from": "AC-ASSET-OUTCOME",
+      "type": "exercised through",
+      "to": "CODE-ASSET-EXCHANGE"
+    },
+    {
+      "from": "AC-ASSET-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-ASSET-SUBSET-ORACLE"
+    },
+    {
+      "from": "AC-ASSET-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-ASSET-LOCAL"
+    },
+    {
+      "from": "AC-RELAY-RETRY-STATE",
+      "type": "exercised through",
+      "to": "QUERY"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "exercised through",
+      "to": "QUERY"
     }
   ]
 }

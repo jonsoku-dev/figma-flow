@@ -36,8 +36,33 @@
 
 Codex가 같은 입력과 범위를 전달하고 실제 결과를 돌려받는지를 [기능별 대조표](parity-inventory.json)에 기록한다. 읽기와 쓰기, 일부 변경 선택, 기존 페이지 재사용과 새 복사본, 선택 레이어 메타데이터와 요청한 텍스트를 각각 구분한다. 연결·선택 표는 열린 뷰어의 메모리에만 유지한다. 서명된 작업 요청에 대한 결과 파일과 기존 파일별 기기 이력은 Codex에서 조회할 수 있다.
 
+### 연결 실패와 마지막 결과
+
+AC-RELAY-RETRY-STATE — 호스트가 결과 전송에 실패하면 8초 동안 재시도를 기다린다. 그동안 뷰어 요청마다 마지막 연결 상태, 마지막 결과, 진단 사유와 포트를 그대로 돌려주고 파일·페이지·선택만 새로 읽는다. 잃은 결과를 다시 보내지 않는다. 다시 연결되면 연결 상태는 live가 되고 사유는 지워지지만, `uncertain` 결과는 다음 명령 결과가 올 때까지 남는다. 뷰어는 응답이 끊겨도 마지막 문맥을 비우지 않고 `응답 없음`과 마지막으로 확인한 시각을 표시한다. 실행 중에 응답이 끊기면 `실행 중`을 계속 표시하지 않는다. 작업 결과를 확인하지 못했다는 제목과 함께, 다시 실행하기 전에 Codex에서 결과를 확인하라고 안내한다.
+
+AC-RELAY-FAILURE-REASONS — 연결 진단 사유는 원인에 따라 나눈다. 정상 폴링이 같은 문맥으로 돌아오면 사유를 지운다.
+
+| 사유 | 조건 | 뷰어 안내 |
+|---|---|---|
+| `control-auth-rejected` | HTTP 401·403 | `setup-status` 또는 `enable --refresh` 후 플러그인 다시 열기 |
+| `control-request-rejected` | HTTP 409와 그 밖의 실패 응답(2xx 외), 로컬 요청 크기 한도 | Codex에서 거절 사유 확인 |
+| `server-unreachable` | 네트워크 실패와 시간 초과 | 포트를 표시하고 `serve` 실행 여부 확인 |
+| `context-mismatch` | 응답이 다른 세션·파일·페이지·사용자의 문맥 | Codex에서 대상 확인 |
+
+호스트의 영어 대체 문구는 `Local relay rejected authentication`, `Local relay rejected the request`, `Local relay is unavailable`, `Figma context changed during relay`이며 Figma 원문 오류를 그대로 싣지 않는다.
+
+AC-RELAY-RESULT-OUTCOME — 연결 상태와 마지막 작업 결과는 따로 표시한다. 전송이 성공한 에셋 영수증에서 일부 항목이 `error`이면 마지막 결과는 `partial`, 모든 항목이 `error`이면 `error`이고 오류 문구는 `Asset items failed: N of M`이다. 영수증 자체는 `status: ok`와 모든 항목을 유지한다. 결과 줄은 `연결 정보`를 펼치지 않아도 보이는 상태 영역에 있으며, 실패가 있어도 연결 표시는 `연결됨`으로 남는다. 같은 내용의 폴링은 화면을 다시 그리지 않는다.
+
+AC-PANEL-STANDALONE-TITLE — 가져오기·방향 검토·그래프 등 따로 실행하는 패널의 머리글에는 제품명을 반복하지 않는다. 문서 제목과 머리글의 접근 가능한 이름에는 제품명을 유지한다. 선택 상세 표의 이름은 `레이어 상세`이다. 결과가 불확실할 때 상태 표시는 `미확인`, 제목은 `Codex에서 최신 상태를 확인하세요`로 역할을 나눈다.
+
 [요구사항 연결](graph.json) · [기능 정책](../../library/figma-profile/policy.json) · [로컬 사용 안내](../../docs/guide.md)
 
 ## Registered asset exchange
 
-A signed native-edit task fixes its file, page and input digest; the caller supplies the exact task revision. AC-ASSET-ADMISSION covers the public workspace compiler. AC-ASSET-EXPORT requires per-item native bytes, actual output dimensions and separate layer dimensions. AC-ASSET-LIBRARY covers exact published keys, variants, pinned local sources, observed slot preconditions and post-write getters. AC-ASSET-LOCAL binds every selected consumer update to the terminal export and reviewed local bytes. AC-ASSET-REST separates optional network stages and redacts credentials. [Usage and format boundaries](../../docs/asset-exchange.md).
+A signed native-edit task fixes its file, page and input digest; the caller supplies the exact task revision. AC-ASSET-ADMISSION covers the public workspace compiler. AC-ASSET-EXPORT requires per-item native bytes, actual output dimensions and separate layer dimensions. AC-ASSET-LIBRARY covers exact published keys, variants, pinned local sources, observed slot preconditions and post-write getters. AC-ASSET-LOCAL binds every selected consumer update to the terminal export and reviewed local bytes. AC-ASSET-REST separates optional network stages and redacts credentials.
+
+AC-ASSET-SELECTED-INPUTS — Every consumer mapping row is checked: a safe unique id, a unique safe path, a safe basename whose extension matches the export row's format (or the filename's format when that file is absent from the export). Only the rows chosen with `--select` need their file in the current export. A missing selected file becomes a target error at stage `select-input`.
+
+AC-ASSET-APPLY-HASHES — Each target reports `before_sha256` (read before the call), `after_sha256` (read again after it) and `current_sha256`, which equals `after_sha256`. A `written` target must read back the desired bytes, otherwise it is a `conflict`. Every conflict has a `reason`, including a hard-linked target whose replacement would detach the other links.
+
+AC-ASSET-OUTCOME — Every command returns `summary.items {total, ok, error, outcome}` and `summary.targets {total, succeeded, conflict, error, outcome}`; with `--mapping` it also returns `summary.inputs {total, available, error, absent}`. `outcome` is `none`, `complete`, `partial` or `failed`. A target that has no bytes keeps the export item's `stage` and `reason`; an OS error while writing uses stage `publish`. Exit status 2 means a refused run or a target conflict or error. `index` and `diff` without `--select` only read and still exit 0, so read `summary.items.outcome` for completeness. [Usage and format boundaries](../../docs/asset-exchange.md).
