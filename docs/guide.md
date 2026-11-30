@@ -1,5 +1,7 @@
 # Figma Flow 통합 가이드
 
+[외부 라이브러리 배치, 인스턴스 내보내기와 로컬 카드 반영](asset-exchange.md)
+
 [한국어](#korean) · [English](#english) · [日本語](#japanese)
 
 <a id="korean"></a>

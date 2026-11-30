@@ -80,6 +80,7 @@ function nativeEditValid(value,field) {
 }
 function nativeEditValidatePlan(plan) {
   if(plan?.schema!==NATIVE_EDIT_PLAN_SCHEMA||typeof plan.file_key!=='string'||typeof plan.page_id!=='string')throw Error('Explicit scoped native edit plan required');
+  if (plan.asset_exchange && ['export', 'place', 'find'].includes(plan.asset_exchange.mode)) return;
   if(plan.provision){nativeProvisionValidate(plan);return;}
   if(plan.web_design){webValidate(plan);return;}
   if(plan.specifications){nativeSpecificationValidate(plan);return;}
@@ -265,6 +266,17 @@ function nativeEditConflict(job, reason) {
 }
 async function runNativeEdit(figma,plan,operation='apply') {
   nativeEditValidatePlan(plan);nativeEditScope(figma,plan);
+  if (plan.asset_exchange) {
+    const mode = plan.asset_exchange.mode;
+    if (operation !== 'read' && (operation !== 'apply' || mode === 'export')) {
+      throw Error('Export is read-only; use the prepared asset operation.');
+    }
+    const items = mode === 'export' ? await assetExport(figma, plan) : await assetPlace(figma, plan, operation);
+    nativeEditScope(figma, plan);
+    return {schema: ASSET_READBACK_SCHEMA, fileKey: plan.file_key, pageId: plan.page_id,
+      plan_sha256: NATIVE_EDIT_SHA256, mode, items,
+      native_edit: {plan_sha256: NATIVE_EDIT_SHA256, applied: operation === 'apply', operation}};
+  }
   if(plan.provision)return nativeProvisionRun(figma,plan,operation);
   if (plan.web_design) {
     if (operation === 'read') {

@@ -37,3 +37,7 @@
 Codex가 같은 입력과 범위를 전달하고 실제 결과를 돌려받는지를 [기능별 대조표](parity-inventory.json)에 기록한다. 읽기와 쓰기, 일부 변경 선택, 기존 페이지 재사용과 새 복사본, 선택 레이어 메타데이터와 요청한 텍스트를 각각 구분한다. 연결·선택 표는 열린 뷰어의 메모리에만 유지한다. 서명된 작업 요청에 대한 결과 파일과 기존 파일별 기기 이력은 Codex에서 조회할 수 있다.
 
 [요구사항 연결](graph.json) · [기능 정책](../../library/figma-profile/policy.json) · [로컬 사용 안내](../../docs/guide.md)
+
+## Registered asset exchange
+
+A signed native-edit task fixes its file, page and input digest; the caller supplies the exact task revision. AC-ASSET-ADMISSION covers the public workspace compiler. AC-ASSET-EXPORT requires per-item native bytes, actual output dimensions and separate layer dimensions. AC-ASSET-LIBRARY covers exact published keys, variants, pinned local sources, observed slot preconditions and post-write getters. AC-ASSET-LOCAL binds every selected consumer update to the terminal export and reviewed local bytes. AC-ASSET-REST separates optional network stages and redacts credentials. [Usage and format boundaries](../../docs/asset-exchange.md).

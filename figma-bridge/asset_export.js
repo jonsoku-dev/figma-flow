@@ -1,3 +1,5 @@
+const assetExportParseIdentity = typeof assetRestInstanceIdentity !== 'undefined'
+  ? assetRestInstanceIdentity : require('./asset_identity.js').assetRestInstanceIdentity;
 /* Read the pinned native asset targets without editing the document. */
 const ASSET_EXPORT_LIMITS = typeof ASSET_EXCHANGE_LIMITS !== 'undefined'
   ? ASSET_EXCHANGE_LIMITS.export : require('../library/runtime-limits.json').assetExchange.export;
@@ -148,30 +150,6 @@ function assetExportNativeMain(main, source) {
   return component;
 }
 
-function assetExportRestEntry(entries, id) {
-  if (entries && Object.prototype.hasOwnProperty.call(entries, id)) return entries[id];
-}
-
-function assetExportRestMain(response, nodeId) {
-  const document = response?.document;
-  if (document?.id !== nodeId || document.type !== 'INSTANCE' || !assetExportNodeId(document.componentId)) {
-    return null;
-  }
-  const id = document.componentId;
-  const entry = assetExportRestEntry(response.components, id);
-  const key = assetExportKey(entry?.key);
-  if (!key) return null;
-  const component = {id, key, name: assetExportName(entry.name), source: 'json_rest_v1'};
-  if (typeof entry.remote === 'boolean') component.remote = entry.remote;
-  const setId = entry.componentSetId;
-  if (assetExportNodeId(setId)) {
-    const set = assetExportRestEntry(response.componentSets, setId);
-    const setKey = assetExportKey(set?.key);
-    if (setKey) component.variant_set = {id: setId, key: setKey};
-  }
-  return component;
-}
-
 function assetExportMetadata(node, owner, main, mainComponent, mainStatus) {
   const metadata = {node_type: node.type, main_component: null, unavailable_fields: []};
   function observe(field, read) {
@@ -253,7 +231,7 @@ async function assetExport(figma, plan) {
           try { response = await node.exportAsync({format: 'JSON_REST_V1'}); }
           catch (_) { /* Metadata is optional for the visual export. */ }
           ensureOwner();
-          mainComponent = assetExportRead(() => assetExportRestMain(response, node_id));
+          mainComponent = assetExportRead(() => assetExportParseIdentity(response, node_id));
           if (mainComponent) {
             mainStatus = mainStatus === 'getter_null' ? 'rest_recovered_after_null' : 'rest_recovered_after_error';
           }

@@ -26,10 +26,24 @@ ID = re.compile(r'(?:I?\d+:\d+)(?:;\d+:\d+)*\Z')
 def validate_plan(plan):
     if not isinstance(plan, dict) or plan.get('schema') != PLAN_SCHEMA:
         raise ValueError('Explicit native edit plan schema required')
-    if set(plan) not in ({'schema', 'file_key', 'page_id', 'edits'}, {'schema', 'file_key', 'page_id', 'variableedit'}, {'schema', 'file_key', 'page_id', 'specifications'}, {'schema', 'file_key', 'page_id', 'provision'}, {'schema', 'file_key', 'page_id', 'graph_review'}, {'schema', 'file_key', 'page_id', 'web_design'}):
+    variants = set(plan) - {'schema', 'file_key', 'page_id'}
+    if not {'file_key', 'page_id'} <= plan.keys() or len(variants) != 1 or not variants <= {
+        'edits', 'variableedit', 'specifications', 'provision', 'graph_review', 'web_design', 'asset_exchange'
+    }:
         raise ValueError('Plan requires exact file/page and one supported edit variant')
     if not isinstance(plan['file_key'], str) or not re.fullmatch(r'[A-Za-z0-9_-]+', plan['file_key']) or not isinstance(plan['page_id'], str) or not ID.fullmatch(plan['page_id']):
         raise ValueError('Exact safe native file/page identity required')
+    if 'asset_exchange' in plan:
+        exchange = plan['asset_exchange']
+        if not isinstance(exchange, dict):
+            raise ValueError('Asset exchange requires a scoped object')
+        if exchange.get('mode') == 'export':
+            from asset_export import validate_export
+            validate_export(exchange)
+        else:
+            from asset_place import validate_place
+            validate_place(exchange)
+        return plan
     if 'specifications' in plan:
         from specifications import validate_update
         return validate_update(plan)
@@ -212,11 +226,20 @@ def prepare(plan_path, out, plugin_id=None):
     if plugin_id and not re.fullmatch(r'\d+', plugin_id):
         raise ValueError('Use the actual assigned numeric plugin ID')
     output = Path(out)
-    private_plan = any(key in plan for key in ('specifications', 'provision', 'graph_review', 'web_design'))
+    private_plan = any(key in plan for key in ('specifications', 'provision', 'graph_review', 'web_design', 'asset_exchange'))
     session = secrets.token_hex(16)
     digest = hashlib.sha256(raw).hexdigest()
     runtime_plan = json.loads(json.dumps(plan))
     asset_pins = []
+    exchange = plan.get('asset_exchange')
+    if exchange and exchange['mode'] in ('place', 'find'):
+        from asset_place import prepare_place
+        source_dir = Path(plan_path).resolve().parent
+        runtime_plan['asset_exchange'] = prepare_place(exchange, source_dir)
+        for item in exchange['items']:
+            source = item.get('source', {})
+            if 'path' in source:
+                asset_pins.append({'path': str(source_dir / source['path']), 'sha256': source['sha256']})
     if 'web_design' in runtime_plan:
         from web_design import embed_local_assets
         asset_pins = embed_local_assets(runtime_plan['web_design'])
@@ -229,12 +252,19 @@ def prepare(plan_path, out, plugin_id=None):
     if 'web_design' in runtime_plan:
         runtime_plan['web_design'].pop('source_graph_path', None)
     data = dict(file_key=plan['file_key'], page_id=plan['page_id'], allowed_page_ids=[plan['page_id']])
+    if exchange:
+        mode = exchange['mode']
+        row_fields = ('node_id', 'filename', 'format') if mode == 'export' else ('id',)
+        data['asset_receipt'] = {
+            'schema': schema_ids.ID['assetReadback'], 'mode': mode, 'plan_sha256': digest,
+            'items': [{key: item[key] for key in row_fields} for item in exchange['items']],
+        }
     if plan.get('web_design', {}).get('readback_scope') == 'screens':
         data['web_screen_receipt'] = {
             'graph_sha256': plan['web_design']['graph_sha256'],
             'screen_ids': [screen['id'] for screen in plan['web_design']['screens']],
         }
-    if 'graph_review' in plan or 'web_design' in plan:
+    if 'graph_review' in plan or 'web_design' in plan or exchange:
         rows = []
     elif 'provision' in plan:
         rows = [plan['provision']]
@@ -297,6 +327,13 @@ def prepare(plan_path, out, plugin_id=None):
         if plan['provision'].get('schema') == schema_ids.ID['componentFamiliesProvision']:
             source += '\n' + (ROOT/'figma-bridge/semantic_components.js').read_text()
         source += '\n' + (ROOT/'figma-bridge/native_provision.js').read_text()
+    if exchange:
+        module = 'asset_export.js' if exchange['mode'] == 'export' else 'asset_place.js'
+        source += '\nconst ASSET_READBACK_SCHEMA = ' + json.dumps(schema_ids.ID['assetReadback']) + ';\n'
+        limits = {name: dict(runtime_limits.LIMITS['assetExchange'][name]) for name in ('export', 'place')}
+        source += 'const ASSET_EXCHANGE_LIMITS = ' + json.dumps(limits) + ';\n'
+        source += (ROOT/'figma-bridge/asset_identity.js').read_text() + '\n'
+        source += (ROOT/'figma-bridge'/module).read_text() + '\n'
     source += '\n' + (ROOT/'figma-bridge/native_edit.js').read_text()
     (output/'code.js').write_text(source)
     (output/'ui.html').write_text(graph_panel('sync', data, ui_plan, session=session))
@@ -323,7 +360,7 @@ def prepare(plan_path, out, plugin_id=None):
         elif 'web_design' in plan:
             web = plan['web_design']
             pins.append({'path': web['source_graph_path'], 'sha256': web['graph_sha256']})
-            pins.extend(asset_pins)
+        pins.extend(asset_pins)
         unique_pins = {}
         for pin in pins:
             old = unique_pins.get(pin['path'])

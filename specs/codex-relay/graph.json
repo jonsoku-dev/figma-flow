@@ -197,6 +197,76 @@
       "source": "../../tests/test_control_loopback_startup.py",
       "title": "CLI announces the bound port and serves authenticated readiness without reverse lookup",
       "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-EXPORT",
+      "type": "acceptance",
+      "title": "Export scoped nodes with partial receipts",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-ASSET-EXPORT",
+      "type": "test",
+      "title": "Export scoped nodes with partial receipts",
+      "source": "../../tests/test_asset_export.py",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-LIBRARY",
+      "type": "acceptance",
+      "title": "Resolve and place published assets with source linkage",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-ASSET-LIBRARY",
+      "type": "test",
+      "title": "Resolve and place published assets with source linkage",
+      "source": "../../tests/test_asset_place.py",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-LOCAL",
+      "type": "acceptance",
+      "title": "Apply reviewed assets to exact local consumers",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-ASSET-LOCAL",
+      "type": "test",
+      "title": "Apply reviewed assets to exact local consumers",
+      "source": "../../tests/test_asset_exchange.py",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-REST",
+      "type": "acceptance",
+      "title": "Redact independent REST lookup, render and download failures",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-ASSET-REST",
+      "type": "test",
+      "title": "Redact independent REST lookup, render and download failures",
+      "source": "../../tests/test_asset_library.py",
+      "status": "unverified"
+    },
+    {
+      "id": "AC-ASSET-ADMISSION",
+      "type": "acceptance",
+      "title": "Prepare asset exchange using registered workspace entry point",
+      "source": "spec.md",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-ASSET-ADMISSION",
+      "type": "test",
+      "title": "Prepare asset exchange using registered workspace entry point",
+      "source": "../../tests/test_registered_asset_exchange.py",
+      "status": "unverified"
     }
   ],
   "edges": [
@@ -369,6 +439,81 @@
       "from": "AC-LOCAL-READINESS",
       "type": "checked by",
       "to": "TEST-LOCAL-READINESS"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-EXPORT"
+    },
+    {
+      "from": "AC-ASSET-EXPORT",
+      "type": "exercised through",
+      "to": "CODEX"
+    },
+    {
+      "from": "AC-ASSET-EXPORT",
+      "type": "checked by",
+      "to": "TEST-ASSET-EXPORT"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-LIBRARY"
+    },
+    {
+      "from": "AC-ASSET-LIBRARY",
+      "type": "exercised through",
+      "to": "CODEX"
+    },
+    {
+      "from": "AC-ASSET-LIBRARY",
+      "type": "checked by",
+      "to": "TEST-ASSET-LIBRARY"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-LOCAL"
+    },
+    {
+      "from": "AC-ASSET-LOCAL",
+      "type": "exercised through",
+      "to": "CODEX"
+    },
+    {
+      "from": "AC-ASSET-LOCAL",
+      "type": "checked by",
+      "to": "TEST-ASSET-LOCAL"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-REST"
+    },
+    {
+      "from": "AC-ASSET-REST",
+      "type": "exercised through",
+      "to": "CODEX"
+    },
+    {
+      "from": "AC-ASSET-REST",
+      "type": "checked by",
+      "to": "TEST-ASSET-REST"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-ASSET-ADMISSION"
+    },
+    {
+      "from": "AC-ASSET-ADMISSION",
+      "type": "exercised through",
+      "to": "CODEX"
+    },
+    {
+      "from": "AC-ASSET-ADMISSION",
+      "type": "checked by",
+      "to": "TEST-ASSET-ADMISSION"
     }
   ]
 }

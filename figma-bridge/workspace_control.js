@@ -198,6 +198,19 @@ async function controlExecute(task, cmd, beforeDispatch) {
       if (!session) throw Error('Missing prepared native edit session.');
       const messages = await invoke({type:operation,session});
       const data = messages.find(m => m.session === session && m.operation === operation && m.readback)?.readback;
+      if (model.asset_receipt) {
+        const expected = model.asset_receipt;
+        if (data?.schema !== expected.schema || data.mode !== expected.mode ||
+            data.fileKey !== cmd.file_key || data.pageId !== cmd.page_id ||
+            data.plan_sha256 !== expected.plan_sha256 || data.native_edit?.plan_sha256 !== expected.plan_sha256 ||
+            data.native_edit?.operation !== operation || data.native_edit?.applied !== (operation === 'apply') ||
+            !Array.isArray(data.items) || data.items.length !== expected.items.length ||
+            !data.items.every((row, i) => row && ['ok', 'error'].includes(row.status) &&
+              Object.keys(expected.items[i]).every(key => row[key] === expected.items[i][key]))) {
+          throw Error('Asset receipt differs from the prepared scope or item sequence.');
+        }
+        return data;
+      }
       if (model.recipe_receipt) {
         const recipe = model.recipe_receipt;
         if (data?.schema !== 'figma-flow-example-readback-v1' || data.fileKey !== cmd.file_key ||

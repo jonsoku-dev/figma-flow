@@ -352,3 +352,22 @@ test('relay diagnostics distinguish missing-config, file-key-unavailable, server
   assert.equal(events.at(-1).status, 'live');
   assert.equal(events.at(-1).diagnostics.reason, null);
 });
+
+test('asset readback accepts ordered partial results and rejects a different signed target', async () => {
+  const {run,env}=driver('native-edit',()=>{});
+  const schema='figma-flow-asset-readback-v1', digest='a'.repeat(64);
+  const items=[{node_id:'1:1',filename:'ridge.svg',format:'SVG'},{node_id:'1:2',filename:'inlet.svg',format:'SVG'}];
+  let returned=[{...items[0],status:'ok'},{...items[1],status:'error',stage:'target'}];
+  env.workspaceOpen=async()=>{
+    const model={session:'s',asset_receipt:{schema,mode:'export',plan_sha256:digest,items}};
+    const active={inFlight:0,model,html:`<script type="application/json" id="flow-model">${JSON.stringify(model)}</script>`};
+    active.handler=msg=>active.onOutput({session:msg.session,operation:msg.type,readback:{
+      schema,fileKey:'file',pageId:'0:1',mode:'export',plan_sha256:digest,items:returned,
+      native_edit:{operation:msg.type,applied:false,plan_sha256:digest}
+    }});
+    env.workspaceActive=active;return active;
+  };
+  assert.equal((await run('read')).items[1].stage,'target');
+  returned=[returned[1],returned[0]];
+  await assert.rejects(run('read'),/prepared scope or item sequence/);
+});

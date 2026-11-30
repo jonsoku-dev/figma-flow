@@ -22,7 +22,7 @@ CONSUMER_SCHEMA = 'figma-flow-asset-consumers-v1'
 HEX_SHA = re.compile(r'[a-f0-9]{64}')
 OPERATION_ID = re.compile(r'[a-f0-9]{32}')
 CLAIM_FIELDS = ('id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision')
-METADATA_FIELDS = ('node_type', 'main_component', 'variant_properties', 'overrides',
+METADATA_FIELDS = ('node_type', 'main_component', 'main_component_status', 'variant_properties', 'overrides',
                    'explicit_variable_modes', 'resolved_variable_modes', 'image_refs',
                    'image_refs_complete', 'unavailable_fields')
 COMPARE_METADATA = METADATA_FIELDS[:-2]

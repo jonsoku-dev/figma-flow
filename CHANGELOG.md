@@ -2,6 +2,8 @@
 
 ## 미배포 · 버전 미정
 
+- 등록된 Figma Flow에서 선택한 노드를 SVG·PNG·JPG·PDF로 저장하고 두 번의 내보내기를 비교해 선택한 로컬 파일만 갱신할 수 있습니다. 게시된 라이브러리 컴포넌트와 로컬 SVG·이미지 배치를 지원합니다. [에셋 교환 안내](docs/asset-exchange.md)
+
 - 독립 스킬 `campaign-identity`를 제거했습니다. 로고·아이콘·활자 작업은 Figma Flow의 디자인 라우팅에서 계속 안내합니다. [패치 기록](docs/llm-wiki/patches/b65e2efb2867bfb8cdb7498926fa0825a1384117.md)
 
 ## 1.1.2 · 2026-11-28

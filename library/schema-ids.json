@@ -5,6 +5,9 @@
     "assetBatch": {
       "id": "figma-flow-asset-batch-v1"
     },
+    "assetReadback": {
+      "id": "figma-flow-asset-readback-v1"
+    },
     "authoredNativeProduction": {
       "id": "figma-flow-authored-native-production-v1"
     },
