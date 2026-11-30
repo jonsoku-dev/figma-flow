@@ -49,9 +49,10 @@ export default function RelayViewer({ locale, t, send }) {
             </span>
           </div>
           <p className="relay-caption">{captionText}</p>
-          {/* Always mounted so identical polls never re-announce it; empty means nothing needs attention. */}
+          {/* Always mounted so identical polls never re-announce it; empty means nothing needs attention.
+              The inset lives on the child, so an empty region has no box even under a stale [data-result] style. */}
           <p className="relay-result" role="status" data-result={result || undefined}>
-            {result ? t(`relay.result.${result}`) + (resultDetail ? ` · ${resultDetail}` : '') : ''}
+            {result && <span>{t(`relay.result.${result}`) + (resultDetail ? ` · ${resultDetail}` : '')}</span>}
           </p>
           {stale && <p className="relay-stale">{t('relay.stale', { time: new Date(state.staleSince).toLocaleTimeString(locale) })}</p>}
           <div className="relay-context-row">

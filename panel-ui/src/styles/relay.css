@@ -84,13 +84,16 @@
   white-space: nowrap;
 }
 .relay-result[data-result] {
-  margin-top: var(--relay-error-margin-top);
-  padding: var(--relay-error-padding);
   border-radius: var(--relay-error-radius);
   color: var(--relay-error-ink);
   background: var(--relay-error-surface);
   font-size: var(--relay-small-text-size);
   white-space: pre-wrap;
+}
+.relay-result > span {
+  display: block;
+  margin-top: var(--relay-error-margin-top);
+  padding: var(--relay-error-padding);
 }
 .relay-footer {
   min-height: var(--relay-footer-height);
