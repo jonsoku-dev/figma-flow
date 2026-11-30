@@ -1,8 +1,8 @@
 {
   "counts": {
-    "no-static-reference": 632,
+    "no-static-reference": 615,
     "qualified-static-reference": 72,
-    "unresolved-receiver-name-reference": 678
+    "unresolved-receiver-name-reference": 695
   },
   "declaration_sha256": "46685808f4994664397367ff855ff87619f8177370da572f7d3acfd2553dc95a",
   "evidence": "AST source occurrences only. Qualified names do not prove execution or implementation. Generic receiver names do not identify a Plugin API member. No source occurrence does not prove missing functionality.",
@@ -1967,7 +1967,7 @@
       "id": "DropEvent.items#5",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "DropEvent.files#6",
@@ -2861,7 +2861,7 @@
       "id": "ImagePaint.scalingFactor#4",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ImagePaint.rotation#5",
@@ -2921,7 +2921,7 @@
       "id": "VideoPaint.scalingFactor#4",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "VideoPaint.rotation#5",
@@ -2975,7 +2975,7 @@
       "id": "PatternPaint.scalingFactor#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "PatternPaint.spacing#4",
@@ -3107,7 +3107,7 @@
       "id": "Shader.imported#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "Shader.propertyDefinitions#4",
@@ -3263,7 +3263,7 @@
       "id": "ExportSettingsImage.constraint#4",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ExportSettingsImage.colorProfile#5",
@@ -3293,7 +3293,7 @@
       "id": "ExportSettingsSVGBase.svgOutlineText#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ExportSettingsSVGBase.svgIdAttribute#4",
@@ -3383,7 +3383,7 @@
       "id": "ExportSettingsMP4.constraint#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ExportSettingsGIF.format#0",
@@ -3407,7 +3407,7 @@
       "id": "ExportSettingsGIF.constraint#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ExportSettingsWEBM.format#0",
@@ -3431,7 +3431,7 @@
       "id": "ExportSettingsWEBM.constraint#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "VectorVertex.x#0",
@@ -4463,7 +4463,7 @@
       "id": "SceneNodeMixin.resolvedVariableModes#9",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "SceneNodeMixin.resolvedVariableModes.[IndexSignature]#0",
@@ -4703,7 +4703,7 @@
       "id": "LayoutMixin.rescale#7",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "AspectRatioLockMixin.targetAspectRatio#0",
@@ -5471,7 +5471,7 @@
       "id": "PublishableMixin.getPublishStatusAsync#5",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "BaseFrameMixin.detachedInfo#0",
@@ -6197,7 +6197,7 @@
       "id": "ExplicitVariableModesMixin.explicitVariableModes#0",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ExplicitVariableModesMixin.explicitVariableModes.[IndexSignature]#0",
@@ -7181,7 +7181,7 @@
       "id": "ShapeWithTextNode.rescale#6",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "ShapeWithTextNode.clone#7",
@@ -7325,7 +7325,7 @@
       "id": "Variable.getPublishStatusAsync#4",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "Variable.remote#5",
@@ -7451,7 +7451,7 @@
       "id": "VariableCollection.getPublishStatusAsync#3",
       "implementation": "unverified",
       "runtime_acceptance": "unverified",
-      "status": "no-static-reference"
+      "status": "unresolved-receiver-name-reference"
     },
     {
       "id": "VariableCollection.remote#4",
@@ -8308,6 +8308,18 @@
   "scope": "Top-level figma-bridge JavaScript, shipped compiled recipe entries, and generated recipe dispatcher. Excludes tests, generated panel assets, unshipped TS recipes, dynamic access and alias resolution.",
   "sources": [
     {
+      "path": "figma-bridge/asset_export.js",
+      "sha256": "7f93fa1505d5214e0d4c301202854a9ca30b7db02000e30247246b69db1cf216"
+    },
+    {
+      "path": "figma-bridge/asset_identity.js",
+      "sha256": "59167c95ec27668b123555b19ea29b75133d8b48b10e9206f3cbca265e6076f5"
+    },
+    {
+      "path": "figma-bridge/asset_place.js",
+      "sha256": "362955152c296a471bb0ee92db41cb25fb809714b3974333bc874d631cb96b31"
+    },
+    {
       "path": "figma-bridge/audit_log.js",
       "sha256": "0b1e429ce851dc99353f9cf5367ce5a4ea7fa47ae5692041c0f89c0568ebd024"
     },
@@ -8345,7 +8357,7 @@
     },
     {
       "path": "figma-bridge/native_edit.js",
-      "sha256": "3b0a268ccfe6cf981ef2a28bf54cebb54d66b81c07a8028774dee13addf448d1"
+      "sha256": "f0d69a883d5eb1fea067f5d0627dc7a24ab2d426ced4c3b2ea1af3628c645383"
     },
     {
       "path": "figma-bridge/native_graph_review.js",
@@ -8409,7 +8421,7 @@
     },
     {
       "path": "figma-bridge/workspace_control.js",
-      "sha256": "96b9cfe45f1668cbcdba59927b3aedc5af4c13037c1869e94a820ae97e815118"
+      "sha256": "58f67ac4df29d597f22f793412d91c1ce57bc765874af59b55bb9300bb5e7bd2"
     },
     {
       "path": "figma-bridge/workspace_host.js",
