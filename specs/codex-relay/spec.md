@@ -45,7 +45,7 @@ AC-RELAY-FAILURE-REASONS — 연결 진단 사유는 원인에 따라 나눈다.
 | 사유 | 조건 | 뷰어 안내 |
 |---|---|---|
 | `control-auth-rejected` | HTTP 401·403 | `setup-status` 또는 `enable --refresh` 후 플러그인 다시 열기 |
-| `control-request-rejected` | HTTP 409와 그 밖의 실패 응답(2xx 외). 메시지 크기 한도를 넘어 보내지 않은 요청이나 받은 뒤 거절한 응답도 이 사유를 쓰지만 오류 문구가 다르다 | Codex에서 거절 사유 확인 |
+| `control-request-rejected` | HTTP 409와 그 밖의 실패 응답(2xx 외). 메시지 크기 한도를 넘어 보내지 않은 요청이나 받은 뒤 거절한 응답도 이 사유를 쓰지만 오류 문구가 다르다 | 원인은 `연결 정보`에서 보고, 다시 실행하기 전에 Codex에서 이 요청의 결과와 오류 확인 |
 | `server-unreachable` | 네트워크 실패와 시간 초과 | 포트를 표시하고 `serve` 실행 여부 확인 |
 | `context-mismatch` | 응답이 다른 세션·파일·페이지·사용자의 문맥 | Codex에서 대상 확인 |
 
