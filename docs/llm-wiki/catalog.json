@@ -19387,6 +19387,76 @@
           "version": "1.2.0"
         }
       ]
+    },
+    {
+      "commit": "7334235e347ce9f9bbc9a6c40d9f6bb7fa55c304",
+      "diff_sha256": "eb98238701e2939c7e6bbfd7be5d6a9bd07730b1b9333b95496e6da8ed98d6b7",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/1df062881c2f421c55c16a058d4528a2c70c0f47.md",
+        "docs/llm-wiki/patches/225397253aadc5dfdea881cfb94eeec310638bca.md",
+        "docs/llm-wiki/patches/26b734356a364eb18620c9cca08287217489948b.md",
+        "docs/llm-wiki/patches/28fd80f0f084450ac61220ddbd7c471367c3358b.md",
+        "docs/llm-wiki/patches/35572d449d50223437c95ba95e430a2a101c456c.md",
+        "docs/llm-wiki/patches/4323d51412753aa301cd0b42877cc063c12ec02b.md",
+        "docs/llm-wiki/patches/4696bb1ca6fa7dfd1d538e415ab333d0a28ab350.md",
+        "docs/llm-wiki/patches/477569a544fe54c8da0fd1ab8d118a16f9807532.md",
+        "docs/llm-wiki/patches/47edd8f73e47b3e3d605f55fd2cdd11596e2c803.md",
+        "docs/llm-wiki/patches/4eeaa890a7b526abfa23060644840ed3de05502f.md",
+        "docs/llm-wiki/patches/4fd5cfecb7b0a201cdd7fcc5b409e677de2eb3c2.md",
+        "docs/llm-wiki/patches/5989af3e89a6035bc9b35f6c4d8c31f0062eb32b.md",
+        "docs/llm-wiki/patches/644ace6adfa229dd663d893ff5fd1690b3c89934.md",
+        "docs/llm-wiki/patches/645f70c27b517df1307cc52c969a24c6132aa6c2.md",
+        "docs/llm-wiki/patches/7d6af33f9617d34cbc149e47d47d5cc862b41b98.md",
+        "docs/llm-wiki/patches/8be5f77d8eabaf3e3d019dd5383f7814395db123.md",
+        "docs/llm-wiki/patches/90629b118330c1729329ed17fff6c88be2cb6834.md",
+        "docs/llm-wiki/patches/94dabdfc3f349e0e9a89a9d3066cc1516b7bd207.md",
+        "docs/llm-wiki/patches/9dff24f7522cdb66804ccf3bf6aa2421752e1b72.md",
+        "docs/llm-wiki/patches/a2a88ff32191f8cec67cb3d93be008689ae7d266.md",
+        "docs/llm-wiki/patches/be29c553a1fc0c2f4fb843a6d2e16485500fc52b.md",
+        "docs/llm-wiki/patches/c0762491305cc682f39bb7bb15cca26a2f23e60e.md",
+        "docs/llm-wiki/patches/d0055f6d1040d294835c30913e49e75adf9a4aa2.md",
+        "docs/llm-wiki/patches/dd734b1483e37312ef988516afa6bbb9405709e4.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "5989af3e89a6035bc9b35f6c4d8c31f0062eb32b"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.2.0 patch history",
+      "tree": "5d919807ed76a7fd860650bdd5fb13d1f7787b31",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "commit": "3e581266d47877719fd1d32b1caa7a4594c0cb11",
+      "diff_sha256": "19818128aa2a0d64791512c0ea12e2fa95ec1cc0d8e2a614a1844bc340fd6c1f",
+      "files": [
+        "docs/asset-exchange.md",
+        "library/figma-api/coverage-baseline.json"
+      ],
+      "parents": [
+        "7334235e347ce9f9bbc9a6c40d9f6bb7fa55c304"
+      ],
+      "subject": "chore(release): refresh pinned API usage projection and record Desktop acceptance",
+      "tree": "76b82a90a46036393fff72a7168d7d24dce56eca",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -19532,6 +19602,7 @@
     "3d72453c628224f3e4d3b1a4a291802e7e759278": "9b035e18525c7fe899c6d23a66e485f0674c81d0032cc4cba084e2d8b1b6bea9",
     "3e003a5152d6a6cb3b236c3eef2cb644beeef179": "c01df4d57fd570c1127f909c6fcad8be4dae5b326ba833fa34d82cadb0082aa7",
     "3e51f8ab5e458371b91832d728eb9c4400232965": "f75100c751dba9ccc6f931fecade43e78f0cd48cbc92243627eb5f4f9784fa6c",
+    "3e581266d47877719fd1d32b1caa7a4594c0cb11": "7c2e2c13d436391e482d5656850705b0cf18ffd44839e0ded4905616267b9391",
     "3e7b44cc9903b3bfc753b77797e96c2c831dcd5b": "59f5631613e78b02e966cccb9ae4c4eb626c791b0d718e292028f939c96ac59f",
     "3eab9ee7f5e8399b852c3304ca285ca0b252c73b": "cf9400af4176791471bb01bb051aaee1d7a7c74b922d1807a2ad344ad571295b",
     "3f01ec317a307f179bacb8b546f3ebeecaab5a0f": "72ebe843cd662c3693c7b0b2d321fe36b02ab246dd2818c1c41caec6598b50b4",
@@ -19645,6 +19716,7 @@
     "709f11042d3aa621dd47a064168828f6aa4f828d": "d54437dbbde2e4f42c8b83d2b46aa7db79c0cffa48eeaea18e1a3bd8386ce0b3",
     "721627bcc9a6eca2e283f879026d942a93a05a20": "6ba953710de7f712d7774c957971f57ee2c54a29c1f9b69b59924ad851c4014d",
     "7260d2995764d65d736aed031ddc63323ecf4e0c": "3c2912216f47082ac4fa83dc881cbae70237231b90a1b4b6b14adba6c0de81a8",
+    "7334235e347ce9f9bbc9a6c40d9f6bb7fa55c304": "95eecff23ecb1d18685b1afb28ad26ded3439950ecd1146bbd3b4d31ca3fc9e6",
     "733784f12d4baf9ac34a416b107e00f98ba33a8e": "55f3dde3c93382d878bab6979b0034ece280456a15bc86b4c4edcfbe8f89de40",
     "73622ea4bd2f2b4392bcb6c75b6a7f7817c97ac2": "503787be10ba57d0d51bb7b06cae6390ccdcfe19dc5b573d040f61e382b12676",
     "76a2d2b73a1d71631abe6f717073d15068c08155": "9b175199e2d70598828dbe899ae02fe5edd29853a3ea47f6a7632ec1f597d132",
@@ -20139,6 +20211,10 @@
     },
     {
       "observed_at_commit": "389964b782c69b05fc305c094640132a8aea7a44",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "3e581266d47877719fd1d32b1caa7a4594c0cb11",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -20943,7 +21019,7 @@
     },
     {
       "source_commits": [
-        "5989af3e89a6035bc9b35f6c4d8c31f0062eb32b"
+        "3e581266d47877719fd1d32b1caa7a4594c0cb11"
       ],
       "tagged": false,
       "tags": [],
@@ -20954,7 +21030,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "5989af3e89a6035bc9b35f6c4d8c31f0062eb32b",
+  "source_commit": "3e581266d47877719fd1d32b1caa7a4594c0cb11",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
