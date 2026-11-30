@@ -986,7 +986,7 @@ capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습
 
 ## 이전 설치 정리와 실제 실행본 확인
 
-설치·업데이트·후보 검수·릴리스 검증마다 이 절차를 따릅니다. 선택 사항이 아닙니다. 끝나면 Codex에는 검증할 정확한 후보나 새 빌드 하나만 설치되어 있고, Figma Desktop의 개발 목록에는 고정 `WORKSPACE/manifest.json` 하나만 Figma Flow로 등록되어 있습니다. 실제로 로드된 실행본을 확인하기 전에는 다음 작업으로 넘어가지 않습니다. 기본 경로는 Computer Use 없이 CLI와 사용자의 Figma 조작으로 진행합니다.
+설치·업데이트·후보 검수·릴리스 검증마다 이 절차를 따릅니다. 선택 사항이 아닙니다. 끝나면 Codex에는 검증할 정확한 후보나 새 빌드 하나만 설치되어 있고, 이 작업공간과 대상 파일에서 실행되는 Figma Flow는 고정 `WORKSPACE/manifest.json`의 등록 하나뿐입니다. 다른 ID로 만든 문서를 따로 다루는 독립 standalone 등록은 이 대상의 중복이 아니므로 유지합니다. 실제로 로드된 실행본을 확인하기 전에는 다음 작업으로 넘어가지 않습니다. 기본 경로는 Computer Use 없이 CLI와 사용자의 Figma 조작으로 진행합니다.
 
 1. **목록 작성(읽기만):** `codex plugin marketplace list --json`에서 마켓플레이스와 소스를, `codex plugin list --json`에서 `figma-flow` 항목마다 `pluginId`·설치·활성·버전을 모두 기록합니다. 이 목록에는 `installedPath`가 없습니다. 설치 경로는 그 설치를 만든 `codex plugin add --json`이나 `plugin_startup.py ensure`의 `updated` 결과에서 읽고, 근거가 없으면 경로를 추측하지 않고 미확인으로 둡니다. `setup-status`로 PC에 등록된 작업공간을 확인하고, 사용자가 Figma Desktop의 **플러그인 → 개발** 목록에서 Figma Flow 항목의 이름·ID·manifest 경로를 알려 줍니다. 이 기록은 Git이 아닌 비공개 증거 폴더에 둡니다.
 2. **분류:** 각 항목을 다음 중 하나로 정확히 분류합니다. 출처나 ID가 확실하지 않으면 지우지 않고 예외로 보고합니다.
@@ -1002,8 +1002,8 @@ capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습
 3. **해제:** 해제 전에 이전 설치의 재설치 가능한 소스·태그와 등록 manifest·전체 패키지를 영구 상태 폴더에 보관합니다. `codex plugin remove`는 설치 캐시도 지우므로 캐시가 유일한 사본이면 먼저 복사합니다. Codex에서는 `codex plugin remove "figma-flow@$OLD_MARKETPLACE" --json`으로 대체된 설치만 해제하고, 그 마켓플레이스가 Figma Flow만 제공할 때만 `codex plugin marketplace remove "$OLD_MARKETPLACE"`를 실행합니다. 캐시를 직접 삭제하지 않습니다. Figma에서는 사용자가 개발 목록의 확인된 ID·경로 항목만 제거합니다. 등록 해제는 문서의 private plugin data를 지우지 않지만 그 데이터는 원래 ID로만 읽을 수 있으므로, 원래 manifest로 다시 등록할 수 있게 보관합니다. 고정 등록은 해제하지 않고 같은 ID·경로를 [업데이트](#updates)의 `prepare`·`refresh`로 갱신합니다.
 4. **실제 실행본 확인:** 다음을 모두 대조합니다. 하나라도 다르면 `loaded: unverified`로 두고 진행하지 않습니다.
    - `codex plugin list --json`에 설치·활성 상태의 `figma-flow`가 하나만 있고 버전이 후보 버전입니다. 목록은 개수와 버전만 확인합니다. 후보를 설치한 `codex plugin add --json` 또는 `plugin_startup.py ensure`의 `updated` 결과가 반환한 `installedPath`에서 두 매니페스트 버전이 후보 버전과 같은지 대조합니다. 새 채팅에서 그 설치의 스킬을 읽습니다.
-   - 이전 `figma_control.py serve`를 정상 종료하고 후보 `installedPath`의 도구로 다시 시작합니다. CLI는 서버가 로드한 버전·구현이 다르면 실행을 거부합니다.
-   - 사용자가 같은 고정 Figma Flow를 다시 엽니다. 후보 설치의 `plugin_startup.py native --workspace "$WORKSPACE" --figma-access allowed --read-only`가 `loaded: current-self-reported`와 `server_online: true`를 반환합니다. 이 값은 인증된 readiness의 `observed_native`가 작업공간이 예상한 `version`·`implementation`·`generation`과 모두 같을 때만 나옵니다. 기록할 세 값은 같은 readiness 응답에서 읽고, `version`이 후보 버전인지 확인합니다.
+   - 이전 `figma_control.py serve`를 정상 종료하고 후보 `installedPath`의 도구로 다시 시작합니다. 실행 중인 서버 프로세스의 명령과 경로(`ps -o command= -p PID`)가 후보 `installedPath`의 `tools/figma_control.py`인지 확인합니다. CLI는 서버가 로드한 버전·구현이 다르면 실행을 거부합니다.
+   - 사용자가 같은 고정 Figma Flow를 다시 엽니다. 후보 설치의 `plugin_startup.py native --workspace "$WORKSPACE" --figma-access allowed --read-only`가 `loaded: current-self-reported`와 `server_online: true`를 반환합니다. 이 값은 인증된 readiness 응답의 `observed_native`가 `expected_native`와 `version`·`implementation`·`generation` 모두 같을 때만 나옵니다. 기록할 세 값은 같은 readiness 응답에서 읽고, `version`이 후보 버전인지 확인합니다.
    - 대상 파일의 `context --workspace "$WORKSPACE" --file-key "$FILE_KEY"`가 `native_status: current-self-reported`, `native_session_matches: true`를 반환하고 `native_generation`이 `expected_generation`과 같습니다. `context`는 세 값 전체가 아니라 이 범위와 generation만 보여 줍니다.
 
    ```sh
@@ -1013,7 +1013,7 @@ capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습
    "$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" context --workspace "$WORKSPACE" --file-key "$FILE_KEY"
    ```
 
-   - 준비한 읽기 작업을 `run --operation read`로 한 번 실행하고, 반환된 `readback`이 실제 파일·페이지의 값인지 확인합니다.
+   - 준비한 읽기 작업을 `run --operation read`로 한 번 실행합니다. 반환된 `readback` 경로의 파일을 열어 그 안의 파일·페이지·노드 값을 실제 Figma 문서와 비교합니다. 경로나 `state: ok`만으로 읽기를 확인했다고 보지 않습니다.
 5. **기록:** 정리 전후의 설치 경로·버전, 해제한 항목과 보관 위치, 실행본의 버전·구현·generation, 읽기 작업 키와 결과 요약을 남깁니다. 실패하면 새 진단을 보관하고 [업데이트와 되돌리기](#updates) 8단계로 이전 설치와 작업공간 전체를 복원합니다.
 
 <a id="private-distribution"></a>
