@@ -196,7 +196,7 @@ async function controlExecute(task, cmd, beforeDispatch) {
       if (operation === 'apply' && cmd.selection) throw Error('Partial selection applies only to a signed graph token task.');
       const session = model?.session;
       if (!session) throw Error('Missing prepared native edit session.');
-      const messages = await invoke({type:operation,session});
+      const messages = await invoke({type:operation,session,...(model.asset_receipt ? {deadline:cmd.deadline} : {})});
       const data = messages.find(m => m.session === session && m.operation === operation && m.readback)?.readback;
       if (model.asset_receipt) {
         const expected = model.asset_receipt;

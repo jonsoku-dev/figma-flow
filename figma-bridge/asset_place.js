@@ -1,3 +1,5 @@
+const assetPlaceReadWithin = typeof assetBoundedRead !== 'undefined' ? assetBoundedRead : require('./asset_identity.js').assetBoundedRead;
+const assetPlaceMetaTimeout = (typeof ASSET_EXCHANGE_LIMITS !== 'undefined' ? ASSET_EXCHANGE_LIMITS : require('../library/runtime-limits.json').assetExchange).export.metadataTimeoutMs;
 /* Signed asset actions use only the opened Figma Design file and page. */
 const ASSET_PLACE_LIMITS = typeof ASSET_EXCHANGE_LIMITS !== 'undefined'
   ? ASSET_EXCHANGE_LIMITS.place : require('../library/runtime-limits.json').assetExchange.place;
@@ -21,6 +23,7 @@ const ASSET_PLACE_OUTER_LAYOUT = [
 ];
 
 function assetPlaceScope(figma, plan) {
+  if (plan.executionDeadline && Date.now() >= plan.executionDeadline) throw Error('Asset request expired. Read the fixture before preparing another write');
   if (figma.fileKey !== plan.file_key || figma.currentPage?.id !== plan.page_id) {
     throw Error('Open the signed Figma file and page before running the asset operation');
   }
@@ -73,7 +76,7 @@ function assetPlaceInstanceScope(figma, plan, instance, parent) {
 async function assetPlaceNativeMain(figma, plan, instance, parent) {
   assetPlaceInstanceScope(figma, plan, instance, parent);
   let main;
-  try { main = await instance.getMainComponentAsync(); }
+  try { main = await assetPlaceReadWithin(() => instance.getMainComponentAsync(), assetPlaceMetaTimeout); }
   catch (_) { /* The instance can still expose its published identity through JSON export. */ }
   assetPlaceInstanceScope(figma, plan, instance, parent);
   return main?.type === 'COMPONENT' && !main.removed && main.key ? main : null;
@@ -293,18 +296,9 @@ async function assetPlaceFind(figma, plan, item, operation) {
   let found = assetPlaceLocal(page, item.kind, item.key);
   let imported = false;
   if (!found && operation === 'read') {
-    const instances = page.findAll(node => node.type === 'INSTANCE');
-    for (const instance of instances.slice(0, 128)) {
-      const main = await assetPlaceNativeMain(figma, plan, instance, instance.parent);
-      const candidate = item.kind === 'component_set' && main ? assetPlaceSet(main) : main;
-      if (candidate?.type === ASSET_PLACE_COMPONENT[item.kind] && candidate.key === item.key
-          && (candidate.remote || assetPlacePage(candidate) === page)) {
-        found = candidate;
-        break;
-      }
-    }
+    found = await assetPlaceObservedSource(figma, plan, item.kind, item.key);
     if (!found) {
-      throw Error('No matching asset is observable on this page. Explicitly apply this key lookup to import the published asset into the file');
+      throw Error('No matching definition is readable on this page. Explicitly apply this key lookup to import the published asset');
     }
   } else if (!found) {
     found = await assetPlaceImport(figma, plan, item.kind, item.key);
@@ -312,6 +306,25 @@ async function assetPlaceFind(figma, plan, item, operation) {
   }
   const observed = await assetPlaceComponentReceipt(figma, plan, found, imported);
   return {node_id: found.id, sources: [{...observed, ...assetPlaceLibraryLabel(item)}]};
+}
+
+async function assetPlaceObservedSource(figma, plan, kind, key) {
+  const page = figma.currentPage;
+  for (const instance of page.findAll(node => node.type === 'INSTANCE').slice(0, 128)) {
+    const parent = instance.parent;
+    const identity = await assetPlaceRestMain(figma, plan, instance, parent);
+    const ref = kind === 'component_set' ? identity?.variant_set : identity;
+    if (ref && ref.key !== key) continue;
+    let node = ref ? await figma.getNodeByIdAsync(ref.id) : null;
+    assetPlaceInstanceScope(figma, plan, instance, parent);
+    if (!node) {
+      const main = await assetPlaceNativeMain(figma, plan, instance, parent);
+      node = kind === 'component_set' && main ? assetPlaceSet(main) : main;
+    }
+    if (node?.type === ASSET_PLACE_COMPONENT[kind] && !node.removed && node.key === key &&
+        (node.remote || assetPlacePage(node) === page)) return node;
+  }
+  return null;
 }
 
 function assetPlaceLibraryLabel(source) {
@@ -323,6 +336,7 @@ async function assetPlaceMain(figma, plan, source) {
     ? await figma.getNodeByIdAsync(source.node_id)
     : assetPlaceLocal(figma.currentPage, source.kind, source.key);
   assetPlaceScope(figma, plan);
+  if (!root && !source.node_id) root = await assetPlaceObservedSource(figma, plan, source.kind, source.key);
   const imported = !root && !source.node_id;
   if (imported) root = await assetPlaceImport(figma, plan, source.kind, source.key);
   if (!root || root.removed || root.type !== ASSET_PLACE_COMPONENT[source.kind]

@@ -22,4 +22,16 @@ function assetRestInstanceIdentity(response, nodeId) {
   return component;
 }
 
-if (typeof module !== 'undefined') module.exports = {assetRestInstanceIdentity};
+// A remote definition may not resolve while the desktop editor is offline.
+async function assetBoundedRead(read, milliseconds) {
+  let timer;
+  try {
+    return await Promise.race([read(), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error('Native read timed out')), milliseconds);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = {assetRestInstanceIdentity, assetBoundedRead};

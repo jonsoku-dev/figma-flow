@@ -264,14 +264,15 @@ function nativeEditConflict(job, reason) {
   catch (_) {}
   return {node_id:job.edit.node_id,variable_id:job.edit.variable_id,field:job.edit.field,before:job.edit.before,after:job.edit.after,observed,reason,plan_sha256:NATIVE_EDIT_SHA256};
 }
-async function runNativeEdit(figma,plan,operation='apply') {
+async function runNativeEdit(figma,plan,operation='apply',deadline) {
   nativeEditValidatePlan(plan);nativeEditScope(figma,plan);
   if (plan.asset_exchange) {
     const mode = plan.asset_exchange.mode;
     if (operation !== 'read' && (operation !== 'apply' || mode === 'export')) {
       throw Error('Export is read-only; use the prepared asset operation.');
     }
-    const items = mode === 'export' ? await assetExport(figma, plan) : await assetPlace(figma, plan, operation);
+    const scopedPlan = deadline ? {...plan, executionDeadline: deadline * 1000} : plan;
+    const items = mode === 'export' ? await assetExport(figma, scopedPlan) : await assetPlace(figma, scopedPlan, operation);
     nativeEditScope(figma, plan);
     return {schema: ASSET_READBACK_SCHEMA, fileKey: plan.file_key, pageId: plan.page_id,
       plan_sha256: NATIVE_EDIT_SHA256, mode, items,
@@ -343,7 +344,7 @@ if(typeof NATIVE_EDIT_PLAN!=='undefined'&&typeof figma!=='undefined'){
   figma.ui.onmessage=async message=>{
     if(nativeEditBusy||!['read','apply'].includes(message?.type)||message.session!==NATIVE_EDIT_SESSION)return;
     nativeEditBusy=true;figma.ui.postMessage({session:NATIVE_EDIT_SESSION,state:'busy',operation:message.type});
-    try{figma.ui.postMessage({session:NATIVE_EDIT_SESSION,operation:message.type,readback:await runNativeEdit(figma,NATIVE_EDIT_PLAN,message.type)});}
+    try{figma.ui.postMessage({session:NATIVE_EDIT_SESSION,operation:message.type,readback:await runNativeEdit(figma,NATIVE_EDIT_PLAN,message.type,message.deadline)});}
     catch(error){figma.ui.postMessage({session:NATIVE_EDIT_SESSION,operation:message.type,error:String(error.message||error),readback:error.readback||{schema:'figma-flow-native-edit-receipt-v1',status:'failed',fileKey:figma.fileKey,pageId:figma.currentPage?.id,error:String(error.message||error)},rollback_conflicts:error.rollback_conflicts||[]});}
     finally{nativeEditBusy=false;}
   };

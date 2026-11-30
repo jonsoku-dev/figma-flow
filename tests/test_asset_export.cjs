@@ -314,3 +314,24 @@ test('rejects ambiguous output names and unsupported sizing before Figma reads',
   }
   assert.equal(reads, 0);
 });
+
+test('an offline main lookup still yields the live SVG and the next batch item', async () => {
+  const {figma, addNode, plan} = fixture();
+  const id = '2:1';
+  addNode(id, {type:'INSTANCE', getMainComponentAsync:()=>new Promise(()=>{}),
+    exportAsync:async settings=>settings.format === 'JSON_REST_V1'
+      ? {document:{id,type:'INSTANCE',componentId:'2:4'},components:{'2:4':{key:'published-key',remote:true}}}
+      : Buffer.from('<svg/>')});
+  addNode('2:2');
+  const rows = await assetExport(figma, plan([output(id,'first.svg','SVG'),output('2:2','second.png')]));
+  assert.deepEqual(rows.map(row=>row.status), ['ok','ok']);
+  assert.equal(rows[0].metadata.main_component.key, 'published-key');
+});
+
+test('an expired exchange does not start another native read', async () => {
+  const {figma, addNode, plan,calls} = fixture();
+  addNode('2:1');
+  const rows = await assetExport(figma, {...plan([output('2:1','first.png')]),executionDeadline:Date.now()});
+  assert.equal(rows[0].status,'error');
+  assert.equal(calls.length,0);
+});

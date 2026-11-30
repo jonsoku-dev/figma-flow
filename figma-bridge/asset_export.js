@@ -1,3 +1,4 @@
+const assetExportReadWithin = typeof assetBoundedRead !== 'undefined' ? assetBoundedRead : require('./asset_identity.js').assetBoundedRead;
 const assetExportParseIdentity = typeof assetRestInstanceIdentity !== 'undefined'
   ? assetRestInstanceIdentity : require('./asset_identity.js').assetRestInstanceIdentity;
 /* Read the pinned native asset targets without editing the document. */
@@ -195,6 +196,12 @@ async function assetExport(figma, plan) {
     }
   }
 
+  function readWithin(fn, limit) {
+    // Leave time to deliver the completed rows before the control request expires.
+    const remaining = plan.executionDeadline ? plan.executionDeadline - Date.now() - ASSET_EXPORT_LIMITS.replyReserveMs : limit;
+    if (remaining <= 0) throw Error('Asset read deadline reached');
+    return assetExportReadWithin(fn, Math.min(limit, remaining));
+  }
   const rows = [];
   let remaining = ASSET_EXPORT_LIMITS.maxBase64Chars;
   for (const item of exchange.items) {
@@ -204,7 +211,7 @@ async function assetExport(figma, plan) {
     let stage = 'target';
     let reason = 'Node unavailable or outside the pinned page';
     try {
-      const node = await figma.getNodeByIdAsync(node_id);
+      const node = await readWithin(() => figma.getNodeByIdAsync(node_id), ASSET_EXPORT_LIMITS.metadataTimeoutMs);
       ensureScope();
       const owner = assetExportTarget(node, node_id, plan.page_id);
       let main = owner;
@@ -218,7 +225,7 @@ async function assetExport(figma, plan) {
           if (current?.id !== ownerId || current.type !== 'INSTANCE') throw Error('Asset owner changed');
         }
         try {
-          main = await owner.getMainComponentAsync();
+          main = await readWithin(() => owner.getMainComponentAsync(), ASSET_EXPORT_LIMITS.metadataTimeoutMs);
           if (main === null) mainStatus = 'getter_null';
         } catch (_) {
           main = null;
@@ -228,7 +235,7 @@ async function assetExport(figma, plan) {
         if (main) mainComponent = assetExportNativeMain(main, 'native_getter');
         if (mainStatus && ownerId === node_id) {
           let response;
-          try { response = await node.exportAsync({format: 'JSON_REST_V1'}); }
+          try { response = await readWithin(() => node.exportAsync({format: 'JSON_REST_V1'}), ASSET_EXPORT_LIMITS.renderTimeoutMs); }
           catch (_) { /* Metadata is optional for the visual export. */ }
           ensureOwner();
           mainComponent = assetExportRead(() => assetExportParseIdentity(response, node_id));
@@ -253,7 +260,7 @@ async function assetExport(figma, plan) {
       stage = 'export';
       reason = 'Figma did not return native asset bytes';
       ensureScope();
-      const bytes = await node.exportAsync(settings);
+      const bytes = await readWithin(() => node.exportAsync(settings), ASSET_EXPORT_LIMITS.renderTimeoutMs);
       ensureScope();
       if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) throw Error(reason);
 
