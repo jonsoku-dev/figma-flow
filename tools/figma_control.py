@@ -788,8 +788,67 @@ def uncertainties_for_file(directory, file_key):
     }
 
 
-def recovery_read(request, row, data, original):
-    """A signed discovery of the original scope can recover create-only/revised tasks."""
+def _asset_find_recovery(root, request, row, data, original):
+    """Reconcile only the published-key observations pinned by the original find."""
+    if (root is None or request['operation'] != 'read' or request.get('error')
+            or original.get('operation') != 'apply' or original.get('state') != 'uncertain'
+            or any(request[field] != original.get(field) for field in ('key', 'revision', 'file_key', 'page_id'))):
+        return False
+    scope = (request['file_key'], request['page_id'])
+    if (row['kind'] != 'native-edit' or (row.get('fileKey'), row.get('pageId')) != scope
+            or (data.get('fileKey'), data.get('pageId')) != scope or data.get('mode') != 'find'
+            or set(data) != {'schema', 'fileKey', 'pageId', 'mode', 'plan_sha256', 'native_edit', 'items'}):
+        return False
+    history = journal_history(original)
+    if (history['phase'] != 'uncertain' or not any(event['phase'] == 'native-started' for event in history['phases'])
+            or journal_history(request)['phase'] != 'native-started'):
+        return False
+
+    from asset_place import NODE_ID, validate_place
+    from graph_document import decode_json
+
+    try:
+        # The result has already admitted this exact task through the signed current catalogue.
+        bundle = workspace.task_artifacts(root, row)
+        raw = workspace.regular(bundle / 'native-edit-plan.json', private=True, limit=128_000).read_bytes()
+        plan_sha = workspace.digest(raw)
+        native = data['native_edit']
+        if (plan_sha != row.get('input_pins', {}).get('--plan') or data['plan_sha256'] != plan_sha
+                or not isinstance(native, dict) or set(native) != {'plan_sha256', 'applied', 'operation'}
+                or (native['plan_sha256'], native['operation']) != (plan_sha, 'read') or native['applied'] is not False):
+            return False
+        plan = decode_json(raw)
+        if (not isinstance(plan, dict) or set(plan) != {'schema', 'file_key', 'page_id', 'asset_exchange'}
+                or plan['schema'] != schema_ids.ID['nativeEditPlan'] or (plan['file_key'], plan['page_id']) != scope):
+            return False
+        exchange = validate_place(plan['asset_exchange'])
+    except (OSError, ValueError, RecursionError):
+        return False
+    items, observed = exchange['items'], data['items']
+    if exchange['mode'] != 'find' or not isinstance(observed, list) or len(items) != len(observed):
+        return False
+    for item, found in zip(items, observed):
+        if ('key' not in item or not isinstance(found, dict)
+                or set(found) != {'id', 'status', 'stage', 'node_id', 'sources'}
+                or (found['id'], found['status'], found['stage']) != (item['id'], 'ok', 'find')
+                or not isinstance(found['node_id'], str) or not NODE_ID.fullmatch(found['node_id'])):
+            return False
+        sources = found['sources']
+        if not isinstance(sources, list) or len(sources) != 1 or not isinstance(sources[0], dict):
+            return False
+        source = sources[0]
+        if ((source.get('kind'), source.get('key'), source.get('node_id'))
+                != (item['kind'], item['key'], found['node_id']) or source.get('imported') is not False
+                or source.get('library_scope') not in ('local', 'published')
+                or any(source.get(field) for field in ('error', 'partial', 'truncated', 'variants_truncated'))):
+            return False
+    return True
+
+
+def recovery_read(request, row, data, original, *, root=None):
+    """A signed read of the original scope can reconcile an uncertain operation."""
+    if data.get('schema') == schema_ids.ID['assetReadback']:
+        return _asset_find_recovery(root, request, row, data, original)
     if request['operation'] != 'read' or any(request[field] != original[field] for field in ('file_key', 'page_id')):
         return False
     same_task = (request['key'], request['revision']) == (original['key'], original['revision'])
@@ -1609,8 +1668,9 @@ def result(root, payload, *, large_body_bytes=None):
         if payload.get('error'):
             request['error'] = payload['error']
         pending = uncertainties(directory)
+        readback = json.loads(raw) if pending['operations'] and payload['status'] == 'ok' else None
         recovered = [identity for identity, original in pending['operations'].items()
-                     if payload['status'] == 'ok' and recovery_read(request, row, json.loads(raw), original)]
+                     if readback is not None and recovery_read(request, row, readback, original, root=root)]
         if recovered:
             request['reconciles'] = recovered
         if lifecycle_present(request):
