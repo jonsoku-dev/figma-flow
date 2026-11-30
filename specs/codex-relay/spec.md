@@ -12,7 +12,7 @@
 
 준비 작업 목록·결과 영수증과 프로필의 사용 조건은 각 정본이 계속 소유한다. 릴레이는 사용자와의 대화나 자체 승인 기록을 만들지 않는다. 선택 이름·ID·유형과 프로필 선언은 인증된 로컬 제어에만 사용한다. 실시간 맥락은 시간과 세션에 따라 만료되며 과거 영수증은 별도다. 신규 작업 준비로 등록된 런타임 세대가 바뀌면 같은 플러그인을 다시 열어 새 세대를 확인한다.
 
-400 × 300 뷰어는 연결 상태, 파일·페이지·선택 세 줄, 펼쳐 보는 상세 정보로 구성한다. 밝고 어두운 Figma 테마를 따르며 연결 상태는 색과 텍스트로 함께 표시한다. 사용자의 스킬 모음에서 상태 표시와 구분선 기준을, Muse에서 운영 화면의 정보 계층 사례를 참조했다. [스킬 모음의 UI 기준](https://github.com/jonsoku-dev/awesome-skills-jonsoku/blob/280d85a4d96316bbc176bd9595be33ab90d64b3f/design-rules/rules/anti-ai-slop-ui.md) · [Muse의 UI 사례](https://github.com/jonsoku-dev/muse-knowledge/blob/d623a280a298509fbe6ec376dda709c81475577e/inbox/2026-11-22-github-satnaing-shadcn-admin.md)
+400 × 300 뷰어의 제품명은 Figma 창 상단에 표시한다. 뷰어 본문은 `Codex 요청 대기` 등의 상태 제목과 연결 상태로 시작하며 파일·페이지·선택 세 줄과 펼쳐 보는 상세 정보를 제공한다. 밝고 어두운 Figma 테마를 따르며 연결 상태는 색, 텍스트, 스크린 리더용 상태 영역으로 전달한다. HTML 문서 제목과 뷰어 영역의 접근 가능한 이름에는 제품명을 유지한다. 사용자의 스킬 모음에서 상태 표시와 구분선 기준을, Muse에서 운영 화면의 정보 계층 사례를 참조했다. [스킬 모음의 UI 기준](https://github.com/jonsoku-dev/awesome-skills-jonsoku/blob/280d85a4d96316bbc176bd9595be33ab90d64b3f/design-rules/rules/anti-ai-slop-ui.md) · [Muse의 UI 사례](https://github.com/jonsoku-dev/muse-knowledge/blob/d623a280a298509fbe6ec376dda709c81475577e/inbox/2026-11-22-github-satnaing-shadcn-admin.md)
 
 열린 Figma 탭마다 독립 `session_id`와 파일별 작업 슬롯·프로필 요청 사서함을 유지한다. 여러 파일이 동시에 열려 있을 때 Codex는 `figma_control.py sessions`로 전체 열린 탭을 확인하고 `--file-key`(또는 `--session-id`)로 대상을 지정해 병렬 작업한다. 프로필 선언은 해당 세션·파일·사용자 및 발행 세대에 묶인다.
 

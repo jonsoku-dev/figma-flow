@@ -12,7 +12,7 @@ from plugin_panel import render_app
 
 
 class RelayPaletteBrowserTests(unittest.TestCase):
-    def test_light_dark_palette_and_responsive_metrics_match_the_previous_design(self):
+    def test_light_dark_palette_and_responsive_metrics_match_the_relay_design(self):
         with tempfile.TemporaryDirectory() as temp:
             html = Path(temp) / 'relay.html'
             html.write_text(render_app('relay'), encoding='utf-8')
@@ -45,13 +45,7 @@ class RelayPaletteBrowserTests(unittest.TestCase):
             self.assertEqual(metrics['cardBorder'], '1px')
             self.assertEqual(metrics['cardRadius'], '12px')
             self.assertEqual(metrics['cardShadow'], 'rgba(29, 44, 67, 0.06) 0px 2px 8px 0px')
-            self.assertEqual(metrics['headerHeight'], '44px')
-            self.assertEqual(metrics['headerGap'], '9px')
-            self.assertEqual(metrics['headerInset'], inset)
             self.assertEqual(metrics['contentInset'], inset)
-            self.assertEqual(metrics['titleSize'], '15px')
-            self.assertEqual(metrics['titleTracking'], '-0.6px')
-            self.assertEqual(metrics['brandSize'], '25px')
             self.assertEqual(metrics['statusSize'], '11px')
             self.assertEqual(metrics['headingSize'], '18px')
             self.assertEqual(metrics['headingLineHeight'], '23.4px')

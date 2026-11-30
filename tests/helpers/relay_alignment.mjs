@@ -56,7 +56,6 @@ try {
           rowCount: table.tBodies[0].rows.length,
           documentWidth: document.documentElement.scrollWidth,
           edges: {
-            brand: left('.relay-brand-mark'),
             heading: left('.relay-content h1'),
             ...Object.fromEntries(contextIcons.map((edge, index) => ['contextIcon' + index, edge])),
             tableHeader: left('.relay-layers thead th:first-child'),

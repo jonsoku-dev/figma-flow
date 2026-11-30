@@ -16,31 +16,16 @@
   background: var(--relay-card);
   box-shadow: var(--relay-shadow);
 }
-.relay-header,
+.relay-heading,
 .relay-footer,
 .relay-context-row,
 .relay-status {
   display: flex;
   align-items: center;
 }
-.relay-header {
-  min-height: var(--relay-header-height);
-  gap: var(--relay-header-gap);
-  padding: var(--relay-header-padding-block) var(--relay-inset);
-  border-bottom: var(--relay-border-width) solid var(--relay-divider);
-}
-.relay-header > strong {
-  font-size: var(--relay-title-size);
-  letter-spacing: var(--relay-title-tracking);
-}
-.relay-brand-mark {
-  width: var(--relay-brand-size);
-  height: var(--relay-brand-size);
-  display: grid;
-  place-items: center;
-  border-radius: var(--relay-brand-radius);
-  color: var(--relay-on-brand);
-  background: var(--relay-brand);
+.relay-heading {
+  flex-wrap: wrap;
+  gap: var(--relay-heading-gap);
 }
 .relay-status {
   gap: var(--relay-status-gap);
@@ -121,8 +106,8 @@
 @media (prefers-color-scheme: dark) {
   .relay-view { color: var(--relay-ink-dark); background: var(--relay-canvas-dark); }
   .relay-card { border-color: var(--relay-border-dark); background: var(--relay-card-dark); }
-  .relay-header, .relay-footer, .relay-context-row { border-color: var(--relay-divider-dark); }
-  .relay-header > strong, .relay-context-row > strong { color: var(--relay-context-ink-dark); }
+  .relay-footer, .relay-context-row { border-color: var(--relay-divider-dark); }
+  .relay-context-row > strong { color: var(--relay-context-ink-dark); }
   .relay-caption, .relay-context-row > span, .relay-footer { color: var(--relay-caption-dark); }
   .relay-status { color: var(--relay-status-dark); }
   .relay-status[data-state='offline'], .relay-status[data-state='uncertain'] { color: var(--relay-status-muted-dark); }
@@ -133,7 +118,7 @@
 }
 @media (max-width: __PANEL_TOKEN_relay-mobile-breakpoint__) {
   .relay-view { padding: var(--relay-page-padding-mobile); }
-  .relay-header, .relay-content, .relay-footer {
+  .relay-content, .relay-footer {
     padding-left: var(--relay-inset-mobile);
     padding-right: var(--relay-inset-mobile);
   }

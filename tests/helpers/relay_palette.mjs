@@ -101,12 +101,6 @@ try {
             cardBorder: computed('.relay-card').borderTopWidth,
             cardRadius: computed('.relay-card').borderTopLeftRadius,
             cardShadow: computed('.relay-card').boxShadow,
-            headerHeight: computed('.relay-header').minHeight,
-            headerGap: computed('.relay-header').gap,
-            headerInset: computed('.relay-header').paddingLeft,
-            titleSize: computed('.relay-header > strong').fontSize,
-            titleTracking: computed('.relay-header > strong').letterSpacing,
-            brandSize: computed('.relay-brand-mark').width,
             statusSize: computed('.relay-status').fontSize,
             contentInset: computed('.relay-content').paddingLeft,
             headingSize: computed('.relay-content h1').fontSize,
@@ -125,7 +119,6 @@ try {
             tableLabelWidth: computed('.relay-layers th:first-child').width,
           },
           edges: {
-            brand: left('.relay-brand-mark'),
             heading: left('.relay-content h1'),
             ...Object.fromEntries(contextIcons.map((edge, index) => ['contextIcon' + index, edge])),
             tableHeader: left('.relay-layers thead th:first-child'),
@@ -151,9 +144,9 @@ try {
       return {
         pagePadding: computed('.relay-view').paddingTop,
         cardWidth: computed('.relay-card').width,
-        headerInset: computed('.relay-header').paddingLeft,
+        contentInset: computed('.relay-content').paddingLeft,
         contextLabelWidth: computed('.relay-context-row > span').flexBasis,
-        titleSize: computed('.relay-header > strong').fontSize,
+        headingSize: computed('.relay-content h1').fontSize,
         contextWeight: computed('.relay-context-row > strong').fontWeight,
       };
     })()`);

@@ -28,15 +28,13 @@ export default function RelayViewer({ locale, t, send }) {
   return (
     <main className="relay-view" lang={locale}>
       <section className="relay-card" aria-label={t('relay.title')}>
-        <header className="relay-header">
-          <span className="relay-brand-mark" aria-hidden="true"><Layers3 size={panelDesignMetrics.iconStandard} /></span>
-          <strong>{t('relay.title')}</strong>
-          <span className="relay-status" data-state={state.status} role="status">
-            <Circle size={panelDesignMetrics.iconTiny} fill="currentColor" aria-hidden="true" />{t(`relay.status.${statusKey}`)}
-          </span>
-        </header>
         <div className="relay-content">
-          <h1>{t(`relay.headline.${statusKey}`)}</h1>
+          <div className="relay-heading">
+            <h1>{t(`relay.headline.${statusKey}`)}</h1>
+            <span className="relay-status" data-state={state.status} role="status">
+              <Circle size={panelDesignMetrics.iconTiny} fill="currentColor" aria-hidden="true" />{t(`relay.status.${statusKey}`)}
+            </span>
+          </div>
           <p className="relay-caption">{captionText}</p>
           <div className="relay-context-row">
             <span><FileText size={panelDesignMetrics.iconMedium} aria-hidden="true" />{t('relay.file')}</span>

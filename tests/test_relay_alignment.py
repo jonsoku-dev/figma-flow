@@ -30,14 +30,14 @@ class RelayAlignmentTests(unittest.TestCase):
             self.assertEqual(sample['rowCount'], 2)
             self.assertLessEqual(sample['documentWidth'], sample['width'],
                                  'Relay document must not overflow horizontally')
-            anchor = sample['edges']['brand']
+            anchor = sample['edges']['heading']
             for target, edge in sample['edges'].items():
-                if target == 'brand':
+                if target == 'heading':
                     continue
                 self.assertLessEqual(
                     abs(edge - anchor), 0.5,
                     f"Relay sections must share their leading edge: {target}={edge:.2f}px, "
-                    f"brand={anchor:.2f}px at {sample['width']}px viewport",
+                    f"heading={anchor:.2f}px at {sample['width']}px viewport",
                 )
 
 

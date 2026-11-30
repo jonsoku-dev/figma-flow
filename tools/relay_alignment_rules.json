@@ -5,9 +5,8 @@
       "id": "relay-leading-edge",
       "axis": "x",
       "edge": "start",
-      "anchor": ".relay-brand-mark",
+      "anchor": ".relay-content h1",
       "targets": [
-        ".relay-content h1",
         ".relay-context-row svg",
         ".relay-layers thead th:first-child",
         ".relay-layers tbody td:first-child"
