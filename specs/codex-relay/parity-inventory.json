@@ -153,9 +153,9 @@
       "legacySurface": "Graph panel",
       "action": "Read native Design values",
       "currentStatus": "codex_route",
-      "codexPath": "tools/figma_control.py run --operation read (discover, sync, or native-edit task)",
+      "codexPath": "tools/figma_control.py run --operation read (discover, sync, or native-edit task); a signed native-edit asset export returns node bytes for tools/asset_exchange.py index/save",
       "limits": "The selected task kind and signed scope constrain the read; summary read is partial evidence and is not full sync evidence.",
-      "evidence": ["figma-bridge/graph-panel.html:read and summary-read", "tools/figma_control.py:OPERATIONS", "docs/guide.md:partial summary boundary"]
+      "evidence": ["figma-bridge/graph-panel.html:read and summary-read", "tools/figma_control.py:OPERATIONS", "docs/guide.md:partial summary boundary", "docs/asset-exchange.md:registered native asset read"]
     },
     {
       "id": "graph.readback-download",
@@ -192,15 +192,6 @@
       "codexPath": "Read tools/workspace_report.py --workspace DIR --file-key FILE --page-id PAGE --task-key SYNC_KEY; choose IDs from changes.selected_ids and pass changes.plan_sha256 to tools/figma_control.py run --operation apply --plan-sha256 HASH --selected-id ID (repeat per selected row)",
       "limits": "Protocol-2 partial apply is admitted only for a signed `sync` task with the pinned selection manifest. Use `changes.partialApplyAvailable`; include every identity in each selected group. Python rejects selection fields for other task kinds, the native-edit host branch rejects `cmd.selection`, and the native bridge rejects stale plans, unknown IDs, partial groups, and partial migrations.",
       "evidence": ["panel-ui/src/graphSelection.mjs:graphSelection", "figma-bridge/workspace_control.js:partial apply validation", "figma-bridge/workspace_control.js:native-edit subset rejection", "tools/figma_control.py:task selection admission", "tools/workspace_report.py:_change_manifest", "tests/test_workspace_control.cjs:selected IDs cannot turn a native-edit apply into a full unfiltered apply"]
-    },
-    {
-      "id": "graph.asset-exchange",
-      "legacySurface": "Graph panel",
-      "action": "Read placed asset bytes, insert or replace library and local assets, and apply reviewed consumer changes",
-      "currentStatus": "codex_route",
-      "codexPath": "figma_workspace.py prepare --kind native-edit; figma_control.py run --operation read or apply; asset_exchange.py index, diff, preview and apply",
-      "limits": "Exact signed page and target scope. Native exports need no REST token. A missing or inaccessible item has its own result; published key discovery depends on library access.",
-      "evidence": ["docs/asset-exchange.md", "tools/asset_exchange.py", "tests/test_registered_asset_exchange.py"]
     },
     {
       "id": "graph.diagnostics-download",
