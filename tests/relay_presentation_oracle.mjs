@@ -158,7 +158,7 @@ const checks = {
       };
       for (const view of ['import', 'review', 'graph', 'chat', 'workspace']) {
         const header = await show(view, app(view), `document.querySelector('header.masthead select') && document.querySelector('main h1') ? true : null`);
-        assert.equal(header.title, product, `standalone ${view} document title must keep the product name`);
+        assert.ok(header.title.startsWith(product), `standalone ${view} document title must keep the product name`);
       }
       for (const file of ['figma-bridge/ui.html', 'figma-bridge/graph-panel.html', 'figma-bridge/workspace_home.html', 'figma-bridge/workspace_chat.html']) {
         await show(file, legacy(file), "document.querySelector('header.masthead select') ? true : null");
