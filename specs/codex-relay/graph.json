@@ -372,6 +372,13 @@
       "title": "Viewer keeps the localized result item count across polls and faults",
       "source": "../../tests/relay_result_detail_oracle.mjs",
       "status": "unverified"
+    },
+    {
+      "id": "TEST-RELAY-EMPTY-RESULT-ORACLE",
+      "type": "test",
+      "title": "Cleared result line reserves no notice inset",
+      "source": "../../tests/relay_empty_result_oracle.mjs",
+      "status": "unverified"
     }
   ],
   "edges": [
@@ -804,6 +811,11 @@
       "from": "AC-RELAY-RESULT-OUTCOME",
       "type": "checked by",
       "to": "TEST-RELAY-RESULT-DETAIL-ORACLE"
+    },
+    {
+      "from": "AC-RELAY-RESULT-OUTCOME",
+      "type": "checked by",
+      "to": "TEST-RELAY-EMPTY-RESULT-ORACLE"
     }
   ]
 }
