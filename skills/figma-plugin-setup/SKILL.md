@@ -19,6 +19,7 @@ Figma Flow의 **Codex 설치**, 한 번 등록하는 고정 workspace와 수동 
 - private 복제·회사 배포: [private 저장소 가이드](../../docs/guide.md#private-distribution). 읽기 권한 확인과 원격 생성·업로드 권한은 별개다.
 - Node/npm 설정: [npm 환경 가이드](../../docs/guide.md#environment). 회사 레지스트리 도메인/전체 URL과 전체 미러·`@scope` 적용 여부를 **사용자에게 묻고** 설정한다. 기존에 확인한 설정이면 값을 대조해 재사용한다. 토큰을 대화에 요청하지 않는다.
 - 최신화·복구: [업데이트와 되돌리기](../../docs/guide.md#updates).
+- 설치·업데이트·후보 검수·릴리스 검증: [이전 설치 정리와 실제 실행본 확인](../../docs/guide.md#install-replacement). 매번 필수다. 대체된 설치와 중복 개발 등록은 확인한 항목만 해제하고, 실제 로드된 실행본과 실제 읽기 하나를 확인하기 전에는 진행하지 않는다.
 
 ## 1. 현재 상태 확인
 
@@ -76,14 +77,14 @@ PC에 경로를 기억해 달라는 요청이 있을 때 `figma_workspace.py rem
 1. 이전 설치 버전·원본/ref·재설치 가능한 소스와 Figma 패키지·등록 경로를 보존한다. 삭제될 수 있는 설치 캐시만 롤백 사본으로 삼지 않는다.
 2. 새 릴리스를 별도 클론에 준비하고 해당 마켓플레이스만 갱신한다. `marketplace upgrade`는 소스 갱신이며 고정 ref 변경이나 설치 캐시 교체의 증거가 아니다. 현재 CLI가 지원하는 해당 플러그인 재설치 후 실제 새 버전·소스·스킬을 대조한다.
 3. 새 설치 도구의 `prepare`로 기존 작업공간의 같은 ID·작업 키를 갱신한다. 바뀐 입력은 `list`의 현재 revision을 `--replace-expected`로 고정한다. 등록 manifest 경로는 유지하고 이전 실행 창을 닫아 다시 연다. 업데이트 전 작업공간 전체를 복구 가능하게 보존한다. enable 직후 refresh_required를 확인해 refresh하고, prepare/refresh 뒤 실제 실행 revision을 대조해 필요할 때만 같은 플러그인을 다시 연다. 자동 재로드·무재시작을 보장하지 않는다. standalone 호환 패키지는 해당 ID·등록 경로를 별도로 유지한다. 검토 수신기를 사용하던 프로젝트는 가이드의 `review --pair-dir/--receiver-port` 분기로 영수증과 서버 중단 시 수동 저장까지 확인한다.
-4. 새 코드 실행과 실제 새 readback을 검증한다. 기존 페이지를 보존하는 반복 import는 새 입력이 적용됐다는 증거가 아니다. 원본 변경·선택 무효화는 기존 워크플로의 재검토 절차로 처리한다. 실패하면 새 진단을 남기고 이전 패키지 **전체**와 설치 소스로 되돌린다.
+4. [이전 설치 정리와 실제 실행본 확인](../../docs/guide.md#install-replacement)으로 대체된 설치와 중복 등록을 정리하고, 새 코드 실행과 실제 새 readback을 검증한다. 기존 페이지를 보존하는 반복 import는 새 입력이 적용됐다는 증거가 아니다. 원본 변경·선택 무효화는 기존 워크플로의 재검토 절차로 처리한다. 실패하면 새 진단을 남기고 이전 패키지 **전체**와 설치 소스로 되돌린다.
 5. paired sync 사용 중일 때만 token-sync와 bridge 문서를 읽는다. 정확한 해당 서버만 종료하고 상태 폴더·비밀값·저널을 보존한다. 기존 컴패니언 변경을 거부하면 새 private 상태 디렉터리에서 준비한다. 일반 업데이트를 위해 `--prior-sync`를 임의 사용하지 않는다. 동일 ID의 지원되는 private paired state는 `prepare --kind import`의 `--paired-state`로 등록 workspace에 준비한다. 다른 ID는 원래 standalone 경로를 보존한다. 사용자가 Codex에서 sync를 승인하면 Codex가 `figma_control.py run --operation sync`를 실행하고 실제 결과를 검증한다.
 
 ## Codex 대화·멀티탭과 프로필 관리
 
 [Codex의 대화·프로필·승인·결과 가이드](../../docs/guide.md#11-codex에서-대화-프로필-승인-결과-관리)를 따른다. 여러 Figma 탭이 동시에 열려 있으면 `figma_control.py sessions --workspace DIR`로 모든 열린 탭의 `session_id`·`file_key`·`page_id`·진행 작업을 조회하고, `context`, `profile get/set`, `status`에는 대상 `--file-key`(또는 `--session-id`)를 함께 전달한다. 파일마다 작업 슬롯과 불확실(`uncertain`) 잠금이 독립적으로 동작하므로 서로 다른 파일 탭에서는 동시 `run`과 프로필 설정이 충돌 없이 실행된다. 사용자가 Codex에서 플랜과 좌석을 확인한 경우만 `profile set --file-key ... --expected-context ...`를 실행한다. 요청·승인·후보 선택은 현재 Codex 대화에서 받고, Figma 패널을 통한 메시지 복사·채팅 링크·큐 전송을 안내하지 않는다.
 
-예전 등록 퇴역을 요청받으면 [등록 정리와 복원 기준](../../docs/guide.md#updates)에 따라 새 프로젝트의 실제 작업·읽기 검증을 마친 뒤 지정된 ID·경로만 해제한다. 원래 패키지·등록 목록·증거를 보관하고 현재 고정 manifest와 문서 데이터는 유지하며 원래 ID로 복원할 수 있게 한다.
+예전 설치와 중복 등록은 [이전 설치 정리와 실제 실행본 확인](../../docs/guide.md#install-replacement)에 따라 확인한 ID·경로만 해제한다. 원래 패키지·등록 목록·증거를 보관하고 현재 고정 manifest와 문서 데이터는 유지하며 원래 ID로 복원할 수 있게 한다.
 
 ## 결과 보고
 

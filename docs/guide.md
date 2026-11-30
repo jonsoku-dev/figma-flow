@@ -8,7 +8,7 @@
 
 이 가이드는 선택한 릴리스 태그의 `plugin.json`에 선언된 버전에 적용됩니다. 실제 태그와 반환된 `installedPath`의 두 plugin manifest를 대조하세요. 버전 문자열만으로 배포·설치·Figma 인수를 증명할 수 없습니다. **과거 0.36.0 검증 스냅샷:** Design-only(`editorType: ["figma"]`) 정본 그래프에서 P0 참조 분리, P1 확장, P2 첫 fresh-read 기준선이 기록됐습니다. FAQ 모바일 키보드·복합 렌더 정밀도·증분 읽기는 당시 `proposed`였습니다. `0.35.0` FAQ·G1 소스 재생성·P0 프로토타입/프레젠테이션 관찰은 과거 근거입니다. 이 스냅샷에서 P2 재생 범위는 늘지 않았으며 클라우드 동기화와 실물 기기는 범위 밖이었습니다. 현재 범위는 [최종 인수 행렬](development-roadmap/FINAL_ACCEPTANCE.md)과 후속 기록([P0](next-roadmap/p0-reference-acceptance.md) · [P1](next-roadmap/p1-acceptance.md) · [P2](next-roadmap/p2-wave1-acceptance.md))에서 확인합니다.
 
-설치·사용·업데이트 안내의 정본은 이 문서 하나입니다. [설치 프롬프트](#setup-prompt) · [환경 설정](#environment) · [업데이트와 복구](#updates) · [회사 private 배포](#private-distribution)
+설치·사용·업데이트 안내의 정본은 이 문서 하나입니다. [설치 프롬프트](#setup-prompt) · [환경 설정](#environment) · [업데이트와 복구](#updates) · [이전 설치 정리](#install-replacement) · [회사 private 배포](#private-distribution)
 
 이 가이드의 워크숍 예제는 두 시안을 비교합니다. 실제 작업은 구체적인 방향·참조가 있으면 한 안으로 진행하고, 비교를 요청했거나 방향 선택이 필요할 때만 여러 안을 만듭니다. 실제 프로젝트로 옮길 때는 8단계에서 내 브리프와 디자인 시스템을 연결하세요. 사용자가 대상 파일에서 Figma Flow를 실행 세션마다 한 번 열면 Codex가 localhost 명령으로 작업합니다. 대화·승인·프로필·작업 준비·결과 검증은 Codex에서 진행합니다. Figma 패널은 현재 문맥과 연결·실행 상태를 표시합니다. [복사해서 쓰는 설치 프롬프트](#setup-prompt)
 
@@ -308,7 +308,7 @@ codex plugin add figma-flow@figma-flow-local --json
 codex plugin list --marketplace figma-flow-local --json
 ```
 
-마켓플레이스 이름은 `.agents/plugins/marketplace.json`에서 읽고 회사 복제본은 실제 이름을 사용합니다. 기존 동명 소스가 다른 경로이면 먼저 비교합니다. `add --json`의 실제 `installedPath`를 기록하고 캐시 경로를 추측하지 않습니다. 설치 복사본의 `.codex-plugin/plugin.json`과 `plugin.json` 버전을 대조하고, 선택한 태그 이름의 버전과 일치하는지 확인합니다. Codex에서 이 폴더를 열고 새 채팅을 시작해 `$figma-flow`를 선택합니다. 같은 이름의 다른 체크아웃이 등록돼 있다면 목록의 SOURCE 경로부터 확인하세요.
+마켓플레이스 이름은 `.agents/plugins/marketplace.json`에서 읽고 회사 복제본은 실제 이름을 사용합니다. 기존 동명 소스가 다른 경로이면 먼저 비교합니다. `add --json`의 실제 `installedPath`를 기록하고 캐시 경로를 추측하지 않습니다. 설치 복사본의 `.codex-plugin/plugin.json`과 `plugin.json` 버전을 대조하고, 선택한 태그 이름의 버전과 일치하는지 확인합니다. Codex에서 이 폴더를 열고 새 채팅을 시작해 `$figma-flow`를 선택합니다. 같은 이름의 다른 체크아웃이나 이전 설치가 있으면 [이전 설치 정리와 실제 실행본 확인](#install-replacement)을 먼저 마칩니다.
 
 ## 3. 첫 비교 예제 준비
 
@@ -380,7 +380,7 @@ Codex는 작업을 요청한 기본 채팅의 `CODEX_THREAD_ID`를 기록하며 
 
 같은 작업 키의 입력이 같으면 재시도는 같은 작업을 유지합니다. 바뀐 원본으로 교체할 때는 `list`가 표시한 현재 revision을 **`--replace-expected REVISION`**에 전달합니다. 작업공간 manifest와 Figma ID는 유지하고 열린 이전 창을 닫아 다시 실행합니다.
 
-새 프로젝트 검증 후 예전 등록을 정리할 때는 [ID·경로 보관과 복원 절차](#updates)를 따릅니다. 현재 고정 작업공간과 문서 데이터는 유지합니다.
+예전 설치·등록은 [이전 설치 정리와 실제 실행본 확인](#install-replacement)에 따라 정리합니다. 현재 고정 작업공간과 문서 데이터는 유지합니다.
 
 **다른 ID의 기존 문서:** private plugin data는 작성한 플러그인 ID에 묶입니다. 원래 ID로 작업공간을 만들거나 원래 standalone 패키지를 유지하세요. 다른 ID의 상태·패키지를 문자열만 바꿔 넣으면 소유권이 이전되지 않습니다. 하나의 새 ID로 통합하려면 기존 ID에서 실제 읽기 자료를 보관하고 별도의 명시적 이관을 준비합니다.
 
@@ -939,7 +939,7 @@ codex plugin list --marketplace "$MARKETPLACE" --json
 7. 사용자가 Figma Flow를 열고 현재 revision을 확인합니다. 예전 코드·목록이면 창을 닫고 **같은 고정 플러그인**을 다시 실행합니다. 자동 재로드·영구 무재시작을 보장하지 않습니다. 실제 새 JSON으로 작업별 검증을 다시 수행합니다. 목록 갱신만으로 실행 성공을 주장하지 않습니다.
 8. 실패하면 새 진단과 복구 충돌을 보관합니다. 이전 소스에서 재설치하고 이전 workspace **전체**를 복원하며 서비스도 해당 설치본으로 다시 시작합니다. 실제 Figma 사용자 변경·페이지를 자동 삭제하거나 강제 덮어쓰지 않습니다. 결과 불명 쓰기는 현재 범위를 다시 읽고 해결합니다.
 
-선택적 paired sync는 기존 상태·인증·페이지·키·baseline 체인을 보존하고 새 전용 상태에서 확인합니다. 새 JSON을 과거 성공 자료로 대체하지 않습니다. 예전 개발 플러그인 등록 정리는 새 연결 검증 후 해당 등록만 대상으로 합니다. 원래 ID·manifest 경로·전체 패키지를 복원 가능하게 보관하고, 다른 ID의 private data를 새 ID로 자동 이관하지 않습니다.
+선택적 paired sync는 기존 상태·인증·페이지·키·baseline 체인을 보존하고 새 전용 상태에서 확인합니다. 새 JSON을 과거 성공 자료로 대체하지 않습니다. 예전 설치와 중복 개발 등록은 [이전 설치 정리와 실제 실행본 확인](#install-replacement)에 따라 확인된 항목만 해제합니다. 원래 ID·manifest 경로·전체 패키지를 복원 가능하게 보관하고, 다른 ID의 private data를 새 ID로 자동 이관하지 않습니다.
 
 원본 graph나 검증된 manifest를 바꾼 뒤 이전 준비 작업이 새 목록 게시를 막으면, `list`의 정확한 키·revision을 선택해 이전 작업을 퇴역시킬 수 있습니다. 다음 선택 파일의 revision은 실제 값으로 바꿉니다.
 
@@ -981,6 +981,40 @@ mkdir -m 700 "$REVIEW_PAIR"
 ```
 
 capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습니다. 이 과거 UI 수신기 경로의 성공·거부 영수증을 각각 검토합니다. 수신기가 중단되면 기존 프로젝트가 제공하던 결과 파일을 사용하고 그 파일의 출처를 확인합니다. 현재 Figma Flow viewer에는 수동 저장이나 상세 진단 버튼이 없습니다. 이 전달은 앱 반영 `/sync`와 다른 동작입니다. 기존 등록을 없애기 전에 실제 호환 경로를 대조합니다.
+
+<a id="install-replacement"></a>
+
+## 이전 설치 정리와 실제 실행본 확인
+
+설치·업데이트·후보 검수·릴리스 검증마다 이 절차를 따릅니다. 선택 사항이 아닙니다. 끝나면 Codex에는 검증할 정확한 후보나 새 빌드 하나만 설치되어 있고, Figma Desktop의 개발 목록에는 고정 `WORKSPACE/manifest.json` 하나만 Figma Flow로 등록되어 있습니다. 실제로 로드된 실행본을 확인하기 전에는 다음 작업으로 넘어가지 않습니다. 기본 경로는 Computer Use 없이 CLI와 사용자의 Figma 조작으로 진행합니다.
+
+1. **목록 작성(읽기만):** `codex plugin marketplace list --json`과 `codex plugin list --json`에서 `figma-flow`의 마켓플레이스·소스·`installedPath`·버전·활성 상태를 모두 기록합니다. `setup-status`로 PC에 등록된 작업공간을 확인하고, 사용자가 Figma Desktop의 **플러그인 → 개발** 목록에서 Figma Flow 항목의 이름·ID·manifest 경로를 알려 줍니다. 이 기록은 Git이 아닌 비공개 증거 폴더에 둡니다.
+2. **분류:** 각 항목을 다음 중 하나로 정확히 분류합니다. 출처나 ID가 확실하지 않으면 지우지 않고 예외로 보고합니다.
+
+| 분류 | 예 | 처리 |
+|---|---|---|
+| 검증 대상 | 지정한 후보 커밋·태그로 만든 설치 하나, 고정 ID의 등록 manifest | 유지합니다. 같은 ID·등록 경로에서 새 빌드로 갱신합니다. |
+| 대체된 영구 설치 | 다른 마켓플레이스·체크아웃의 이전 `figma-flow` 설치, 같은 이름의 다른 개발 등록, ID 발급용 임시 템플릿, 더 이상 쓰지 않는 이전 standalone 등록 | 아래 3단계에서 정확한 항목만 해제합니다. |
+| 보존 대상 | 이전 릴리스 ZIP·복구 사본·`.generations`·`.retired`, 작업공간·`workspaces.json`·pairing 상태, Figma 페이지와 private plugin data, 다른 ID로 만든 문서를 계속 다루는 standalone 등록 | 지우거나 덮어쓰지 않습니다. |
+| 진행 중 작업 | `sessions`·`status`에서 실행 중이거나 결과가 불확실한 작업 | 끝나거나 다시 읽어 해결될 때까지 해당 설치·서비스를 바꾸지 않습니다. |
+| 의도적으로 생성한 프로젝트 도구 | 프로젝트의 `.figma-flow/`, [브라우저 설정](../skills/figma-flow/references/browser-access.md)이 만든 `.codex/config.toml`의 MCP 항목, `test_env.py`의 임시 작업공간 | 영구 설치가 아니므로 중복으로 세지 않고 해당 프로젝트 정책을 따릅니다. |
+
+3. **해제:** 해제 전에 이전 설치의 재설치 가능한 소스·태그와 등록 manifest·전체 패키지를 영구 상태 폴더에 보관합니다. `codex plugin remove`는 설치 캐시도 지우므로 캐시가 유일한 사본이면 먼저 복사합니다. Codex에서는 `codex plugin remove "figma-flow@$OLD_MARKETPLACE" --json`으로 대체된 설치만 해제하고, 그 마켓플레이스가 Figma Flow만 제공할 때만 `codex plugin marketplace remove "$OLD_MARKETPLACE"`를 실행합니다. 캐시를 직접 삭제하지 않습니다. Figma에서는 사용자가 개발 목록의 확인된 ID·경로 항목만 제거합니다. 등록 해제는 문서의 private plugin data를 지우지 않지만 그 데이터는 원래 ID로만 읽을 수 있으므로, 원래 manifest로 다시 등록할 수 있게 보관합니다. 고정 등록은 해제하지 않고 같은 ID·경로를 [업데이트](#updates)의 `prepare`·`refresh`로 갱신합니다.
+4. **실제 실행본 확인:** 다음을 모두 대조합니다. 하나라도 다르면 `loaded: unverified`로 두고 진행하지 않습니다.
+   - `codex plugin list --json`에 설치·활성 상태의 `figma-flow`가 하나만 있고, `installedPath`가 후보 설치이며, 그 안의 두 매니페스트 버전이 후보 버전과 같습니다. 새 채팅에서 그 설치의 스킬을 읽습니다.
+   - 이전 `figma_control.py serve`를 정상 종료하고 후보 `installedPath`의 도구로 다시 시작합니다. CLI는 서버가 로드한 버전·구현이 다르면 실행을 거부합니다.
+   - 사용자가 같은 고정 Figma Flow를 다시 엽니다. 후보 설치의 `plugin_startup.py native --workspace "$WORKSPACE" --figma-access allowed --read-only`가 `loaded: current-self-reported`와 `server_online: true`를 반환합니다. 이 값은 인증된 readiness의 `observed_native`가 작업공간이 예상한 `version`·`implementation`·`generation`과 모두 같을 때만 나옵니다. 기록할 세 값은 같은 readiness 응답에서 읽고, `version`이 후보 버전인지 확인합니다.
+   - 대상 파일의 `context --workspace "$WORKSPACE" --file-key "$FILE_KEY"`가 `native_status: current-self-reported`, `native_session_matches: true`를 반환하고 `native_generation`이 `expected_generation`과 같습니다. `context`는 세 값 전체가 아니라 이 범위와 generation만 보여 줍니다.
+
+   ```sh
+   "$PY" -B "$PLUGIN_ROOT/tools/plugin_startup.py" native --workspace "$WORKSPACE" --figma-access allowed --read-only
+   # 인증된 readiness의 expected_native·observed_native 전체 값(읽기 전용)
+   "$PY" -B -c 'import json,sys; sys.path.insert(0, sys.argv[1] + "/tools"); import local_endpoint; print(json.dumps(local_endpoint.probe_workspace(sys.argv[2])))' "$PLUGIN_ROOT" "$WORKSPACE"
+   "$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" context --workspace "$WORKSPACE" --file-key "$FILE_KEY"
+   ```
+
+   - 준비한 읽기 작업을 `run --operation read`로 한 번 실행하고, 반환된 `readback`이 실제 파일·페이지의 값인지 확인합니다.
+5. **기록:** 정리 전후의 설치 경로·버전, 해제한 항목과 보관 위치, 실행본의 버전·구현·generation, 읽기 작업 키와 결과 요약을 남깁니다. 실패하면 새 진단을 보관하고 [업데이트와 되돌리기](#updates) 8단계로 이전 설치와 작업공간 전체를 복원합니다.
 
 <a id="private-distribution"></a>
 
@@ -1251,7 +1285,7 @@ For the first review, generate the bundled demo with `examples/native-direction-
 
 Graph round trips cover supported tokens/component properties and declared consumers, not arbitrary artwork or whole-page redesign. Import direct native edits into the canonical graph, regenerate the web projection and pair actual native/web evidence. Figma Flow’s isolated browser allows localhost/127.0.0.1 and automatically approves external pages used for its work; this does not change other browser policies.
 
-For updates, preserve the old source and complete workspace, install the chosen release, stop the old control `serve` normally and start it from the **new installedPath**, re-prepare changed tasks with `--replace-expected`, refresh the workspace and reopen the same plugin if its revision is stale. Validate new actual readback. Recovery preserves native edits and conflicts. [Update and recovery details](#updates). Use `.nvmrc`, a private Python environment and the actual marketplace name. Never place credentials or workspace data in Git; configure corporate npm only from its exact HTTPS URL and scope. [Environment](#environment) · [Private distribution](#private-distribution) · [Copyable setup request](#setup-prompt).
+For updates, preserve the old source and complete workspace, install the chosen release, stop the old control `serve` normally and start it from the **new installedPath**, re-prepare changed tasks with `--replace-expected`, refresh the workspace and reopen the same plugin if its revision is stale. Validate new actual readback. Recovery preserves native edits and conflicts. Before further work, remove only identified superseded installs and duplicate development registrations, then confirm the loaded runtime version, implementation and generation. [Update and recovery details](#updates) · [Replacement checks](#install-replacement). Use `.nvmrc`, a private Python environment and the actual marketplace name. Never place credentials or workspace data in Git; configure corporate npm only from its exact HTTPS URL and scope. [Environment](#environment) · [Private distribution](#private-distribution) · [Copyable setup request](#setup-prompt).
 
 <a id="japanese"></a>
 
@@ -1464,4 +1498,4 @@ node "$PLUGIN_ROOT/tools/web_disclosure_capture.mjs" \
 
 グラフの往復は対応するトークン・コンポーネント属性と宣言された接続の範囲です。任意の画像や全画面の再設計は含みません。直接編集はグラフへ逆取り込みし、Web を再生成・計測して実際の値を pair します。Figma Flow の隔離ブラウザーは localhost/127.0.0.1 と作業で使う外部ページを自動承認します。他のブラウザーポリシーは変更しません。
 
-更新は旧ソースと作業空間全体を保管してから行います。旧 control `serve` を正常終了し、**新しい installedPath** から起動します。変更タスクを `--replace-expected` で再準備し、workspace を refresh して、古い revision なら同じプラグインを開き直します。新しい実際の JSON で検証し、復元の衝突と利用者の編集を保管します。[更新と復元](#updates)。`.nvmrc` と専用 Python 環境を使い、会社 npm は正確な HTTPS URL と scope だけを設定します。認証値や非公開 workspace は Git に入れません。[環境](#environment) · [private 配布](#private-distribution) · [コピー用セットアップ依頼](#setup-prompt)。
+更新は旧ソースと作業空間全体を保管してから行います。旧 control `serve` を正常終了し、**新しい installedPath** から起動します。変更タスクを `--replace-expected` で再準備し、workspace を refresh して、古い revision なら同じプラグインを開き直します。新しい実際の JSON で検証し、復元の衝突と利用者の編集を保管します。次の作業の前に、確認した旧インストールと重複した開発登録だけを解除し、実際に読み込まれた runtime の version・implementation・generation を確認します。[更新と復元](#updates) · [置き換えの確認](#install-replacement)。`.nvmrc` と専用 Python 環境を使い、会社 npm は正確な HTTPS URL と scope だけを設定します。認証値や非公開 workspace は Git に入れません。[環境](#environment) · [private 配布](#private-distribution) · [コピー用セットアップ依頼](#setup-prompt)。
