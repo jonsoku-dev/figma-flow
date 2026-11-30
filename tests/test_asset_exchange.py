@@ -110,8 +110,9 @@ class AssetExchangeCLI(unittest.TestCase):
                      'asset_exchange': {'mode': 'export', 'selection': 'current', 'items': self.items}}
         self.plan_path.write_bytes(workspace.encode(self.plan))
         self.plan_sha = workspace.digest(self.plan_path.read_bytes())
-        self.revision = workspace.prepare(self.workspace, 'assets', 'Export fixture assets', 'native-edit',
-                                          ['--plan', str(self.plan_path)], infer_thread=False)['revision']
+        self.task = 'assets'
+        self.revision = workspace.prepare(self.workspace, self.task, 'Export fixture assets', 'native-edit',
+                                          ['--plan', str(self.plan_path)], project='cards', infer_thread=False)['revision']
         control.enable(self.workspace, 49198)
         self.project = self.directory / 'two-cards'
         (self.project / 'assets').mkdir(parents=True)
@@ -139,7 +140,7 @@ class AssetExchangeCLI(unittest.TestCase):
                 'native_edit': {'applied': False, 'operation': 'read', 'plan_sha256': self.plan_sha}}
 
     def finish(self, readback=None):
-        request = control.enqueue(self.workspace, 'assets', 'read', 'fixturefile', '12:1', self.revision, 60)
+        request = control.enqueue(self.workspace, self.task, 'read', 'fixturefile', '12:1', self.revision, 60)
         claim = control.poll(self.workspace, {'session_id': 'test-session', 'file_key': 'fixturefile',
                                                'page_id': '12:1'})['operation']
         payload = {field: claim[field] for field in asset_exchange.CLAIM_FIELDS}
@@ -150,7 +151,7 @@ class AssetExchangeCLI(unittest.TestCase):
     def cli(self, command, operation_id, *args, page_id='12:1'):
         return subprocess.run(
             [sys.executable, '-B', str(ROOT / 'tools/asset_exchange.py'), command,
-             '--workspace', str(self.workspace), '--operation-id', operation_id, '--task', 'assets',
+             '--workspace', str(self.workspace), '--operation-id', operation_id, '--task', self.task,
              '--file-key', 'fixturefile', '--page-id', page_id, '--expected-revision', self.revision, *args],
             capture_output=True, text=True, check=False, timeout=20)
 
@@ -168,7 +169,7 @@ class AssetExchangeCLI(unittest.TestCase):
             self.assertEqual(json.loads(saved.stdout)['targets'][0]['status'], expected)
             self.assertEqual((output / 'hero.svg').read_bytes(), SVG)
         selected = self.selections('card-a')
-        diff = self.cli('diff', operation, *selected)
+        diff = self.cli('diff', self.finish(), *selected, '--previous-operation-id', operation)
         self.assertEqual(diff.returncode, 0, diff.stderr)
         preview = self.cli('preview', operation, *selected)
         self.assertEqual(preview.returncode, 0, preview.stderr)
@@ -192,6 +193,103 @@ class AssetExchangeCLI(unittest.TestCase):
                          {'written', 'unchanged'})
         self.assertEqual(self.a.read_bytes(), SVG)
         self.assertEqual(self.b.read_bytes(), OTHER)
+
+    def test_two_signed_revisions_compare_replacements_and_rebaseline_selected_cards(self):
+        before = self.readback()
+        metadata = before['items'][0]['metadata']
+        metadata.update(main_component={'id': '9:8', 'key': 'old-key'},
+                        variant_properties={'Size': 'Small'}, overrides=[],
+                        explicit_variable_modes={}, resolved_variable_modes={'theme': 'light'},
+                        image_refs=[{'node_id': '2:1', 'field': 'fills', 'index': 0, 'image_hash': 'old'}],
+                        image_refs_complete=True)
+        previous = self.finish(before)
+        previous_flags = ['--previous-operation-id', previous, '--previous-task', self.task,
+                          '--previous-revision', self.revision]
+        selected = self.selections('card-a')
+        initial = self.cli('preview', previous, *selected)
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        applied = self.cli('apply', previous, *selected,
+                           '--reviewed-sha256', json.loads(initial.stdout)['reviewed_sha256'])
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertEqual(self.a.read_bytes(), SVG)
+        self.assertEqual(self.b.read_bytes(), OTHER)
+
+        self.task = 'assets-next'
+        self.items = [
+            {'node_id': '3:1', 'filename': 'hero.svg', 'format': 'SVG'},
+            {'node_id': '2:2', 'filename': 'replacement.svg', 'format': 'SVG'},
+        ]
+        next_plan = self.directory / 'next-plan.json'
+        self.plan['asset_exchange']['items'] = self.items
+        next_plan.write_bytes(workspace.encode(self.plan))
+        self.plan_sha = workspace.digest(next_plan.read_bytes())
+        self.revision = workspace.prepare(self.workspace, self.task, 'Export updated assets', 'native-edit',
+                                          ['--plan', str(next_plan)], project='cards', infer_thread=False)['revision']
+        after = self.readback()
+        after['items'][0]['bytes_base64'] = base64.b64encode(OTHER.replace(b'#345678', b'#abcdef')).decode()
+        after['items'][0]['metadata'] = {
+            **metadata, 'main_component': {'id': '9:8', 'key': 'new-key'},
+            'variant_properties': {'Size': 'Large'}, 'overrides': [{'id': '3:1', 'overriddenFields': ['fills']}],
+            'explicit_variable_modes': {'theme': 'dark'}, 'resolved_variable_modes': {'theme': 'dark'},
+            'image_refs': [], 'unavailable_fields': ['resolved_variable_modes'],
+        }
+        current = self.finish(after)
+        same_receipt = self.cli('diff', current, *self.selections(), '--previous-operation-id', current)
+        self.assertIn('distinct operation IDs', same_receipt.stderr)
+        diff = self.cli('diff', current, *self.selections(), *previous_flags)
+        self.assertEqual(diff.returncode, 0, diff.stderr)
+        report = json.loads(diff.stdout)
+        self.assertEqual(report['previous_source']['operation_id'], previous)
+        rows = {row['filename']: row for row in report['comparison']}
+        hero = rows['hero.svg']
+        self.assertEqual(hero['status'], 'changed')
+        self.assertEqual([hero['old']['node_id'], hero['new']['node_id']], ['2:1', '3:1'])
+        for field in ('node_id', 'main_component_key', 'visual_bytes', 'image_refs',
+                      'variant_properties', 'overrides', 'explicit_variable_modes'):
+            self.assertIs(hero['changed'][field], True, field)
+        self.assertIsNone(hero['changed']['resolved_variable_modes'])
+        self.assertIn('resolved_variable_modes', hero['unavailable']['new'])
+        self.assertEqual(hero['consumers'], self.mapping['consumers'][:1])
+        self.assertEqual(rows['second.svg']['status'], 'removed')
+        self.assertEqual(rows['second.svg']['consumers'], self.mapping['consumers'][1:])
+        self.assertIsNone(rows['second.svg']['new'])
+        self.assertEqual(rows['replacement.svg']['status'], 'new')
+        self.assertIsNone(rows['replacement.svg']['old'])
+
+        mismatch = self.cli('preview', current, *selected, *previous_flags)
+        self.assertEqual(mismatch.returncode, 2, mismatch.stderr)
+        self.assertEqual(json.loads(mismatch.stdout)['targets'][0]['status'], 'conflict')
+        update = [*selected, *previous_flags, '--rebaseline', 'card-a']
+        preview = self.cli('preview', current, *update)
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        target = json.loads(preview.stdout)['targets'][0]
+        self.assertEqual(target['baseline_sha256'], workspace.digest(SVG))
+        reviewed = ['--reviewed-sha256', json.loads(preview.stdout)['reviewed_sha256']]
+        self.assertEqual(self.cli('apply', current, *selected, *reviewed).returncode, 2)
+        self.a.write_bytes(b'custom edit')
+        conflict = self.cli('apply', current, *update, *reviewed)
+        self.assertEqual(conflict.returncode, 2, conflict.stderr)
+        self.assertEqual(json.loads(conflict.stdout)['targets'][0]['status'], 'conflict')
+        self.assertEqual(self.a.read_bytes(), b'custom edit')
+        self.a.write_bytes(SVG)
+        applied = self.cli('apply', current, *update, *reviewed)
+        self.assertEqual(applied.returncode, 0, applied.stderr)
+        self.assertEqual(workspace.digest(self.a.read_bytes()), target['desired_sha256'])
+        self.assertEqual(self.b.read_bytes(), OTHER)
+
+        old_readback = self.workspace / '.control/readbacks' / (previous + '.json')
+        old_readback.write_bytes(old_readback.read_bytes() + b' ')
+        rejected = self.cli('preview', current, *update)
+        self.assertIn('accepted control result', rejected.stderr)
+
+    def test_comparison_rejects_different_signed_project_in_same_file_and_page(self):
+        previous_task, previous_revision, previous = self.task, self.revision, self.finish()
+        self.task = 'another-project'
+        self.revision = workspace.prepare(self.workspace, self.task, 'Export another project', 'native-edit',
+                                          ['--plan', str(self.plan_path)], project='other', infer_thread=False)['revision']
+        result = self.cli('diff', self.finish(), *self.selections(), '--previous-operation-id', previous,
+                          '--previous-task', previous_task, '--previous-revision', previous_revision)
+        self.assertIn('outside the signed project scope', result.stderr)
 
     def test_partial_failure_preserves_manual_changes_and_gates_bad_native_bytes(self):
         native = self.readback()
@@ -279,6 +377,12 @@ class AssetExchangeCLI(unittest.TestCase):
         self.assertEqual(index.returncode, 0, index.stderr)
         self.assertEqual(json.loads(index.stdout)['graph'], self.mapping['graph'])
         self.assertEqual(json.loads(index.stdout)['consumers'][0]['license'], 'fixture-owned')
+        self.mapping['consumers'][0]['screen'] = 'card-b'
+        self.write_mapping()
+        invalid = self.cli('index', operation, '--project', str(self.project), '--mapping', 'cards.json')
+        self.assertIn('must name a graph screen node', invalid.stderr)
+        self.mapping['consumers'][0]['screen'] = 'card-a'
+        self.write_mapping()
         selected = self.selections('card-a')
         preview = self.cli('preview', operation, *selected)
         self.assertEqual(preview.returncode, 0, preview.stderr)

@@ -25,7 +25,10 @@ CLAIM_FIELDS = ('id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision
 METADATA_FIELDS = ('node_type', 'main_component', 'variant_properties', 'overrides',
                    'explicit_variable_modes', 'resolved_variable_modes', 'image_refs',
                    'image_refs_complete', 'unavailable_fields')
+COMPARE_METADATA = METADATA_FIELDS[:-2]
+COMPARE_FIELDS = ('node_id', 'main_component_key', 'visual_bytes', *COMPARE_METADATA)
 MAX_EXPORT_READBACK_BYTES = 8_000_000
+MAX_LAYER_DIMENSION = 1_000_000_000
 
 
 def accepted_export(root, operation_id, key, file_key, page_id, revision):
@@ -106,7 +109,8 @@ def accepted_export(root, operation_id, key, file_key, page_id, revision):
                 raise ValueError('Native export exceeds its aggregate base64 bound or has no bytes')
             byte_budget -= len(encoded)
     source = {'operation_id': operation_id, 'task': key, 'file_key': file_key, 'page_id': page_id,
-              'revision': revision, 'plan_sha256': plan_sha, 'readback_sha256': workspace.digest(raw)}
+              'project': task.get('project', ''), 'revision': revision,
+              'plan_sha256': plan_sha, 'readback_sha256': workspace.digest(raw)}
     assets, contents = {}, {}
     for row in rows:
         projected = {field: row[field] for field in (*identities, 'status')}
@@ -123,7 +127,8 @@ def accepted_export(root, operation_id, key, file_key, page_id, revision):
                 layer = row.get('layer_size')
                 metadata = row.get('metadata')
                 if (not isinstance(layer, dict) or set(layer) != {'width', 'height'}
-                        or any(type(value) not in (int, float) or not 0 <= value <= 1e9 or not math.isfinite(value)
+                        or any(type(value) not in (int, float) or not 0 <= value <= MAX_LAYER_DIMENSION
+                               or not math.isfinite(value)
                                for value in layer.values()) or not isinstance(metadata, dict)):
                     raise ValueError('Native layer dimensions and metadata required')
                 output_size = asset_io.measure(data, row['format'])
@@ -156,7 +161,7 @@ def consumer_inventory(root_fd, mapping, assets):
         raise ValueError('Expected a bounded asset consumer mapping')
     graph_pin = value.get('graph')
     graph_nodes = None
-    if graph_pin is not None:
+    if 'graph' in value:
         if not isinstance(graph_pin, dict) or set(graph_pin) != {'path', 'sha256'} or not sha256(graph_pin['sha256']):
             raise ValueError('Expected a pinned project graph')
         graph_raw = local_bytes(root_fd, graph_pin['path'], 8_000_000)
@@ -188,10 +193,53 @@ def consumer_inventory(root_fd, mapping, assets):
                 raise ValueError('Consumer screen, reference and license require bounded text')
             if graph_nodes is not None and field in ('screen', 'reference'):
                 if string not in graph_nodes or graph_nodes[string]['type'] != field:
-                    raise ValueError('Consumer graph reference must name an existing node of the declared type')
+                    raise ValueError(f'Consumer {key} {field} must name a graph {field} node: {string}')
         paths.add(path.casefold())
         consumers[key] = row
     return consumers, workspace.digest(raw), graph_pin
+
+
+def compare_exports(previous, current, consumers):
+    def observations(asset):
+        asset = asset or {}
+        metadata = asset.get('metadata', {})
+        unavailable = metadata.get('unavailable_fields', [])
+        fields = {field: metadata[field] for field in COMPARE_METADATA
+                  if field in metadata and field not in unavailable}
+        if 'node_id' in asset:
+            fields['node_id'] = asset['node_id']
+        if 'sha256' in asset:
+            fields['visual_bytes'] = asset['sha256']
+        if metadata.get('image_refs_complete') is not True:
+            fields.pop('image_refs', None)
+        if 'main_component' in fields:
+            main = fields['main_component']
+            if isinstance(main, dict) and 'key' in main:
+                fields['main_component_key'] = main['key']
+            elif main is None:
+                fields['main_component_key'] = None
+        return fields
+
+    for filename in sorted(previous.keys() | current.keys()):
+        old, new = previous.get(filename), current.get(filename)
+        before, after = observations(old), observations(new)
+        changed = {field: before[field] != after[field] if field in before and field in after else None
+                   for field in COMPARE_FIELDS}
+        if old is None:
+            status = 'new'
+        elif new is None:
+            status = 'removed'
+        elif any(changed.values()):
+            status = 'changed'
+        elif changed['visual_bytes'] is None:
+            status = 'unavailable'
+        else:
+            status = 'unchanged'
+        yield {'filename': filename, 'status': status, 'old': old, 'new': new,
+               'changed': changed, 'unavailable': {
+                   'old': [field for field in COMPARE_FIELDS if field not in before],
+                   'new': [field for field in COMPARE_FIELDS if field not in after],
+               }, 'consumers': [row for row in consumers.values() if row['filename'] == filename]}
 
 
 def target_result(root_fd, target, contents, *, write):
@@ -214,6 +262,16 @@ def execute(args):
     source, assets, contents, input_inventory = accepted_export(
         args.workspace, args.operation_id, args.task, args.file_key, args.page_id, args.expected_revision)
     report = {'source': source, 'items': list(assets.values()), 'admitted_input_inventory': input_inventory}
+    previous_source, previous_assets = None, {}
+    if getattr(args, 'previous_operation_id', None) is not None:
+        if args.previous_operation_id == args.operation_id:
+            raise ValueError('Previous and current exports require distinct operation IDs')
+        previous_source, previous_assets, _, _ = accepted_export(
+            args.workspace, args.previous_operation_id, args.previous_task or args.task,
+            args.file_key, args.page_id, args.previous_revision or args.expected_revision)
+        if previous_source['project'] != source['project']:
+            raise ValueError('Previous export is outside the signed project scope')
+        report['previous_source'] = previous_source
     if args.command == 'save':
         with asset_io.root_directory(args.out, write=True) as root_fd:
             report['targets'] = [target_result(root_fd, {'filename': name, 'path': name, 'baseline_sha256': None},
@@ -222,33 +280,46 @@ def execute(args):
         if args.mapping is None or args.project is None:
             raise ValueError('--project and --mapping are required together')
         with asset_io.root_directory(args.project, write=args.command == 'apply') as root_fd:
-            consumers, mapping_sha, graph_pin = consumer_inventory(root_fd, args.mapping, assets)
+            consumers, mapping_sha, graph_pin = consumer_inventory(root_fd, args.mapping, previous_assets | assets)
             report.update(consumers=list(consumers.values()), mapping_sha256=mapping_sha, graph=graph_pin)
             if args.command == 'index':
                 return report, 0
             selected = sorted(args.select)
             if len(set(selected)) != len(selected) or not set(selected) <= consumers.keys():
                 raise ValueError('Select distinct known consumer IDs')
+            rebaseline = sorted(args.rebaseline)
+            if len(set(rebaseline)) != len(rebaseline) or not set(rebaseline) <= set(selected):
+                raise ValueError('Rebaseline requires distinct selected consumer IDs')
+            targets = {key: consumers[key].copy() for key in selected}
+            for key in rebaseline:
+                filename = targets[key]['filename']
+                baseline = previous_assets.get(filename, {}).get('sha256')
+                if baseline is None or filename not in contents:
+                    raise ValueError(f'Rebaseline for {key} requires validated bytes in both exports for {filename}')
+                targets[key]['baseline_sha256'] = baseline
             root_info = os.fstat(root_fd)
             reviewed = workspace.digest(workspace.encode({
-                'source': source, 'mapping': mapping_sha, 'selected': selected,
+                'source': source, 'previous_source': previous_source, 'mapping': mapping_sha,
+                'selected': selected, 'rebaseline': rebaseline,
                 'project': [root_info.st_dev, root_info.st_ino],
             }))
             if args.command == 'apply' and not hmac.compare_digest(args.reviewed_sha256, reviewed):
-                raise ValueError('Apply requires the preview SHA of this exact receipt, mapping, root and selection')
+                raise ValueError('Apply requires the preview SHA of the exact receipts, mapping, root, selection and baselines')
+            if args.command != 'apply':
+                report['comparison'] = list(compare_exports(previous_assets, assets, consumers))
             if args.command != 'diff':
                 report['reviewed_sha256'] = reviewed
-            report['targets'] = [target_result(root_fd, consumers[key], contents, write=args.command == 'apply')
-                                 for key in selected]
+            report['targets'] = [target_result(root_fd, target, contents, write=args.command == 'apply')
+                                 for target in targets.values()]
     failed = any(row['status'] in ('error', 'conflict') for row in report.get('targets', []))
     return report, 2 if failed else 0
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = parser.add_subparsers(dest='command', required=True)
     for command in ('index', 'save', 'diff', 'preview', 'apply'):
-        action = sub.add_parser(command)
+        action = sub.add_parser(command, allow_abbrev=False)
         for field in ('workspace', 'operation-id', 'task', 'file-key', 'page-id', 'expected-revision'):
             action.add_argument('--' + field, required=True)
         if command == 'save':
@@ -257,10 +328,20 @@ def main(argv=None):
             action.add_argument('--project', required=command != 'index', help='Existing consumer project root')
             action.add_argument('--mapping', required=command != 'index', help='Mapping JSON relative to --project')
         if command in ('diff', 'preview', 'apply'):
-            action.add_argument('--select', action='append', required=True, help='Consumer ID; repeat to select more')
+            action.add_argument('--previous-operation-id', required=command == 'diff',
+                                help='Earlier terminal export in the same workspace, file and page')
+            action.add_argument('--previous-task', help='Earlier signed task key (defaults to --task)')
+            action.add_argument('--previous-revision', help='Earlier signed task revision (defaults to --expected-revision)')
+            action.add_argument('--select', action='append', default=[], required=command != 'diff',
+                                help='Consumer ID to check or apply, repeatable')
+            action.add_argument('--rebaseline', action='append', default=[], metavar='CONSUMER',
+                                help='Use the previous export SHA as this selected consumer’s baseline, repeatable')
         if command == 'apply':
             action.add_argument('--reviewed-sha256', required=True)
     args = parser.parse_args(argv)
+    if (args.command in ('diff', 'preview', 'apply') and args.previous_operation_id is None
+            and (args.previous_task is not None or args.previous_revision is not None or args.rebaseline)):
+        parser.error('--previous-task, --previous-revision and --rebaseline require --previous-operation-id')
     try:
         report, code = execute(args)
     except (ValueError, OSError, TypeError, KeyError, RecursionError) as error:
