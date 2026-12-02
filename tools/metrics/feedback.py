@@ -408,10 +408,16 @@ def load_start_file(path: Path) -> dict:
 
 def write_new(path: Path, raw: bytes) -> None:
     """Create ``path`` owner-only; never replace an existing file, even under concurrent exports."""
-    parent = private_io.ensure_private_parent(path)
-    fd = os.open(parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+    path = Path(path).expanduser().absolute()
+    parent = path.parent
+    parent.mkdir(mode=private_io.PRIVATE_DIR_MODE, parents=True, exist_ok=True)
+    flags = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+    fd = os.open(parent, flags)
     try:
-        private_io.atomic_write_dir_fd(fd, Path(path).name, raw, exclusive=True)
+        info = os.fstat(fd)
+        if os.name == 'posix' and (info.st_uid != os.getuid() or info.st_mode & 0o022):
+            raise ValueError('Feedback output needs an owner-controlled directory')
+        private_io.atomic_write_dir_fd(fd, path.name, raw, exclusive=True)
     except FileExistsError:
         raise ValueError('Refusing to overwrite an existing feedback file; choose a new --out path') from None
     finally:
