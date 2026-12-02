@@ -36,10 +36,32 @@ class MissingProjectionTests(unittest.TestCase):
         self.assertIsInstance(refusal, ValueError, "removed projection must be a stale input, not a recovery failure")
         self.assertIn("stale web projection", str(refusal))
 
+    def test_noop_staging_drift_does_not_admit_a_recovery_journal(self):
+        fixture = graph_tests.GraphSyncTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        graph_tests.emit_web_module(fixture.path, fixture.web)
+        before_web = fixture.web.read_bytes()
+        output = fixture.directory / "noop-drift"
+
+        def merge_then_edit(*args):
+            updates = graph_tests.merge_roots(*args)
+            graph = graph_tests.load_graph(fixture.path)
+            graph_tests.update_graph_values(fixture.path, {"b/space/padding-16": 30}, graph.source_sha256)
+            return updates
+
+        with patch("graph_sync.merge_roots", side_effect=merge_then_edit):
+            with self.assertRaisesRegex(ValueError, "stale graph"):
+                graph_tests.import_values(fixture.path, fixture.pairing, fixture.focused, fixture.web, output, True)
+        self.assertFalse((output / "recovery.json").exists(), "staging drift must not prepare a recovery journal")
+        self.assertEqual(fixture.web.read_bytes(), before_web)
+
 
 if __name__ == "__main__":
-    case = MissingProjectionTests("test_removed_projection_is_rejected_before_graph_publication")
-    try:
-        case.test_removed_projection_is_rejected_before_graph_publication()
-    finally:
-        case.doCleanups()
+    for name in ("test_removed_projection_is_rejected_before_graph_publication",
+                 "test_noop_staging_drift_does_not_admit_a_recovery_journal"):
+        case = MissingProjectionTests(name)
+        try:
+            getattr(case, name)()
+        finally:
+            case.doCleanups()
