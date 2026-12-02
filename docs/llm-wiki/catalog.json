@@ -24123,6 +24123,155 @@
           "version": "1.5.2"
         }
       ]
+    },
+    {
+      "commit": "800f285c0dee23c7e7833076e684cf7ac3ab3e53",
+      "diff_sha256": "930589ad56c8bd4ff43bff480a6acf087ef80af183e62edb598e67c185bdbed1",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/2bce7a2bfdf656d5b01b4cc28e9ec326f87ed544.md",
+        "docs/llm-wiki/patches/361fc605f3cb27ae9a6537028af6eac154b0dd28.md",
+        "docs/llm-wiki/patches/5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5.md",
+        "docs/llm-wiki/patches/a3067673192883bd91ad61ccd511ff97a206abe3.md",
+        "docs/llm-wiki/patches/ab5b15831ba433dd173137f908cdb8021fa05b04.md",
+        "docs/llm-wiki/patches/d2d1144d9f79f5cf284ff564224f50586e55a16a.md",
+        "docs/llm-wiki/patches/e736bc75a413f3ce5658e5a867a57b9037d36b80.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5"
+      ],
+      "subject": "docs(wiki): record reverse sync formal verification evidence",
+      "tree": "cc4135ff92e53fb57d12e777324c95fc7cc3ac91",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "a0e5d4df5adce5628220aec9fe2941c11bacdaf0",
+      "diff_sha256": "d8087913f5f942d05dacf75e02451acea5ebefb5598ce938eb261985bf1b2f11",
+      "files": [
+        "tests/test_graph_recovery_missing.py"
+      ],
+      "parents": [
+        "800f285c0dee23c7e7833076e684cf7ac3ab3e53"
+      ],
+      "subject": "test(sync): pin web deletion before graph publication",
+      "tree": "4bee2003477d666d217f8a8de81666743b2c0473",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "3eaf3b0f31aceb3c569d7f73b6e8d92979f01761",
+      "diff_sha256": "fedcf77849eb9e1fee72b766d1d192facfab5e6396b0c296ea54447a106cba28",
+      "files": [
+        "tests/test_graph_recovery_missing.py"
+      ],
+      "parents": [
+        "a0e5d4df5adce5628220aec9fe2941c11bacdaf0"
+      ],
+      "subject": "test(sync): check stale no-op recovery preparation",
+      "tree": "bb81d31481a14e6793ad8e775f5032396f5cdf1c",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "c7981e417239062bef48de92420c9e56b8aaf58b",
+      "diff_sha256": "84557f25a39091401ef9fdf428ac487ea8f4fed7803ac26e8f2a040a4ec91383",
+      "files": [
+        "tools/graph_design_system.py",
+        "tools/graph_sync.py"
+      ],
+      "parents": [
+        "3eaf3b0f31aceb3c569d7f73b6e8d92979f01761"
+      ],
+      "subject": "fix(sync): reject stale inputs before recovery is prepared",
+      "tree": "029433f597d033fc974a0999f9650e9aef207e6b",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "53053113f1f37444b40d85a97b049a48b457d276",
+      "diff_sha256": "4fea7ffe1d86a2182a574faca281044a111e9fae144bf5bd421f23b28143f5eb",
+      "files": [
+        "specs/live-change-sync/formal/README.md",
+        "specs/live-change-sync/graph.json",
+        "specs/live-change-sync/spec.md"
+      ],
+      "parents": [
+        "c7981e417239062bef48de92420c9e56b8aaf58b"
+      ],
+      "subject": "docs(sync): bind stale preparation replays to recovery acceptance",
+      "tree": "37c56fdb90e4071bc2439a5353180b420df71ca7",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "ee5fa85435099d3fde7388cea87f391cc90b6bfe",
+      "diff_sha256": "df2bbea2e9248475efb319be7ec72cacc5633f93827b6ba242912e5b753ea93b",
+      "files": [
+        "specs/live-change-sync/formal/README.md",
+        "specs/live-change-sync/formal/ReverseSyncRecovery.tla",
+        "specs/live-change-sync/formal/legacy-recovery.cfg",
+        "specs/live-change-sync/formal/recovery.cfg",
+        "specs/live-change-sync/formal/unguarded-swap.cfg",
+        "specs/live-change-sync/formal/verify.py"
+      ],
+      "parents": [
+        "53053113f1f37444b40d85a97b049a48b457d276"
+      ],
+      "subject": "verify(sync): isolate stale entry and exchange counterexamples",
+      "tree": "ab38552786e1135e9d9309b34638ffa0430955dc",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -24308,6 +24457,7 @@
     "3e581266d47877719fd1d32b1caa7a4594c0cb11": "7c2e2c13d436391e482d5656850705b0cf18ffd44839e0ded4905616267b9391",
     "3e7b44cc9903b3bfc753b77797e96c2c831dcd5b": "59f5631613e78b02e966cccb9ae4c4eb626c791b0d718e292028f939c96ac59f",
     "3eab9ee7f5e8399b852c3304ca285ca0b252c73b": "cf9400af4176791471bb01bb051aaee1d7a7c74b922d1807a2ad344ad571295b",
+    "3eaf3b0f31aceb3c569d7f73b6e8d92979f01761": "9237a45740c4a2fa76683d212d718edc1596497d8f91fbe6625c60b28844aab8",
     "3f01ec317a307f179bacb8b546f3ebeecaab5a0f": "72ebe843cd662c3693c7b0b2d321fe36b02ab246dd2818c1c41caec6598b50b4",
     "3f0bc4f289ccc055191e57bf20b32df534506371": "a4c524095f4a22f778efa3a39d740e65ac94b80c9f4d2411fbce57abee3a7321",
     "3f270536aa6f8a64a2890d7835796456df5a2505": "4e129b93a63a6b5e8f69acea65270f8d7274721798ca1d32ca7f02b4c25b95e8",
@@ -24365,6 +24515,7 @@
     "517b26733de38a1ea1ae885498b8b5ec41f3b3f4": "ae54ef0fa6ada4a6fa658055805159dd1a9e1280c3758fa1fab408d967b60451",
     "5218dfe91cec6f19d8714800bb37043624f84b3c": "dc601d6b4019a5ed23e0a932fd73612a009a819197850c66ccc38f0bd74419a0",
     "5302e7ec33c30964a7c343b0a85497a6f70e61a7": "bbe9bb786cd83f51f6b746f76900d85946898a3c12b37d0c516c1cdb6bcb78d5",
+    "53053113f1f37444b40d85a97b049a48b457d276": "a69bda875238b101a1280750f64833564acc99635725a75b84b1099df89aaf4b",
     "531365b4f23774444cdee1440f8756b6cd2068ff": "23f870449c1a2b18871c22a850be5cefa137d320b27e9f5780d6d5b29349c38d",
     "5355e61fb65f3c1a47f9cfbccdd26f71ec6a9979": "9c53f969ba7c610e4fd063bc9b74a03d0edbb11d89983018d7ff57669dbfcc3e",
     "5465a40b2e5d853e27dbb9e5fc58af6f03bfcd48": "c0db145082cb7cdb9188ae75396be65b3529d4aa8d5cc2a5af3e584d79b6c686",
@@ -24476,6 +24627,7 @@
     "7f37a138bae2b4c4977405352fab16f658dd03cf": "fb2031c9c4d9fcb775334bf5ef16c5441c6360268c479897dfb989fbd04c736b",
     "7f3dcace11483535593ed7a14bddd98314c4e785": "f7a6aeff19716693fb277d3e55574ca00699b709536b8f6483f30a8bcdfb6715",
     "8006a765c56bdd1be3adf8ac6eb4a0bc7990e93f": "2779efe5c4f25c61a430efcf35b6262e76639b1e468a6955b3a25741263df8a7",
+    "800f285c0dee23c7e7833076e684cf7ac3ab3e53": "2726369154ad9772dae311f2f13b99fc15c52de1cb9cd78f8ecd293f72bfbaa8",
     "8066175b2258c204a726bed676c17c2da4b26e23": "9369bc2f9f21f249566ccb8fffe63f151f41eda58eac4411831cca8e28764274",
     "80742c55590c46e85ca8289298abc0a58371a9a8": "c446cccd82c9fa35acfcd6885b96461f92ee0dd56a6eb3f46d92f7d1c41c8c15",
     "80e8cf9ea1c9569f24455ffef3688d90d2d544d2": "77c5ecec2f545df888b1783a46dd992ab202912f4258f70b133a934d7e2a9430",
@@ -24571,6 +24723,7 @@
     "9f67a2b638697a6a6ccc5a75353b83325bb2c38e": "3a5218c3a31d89fa2ab06fdb695fc6aef3f9bb048de04e4874ce1a0126df4032",
     "a069898acd764f726494c713c2b742cb834fcd0b": "db4ab871a10f73355adb1128293d70cfd30fd1ee4b46556677489292fea2e14e",
     "a0b8977a95faf4c80c776816e4774a9da2fdc11b": "3b988749c3cbb892d3040922804f3a1abb1306be5d9bb305655d765ed2da88cf",
+    "a0e5d4df5adce5628220aec9fe2941c11bacdaf0": "d699fd48084a8582bd7dc2d31d65b977a6ccb494e954a43e1638b9ff6ec04a25",
     "a0f29043828a479f6d0accc439bf6b27ea033934": "4689083b8725cccc29dd310bbc9a2ae22dab7054a876cddf7b085e0976c7b926",
     "a0f790602dc1a2b6b6efaaf4623b14dc7461faa8": "890ca77056c5172e56054e28e8471fc9c0cb68c2c808e37ae497f86d5bc53373",
     "a13e89c27c16108e4fb75a446154636124312c4d": "f12e95d0da042f4f9a9a3904b769cd32486c82c2c5f3eacd64c9ab936c3717d6",
@@ -24683,6 +24836,7 @@
     "c71aabb35f06b4ce860b36837be44d17b8bd2d6c": "8d0feebaee0b371f243474a9cea17cbe0dfcee8d4f0a9a461d466bf7ab2ce623",
     "c7327603e61a28342f6ebb1338e6758360f75251": "ef5ec8cef119175a450f8ef8ce4af21eea5cdb4502d9a2ca87f6e96f79e85f2b",
     "c7542812a50647435b8236c22e96ced91a422b2c": "3b53b0a4e27ca06be7e0519450a933e9ef1fad379379b204cd036eae2ae5da15",
+    "c7981e417239062bef48de92420c9e56b8aaf58b": "3023c6db31595fc6f75f619458293f10dd3b0dc667dcae470956de40e262e84d",
     "c7a3cdef85ad0fdb7bade6a3fe5fa1e896864dd2": "26844f31a36ed8728993ac088396f18033042b463be916d08f0e59ba83ec9563",
     "c7a4dfffb39aaa26eca0f6571a3bf0af97762822": "d5a226feb4d5713a2e8ee032299329944c556c0ae588d995b509d15814154c7d",
     "c7d5587b7384f0bca9b4fb011204bda567031073": "b94b972da3e0c2c937731c4a4efb0e05610ae1af6f4a6e124ada609c738731ff",
@@ -24803,6 +24957,7 @@
     "edf83777ae28b6cf771e895073d5d0b6f11bf3f6": "57c9dff95f15adeff5289ca2536ac427c0b296fcdb05a81d50647510fa26a0a7",
     "ee296599d76993f3a8481edddf08ca9643c9301b": "094a8be5b5da5acb3308330f2dfaf833e7874dd65440742d53f238c1e9c47cf2",
     "ee4f40a0eb3ceef5b87697a13b2768ae0dc1a67e": "5a9fddcce5e54b7589547706f7bab366777a77d6fc049c145cc25679496b7b33",
+    "ee5fa85435099d3fde7388cea87f391cc90b6bfe": "65eeae413bca26652c558781506be1c5c34d559a6a16941284048445a74594d2",
     "ee61c93b47d9938c6379d1ea1b638d449338b48a": "3d6591e46d44e765c244ec83a173aa347fc7a6a5aa78c5bb71206738fdcd632f",
     "eeeeae315cca7b193a791969123ce09343c165e1": "2efefee67d35baf3de35e3af7ac0428c281a53b8ab96ea62a99f44f5787c5984",
     "ef00dddce6ed5d06701b2c6c870762f9e14f6029": "8bc84fddc14d567fae61668f0f0cffcd7b9a4172af968361749ab8a885196c8e",
@@ -25136,6 +25291,10 @@
     },
     {
       "observed_at_commit": "5080a2b2738fdf5b6300a04b90304cd8f3c0b82a",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "53053113f1f37444b40d85a97b049a48b457d276",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -25524,6 +25683,10 @@
     },
     {
       "observed_at_commit": "ee4f40a0eb3ceef5b87697a13b2768ae0dc1a67e",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "ee5fa85435099d3fde7388cea87f391cc90b6bfe",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -26007,7 +26170,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5",
+  "source_commit": "ee5fa85435099d3fde7388cea87f391cc90b6bfe",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
