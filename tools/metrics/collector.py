@@ -163,7 +163,7 @@ def ambiguous_intervals(reports):
 def percentiles(count, buckets):
     if count < MIN_PERCENTILE_SAMPLES:
         return None
-    return {f'p{p}_upper_ms': next((int(bound) for bound, n in buckets.items()
+    return {f'p{p}_upper_ms': next((float(bound) for bound, n in buckets.items()
                                    if bound != '+Inf' and n >= (count * p + 99) // 100), None)
             for p in (50, 95)}
 
@@ -171,7 +171,7 @@ def percentiles(count, buckets):
 def chart(histograms):
     grouped = defaultdict(list)
     for hist in histograms:
-        boundaries = tuple(sorted(hist['cumulative_buckets'], key=lambda b: (b == '+Inf', int(b) if b != '+Inf' else 0)))
+        boundaries = tuple(sorted(hist['cumulative_buckets'], key=float))
         grouped[boundaries].append(hist)
     result = []
     for boundaries, rows in sorted(grouped.items()):
@@ -354,7 +354,7 @@ def create_server(path, grants, *, port=0, adapters=None, retention_days=30):
                 if report_identity(accepted) != identity:
                     raise ValueError('An adapter cannot change the report identity')
                 status = store(db_path, project, accepted, retention_days)
-            except (ValueError, RecursionError, KeyError, TypeError):
+            except (ValueError, OverflowError, RecursionError, KeyError, TypeError):
                 self.rejected(scope, HTTPStatus.UNPROCESSABLE_ENTITY, 'invalid-report')
                 return
             except (sqlite3.Error, TimeoutError):
