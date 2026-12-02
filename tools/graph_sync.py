@@ -1293,7 +1293,10 @@ def import_values(graph_path, pairing, readback, web_module, out, apply=False, n
     with tempfile.TemporaryDirectory(dir=output) as temporary:
         staged_graph = Path(temporary) / 'graph.json'
         staged_web = Path(temporary) / 'tokens.mjs'
-        staged_graph.write_bytes(Path(graph_path).read_bytes())
+        graph_before = Path(graph_path).read_bytes()
+        if hashlib.sha256(graph_before).hexdigest() != graph.source_sha256:
+            raise ValueError('stale graph: preview no longer matches')
+        staged_graph.write_bytes(graph_before)
         if updates:
             update_graph_values(staged_graph, updates, graph.source_sha256)
         emit_web_module(staged_graph, staged_web)
@@ -1312,7 +1315,7 @@ def import_values(graph_path, pairing, readback, web_module, out, apply=False, n
                 'after_sha256': report['graph_sha256_after'], 'projection_path': str(projection.resolve()),
                 'projection_sha256': hashlib.sha256(projection.read_bytes()).hexdigest(),
                 'web_before_sha256': web_before_sha256, 'state': 'prepared'}
-            (output / 'graph.before.json').write_bytes(Path(graph_path).read_bytes())
+            (output / 'graph.before.json').write_bytes(graph_before)
             if web_before is not None:
                 (output / 'web.before.mjs').write_bytes(web_before)
             save(output / 'recovery.json', recovery)

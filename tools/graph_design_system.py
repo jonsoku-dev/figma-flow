@@ -299,9 +299,10 @@ def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None
         graph = load_graph(path)
         if graph.source_sha256 != expected_sha256:
             raise ValueError('stale graph: expected SHA256 does not match')
-        if expected_web_sha256 is not None and (web_module is None or
-                hashlib.sha256(Path(web_module).read_bytes()).hexdigest() != expected_web_sha256):
-            raise ValueError('stale web projection: expected SHA256 does not match')
+        if expected_web_sha256 is not None:
+            web_before = read_web_module(web_module) if web_module is not None else None
+            if web_before is None or hashlib.sha256(web_before).hexdigest() != expected_web_sha256:
+                raise ValueError('stale web projection: expected SHA256 does not match')
         before = resolve_design_system(graph)
         if not updates:
             return _emit_web_module_locked(path, web_module)
