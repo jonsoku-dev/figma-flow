@@ -96,3 +96,6 @@ test('Knip resolves the real registry and blocks new or stale production usage f
   assert.equal(stale.status, 'failed');
   assert(stale.findings.some((row) => row.type === 'stale-export-disposition' && row.name === 'testSurface'));
 });
+
+test('Knip preserves its diagnostic when the JSON report is missing', () =>
+  import('./reproduce_panel_knip_diagnostic.mjs'));
