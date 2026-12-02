@@ -71,7 +71,10 @@ def bind_screens(captures, graph_id, title, output, asset_index=None, *, respons
         bound_media = []
         canvas_observations = []
         limitations = list(capture.get('limitations', []))
-        media_candidates = sorted([*capture['images'], *canvases], key=lambda item: item.get('position', -1), reverse=True)
+        # Insert from the back. An insert at a shared index lands before the earlier one, so ties go last-painted first.
+        media_candidates = [item for _, item in sorted(
+            enumerate([*capture['images'], *canvases]),
+            key=lambda pair: (pair[1].get('position', -1), pair[1].get('paintOrder', pair[0])), reverse=True)]
         for item in media_candidates:
             if 'canvas' in item:
                 canvas = item.get('canvas')

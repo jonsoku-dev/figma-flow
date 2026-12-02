@@ -315,6 +315,23 @@ class WebDesignTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Intersecting CSS alpha masks'):
             web_design.validate_graph(sample)
 
+    def test_directional_border_fields_match_the_native_bridge_presence_rules(self):
+        def with_paint(paint):
+            value = graph()
+            value['nodes'][0]['elements'].append({'id': 'box', 'kind': 'frame', 'path': [],
+                'box': {'x': 0, 'y': 0, 'width': 40, 'height': 20}, 'paint': paint})
+            return value
+        sides = {'top': 2, 'right': 0, 'bottom': 0, 'left': 4}
+        web_design.validate_graph(with_paint({'borderColor': '#000000', 'borderSides': sides,
+            'borderSideColors': {'top': '#ff0000', 'right': None, 'bottom': None, 'left': '#000000'}}))
+        for paint in ({'borderColor': '#000000', 'borderSides': None},
+                      {'borderColor': '#000000', 'borderSides': sides, 'borderSideColors': None},
+                      {'borderColor': '#000000', 'borderSides': {'top': 0, 'right': 0, 'bottom': 0, 'left': 0}},
+                      {'borderColor': '#000000', 'borderSides': sides,
+                       'borderSideColors': {'top': '#ff0000', 'right': '#00ff00', 'bottom': None, 'left': '#000000'}}):
+            with self.subTest(paint=paint), self.assertRaises(ValueError):
+                web_design.validate_graph(with_paint(paint))
+
     def test_graph_to_pinned_native_plan(self):
         with tempfile.TemporaryDirectory() as d:
             src = Path(d) / 'graph.json'

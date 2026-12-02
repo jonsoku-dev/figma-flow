@@ -431,15 +431,16 @@ def validate_graph(graph, require_embedded=False):
                 'borderSideColors',
             }:
                 raise ValueError('Unsupported paint fields')
+            # Present keys must hold values, matching the native bridge (null is not absent).
             sides = paint.get('borderSides')
-            if sides is not None and (
+            if 'borderSides' in paint and (
                 not isinstance(sides, dict) or set(sides) != {'top', 'right', 'bottom', 'left'}
                 or any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 128 for v in sides.values())
                 or not any(sides.values()) or 'borderWidth' in paint or not paint.get('borderColor')
             ):
                 raise ValueError('Directional borders need four bounded side widths and one border color')
             side_colors = paint.get('borderSideColors')
-            if side_colors is not None and (
+            if 'borderSideColors' in paint and (
                 sides is None or not isinstance(side_colors, dict) or set(side_colors) != set(sides)
                 or any((side_colors[k] is None) != (sides[k] == 0) for k in sides)
                 or any(v is not None and (not isinstance(v, str) or not COLORS.fullmatch(v)) for v in side_colors.values())

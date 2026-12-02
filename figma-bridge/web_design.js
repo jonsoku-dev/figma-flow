@@ -106,6 +106,7 @@ function webValidate(plan) {
       if (paint.borderRadius > 1_000_000_000 || paint.borderWidth > 128 || paint.opacity > 1) throw Error('Paint exceeds native frame limits');
       if (paint.borderSides !== undefined && (!paint.borderSides || Object.keys(paint.borderSides).sort().join(',') !== 'bottom,left,right,top'
         || Object.values(paint.borderSides).some(value => !Number.isFinite(value) || value < 0 || value > 128)
+        || !Object.values(paint.borderSides).some(value => value > 0)
         || paint.borderWidth !== undefined || !/^#[\da-f]{6}(?:[\da-f]{2})?$/i.test(paint.borderColor || ''))) throw Error('Invalid directional borders');
       if (paint.borderSideColors !== undefined && (!paint.borderSides || !paint.borderSideColors
         || Object.keys(paint.borderSideColors).sort().join(',') !== 'bottom,left,right,top'
@@ -1212,6 +1213,8 @@ function webCreateScreen(figma, screen, graph, created, baselines, fonts, x, ima
       label.layoutSizingVertical = 'HUG';
     }
     if (element.kind === 'component' && mains.get(family) === node) webNodePaint(node, element);
+    if (element.kind === 'frame' && element.paint?.borderSideColors && element.paint.borderRadius > 0) fallbackReport.push({ element_id: element.id,
+      type: 'border-colors', status: 'square-edge-approximation', reason: 'Separate edge fills do not follow the rounded corners.' });
     if (element.kind !== 'frame' && element.paint?.borderSideColors) fallbackReport.push({ element_id: element.id, type: 'border-colors',
       status: 'widest-color-fallback', reason: 'Separate edge colors apply to frames; this layer uses its widest border color.' });
     if (element.kind === 'component' && mains.get(family) !== node && node.type === 'INSTANCE') webCreateTextOverride(node, element, fonts, fallbackReport, layoutDrifts);

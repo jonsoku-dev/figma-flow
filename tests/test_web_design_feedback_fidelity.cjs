@@ -218,6 +218,92 @@ test('default capture keeps the whole document and the five reported visual deta
   }
 });
 
+test('SVG patterns without one-to-one PNG geometry are omitted with reasons instead of approximated', async t => {
+  const server = await serve();
+  try {
+    const observed = await capturePage(t, `http://127.0.0.1:${server.address().port}/patterns.html`, { screenId: 'WEB-patterns' });
+    if (!observed) return;
+    const { capture } = observed;
+    // No stretched texture, no stroke-less ring, no image above a later shape, no dropped clip: each SVG is omitted whole.
+    // Only the exact user-space tile survives, as one 80 × 80 circular image.
+    assert.deepEqual(plain(capture.canvases.map(item => [item.canvas.captureMode, item.box.width, item.box.height, item.paint.borderRadius])),
+      [['svg-pattern-image', 80, 80, 40]]);
+    assert.deepEqual(capture.screen.elements.filter(element => element.kind === 'vector'), []);
+    assert.deepEqual(capture.coverage.omissions.map(row => row.reason), [
+      'SVG pattern does not fill its shape once (tiled or offset)', 'SVG pattern shape has a stroke',
+      'SVG content paints after the pattern image', 'SVG pattern shape has partial opacity',
+      'SVG pattern image aspect differs from its shape', 'SVG pattern shape is transformed',
+      'SVG pattern shape is clipped, masked or filtered', 'SVG beside the pattern image is too complex']);
+    assert.deepEqual(plain([capture.coverage.complete, capture.coverage.reasons]), [false, ['unsupported content omitted']]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figma-flow-patterns-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const { result } = await applyPlan(preparePlan(dir, capture));
+    const screen = result.receipt.screens[0];
+    assert.deepEqual(plain(screen.unsupported), capture.coverage.omissions.map(row => ({ element_id: row.elementId, label: row.reason })));
+    assert.deepEqual(plain([screen.coverage.complete, screen.coverage.reasons]), [false, ['unsupported content omitted']]);
+  } finally {
+    server.close();
+  }
+});
+
+test('media sharing one insertion point keep their paint order through graph binding and native apply', async t => {
+  const server = await serve();
+  try {
+    const observed = await capturePage(t, `http://127.0.0.1:${server.address().port}/media.html`, { screenId: 'WEB-media' });
+    if (!observed) return;
+    const { capture } = observed;
+    const lefts = items => items.map(item => item.box.x);
+    assert.deepEqual(lefts(capture.canvases), [0, 50, 100]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figma-flow-media-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const plan = preparePlan(dir, capture);
+    assert.deepEqual(lefts(plan.web_design.screens[0].elements.filter(element => element.sourceRole === 'canvas')), [0, 50, 100]);
+    const { page } = await applyPlan(plan);
+    const ids = new Map(capture.canvases.map(item => [item.id, item.box.x]));
+    const native = page.children[0].findAll(node => ids.has(node.getPluginData('figma-flow-web-element-id')));
+    assert.equal(new Set(native.map(node => node.parent)).size, 1);
+    assert.deepEqual(native.sort((a, b) => a.parent.children.indexOf(a) - b.parent.children.indexOf(b))
+      .map(node => ids.get(node.getPluginData('figma-flow-web-element-id'))), [0, 50, 100]);
+  } finally {
+    server.close();
+  }
+});
+
+test('a body that scrolls inside a clipped root marks the document capture partial', async t => {
+  const server = await serve();
+  try {
+    const observed = await capturePage(t, `http://127.0.0.1:${server.address().port}/bodyscroll.html`, { screenId: 'WEB-body-scroll' });
+    if (!observed) return;
+    const { capture } = observed;
+    assert.equal(capture.screen.layout.height, 720);
+    assert.ok(!capture.screen.elements.some(element => element.text?.characters === 'Bottom marker'));
+    assert.deepEqual(plain([capture.coverage.complete, capture.coverage.reasons]), [false, ['internal scroll container content is clipped']]);
+  } finally {
+    server.close();
+  }
+});
+
+test('placeholders follow :placeholder-shown and rounded mixed-color edges are reported as approximated', async t => {
+  const server = await serve();
+  try {
+    const observed = await capturePage(t, `http://127.0.0.1:${server.address().port}/extras.html`, { screenId: 'WEB-extras' });
+    if (!observed) return;
+    const { capture } = observed;
+    const characters = capture.screen.elements.filter(element => element.kind === 'text').map(element => element.text.characters);
+    assert.deepEqual(characters, ['Shown placeholder']);
+    assert.ok(!JSON.stringify(capture).includes('Typed value'));
+    assert.ok(capture.limitations.includes('mixed-color border edges are drawn with square corners'), JSON.stringify(capture.limitations));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'figma-flow-extras-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const { result } = await applyPlan(preparePlan(dir, capture));
+    const rounded = capture.screen.elements.find(element => element.name === 'rounded-mixed');
+    assert.deepEqual(plain(result.receipt.screens[0].fallbacks.filter(row => row.type === 'border-colors')),
+      [{ element_id: rounded.id, type: 'border-colors', status: 'square-edge-approximation', reason: 'Separate edge fills do not follow the rounded corners.' }]);
+  } finally {
+    server.close();
+  }
+});
+
 test('explicit viewport capture stays in the first screen and names the excluded document', async t => {
   const server = await serve();
   try {

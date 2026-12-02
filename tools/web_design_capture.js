@@ -325,6 +325,7 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
     }
     const radius=numeric(style.borderTopLeftRadius);
     if(radius>0)p.borderRadius=radius;
+    if(p.borderSideColors&&radius>0)limitations.add('mixed-color border edges are drawn with square corners');
     if(numeric(style.opacity,1)<1)p.opacity=numeric(style.opacity,1);
     const effects=[];
     const splitFunctions=value=>value.match(/(?:rgba?\([^)]*\)|[^,])+/g)?.map(x=>x.trim())||[];
@@ -381,6 +382,8 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
       const attrs=tags[tag].filter(k=>n.hasAttribute(k)).map(k=>k+'="'+esc(n.getAttribute(k))+'"');
       if(tag==='svg')attrs.push('xmlns="http://www.w3.org/2000/svg"');
       const s=getComputedStyle(n);
+      // Beside a pattern image, a dropped clip, mask or filter would silently change what the rest paints.
+      if(skip&&[s.clipPath,s.mask,s.maskImage,s.filter].some(value=>value&&value!=='none'))throw Error('SVG clip, mask or filter beside a pattern image');
       for(const prop of ['fill','stroke']){
         if(tag==='svg' || (tag==='line' && prop==='fill'))continue;
         if(/^url\(/.test(s[prop]))throw Error('SVG paint server');
@@ -428,37 +431,85 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
     finish();
   }
   function patternImages(el, id, path, b) {
-    // A shape filled by a pattern whose only content is one embedded PNG keeps those original pixels.
+    // Only an exact single-tile PNG fill (the Figma SVG export form) maps one-to-one onto a native image fill.
     const shapes=Array.from(el.querySelectorAll?.('circle,rect,ellipse,path,polygon,polyline')||[])
       .filter(shape=>/^url\(/.test(getComputedStyle(shape).fill||''));
     if(!shapes.length)return null;
+    const fail=reason=>({reason});
+    const attr=(node,name)=>node.getAttribute(name);
+    const near=(a,c,tolerance=.001)=>Math.abs(a-c)<=tolerance;
+    if(numeric1(getComputedStyle(el).opacity)<1)return fail('SVG with a pattern image has partial opacity');
+    const drawables=Array.from(el.querySelectorAll('circle,rect,ellipse,path,polygon,polyline,line,text,image,use,foreignObject'))
+      .filter(node=>!node.closest?.('defs,pattern,clipPath,mask,symbol,marker'));
     const images=[];
     for(const [index,shape] of shapes.entries()){
-      const ref=/^url\(["']?#([^"')]+)["']?\)$/.exec(getComputedStyle(shape).fill)?.[1];
+      const cs=getComputedStyle(shape),tag=shape.tagName.toLowerCase();
+      if(!['rect','circle','ellipse'].includes(tag))return fail('SVG pattern shape is not a rectangle or circle');
+      const ref=/^url\(["']?#([^"')]+)["']?\)$/.exec(cs.fill)?.[1];
       const pattern=ref&&document.getElementById?.(ref);
-      if(!pattern||pattern.tagName.toLowerCase()!=='pattern'||pattern.children.length!==1)return null;
-      let image=pattern.children[0];
-      const href=node=>node.getAttribute('href')||node.getAttribute('xlink:href')||'';
-      if(image.tagName.toLowerCase()==='use'){const target=href(image);image=target.startsWith('#')?document.getElementById(target.slice(1)):null;}
-      const data=image&&image.tagName.toLowerCase()==='image'?href(image):'';
-      const prefix='data:image/png;base64,';
-      if(!data.startsWith(prefix)||data.length-prefix.length>4*Math.ceil(8_000_000/3))return null;
+      if(!pattern||pattern.tagName.toLowerCase()!=='pattern'||pattern.children.length!==1)return fail('SVG paint server is not an embedded PNG pattern');
+      // The single tile must coincide with the shape's bounding box: unit tile in bounding-box units, or the exact box in user space.
+      const units=attr(pattern,'patternUnits')||'objectBoundingBox',contentUnits=attr(pattern,'patternContentUnits')||'userSpaceOnUse';
+      const tile=['x','y','width','height'].map(name=>numeric(attr(pattern,name)));
+      const bb=shape.getBBox?.();
+      const exactTile=units==='objectBoundingBox'?tile.every((value,i)=>value===[0,0,1,1][i])
+        :units==='userSpaceOnUse'&&!!bb&&tile.every((value,i)=>near(value,[bb.x,bb.y,bb.width,bb.height][i],.5));
+      if(!exactTile||!['objectBoundingBox','userSpaceOnUse'].includes(contentUnits)
+          ||attr(pattern,'patternTransform')||attr(pattern,'viewBox')||attr(pattern,'href')||attr(pattern,'xlink:href'))
+        return fail('SVG pattern does not fill its shape once (tiled or offset)');
+      const target=contentUnits==='objectBoundingBox'?[1,1]:units==='objectBoundingBox'?[bb?.width,bb?.height]:[tile[2],tile[3]];
+      if(cs.stroke&&cs.stroke!=='none'&&numeric(cs.strokeWidth)>0)return fail('SVG pattern shape has a stroke');
+      for(let node=shape;node&&node!==el;node=node.parentNode){
+        const ns=getComputedStyle(node);
+        if(attr(node,'transform')||(ns.transform&&ns.transform!=='none'))return fail('SVG pattern shape is transformed');
+        if(numeric1(ns.opacity)<1||numeric1(ns.fillOpacity)<1)return fail('SVG pattern shape has partial opacity');
+        if([ns.clipPath,ns.mask,ns.maskImage,ns.filter].some(value=>value&&value!=='none'))return fail('SVG pattern shape is clipped, masked or filtered');
+      }
+      let image=pattern.children[0],sx=1,sy=1;
+      const href=node=>attr(node,'href')||attr(node,'xlink:href')||'';
+      if(image.tagName.toLowerCase()==='use'){
+        const scale=/^\s*scale\(\s*([\d.eE+-]+)(?:[\s,]+([\d.eE+-]+))?\s*\)\s*$/.exec(attr(image,'transform')||'scale(1)');
+        if(!scale||numeric(attr(image,'x'))!==0||numeric(attr(image,'y'))!==0)return fail('SVG pattern image does not fill its tile once');
+        [sx,sy]=[Number(scale[1]),Number(scale[2]??scale[1])];
+        const target=href(image);image=target.startsWith('#')?document.getElementById(target.slice(1)):null;
+      }
+      if(!image||image.tagName.toLowerCase()!=='image')return fail('SVG paint server is not an embedded PNG pattern');
+      if(attr(image,'transform')||numeric(attr(image,'x'))!==0||numeric(attr(image,'y'))!==0
+          ||!near(numeric(attr(image,'width'))*sx,target[0],.001*target[0])||!near(numeric(attr(image,'height'))*sy,target[1],.001*target[1]))
+        return fail('SVG pattern image does not fill its tile once');
+      const data=href(image),prefix='data:image/png;base64,';
+      if(!data.startsWith(prefix))return fail('SVG pattern image is not an embedded PNG');
+      if(data.length-prefix.length>4*Math.ceil(8_000_000/3))return fail('SVG pattern PNG exceeds the 8 MB asset limit');
       let header;
-      try{header=atob(data.slice(prefix.length,prefix.length+44));}catch(_){return null;}
-      if(!header.startsWith('\x89PNG\r\n\x1a\n')||header.slice(12,16)!=='IHDR')return null;
+      try{header=atob(data.slice(prefix.length,prefix.length+44));}catch(_){return fail('SVG pattern image is not an embedded PNG');}
+      if(!header.startsWith('\x89PNG\r\n\x1a\n')||header.slice(12,16)!=='IHDR')return fail('SVG pattern image is not an embedded PNG');
       const dimension=offset=>[0,1,2,3].reduce((value,i)=>value*256+header.charCodeAt(offset+i),0);
-      const shapeBox=box(shape.getBoundingClientRect()),tag=shape.tagName.toLowerCase();
-      const square=Math.abs(shapeBox.width-shapeBox.height)<=.5;
-      if(!(tag==='rect'||(tag==='circle'||tag==='ellipse')&&square))return null;
-      const radius=tag==='rect'?numeric(getComputedStyle(shape).rx):shapeBox.width/2;
       const pixels={width:dimension(16),height:dimension(20)};
+      const shapeBox=box(shape.getBoundingClientRect());
+      // Pattern content stretches to the shape; a native fill matches only when both aspects agree.
+      const aspect=pixels.width/pixels.height;
+      if(!pixels.width||!pixels.height||!near(shapeBox.width/shapeBox.height,aspect,.01*aspect)
+          ||(attr(image,'preserveAspectRatio')!=='none'&&!near(numeric(attr(image,'width'))/numeric(attr(image,'height')),aspect,.01*aspect)))
+        return fail('SVG pattern image aspect differs from its shape');
+      let radius=0;
+      if(tag==='rect'){
+        const user=shape.getBBox?.().width,scale=user?shapeBox.width/user:1;
+        const rx=numeric(cs.rx),ry=cs.ry==='auto'?rx:numeric(cs.ry);
+        if(!near(rx,ry,.01))return fail('SVG pattern shape has elliptical corners');
+        radius=rx*scale;
+      }else{
+        if(!near(shapeBox.width,shapeBox.height,.5))return fail('SVG pattern shape is not a rectangle or circle');
+        radius=shapeBox.width/2;
+      }
       images.push({shape,candidate:{id:id+'-pattern-'+(index+1),path:[...path],box:shapeBox,objectFit:'cover',sourceRole:'svg-pattern-image',
         paint:radius>0?{borderRadius:round(Math.min(radius,shapeBox.width/2,shapeBox.height/2))}:{},
         canvas:{...pixels,devicePixelRatio:typeof devicePixelRatio==='number'?devicePixelRatio:1,
           pixelRatioX:shapeBox.width?pixels.width/shapeBox.width:null,pixelRatioY:shapeBox.height?pixels.height/shapeBox.height:null,
           captureMode:'svg-pattern-image',status:'captured',mimeType:'image/png',dataUrl:data}}});
     }
-    return images;
+    // The rest of the SVG becomes one vector below the images, so nothing may paint after a pattern shape.
+    if(drawables.slice(drawables.indexOf(shapes[0])).some(node=>!shapes.includes(node)))return fail('SVG content paints after the pattern image');
+    return {images};
   }
   function omit(id, reason) {
     if(omissions.length<64)omissions.push({elementId:id,reason});
@@ -472,7 +523,9 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
     const b=box(el.getBoundingClientRect()),id='el-'+(++serial);
     const {key:stack,child:childContext}=stackKey(s,parentStyle,context);
     currentStack=stack;
-    if(tag!=='body'&&['auto','scroll'].includes(s.overflowY)&&el.scrollHeight>el.clientHeight+1&&intersects(b))
+    // The body scrolls on its own only when the root does not take over its overflow.
+    if(['auto','scroll'].includes(s.overflowY)&&el.scrollHeight>el.clientHeight+1&&intersects(b)
+        &&(tag!=='body'||!['visible',undefined,''].includes(getComputedStyle(document.documentElement).overflowY)))
       coverageReasons.add('internal scroll container content is clipped');
     if(b.width<=1&&b.height<=1&&/rect\(0(?:px)?,\s*0(?:px)?,\s*0(?:px)?,\s*0(?:px)?\)/.test(s.clip||''))return;
     const visible=intersects(b);
@@ -486,7 +539,9 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
         try{push({id,path,kind:'vector',box:b,svg:simpleVector(el)});}
         catch(error){
           if(String(error).includes('budget'))throw error;
-          const images=patternImages(el,id,path,b);
+          const result=patternImages(el,id,path,b);
+          if(result?.reason){limitations.add('complex SVG');omit(id,result.reason);return;}
+          const images=result?.images;
           if(images){
             let rest=null;
             try{rest=simpleVector(el,new Set(images.map(image=>image.shape)));}catch(_){}
@@ -580,7 +635,10 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
         try{ps=getComputedStyle(el,'::placeholder')||s;}catch(_){}
         const lineHeight=numeric(ps.lineHeight,numeric(ps.fontSize)*1.2);
         if(childrenPath!==path)currentStack=[1,0];
-        if(el.placeholder)push({id:id+'-placeholder',path:childrenPath,kind:'text',box:{...b,x:b.x+numeric(s.paddingLeft)+numeric(s.borderLeftWidth),y:b.y+(b.height-lineHeight)/2,height:lineHeight,width:Math.max(1,b.width-numeric(s.paddingLeft)-numeric(s.paddingRight)-numeric(s.borderLeftWidth)-numeric(s.borderRightWidth))},text:typography(ps,el.placeholder)});
+        // :placeholder-shown reports whether the browser renders it, without reading the control's value.
+        let shown=true;
+        try{if(typeof el.matches==='function')shown=el.matches(':placeholder-shown');}catch(_){}
+        if(el.placeholder&&shown)push({id:id+'-placeholder',path:childrenPath,kind:'text',box:{...b,x:b.x+numeric(s.paddingLeft)+numeric(s.borderLeftWidth),y:b.y+(b.height-lineHeight)/2,height:lineHeight,width:Math.max(1,b.width-numeric(s.paddingLeft)-numeric(s.paddingRight)-numeric(s.borderLeftWidth)-numeric(s.borderRightWidth))},text:typography(ps,el.placeholder)});
         return;
       }
     }
@@ -608,9 +666,10 @@ function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}
     for(const item of children){ordered.push(item);if(item.kind==='frame')emit(item.id);}
   })('');
   const media=new Set([...unboundImages,...canvases]);
-  let placed=0;
+  let placed=0,mediaOrder=0;
   for(const item of ordered){
-    if(media.has(item))item.position=placed;else placed++;
+    // Media sharing one insertion position keep their paint order through graph binding.
+    if(media.has(item)){item.position=placed;item.paintOrder=mediaOrder++;}else placed++;
     delete item.stack;
   }
   const paintOrdered=ordered.filter(item=>!media.has(item));
