@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.4.0",
     "1.3.0",
     "1.2.2",
     "1.2.1",
@@ -21621,6 +21622,57 @@
           "version": "1.3.0"
         }
       ]
+    },
+    {
+      "commit": "e2eb9ab584dae61b97f497810cfd3ebf0f85a207",
+      "diff_sha256": "b30e903280afd662df9941899e1d5dd75ceb1440944c464f009438955010b72f",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/01da068547ce8bb440bf93b4faa3e0de68696f30.md",
+        "docs/llm-wiki/patches/3d44fde714f8b795b6c88f78fa96054b6297d70d.md",
+        "docs/llm-wiki/patches/69876ca0ac06da012629fe334db4e4f6f3bc24da.md",
+        "docs/llm-wiki/patches/9316383a6db5e580d09b5ab7d9230decafea74d9.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "3d44fde714f8b795b6c88f78fa96054b6297d70d"
+      ],
+      "subject": "docs(wiki): record native localization coverage and Desktop evidence",
+      "tree": "7d0315bd010916dbc9b0080c12c63c32f1d95bd1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "fc0114a08f23e9ad259bc4c26f8d526ce88c02c5",
+      "diff_sha256": "2c1122bbad6133ee8b5aaccb9fefe3aa536ac88b7527e331dc9e9726ff8730ea",
+      "files": [
+        ".codex-plugin/plugin.json",
+        "CHANGELOG.md",
+        "plugin.json"
+      ],
+      "parents": [
+        "e2eb9ab584dae61b97f497810cfd3ebf0f85a207"
+      ],
+      "subject": "chore(release): prepare Figma Flow 1.4.0 manifests",
+      "tree": "33c1f8856d8cc1a58e0a5962bee47d4d7b224ea1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.4.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.4.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -22221,6 +22273,7 @@
     "e218e68b9870dde760cb2d5ae27e05b817ee58d9": "b0e98d3ec11700be4794eb854a34f014dd56c869dac1d76868ff08b78f133ebd",
     "e2c05a76e035b0964d3b38ea8d07a8451e1bd79d": "9d43237197abd96e955fb97382b3735b4c63e8724f3f071cabc2071996284b32",
     "e2c2ab6071bc7513d3b22b472b607b57054e6bcb": "ff44af736cddbed10c9e9860a1927fa144615b8bdc1983a97d430c6de2cb1f35",
+    "e2eb9ab584dae61b97f497810cfd3ebf0f85a207": "cc7b7466ccfae7f2fe471aa3ff981d35b8b5620136339fb001eead1ebd2e83e3",
     "e30b9a4ffc64f294d1404498f3c9171c313b5faa": "fff018015bad794c8744763d3d6b28f31a902dc8bc5dcaa526f937d6706dcd02",
     "e34a0b87f2c9b44a6d6f90a79fea37c362731ba3": "35ec28712d8edc498614df86ee892de967ed22ce92bef9612d107b6b286cb09e",
     "e3634ad2c9254c101b1db93a8ff50aea1ec0598d": "f66fd3eba76f5f86dba342ce68e30a765be28a4e7d1f8f0eb35abded281f354e",
@@ -22296,6 +22349,7 @@
     "fb09b9fdfb7f58c5687ab6969dd3aef84c5c228b": "983ddd93b6b847c44583c6f83a3278f4565e75121e6b356f9ba6a6042ba78af1",
     "fbe37385c9b1f628c9da497530967a5f7e657346": "320acb8969ceb43c7b5a83bef79d846d21be2b8b20faccd29f347594c95224e5",
     "fbf83b3f9aa43801306d2678a8ed3bbfc6c9f904": "968313ae1da493e8475e05cd94d703e70f61c54c62e4d2c159e39aaa856b2659",
+    "fc0114a08f23e9ad259bc4c26f8d526ce88c02c5": "cd59f1e9ccc10cb73ea33ae0dd96373feb04517dc7c58aefc1f5111332df9b53",
     "fcace533169f7f37116ec1048857e7010790390e": "289990fc043adec635cfb7ad88bb40ecc2f9919aefd835a4ff2ef181a0a69fc8",
     "fce49dadaf9600e3c9855046ba48411ee5e581c1": "9084079489f2e2cd1df689f79c946d157cb775b080d01ec0ed49e8189c70b89f",
     "fd1a9d28551e9101fa5f5bc1e0d42570b385aa31": "1b8c47ec84413c8118619b7f82c945b80f8fc773767c9e2546ba98049c169ec5",
@@ -22991,6 +23045,10 @@
     {
       "observed_at_commit": "f798d57e5690501a542c130bebaa52f3a59485e2",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "fc0114a08f23e9ad259bc4c26f8d526ce88c02c5",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
     }
   ],
   "releases": [
@@ -23379,13 +23437,21 @@
         "v1.3.0"
       ],
       "version": "1.3.0"
+    },
+    {
+      "source_commits": [
+        "fc0114a08f23e9ad259bc4c26f8d526ce88c02c5"
+      ],
+      "tagged": false,
+      "tags": [],
+      "version": "1.4.0"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "3d44fde714f8b795b6c88f78fa96054b6297d70d",
+  "source_commit": "fc0114a08f23e9ad259bc4c26f8d526ce88c02c5",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
