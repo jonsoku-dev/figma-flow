@@ -1,6 +1,10 @@
 /* A running home panel can execute only the signed, prepared tasks it loaded. */
 let controlPolling = false;
 let controlRetryAt = 0;
+// A server that advertises poll_hold may keep an idle poll open for a newly queued task.
+let controlHoldSupported = false;
+let controlHold = null;
+let controlTickAgain = false;
 let controlRelayProfileResult = null;
 let controlRelayProfileBinding = null;
 let controlRelayIdentity;
@@ -280,6 +284,17 @@ async function controlExecute(task, cmd, beforeDispatch) {
   }
 }
 
+// Native edits must not wait behind a held poll: release it, then poll again with the change batch.
+function workspaceControlWake() {
+  if (!controlPolling) return false;
+  controlTickAgain = true;
+  if (controlHold && !controlHold.woken) {
+    controlHold.woken = true;
+    controlRequest('poll-wake', {hold_id:controlHold.id}).catch(() => {});
+  }
+  return true;
+}
+
 async function workspaceControlTick() {
   // Stay silent while a poll or native run is unanswered so the viewer marks its last snapshot stale.
   if (controlPolling || workspaceActive) return;
@@ -339,10 +354,17 @@ async function workspaceControlTick() {
     const changeFeed = typeof workspaceChangeFeed === 'undefined' ? null : workspaceChangeFeed;
     const changeBatch = changeScope && changeFeed
       ? changeFeed.batch(changeScope,workspaceChangeFeedStatus?.status) : null;
+    controlHold = controlHoldSupported ? {id:Array.from({length:4}, () =>
+      Math.floor(Math.random() * 0x100000000).toString(16).padStart(8, '0')).join(''), woken:false} : null;
     const reply = await controlRequest('poll', {session_id:controlRunSession,file_key:figma.fileKey,page_id:figma.currentPage.id,
+      ...(controlHold ? {hold_id:controlHold.id} : {}),
       ...(relay ? {relay} : {}),
       ...(changeBatch ? {change_batch:changeBatch} : {}),
       ...(typeof WORKSPACE_RUNTIME === 'undefined' ? {} : {runtime:WORKSPACE_RUNTIME})});
+    controlHold = null;
+    controlHoldSupported = reply?.poll_hold === true;
+    // Chain held polls so a queued task never waits for the panel tick; idle traffic stays one poll per hold.
+    if (controlHoldSupported) controlTickAgain = true;
     if (reply?.changes && changeBatch) changeFeed.acknowledge(reply.changes,changeScope);
     workspaceRelayRuntimeStatus = reply?.native_status || null;
     if (relayMode) {
@@ -442,6 +464,8 @@ async function workspaceControlTick() {
     if (home === workspaceHomeSession) controlState(receipt.status === 'ok' ? 'finished' : 'failed', false);
   } catch (error) {
     controlRetryAt = Date.now() + 8000;
+    // Relearn the hold capability from the next reply; a replaced older server rejects hold_id.
+    controlHoldSupported = false; controlTickAgain = false;
     if (typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer) {
       // workspace_transport.js sets status only for an HTTP reply; anything else never reached the server.
       const auth = error?.status === 401 || error?.status === 403;
@@ -458,5 +482,8 @@ async function workspaceControlTick() {
     if (!(typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer)) await workspaceRefreshJournal();
     if (typeof workspaceHandleScopeChange === 'function') await workspaceHandleScopeChange();
     if (cmd && home === workspaceHomeSession) controlState('uncertain', false);
-  } finally {controlPolling = false;}
+  } finally {
+    controlPolling = false; controlHold = null;
+    if (controlTickAgain) {controlTickAgain = false; workspaceControlTick();}
+  }
 }

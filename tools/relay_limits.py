@@ -30,7 +30,7 @@ def control_transport(policy):
     return limits
 
 
-ENDPOINT_TIMEOUTS = frozenset({'probe', 'request', 'bulkRequest', 'longPollSlack', 'metricsIngest',
+ENDPOINT_TIMEOUTS = frozenset({'probe', 'request', 'bulkRequest', 'longPollSlack', 'pollHold', 'metricsIngest',
                                'serverRead', 'serverLongPoll', 'serverMetricsIngest', 'localServerRead',
                                'pluginRequest'})
 ENDPOINT_PORTS = frozenset({'control', 'draftReview', 'ownedWorkspace'})
@@ -57,6 +57,8 @@ def control_endpoint(policy):
             type(value) is int and 0 < value <= runtime_limits.NETWORK['maxControlPolicyTimeoutMs']
             for value in timeouts.values()):
         raise ValueError('Control endpoint timeouts must be positive millisecond integers')
+    if timeouts['pollHold'] >= min(timeouts['request'], timeouts['pluginRequest']):
+        raise ValueError('A held plugin poll must end before its client request timeout')
     return endpoint
 
 MAX_NODES = read_limits()['maxNodes']

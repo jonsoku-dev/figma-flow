@@ -193,6 +193,7 @@ function workspaceBindChangePage() {
       if (workspaceChangeFlushTimer !== null) clearTimeout(workspaceChangeFlushTimer);
       workspaceChangeFlushTimer = setTimeout(() => {
         workspaceChangeFlushTimer = null;
+        if (typeof workspaceControlWake === 'function' && workspaceControlWake()) return;
         if (typeof workspaceControlTick === 'function') workspaceControlTick();
       },80);
     };

@@ -225,6 +225,96 @@ class ControlTests(unittest.TestCase):
         self.assertFalse(waiter.is_alive())
         self.assertEqual(result[0]['events'][0]['node_id'], '13:3')
 
+    def held_poll(self, hold_id, **extra):
+        return {'session_id': 'plugin-session-1', 'file_key': 'fixturefile', 'page_id': '12:1',
+                'runtime': workspace.current(self.root)['runtime'], 'hold_id': hold_id, **extra}
+
+    def test_held_poll_claims_task_queued_during_hold_without_holding_workspace_lock(self):
+        replies = []
+        holder = threading.Thread(target=lambda: replies.append(control.poll(self.root, self.held_poll('a' * 32))))
+        started = time.monotonic()
+        holder.start()
+        time.sleep(.1)
+        queued = self.enqueue(operation='selection-info', viewer_options={'include_text': False})
+        holder.join(control.POLL_HOLD_SECONDS + 1)
+        self.assertEqual(replies[0]['operation']['id'], queued['id'])
+        self.assertIs(replies[0]['poll_hold'], True)
+        self.assertLess(time.monotonic() - started, control.POLL_HOLD_SECONDS)
+        claimed = control.status(self.root, queued['id'])
+        self.assertLess(claimed['claimed_at'] - claimed['created_at'], .25)
+        self.assertIsNone(self.claim())
+        self.assertEqual(control.POLL_HOLDS, {})
+
+    def test_task_queued_right_after_the_idle_pass_is_claimed_with_that_pass_relay_and_ack(self):
+        runtime = workspace.current(self.root)['runtime']
+        context = {'session_id': 'plugin-session-1', 'file_key': 'fixturefile', 'page_id': '12:1',
+                   'user_id': None, 'selection': []}
+        batch = {'scope': {'file_key': 'fixturefile', 'page_id': '12:1', 'generation': runtime['generation'],
+                           'session_id': 'plugin-session-1'},
+                 'cursor': {'epoch': 'd' * 32, 'seq': 0}, 'gap': None, 'status': 'available', 'events': []}
+        original, queued = control._poll_once, []
+        def idle_pass_then_enqueue(root, payload):
+            value = original(root, payload)
+            if not queued:  # lands after the idle pass releases the lock and before the hold starts
+                queued.append(self.enqueue(operation='selection-info', viewer_options={'include_text': False}))
+            return value
+        with patch.object(control, '_poll_once', side_effect=idle_pass_then_enqueue):
+            started = time.monotonic()
+            reply = control.poll(self.root, self.held_poll('d' * 32, relay={'context': context}, change_batch=batch))
+        self.assertLess(time.monotonic() - started, control.POLL_HOLD_SECONDS / 2)
+        self.assertEqual(reply['operation']['id'], queued[0]['id'])
+        self.assertEqual(reply['changes']['accepted_cursor'], batch['cursor'])
+        self.assertEqual(reply['relay']['context']['session_id'], 'plugin-session-1')
+
+    def test_wake_releases_held_poll_and_a_poll_with_edits_never_holds(self):
+        server = self.start_server()
+        runtime = workspace.current(self.root)['runtime']
+        context = {'session_id': 'plugin-session-1', 'file_key': 'fixturefile', 'page_id': '12:1',
+                   'user_id': None, 'selection': []}
+        batch = {'scope': {'file_key': 'fixturefile', 'page_id': '12:1', 'generation': runtime['generation'],
+                           'session_id': 'plugin-session-1'},
+                 'cursor': {'epoch': 'a' * 32, 'seq': 0}, 'gap': None, 'status': 'available', 'events': []}
+        replies = []
+        holder = threading.Thread(target=lambda: replies.append(self.post_control(
+            server, '/control/poll', self.held_poll('b' * 32, relay={'context': context}, change_batch=batch))))
+        started = time.monotonic()
+        holder.start()
+        time.sleep(.1)
+        self.assertFalse(control.change_query(self.root, 'fixturefile', '12:1')['offline'])
+        self.assertEqual(self.post_control(server, '/control/poll-wake', {'hold_id': 'b' * 32}), (200, {'woken': True}))
+        holder.join(1)
+        self.assertLess(time.monotonic() - started, control.POLL_HOLD_SECONDS)
+        code, reply = replies[0]
+        self.assertEqual(code, 200)
+        self.assertIsNone(reply['operation'])
+        self.assertEqual(reply['changes']['accepted_cursor'], batch['cursor'])
+        self.assertEqual(reply['relay']['context']['session_id'], 'plugin-session-1')
+        started = time.monotonic()
+        edited = {**batch, 'cursor': {'epoch': 'a' * 32, 'seq': 1},
+                  'events': [{'seq': 1, 'node_id': '13:2', 'type': 'PROPERTY_CHANGE', 'properties': ['height'], 'origin': 'unknown'}]}
+        code, reply = self.post_control(server, '/control/poll', self.held_poll('e' * 32, relay={'context': context}, change_batch=edited))
+        self.assertEqual((code, reply['changes']['accepted_cursor']), (200, edited['cursor']))
+        self.assertLess(time.monotonic() - started, .3, 'a poll that delivered edits does not hold')
+        epoch = control.change_query(self.root, 'fixturefile', '12:1')['cursor']['epoch']
+        replay = control.change_query(self.root, 'fixturefile', '12:1', cursor={'epoch': epoch, 'seq': 0})
+        self.assertEqual([event['node_id'] for event in replay['events']], ['13:2'])
+        self.assertEqual(self.post_control(server, '/control/poll-wake', {'hold_id': 'b' * 32, 'x': 1})[0], 409)
+
+    def test_idle_hold_is_bounded_and_poll_without_hold_returns_at_once(self):
+        payload = self.held_poll('c' * 32)
+        plain = {key: value for key, value in payload.items() if key != 'hold_id'}
+        started = time.monotonic()
+        reply = control.poll(self.root, plain)
+        self.assertLess(time.monotonic() - started, .2)
+        self.assertIs(reply['poll_hold'], True)
+        started = time.monotonic()
+        self.assertIsNone(control.poll(self.root, payload)['operation'])
+        self.assertGreaterEqual(time.monotonic() - started, control.POLL_HOLD_SECONDS - .05)
+        self.assertLess(time.monotonic() - started, control.POLL_HOLD_SECONDS + .5)
+        with self.assertRaises(ValueError):
+            control.poll(self.root, {**plain, 'hold_id': 'not-hex'})
+        self.assertEqual(control.POLL_HOLDS, {})
+
     def test_session_rollover_is_journaled_as_a_gap_without_relabeling_old_events(self):
         runtime = workspace.current(self.root)['runtime']
         old_context = {'session_id': 'plugin-session-1', 'file_key': 'fixturefile', 'page_id': '12:1',

@@ -28,6 +28,7 @@ Figma 이벤트는 노드 ID, 변경 종류, 속성 이름, 순서와 제한된 
 - `AC-LIVE-06` — `--resume-chat`은 `--notify-current-chat`과 함께만 허용한다. current-chat 알림을 쓰려면 해당 Codex thread에서 local `codex` queue 명령을 실행할 수 있어야 한다. 알림은 webhook, Figma 계정 작업 또는 Figma 내용의 모델 프롬프트 삽입을 사용하지 않는다.
 - `AC-LIVE-07` — `status`와 `stop`은 실행 시작 시 사용한 것과 같은 `--state-dir`에서 읽는다. `stop-requested`는 종료 완료가 아니며, lock이 풀린 뒤 `stopped`를 확인한다.
 - `AC-LIVE-08` — `latest`는 최대 256개 노드의 직전 native read 값을 저장한다. `--node-id`는 한 노드로 결과를 제한한다. 노드가 cache에 없으면 값을 관측하지 않은 상태로 표시하고 새 읽기를 요구한다. gap 또는 cursor epoch 변경은 이전 cache를 비운다. gap batch의 노드 세부 읽기가 성공한 경우에만 새 값으로 다시 채운다.
+- `AC-LIVE-09` — 플러그인은 서버 폴링 응답이 `poll_hold: true`를 알린 뒤에만 다음 폴링에 `hold_id`를 넣는다. 서버는 작업이 없는 폴링을 workspace lock 없이 최대 `controlEndpoint.timeoutsMs.pollHold`(1000ms) 동안 열어 두고, 그동안 다른 프로세스가 큐에 넣은 작업을 그 폴링에서 한 번만 인수한다. 응답에는 첫 처리에서 기록한 relay 문맥과 변경 batch 확인을 그대로 담는다. 플러그인은 성공한 대기 폴링 직후 다음 대기 폴링을 열고, 그동안 패널 틱은 새 요청을 만들지 않는다. 그래서 유휴 상태의 폴링은 대기 시간마다 1회, 즉 초당 약 1회를 유지한다. 대기 중 Figma 변경이 들어오면 플러그인은 `/control/poll-wake`로 대기를 끝내고 바로 다시 폴링해 변경을 보낸다. 변경 이벤트를 실은 폴링은 대기하지 않으므로 밀린 batch는 연속 폴링으로 비운다. 폴링이 한 번이라도 실패하면 다음 성공 응답 전까지 대기를 요청하지 않는다. 단일 진행 폴링, 8초 재연결 대기, gap 표시와 중복 제거는 그대로다. [통제 A/B 측정](../../tests/relay_poll_latency.py)은 합성 문서로 큐 대기와 전달 시간을 비교하며 Figma Desktop 인수 근거를 대신하지 않는다.
 
 ## 필드 및 전달 한계
 

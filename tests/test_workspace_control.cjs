@@ -371,3 +371,46 @@ test('asset readback accepts ordered partial results and rejects a different sig
   returned=[returned[1],returned[0]];
   await assert.rejects(run('read'),/prepared scope or item sequence/);
 });
+
+test('relay poll holds only after the server advertises it, chains held polls, and an edit wakes the held poll once',async()=>{
+  const calls=[]; const held=[]; let now=1000; let fail=false;
+  const env={figma:{fileKey:'file',currentPage:{id:'0:1'}},workspaceActive:null,workspaceHomeSession:'home',
+    workspaceRelayViewer:true,workspaceRelayContext:()=>({session_id:'s',file_key:'file',page_id:'0:1',user_id:null,selection:[]}),
+    workspaceRelayIdentity:()=>null,workspaceRelayViewerState:()=>{},workspaceState:{history:[]},
+    WORKSPACE_CONTROL_CONFIG:{url:'http://localhost:1234',token:'local'},
+    Date:class extends Date {static now(){return now;}},
+    async controlRequest(route,body){
+      calls.push({route,body});
+      if(fail) throw Object.assign(Error('down'),{status:409});
+      if(route==='poll'&&body.hold_id) return new Promise(resolve=>held.push(()=>resolve({poll_hold:true,relay:{context:null},operation:null})));
+      return {poll_hold:true,relay:{context:null},operation:null};
+    }};
+  vm.runInNewContext(source,env);
+  const polls=()=>calls.filter(call=>call.route==='poll');
+  const settle=()=>new Promise(setImmediate);
+  assert.equal(env.workspaceControlWake(),false,'an idle host polls normally instead of waking');
+  await env.workspaceControlTick();
+  await settle();
+  assert.equal(Object.hasOwn(polls()[0].body,'hold_id'),false,'the first poll learns the capability');
+  assert.equal(polls().length,2,'an advertised hold chains the next poll');
+  const holdId=polls()[1].body.hold_id;
+  assert.match(holdId,/^[a-f0-9]{32}$/);
+  await env.workspaceControlTick();
+  assert.equal(polls().length,2,'a panel tick never opens a second poll');
+  assert.equal(env.workspaceControlWake(),true);
+  assert.equal(env.workspaceControlWake(),true);
+  assert.deepEqual(calls.filter(call=>call.route==='poll-wake').map(call=>({...call.body})),[{hold_id:holdId}]);
+  held.shift()();
+  await settle();
+  assert.equal(polls().length,3,'the released host opens exactly one next poll');
+  assert.notEqual(polls()[2].body.hold_id,holdId);
+  fail=true; held.shift()();
+  await settle();
+  assert.equal(polls().length,4);
+  assert.match(polls()[3].body.hold_id,/^[a-f0-9]{32}$/);
+  await settle();
+  assert.equal(polls().length,4,'a failed poll does not chain');
+  fail=false; now+=9000;
+  await env.workspaceControlTick();
+  assert.equal(Object.hasOwn(polls()[4].body,'hold_id'),false,'a rejected poll stops holding until the server advertises it again');
+});

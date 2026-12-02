@@ -1484,7 +1484,69 @@ def enqueue(root, key, operation, file_key, page_id, revision, timeout, *, focus
         return request
 
 
+POLL_HOLD_SECONDS = local_endpoint.timeout_seconds('pollHold')
+POLL_HOLD_STEP = .02  # enqueue runs in a separate CLI process, so a held poll watches active.json
+POLL_HOLDS = {}
+POLL_HOLDS_LOCK = threading.Lock()
+
+
+def _poll_hold_event(hold_id):
+    """A wake may reach the server before its held poll, so both sides share one bounded event."""
+    if not isinstance(hold_id, str) or not re.fullmatch(r'[a-f0-9]{32}', hold_id):
+        raise ValueError('Invalid poll hold')
+    with POLL_HOLDS_LOCK:
+        event = POLL_HOLDS.setdefault(hold_id, threading.Event())
+        while len(POLL_HOLDS) > 64:
+            del POLL_HOLDS[next(iter(POLL_HOLDS))]
+        return event
+
+
+def poll_wake(payload):
+    if not isinstance(payload, dict) or set(payload) != {'hold_id'}:
+        raise ValueError('Exact poll wake fields required')
+    _poll_hold_event(payload['hold_id']).set()
+    return {'woken': True}
+
+
+def _active_marker(directory):
+    try:
+        stat = os.stat(directory / 'active.json')
+    except FileNotFoundError:
+        return None
+    return stat.st_ino, stat.st_mtime_ns, stat.st_size
+
+
 def poll(root, payload):
+    """Plugin poll. With hold_id, an idle reply waits up to pollHold for a newly queued operation."""
+    hold_id = payload.get('hold_id') if isinstance(payload, dict) else None
+    wake = _poll_hold_event(hold_id) if hold_id is not None else None
+    try:
+        fields = {key: item for key, item in payload.items() if key != 'hold_id'} if isinstance(payload, dict) else payload
+        # Sample before the first pass so an enqueue between that pass and the hold still wakes it.
+        directory = state_dir(workspace.private_dir(root)) if wake is not None else None
+        marker = _active_marker(directory) if wake is not None else None
+        value = {**_poll_once(root, fields), 'poll_hold': True}
+        # A poll that delivered edits returns at once so the plugin's chained poll drains any backlog.
+        if (wake is None or value['operation'] is not None or (value.get('relay') or {}).get('profile_request') or
+                (fields.get('change_batch') or {}).get('events')):
+            return value
+        deadline = time.monotonic() + POLL_HOLD_SECONDS
+        while not wake.wait(max(0, min(POLL_HOLD_STEP, deadline - time.monotonic()))) and time.monotonic() < deadline:
+            if _active_marker(directory) == marker:
+                continue
+            marker = _active_marker(directory)
+            # Claim only: the relay context and change batch were already recorded by the first pass.
+            claim = _poll_once(root, {key: payload[key] for key in ('session_id', 'file_key', 'page_id', 'runtime') if key in payload})
+            if claim['operation'] is not None:
+                return {**value, **claim}
+        return value
+    finally:
+        if wake is not None:
+            with POLL_HOLDS_LOCK:
+                POLL_HOLDS.pop(hold_id, None)
+
+
+def _poll_once(root, payload):
     poll_fields = {'session_id', 'file_key', 'page_id'}
     if not isinstance(payload, dict) or set(payload) - (poll_fields | {'runtime', 'relay', 'change_batch'}) or not poll_fields <= set(payload):
         raise ValueError('Exact plugin poll fields required')
@@ -2032,7 +2094,7 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def allowed(self):
-        return (self.path in {'/control/poll', '/control/result', '/control/result-large', '/control/readiness', '/control/native-started', '/control/history', '/control/history-detail', '/control/relay', '/control/changes'} and self.headers.get('Host') == local_endpoint.host_header(self.server.server_port)
+        return (self.path in {'/control/poll', '/control/result', '/control/result-large', '/control/readiness', '/control/native-started', '/control/history', '/control/history-detail', '/control/relay', '/control/changes', '/control/poll-wake'} and self.headers.get('Host') == local_endpoint.host_header(self.server.server_port)
                 and self.headers.get('Origin') in ORIGINS | {None})
 
     def do_OPTIONS(self):
@@ -2138,6 +2200,8 @@ class Handler(BaseHTTPRequestHandler):
                 value = history_detail(self.server.workspace, payload)
             elif self.path == '/control/relay':
                 value = relay_command(self.server.workspace, payload)
+            elif self.path == '/control/poll-wake':
+                value = poll_wake(payload)
             elif self.path == '/control/changes':
                 if set(payload) - {'file_key', 'page_id', 'cursor', 'timeout'} or not {'file_key', 'page_id', 'timeout'} <= set(payload):
                     raise ValueError('Exact change query fields required')

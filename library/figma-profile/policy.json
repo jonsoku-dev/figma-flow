@@ -24,6 +24,7 @@
       "request": 3000,
       "bulkRequest": 5000,
       "longPollSlack": 5000,
+      "pollHold": 1000,
       "metricsIngest": 300,
       "serverRead": 15000,
       "serverLongPoll": 70000,
