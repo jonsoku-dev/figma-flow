@@ -324,7 +324,9 @@ def _update_config(args, path, registry):
         cfg['sinks'] = sinks
         saved = persist(cfg)
         stored = next(row for row in saved['sinks'] if row['id'] == args.id)
-        return 0, json.dumps({'path': redact_value(path), 'sink': stored}, ensure_ascii=True) + '\n'
+        public_sink = {key: value for key, value in stored.items()
+                       if key not in {'headers', 'url', 'payload_mapping'}}
+        return 0, json.dumps({'path': redact_value(path), 'sink': public_sink}, ensure_ascii=True) + '\n'
 
     if action == 'remove-sink':
         before = list(cfg.get('sinks') or [])
