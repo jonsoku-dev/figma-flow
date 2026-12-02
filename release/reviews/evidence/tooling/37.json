@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "26fcfd3bb55c45e8d7068456525a039bf0ece98c23ade0d6cfc27a9a58217ddc",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
   "status": "passed",
   "checks": [
     {
@@ -13,7 +13,7 @@
       ],
       "test": "tests/test_web_design.py",
       "case": "WebDesignTests.test_graph_to_pinned_native_plan",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "assertion": "Editable geometry, paint, raster crops and asset intake must come from actual bounded source observations.",
       "observed": "Chromium measurements compiled to a graph, measured canvas bounds limited raster fallback, and a nonapproved media source was rejected."
     },
@@ -28,7 +28,7 @@
       ],
       "test": "tests/test_web_design.py",
       "case": "WebDesignTests.test_intersecting_linear_and_radial_alpha_masks_are_validated_as_layers",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "assertion": "Editable geometry, paint, raster crops and asset intake must come from actual bounded source observations.",
       "observed": "Chromium measurements compiled to a graph, measured canvas bounds limited raster fallback, and a nonapproved media source was rejected."
     },

@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "26fcfd3bb55c45e8d7068456525a039bf0ece98c23ade0d6cfc27a9a58217ddc",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
   "status": "passed",
   "checks": [
     {
@@ -46,7 +46,7 @@
       ],
       "test": "tests/test_figma_control.py",
       "case": "ControlTests.test_following_two_open_pages_preserves_both_live_scopes",
-      "testSha256": "166d890d59266b88d3b79749d6cf1ce7101ca3857bb30cf2ef203b67d77bdc34",
+      "testSha256": "fb64a65d8d540259f03765dbfe3206b0bf82b73b236592fd01904855999965c1",
       "assertion": "Viewer and alignment reads preserve the exact Figma target and the selection cap enforced across both hosts. The follower reports observed coverage and omitted events.",
       "observed": "At a changed cap the host and Python rejected excess IDs, clipped selection and reported omission; the alignment reader preserved missing status and separate page streams."
     }

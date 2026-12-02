@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "design-host",
-  "fingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "fingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "complete",
   "openFindings": [],
   "bindings": [
@@ -15,19 +15,19 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/01-appearance.json",
-          "sha256": "64d445dcc3a7e8bd764463e6d3869293dfffb88173e0d4e675dab9c7e73c2602"
+          "sha256": "6c9acb8b46be28143b5c653d027369eb0e6df481f8c0b82c164fdcd3681cd67b"
         },
         {
           "path": "release/reviews/evidence/design-host/01-graph_card.json",
-          "sha256": "cd45d76fe6c91cc7333094831e26b101afa67575b45479c8f28226cbf932a1ce"
+          "sha256": "e9bcbdd7795892d89f3a8c55f3f70ffc06ced3757ff1a90adb2aa2848ab1da7b"
         },
         {
           "path": "release/reviews/evidence/design-host/01-graph_board.json",
-          "sha256": "bfb32cb30fcd64d4aa23e36b4d62ce66b5968d86b5ad6d89a675dc45632ca60e"
+          "sha256": "1fb410b3702df68e9924288644d812c4c9cf9acc64c89378b6c8b126406adbe6"
         },
         {
           "path": "release/reviews/evidence/design-host/01-graph_refresh.json",
-          "sha256": "7ff6d315f5d593d2cbdf5b7ae394b578706a5407dfd3b2476deb836bef9359a5"
+          "sha256": "53a05e05d6c442ff8acb731b2d94c55fefd3f0b49a009e0419c38d239e94cd2c"
         }
       ]
     },
@@ -43,15 +43,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/02-appearance.json",
-          "sha256": "f790c6bea4845a0d8fa04e202dbdde22a235ea9c9a3b026b0f715f6420320a19"
+          "sha256": "9f6fe58d64eb85125088301125e6d95cbcd132cf0f1e949568585c7aec3467c6"
         },
         {
           "path": "release/reviews/evidence/design-host/02-notes.json",
-          "sha256": "bd0a550cccbdd03fe4c3402eb0bf4dddd0d42bae49e956573f943af34c432711"
+          "sha256": "d6d0d718e386cfd8790546fda4b14640d16c59777cbc5419a481901c467bdeae"
         },
         {
           "path": "release/reviews/evidence/design-host/02-native_handoff.json",
-          "sha256": "f286a8904b4b1bfadd2c0400f166947b8cd3f65b20b0f6e15e7af1120761532e"
+          "sha256": "933f59e153baa3852677c5790c71a9e13b59f9f4668eac4a6a13a0827d636e78"
         }
       ]
     },
@@ -65,11 +65,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/03-appearance.json",
-          "sha256": "6a9f6d0c1687451e1175d9a83c8f81673884a5fb331942d3ff093b9515ca0127"
+          "sha256": "25bef15a436d1f1b89a8d98f00b9f7cc75b7897369cfc955e3aa2d95b2e6a05b"
         },
         {
           "path": "release/reviews/evidence/design-host/03-cta.json",
-          "sha256": "b49fe10f4c48194c1c94a898a735559357dd740b87efa65c6cf40ea8d000e269"
+          "sha256": "448c65d158f9a493293d47797724906bd7606cde9b12b761b8fa6440572616a4"
         }
       ]
     },
@@ -83,11 +83,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/04-appearance.json",
-          "sha256": "d2a2121e1809046b39837b21f1cda8eca4f0e5aed72624aefad49917926cc7cc"
+          "sha256": "48e27d2d381911915297c3e2b360523b9deba902ed6131c581c667b5154f316a"
         },
         {
           "path": "release/reviews/evidence/design-host/04-cta.json",
-          "sha256": "4a97ac74af89b7def6e07bbd4ac5bff0d0a7905a1a60f03ef7aabfd7e0b6d1fa"
+          "sha256": "b882bfaa3285c04848a021d655344984368b85b7d6d4d264e69c2d1098c55c23"
         }
       ]
     },
@@ -101,11 +101,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/05-appearance.json",
-          "sha256": "d411892deee5f0a452ddc244ed6c152861670581d7977661e49ab04df8d9b2a7"
+          "sha256": "d985815115b2a0914371e64ab990768bb8454d94fed0040988a81108f7bcc377"
         },
         {
           "path": "release/reviews/evidence/design-host/05-web_tabs.json",
-          "sha256": "712e3832b2bc3c93e28be78f38c17c19cd69d1c60d208e16ab4409d457eb145f"
+          "sha256": "0c51d11c17ace058ee654028e85045b7f3e1ea375d65b4858941d7ce627ded88"
         }
       ]
     },
@@ -119,7 +119,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/06-web_tabs.json",
-          "sha256": "ed1c6f7a30c418a58e32cb10f774017c821d1eba04ea2d234c5377621ec81125"
+          "sha256": "d61664965e7ce83466619d4169cd1a24577cfc7bfd9f36eacd128e74578b9580"
         }
       ]
     },
@@ -133,15 +133,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/07-appearance.json",
-          "sha256": "6a5246d06a0fea8130a2fbbee591a45f27a43d820d4ef69cc0721fed619493e5"
+          "sha256": "cd5fa838ceab2c8b11c3879194301011462498617c7e8d1ff4f5d3e48a265fa2"
         },
         {
           "path": "release/reviews/evidence/design-host/07-native_edit.json",
-          "sha256": "5dd233e148c0e1ef57ae42bd7bc3593193da297411737f85328bd2443938d849"
+          "sha256": "16170d76dab667f84fec9fb4f80313193ee8854a20e5261d80704c4e78da5c53"
         },
         {
           "path": "release/reviews/evidence/design-host/07-native_edit_reject.json",
-          "sha256": "bb40b96e2e4c64aae4e522387c957d153b400fe732688f2a0da0a0b2a5254937"
+          "sha256": "830da51c3b0377ecc76894fb4be7408cb265b2e0396ad366c61a98d740f7dc5b"
         }
       ]
     },
@@ -156,11 +156,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/08-native_edit.json",
-          "sha256": "1ea432feabbe5499e27d407347ca05e16bfa121505e119403bbbdc9708432442"
+          "sha256": "5cd1a90a2c807ec420d310ad656079f2c0c905631e5334d17597990dbf1391cc"
         },
         {
           "path": "release/reviews/evidence/design-host/08-native_edit_reject.json",
-          "sha256": "3e9d314bf30922afa76238b705d1c7b643df27efae14b1c64e53993f3f54970b"
+          "sha256": "2ae8fa0626c1838c55d2bc5ccf5861aceab4279a79845d24090bfe8ee797ce1c"
         }
       ]
     },
@@ -174,15 +174,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/09-appearance.json",
-          "sha256": "a66880a6915b5ccc82b1de38373874e7f7eea46d8f54c5a6176019f4a565f04b"
+          "sha256": "144b30981454606fe33e530db6701808ff897fe7b7313c4eb2baf3cd9b40a0fc"
         },
         {
           "path": "release/reviews/evidence/design-host/09-native_controls.json",
-          "sha256": "f8d77f072c77e44f6e9aaa00058b40b32b36192eab9efb76dce827a17ef662c6"
+          "sha256": "e1b8e4cecfdfe646765bc7f1f215f301dccda9cd92cb6d982f4f321eb9460ef7"
         },
         {
           "path": "release/reviews/evidence/design-host/09-control_icon.json",
-          "sha256": "265debb9f3b5d4525ef13bb4d56b9d09866a10c955e471ccd9eaf1425427dd28"
+          "sha256": "42db69379346c898eaea1f15f74eaa9853db1b416fed1f17835b033ac7c78836"
         }
       ]
     },
@@ -196,11 +196,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/10-appearance.json",
-          "sha256": "cbc5f7d4d60c4a13fb7d1a47a2a6e6d7676815434d87634d7f3f3204c086a068"
+          "sha256": "8891f979e047f1ccbca9a1cd93b3fa4bb0cc9d35f7d267a16b98d5a33a4d13c2"
         },
         {
           "path": "release/reviews/evidence/design-host/10-figma_bridge.json",
-          "sha256": "19d0f42b8a7b38c336329311b9f32d0b2e7cda5e5114d5813afb69ec73174893"
+          "sha256": "47f42c7bb6aad09a8592aa6d6cf0b0fb8dab1e91e8f6bdbb7edfe68d2b393e66"
         }
       ]
     },
@@ -215,15 +215,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/11-appearance.json",
-          "sha256": "66f05b6bc477b08dd0b66e57b4f647049683edb7af270661ad8281feb198a003"
+          "sha256": "9a3442b85cb96d12bfe527a1f3662a544de6dd7aad014e2080c679608c9b3bd9"
         },
         {
           "path": "release/reviews/evidence/design-host/11-chat_host.json",
-          "sha256": "a5d146fa193e09ec4d7b4c73a8c64f45823a8b7320f4f1b152ce5063665d0602"
+          "sha256": "8672069709299220f0391f6739c96410b22c2ab15d55f7e20098136f9bf30619"
         },
         {
           "path": "release/reviews/evidence/design-host/11-standalone.json",
-          "sha256": "733527e84876b1c44f99de7a05aeac586cac4a00e15ebddd4f0f2ae91a92b65a"
+          "sha256": "c5672b2827af6fdb77ae44f1f689ffdb18ca7e79e78bcb91953a204418641f2c"
         }
       ]
     },
@@ -238,11 +238,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/12-chat_host.json",
-          "sha256": "a922819cac6bcd868432a50d6f59b5cf9d770eed5326ed8a1fb2823fe597a6c0"
+          "sha256": "a94dfb295d4caa73de63e0085e355a204ed435258b2d3bfd320bb4725fb849ad"
         },
         {
           "path": "release/reviews/evidence/design-host/12-standalone.json",
-          "sha256": "9f171c355307aa3001a104c7c2a0e74100c6bea21079859c129a1859a7261b7a"
+          "sha256": "6d154bc072b073638d56e98ef114c9a641356484d31edf3f3da38d9681018cb3"
         }
       ]
     },
@@ -256,7 +256,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/13-standalone.json",
-          "sha256": "60ff56dec806958e667d2c2646fe31467eca8a263d8522fb72fccef0c6e35bde"
+          "sha256": "cb4ce9f34f6ade2d79806156316c56cdca443e75783f1560c44e2f5c101836ac"
         }
       ]
     },
@@ -270,7 +270,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/14-standalone.json",
-          "sha256": "df5ce73157e4f763ce5393064d9000734e062fb007baff9e1043d3f566eea298"
+          "sha256": "555747859339759d58dfb1d41adbe5c7c20a8985ec4ef549b934c7560966cdf8"
         }
       ]
     },
@@ -284,11 +284,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/15-standalone.json",
-          "sha256": "120666e25eccb90ba7ef03eb5d8823dabcfa499fe64130abb37604bcd31df8ac"
+          "sha256": "1a1f338674aa596383099050e7f7867aefb6055ea7e873368a9baa342ab48b1f"
         },
         {
           "path": "release/reviews/evidence/design-host/15-graph_catalog.json",
-          "sha256": "0470271fb7069938e7be2593caa0825756410166bd73320ef4ce5eee8babd7b2"
+          "sha256": "ce88e70554b219740f99731d30e51f47d67e84dd52f433c22916dd1bc5179ea0"
         }
       ]
     },
@@ -302,7 +302,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/16-standalone.json",
-          "sha256": "07a313704444df917db808c456c20d124b5238869b466b59cabd0d0bbc217f47"
+          "sha256": "e7564059bb849c3115e3e36519aa9ef9557575ddf30f7a29e6b9b99869da887a"
         }
       ]
     },
@@ -316,15 +316,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/17-standalone.json",
-          "sha256": "48ab91afec9e246e4dc3ddf813c3c16255a54c6f1cf9ab14e82cecd8ca8d6fe9"
+          "sha256": "4ab3ae0721a585ae7634db2c1c8c4797cf7061a98b6aa67c5edfdd660424ef23"
         },
         {
           "path": "release/reviews/evidence/design-host/17-host_locale.json",
-          "sha256": "2fa5863d3fa7929469cb3d3298daaf4d6d03fcae844644d76b5de8ca44a19f07"
+          "sha256": "0477971706d78c05874982e913215d3dfc85d4aa4ea256e03e213c69b7e19758"
         },
         {
           "path": "release/reviews/evidence/design-host/17-workspace_case.json",
-          "sha256": "e0b6b1484087024661f5153e9334d4d2f27288fd53fdeb42759283ff6ac38cc3"
+          "sha256": "0b2dfe9d698289ccc667dc4bd4c55bf743c69153a17beba275c46c4ec37f7ad3"
         }
       ]
     },
@@ -338,11 +338,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/18-family.json",
-          "sha256": "b605a35c7035e74cd2e3eb9ba05f346ed6b8360b593e1ea25b5b70b47876227f"
+          "sha256": "da5751171c40ed10e245880dab18a5f5ebbb4e451cf9a83e2a39a23b40f45586"
         },
         {
           "path": "release/reviews/evidence/design-host/18-cta.json",
-          "sha256": "4d260aa3f2b8ebcc745f94e4e67e1f3485a30b403a9b5a86d003407ae93b7f6d"
+          "sha256": "30120bf0db2eb2380c6bb6deb00f98e35b04645ac4f8ece4d23c8889cf38dea0"
         }
       ]
     },
@@ -355,11 +355,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/19-family.json",
-          "sha256": "e9357d42ec2973c057272c7770dfe5f86481606d1d9f83d5d3207533f430eed3"
+          "sha256": "271deba0a8135b5272f7c6bbb0386ab19626d1b0dee595711b2471888cf55c5f"
         },
         {
           "path": "release/reviews/evidence/design-host/19-control_icon.json",
-          "sha256": "2d454342f20d5d98858e71d12086484c46989f07cbb1fe11e5b48635e9a0c1a4"
+          "sha256": "bb9b9f938cb03ac8d3590f23730a308ca32d35df2008329c5df88ea949dfff84"
         }
       ]
     },
@@ -378,11 +378,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/20-window.json",
-          "sha256": "30b927090c6a5e092e107788aaeb356bb1c9934fa40d5c06dba8ad3e4bb4ed82"
+          "sha256": "5e4a4ec4c56bf29fad7910c40823058a02d82a911a77a3be1606dc776d49c9f8"
         },
         {
           "path": "release/reviews/evidence/design-host/20-host_profile.json",
-          "sha256": "8a43700ec69cf5d50890fcda590933182ae4a913a27eaf31be1c4bf32b41925c"
+          "sha256": "e267b913bbc90c056113574cf17711869522cd97c814e2bbe215dc6aa520067c"
         }
       ]
     },
@@ -401,7 +401,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/21-window.json",
-          "sha256": "17c1712280b901422564e9f572150a0704943c2aa7999613336621f0ce13a638"
+          "sha256": "4e7b2260e711fe8a7ab9312fd25c50c5ea9e73c65af175d33ff472b64e82f56e"
         }
       ]
     },
@@ -417,15 +417,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/22-host_profile.json",
-          "sha256": "1034ee7fb158005b221b15178decd8660cab7a64ca22f72cd1c9d9446c8fbe03"
+          "sha256": "e5460071eec88572b4c5d4ac089878ac85e39d60fccc7b467c5fe0c3715b1b0d"
         },
         {
           "path": "release/reviews/evidence/design-host/22-host_scope.json",
-          "sha256": "8b6e493c6d94c025a84d4c92d1e0bff0191a5fab6e57d93ccf41b6a2cdd1d590"
+          "sha256": "2ea77d9809dab74556a427b6dcf786728b80199a8fc851a8e82c5f6b68e7813c"
         },
         {
           "path": "release/reviews/evidence/design-host/22-control_native.json",
-          "sha256": "850e32637af93fa9a4f7928805b4309c779ed72f9cd03b4e15eb7b82c0de774d"
+          "sha256": "24138d433a3df27ef0560311a3876eac68ded2b9fb6e9b1f83c777a34b53b30f"
         }
       ]
     },
@@ -440,11 +440,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/23-host_profile.json",
-          "sha256": "b901b5dd3a9452d7fc67261ce0dcdb239ac7486376d8d72346bd8861cd96c981"
+          "sha256": "5133e3a3f625c1d735f13cacc46518f6190eef2b3109fe097b7b3f8418f83d71"
         },
         {
           "path": "release/reviews/evidence/design-host/23-workspace_case.json",
-          "sha256": "d75bb69bb95890aa7a83ed4f412b55896116c374188c673a7469918a9d4805e3"
+          "sha256": "6a51ecb9d03792fba86b89ba927de480124d5336163709af8e5ead9f74858173"
         }
       ]
     },
@@ -459,11 +459,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/24-transport.json",
-          "sha256": "f1ead4a838c2c412b82839c4eb0149c80973b95315262ec3cbd7702409c3a49d"
+          "sha256": "933562806ac0eef1f039b7db45f3f6d12202b61b27595c428755ff9115c50813"
         },
         {
           "path": "release/reviews/evidence/design-host/24-control_relay.json",
-          "sha256": "d665359d502e733246c7a19c00853736e21fbdc5b946a6187d784d1306a95be2"
+          "sha256": "9d4043863235bd0104373731f23c9e2b95f4de1cf794f658974448b93e4c1851"
         }
       ]
     },
@@ -480,15 +480,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/25-host_relay.json",
-          "sha256": "44f475d4ec0f4577906169ba6c1f011dadb0b8905446255627df05b8a1ccd626"
+          "sha256": "b162d5ab65c2f0e5c390877327e5e06d342cb35748194e364eedc03b36ad739f"
         },
         {
           "path": "release/reviews/evidence/design-host/25-read_measure.json",
-          "sha256": "a01ed398dfe880f8769cd41b66313a766c8b21a7436daa8113e80dce6393d79c"
+          "sha256": "659c20f48facb708659dbbc09dde3dae5f4fb3240175121aad88b18a06b5a4a5"
         },
         {
           "path": "release/reviews/evidence/design-host/25-read_getters.json",
-          "sha256": "acad560d3f35383f4dc7dd05d37835aa2b29be3209e67b85c2aa1505032b3364"
+          "sha256": "d7fb0ee355be5c427e138c19f6cb73462aed877fa5c17cf03b0274e70bf71205"
         }
       ]
     },
@@ -503,15 +503,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/26-host_locale.json",
-          "sha256": "a081948c0abf25ebbe8667a3bfee786c66827492bf5f850c7caddd480e7f7450"
+          "sha256": "30064354132fb25dda516161561979307a2c1b03acea9c33dbd337eefa7508af"
         },
         {
           "path": "release/reviews/evidence/design-host/26-changes.json",
-          "sha256": "0625b27b6dc255f2de9801264e4375be96d0c88a6b7ff18d3bde2e9bb16269a4"
+          "sha256": "d07b8958477557cd9b5e96c5460b5208334357785b97e5dccf8ef3c07422e254"
         },
         {
           "path": "release/reviews/evidence/design-host/26-audit_log.json",
-          "sha256": "0e303f151bf5ae3dff4caa6e7829b57258f143d361ff41fc004f4b19c0cbead1"
+          "sha256": "24fd2767c29b498b3421f29b6744f0e130a74b592b612b555a395f0f4744cc30"
         }
       ]
     },
@@ -526,15 +526,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/27-host_scope.json",
-          "sha256": "87c38ce5f6ccdf9920ecad711c2db960a3d804a52b065f01d492d35b95240443"
+          "sha256": "affd9cd0f53f84e70f183d8805b4cb5d9e3e902ea6227dcd05de83396c19e6d6"
         },
         {
           "path": "release/reviews/evidence/design-host/27-control_native.json",
-          "sha256": "00a8264be8da62e771cec6e3ccb0f0974ece20d2266957a3129cf558082e154d"
+          "sha256": "405e7f667e4f19682ca06a0102dbd30336c55b881a9cb7c7d33393aaf23c7f77"
         },
         {
           "path": "release/reviews/evidence/design-host/27-audit_log.json",
-          "sha256": "23fb1b9b086737351517dd078d5056a21062b9ce55ab739408c7c29bd3e9dbca"
+          "sha256": "042a3806bd4b7f774f3de6e2e7ee8d7f84c7aaa4b083c32072a78f60b46a92ec"
         }
       ]
     },
@@ -548,11 +548,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/28-host_relay.json",
-          "sha256": "807b5490524475659d3761ce9a00bf500a783124136f0090216072f95ffc9aeb"
+          "sha256": "05cd87cfe9c75ec6588f0979d66dc8343b76ca74c605541b7abf09086d944d7f"
         },
         {
           "path": "release/reviews/evidence/design-host/28-control_native.json",
-          "sha256": "daffdc6a9e73d1483501b7085228385212cf7c19772e2c3d73dfe93bf85bdc3a"
+          "sha256": "74e27284c3e3d58ef824d17287fd6fe655c5ba185479f7ed2ea5ae752ef75845"
         }
       ]
     },
@@ -566,11 +566,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/29-chat_host.json",
-          "sha256": "ef4312870965cf086e162162175d4cb7ce4b65e3ac6ab67f34cf2562affeb49e"
+          "sha256": "27fb96dea409ba8c3c3ca2515d32b2026194b099089598fede11e07d3ddc2df9"
         },
         {
           "path": "release/reviews/evidence/design-host/29-standalone.json",
-          "sha256": "c7cf250907ec5255585713ab8797b6dbf7c64d6619264ebb1c081e702e8c7a97"
+          "sha256": "cee70c1abb9c09705de034a60cdee995c2a79eb5071be0f3149625cecd89076f"
         }
       ]
     },
@@ -586,15 +586,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/30-host_relay.json",
-          "sha256": "6bd861fc66b091395302652c6be5da37b26936409aa0a97e3084ccf71c78c3ab"
+          "sha256": "05fa5b8b00dcd367b1b79622b54f74ef546b8aaada8e4dacbdec553eb58e928a"
         },
         {
           "path": "release/reviews/evidence/design-host/30-control_relay.json",
-          "sha256": "caa5d30c43445bdd684578547b34f4b889ea8e0be530259d686b3c654327642d"
+          "sha256": "d7d60f0a7e0d280df94a4321203af5e48641676db6c45a3a237b3c2bb68a2c41"
         },
         {
           "path": "release/reviews/evidence/design-host/30-workspace_case.json",
-          "sha256": "5fb84fd347d5a72fbdecd7b9eba425b02d345a8d4b1fa50601964e202aa16a15"
+          "sha256": "0c24b5178c501039f837fea36d99efd39f78e0b6bfd910b2fed91370fa4cc4e7"
         }
       ]
     },
@@ -608,11 +608,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/31-relay_alignment.json",
-          "sha256": "d972b9ff5c33e7797ff5e959cb7b3c41c83e4ca4b93e4fe1f75b969d48507db4"
+          "sha256": "d579fe605d56c2d676e90584e04d06af122c3ad0ad5b6d2e895376e745de0401"
         },
         {
           "path": "release/reviews/evidence/design-host/31-host_relay.json",
-          "sha256": "62cfc65fec7f99217e98849e35f338ebd0d37f93c7e8a489ff9f202194130ecc"
+          "sha256": "6d9183cdfe95f56c8b052a626e6dc42b7f5b940d0159f82d9e107372643388cf"
         }
       ]
     },
@@ -626,11 +626,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/32-api_probe.json",
-          "sha256": "3e0da693f876380340328bddaf582cf0a49ef93d9725cf328997bd47e58565f1"
+          "sha256": "fbd1ed1dee1fe76cc896d188aacead82971d05fff691c3987051494480411b1e"
         },
         {
           "path": "release/reviews/evidence/design-host/32-api_fixture.json",
-          "sha256": "fa680725dbc3b072a1627406c23ddb20c743d7297b5330f392bc35fede5b9031"
+          "sha256": "e2c7ec00f8ea8db4d99784ecf4a95c92e979466130a0a4be681f119d0a916889"
         }
       ]
     },
@@ -643,7 +643,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/33-workspace_recipes.json",
-          "sha256": "6ea52fbb36c5ec17b3f81d1dd30fb13cb6d270c40df8e858709dd54211db82e8"
+          "sha256": "c50552353324ce216d84947d639a058c1090c3aec5b333b5bb8c1949c29ee85c"
         }
       ]
     },
@@ -657,7 +657,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/34-token_sync.json",
-          "sha256": "656618ffa9d4eaa57163371c5e2d67d113af653f0795a6076e9f7823c80a9e34"
+          "sha256": "e0bacb1de50afb31fcfdb7c2951508d313c9108eb678de2e7e3e89edb4fe885d"
         }
       ]
     },
@@ -672,11 +672,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/35-token_sync.json",
-          "sha256": "dd6f67f8bd7e7c1c3e8b3864864b07ca978e9253532499654358d518bd68dd2b"
+          "sha256": "976cc8776e4e6f3cd9f3b8b386d7f0a3dbe1fa6187add7123f43c866ff219415"
         },
         {
           "path": "release/reviews/evidence/design-host/35-cta.json",
-          "sha256": "e5421783935fb0cf013ef41353830c6b52fe4c680373d11e8bf1e967557fd6b9"
+          "sha256": "7a939e75843b1b2bbdb8d48a71e4df2667338f5b4bd297b8d80036d117924e61"
         }
       ]
     },
@@ -691,11 +691,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/36-notes.json",
-          "sha256": "7e4c252b2e7bc2932efbb83cf8c6114c481e83fab11caa4531f542c8f04bd3e5"
+          "sha256": "54cb13a34e4025e9bd5ec43d7c43b56a408d5fc285c5dc2f25ae5da606476097"
         },
         {
           "path": "release/reviews/evidence/design-host/36-native_handoff.json",
-          "sha256": "c0a27768fcd56f9d0de2bae1936130240127922a6064a7849a04a080a00d5d03"
+          "sha256": "2c7cccd1d59839d2733b0a66b94d4723d787bde35f3bd51606316408707dabd1"
         }
       ]
     },
@@ -709,11 +709,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/37-graph_board.json",
-          "sha256": "10ca8d4b8e7f7e0aca905b06eed28430f329b677d25daa978ca1bd364f76be27"
+          "sha256": "2bc2d9e79d1da99af362111e4c7eccf16e17aa9a4acef47aa95774b8a71bff2c"
         },
         {
           "path": "release/reviews/evidence/design-host/37-graph_card.json",
-          "sha256": "e7c6ff45c1ade718224f8398ee8e8953508f8aa9d75c7d1ee85de8481f7f6274"
+          "sha256": "fed35a1e73d879ccc5f83898c7a37146a63978f8807c22f62aab0949901c3d98"
         }
       ]
     },
@@ -727,11 +727,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/38-design_graph.json",
-          "sha256": "13eaae4ffa938cf79364f9a04771919618a7c39f227d59634b2cb0cd06e182f3"
+          "sha256": "143e7d8e97d92484d632c8df35ede63563006c8f6bb8674727bb64da279289a0"
         },
         {
           "path": "release/reviews/evidence/design-host/38-direction.json",
-          "sha256": "ab44fadabf9b25cc4a7473dacb72d472a94bc7214cd0fbb86c1caba2449e7c69"
+          "sha256": "0d061199e74e366830343b15c4d1079ebc5fc447aa37faa0313cc6929739e2ee"
         }
       ]
     },
@@ -753,15 +753,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/39-panel_components.json",
-          "sha256": "0fa46d69fc8a8a4847d53868d202fc54a57ff65cb8a9e689e8d6b859b648f20b"
+          "sha256": "487f8c10ed27d143fff70abdadcd68a36db0ca6fb501e7cee7022f9193ba083a"
         },
         {
           "path": "release/reviews/evidence/design-host/39-panel_locale.json",
-          "sha256": "f604cbadb9bb4821287d2c485c0d212fb1c1cb2be9a4f80682f6335e49e09fb2"
+          "sha256": "c22b5c31cd8c6464be59ec1acdcfee10c06f8af21e8f27eedbd950b39a807a11"
         },
         {
           "path": "release/reviews/evidence/design-host/39-standalone.json",
-          "sha256": "c3f1c507fb1dcc9cff029a0ba762aeba831b75ae8e44d3fa64d844364ad4abf9"
+          "sha256": "28afbb265a6281f23c2d18f67b09bc42bd62a91c3a75f0b424ee6cacfc38620d"
         }
       ]
     },
@@ -778,11 +778,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/40-panel_components.json",
-          "sha256": "e221930f6fe9309af6e4ce00cd6f9ae2e110fc0d5d457100a258dab7cd3c4e76"
+          "sha256": "a96ebaad9c1d96ff04f0874eb9284bd637248b68451b1a58c4dfa42b170685c1"
         },
         {
           "path": "release/reviews/evidence/design-host/40-standalone.json",
-          "sha256": "e30098dcbe131dde6b30376937b4b0b583457a0ab28cace97da7926d954a9f8e"
+          "sha256": "15d19b27c11774409dacc2cb3ba47a6da02980e121db06c55072710cd272b68a"
         }
       ]
     },
@@ -795,11 +795,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/41-appearance.json",
-          "sha256": "b54c42bc65393e8e6c3d802c9d3a9d29ed02a6e66a0ec52f4dc1ab91840ea317"
+          "sha256": "fd73612de2cbcb66d6fb31c47169ecbbdcae71793fc74b1fc3ea7545ecaba6e7"
         },
         {
           "path": "release/reviews/evidence/design-host/41-standalone.json",
-          "sha256": "a28b08efb36d6e509262a95fb5f248a7df7d8ae1015d52aa3e0a0048cd44b8a7"
+          "sha256": "b41702bb54e80cb59a6c8efb2f7890e7acf97089f0b2e4686828dc56515456b3"
         }
       ]
     },
@@ -813,11 +813,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/42-changes.json",
-          "sha256": "04669783c6dd54f8e29b200511cdb89b1fc72e92eaec3ae3b6d03c367c37970b"
+          "sha256": "9c668c554bb11d90dc9045c3421dadeb4fe816b73e5d1a78f1dffdde98157085"
         },
         {
           "path": "release/reviews/evidence/design-host/42-workspace_case.json",
-          "sha256": "dba8688ec9ab6112b73a02115e1468581ffe69e67e2f2cbf14c4d3db4839b532"
+          "sha256": "7aee14efb6aceeaacbfbe5cd68d577fc304d02dae6ec7562415c213f33ef3275"
         }
       ]
     },
@@ -831,7 +831,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/design-host/app-colors.json",
-          "sha256": "a3179d2c99df73674f02561d213c98391494876d604041b1c44a640ef5217d28"
+          "sha256": "ff9cc59f42311f51ac847ff4bf2cb6a4336cd491f50ff1f1463529c9155b52f4"
         }
       ]
     },
@@ -845,7 +845,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/page-listener/design-host-1.json",
-          "sha256": "c616a088a9e7e866b0db8c011ec28fb0248c6baddbfd04aac72a0712ecd2fc05"
+          "sha256": "d01862ad563329ae38e82770b3bd4d324d1d8e8c86b770f26499ac4df7a52c93"
         }
       ]
     },
@@ -860,32 +860,78 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/selected-change/design-host-1.json",
-          "sha256": "7386a653bd9e0f7034a062b5bae96f9f08f697253dfa63e58dbede597a15568f"
+          "sha256": "40e33de2a164e8ede30b1e3699e3ed2a91207243b367f0bebe3f4f89715a4ac2"
+        }
+      ]
+    },
+    {
+      "files": [
+        "figma-bridge/asset_export.js"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/30",
+      "reason": "The synthetic host exports only the signed nodes in order with the requested settings.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/design-host-01.json",
+          "sha256": "3cb00646cf5573f9481849005872b667dbcf43a654656da2d5ba81be084452c0"
+        }
+      ]
+    },
+    {
+      "files": [
+        "figma-bridge/asset_identity.js"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/32",
+      "reason": "Native getter fixtures distinguish the actual linked main, overrides and paint references.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/design-host-02.json",
+          "sha256": "ba5b08b4c2374421ca5f4586f0526664865d1dc1bb9566976519a47e349dd0ae"
+        }
+      ]
+    },
+    {
+      "files": [
+        "figma-bridge/asset_place.js"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/38",
+      "reason": "Signed native placement requires the pinned insertion state and preserves the other nodes.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/design-host-03.json",
+          "sha256": "69a153cb2d99abe1f92fd347328311d8e6ca86ce6529149de70d14711a1299ba"
+        }
+      ]
+    },
+    {
+      "files": [
+        "figma-bridge/panel_i18n.js",
+        "figma-bridge/locales/relay.json",
+        "figma-bridge/workspace_host.js"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/45",
+      "reason": "The published local panel switches among languages without a control server.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/design-host-04.json",
+          "sha256": "5dd34a9b87164b7493820de1da859a6cdf0260a0ce9ee4802bf444ef45b127d5"
+        }
+      ]
+    },
+    {
+      "files": [
+        "figma-bridge/direction_review.js",
+        "figma-bridge/locales/review.json"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/45",
+      "reason": "A Japanese review board retains the compiled specification and its connected binding.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/design-host-05.json",
+          "sha256": "ef79c08f6fa8b5bc4d0de4be7ac8f5474e41c44670db59105626cdc6ef870132"
         }
       ]
     }
   ],
-  "scopeLimit": "The Figma plugin host itself was not executed. Native edit, graph review, CTA, host dispatch and note-board flows were exercised in VM fixtures; standalone templates were rendered in installed Chromium with synthetic host messages.",
-  "verification": [
-    {
-      "command": "PYTHONPATH=tests python3 -B -m unittest <authority, native, panel and graph suites>",
-      "result": "111 tests passed in isolated archive copy; one opt-in compiler-regeneration test skipped because FIGMA_SDK_TEST_TYPESCRIPT was unset."
-    },
-    {
-      "command": "node --test <native VM, workspace host/control, web design, graph token sync, standalone-view and panel browser suites>",
-      "result": "237/237 passed on pinned Node 26.13.0. Chromium 157 executed graph/CTA/chat/home standalone view mutations and compiled panel routes."
-    },
-    {
-      "command": "python3 -B tools/native_appearance.py; python3 -B tools/native_windows.py; python3 -B tools/component_family_contract.py; python3 -B tools/runtime_authority.py",
-      "result": "All native appearance, window, component-family and runtime authority projections passed."
-    },
-    {
-      "command": "major_release.bundle_check on current candidate archive inputs",
-      "result": "Passed; candidate rebuild byte-identical to tracked compiled panel assets."
-    },
-    {
-      "command": "Archive-like tree without node_modules; pinned Node 26.13.0; external NODE_PATH for pinned package dependencies",
-      "result": "Candidate copy had no panel-ui/node_modules. 111 Python tests (1 documented opt-in skip) and 237 Node tests passed."
-    }
-  ]
+  "scopeLimit": "The Figma plugin host itself was not executed. Native edit, graph review, CTA, host dispatch and note-board flows were exercised in VM fixtures; standalone templates were rendered in installed Chromium with synthetic host messages."
 }

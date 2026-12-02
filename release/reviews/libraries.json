@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "libraries",
-  "fingerprint": "26ded7990bfc60673587c28327cee091c74db7aa140da0bf1fbe70244ec4d781",
+  "fingerprint": "98136a9e0070ec6b91cb1712e4e3b8884079ec3d7c8b32591404c2141e203347",
   "openFindings": [],
   "bindings": [
     {
@@ -16,7 +16,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/plugin-api-source.json",
-          "sha256": "525c5ad20ea0d410082debc2d786b9ffeecdc3d3d3a5c722d85c76bdddc3e9d7"
+          "sha256": "e227c18f3923026df4f24c34329857d2234a7e8ffcf848e894186cf828fb4a16"
         }
       ]
     },
@@ -31,7 +31,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/plugin-api-index.json",
-          "sha256": "cb17755f9640e966e48801e762ad6a628d3c18acf7f75df608afc17bef1c0872"
+          "sha256": "e51af10c449b8c35b7ac5321bec6b6dfa8d13f5acb41d37210249d744282f5a0"
         }
       ]
     },
@@ -44,7 +44,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/plugin-api-static-baseline.json",
-          "sha256": "30349c7f335d6f9d5029b38116cda9929f7d516128d14aaf98214a062a4747b3"
+          "sha256": "be3486fbddbba899ab9a3bf48a7d64b91174e51fd6b61feb88ec9f7ad52b45e8"
         }
       ]
     },
@@ -64,7 +64,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/plugin-api-historical-audit.json",
-          "sha256": "931fbf5ea9fe2d4f58ffe9a3f7b353e693320e475bef2f2998b9b5c39c59bbb3"
+          "sha256": "4a6bcd46202034a5e384dab0c7335f4c416c52ac4ecf5cefe8b064d3e3d06da9"
         }
       ]
     },
@@ -77,7 +77,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/plugin-api-docs.json",
-          "sha256": "8328f95dde0eb69c5a0dc42072e213d6f3aa06f578cb3aa150e94db1113f4ad4"
+          "sha256": "70962c7fccb71f0fc6a82d5fe4b9ef988d006c2e84ddea984d6b849f7bc154b0"
         }
       ]
     },
@@ -90,7 +90,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/plugin-api-toolchain.json",
-          "sha256": "5a209d49f908e6a5fa60aa1d39fa18a79980e2cffe5b916d436df81b96e0ccc2"
+          "sha256": "23c05df167295f2861734936a776fd41b652c49684f4a1a1208a4799708a9dcf"
         }
       ]
     },
@@ -106,7 +106,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/rest-api-source.json",
-          "sha256": "b6d06995a6a69a49563814bb7e9259d2b7f828a5352235566cd8cfb937fc2d50"
+          "sha256": "0e8f060149c502141b450dd6f9b5af0e4ff7f1efa2496a9dc18f802ecdc168e8"
         }
       ]
     },
@@ -120,7 +120,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/rest-api-toolchain.json",
-          "sha256": "7ca6e6fff07a5a5ae5b200a745ee41c43c3f5e68cfe5bb696c3a1bc72365165b"
+          "sha256": "9b9f6a7ea434adda7afbeac2f24e44fec0ea982f3c6fb727662af87bafbdce80"
         }
       ]
     },
@@ -138,7 +138,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/widget-api-source.json",
-          "sha256": "d56430013f2b6db095dea68f10740589452d75fd19276b3f6f67c15eacadd6da"
+          "sha256": "f78b6e8c33cc32823b1b9dd75f1992e9f4bb82c4a2288de6140366896ba1595f"
         }
       ]
     },
@@ -151,7 +151,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/widget-api-docs.json",
-          "sha256": "0046abd8d7bc889459412dc3492dad41c841396c599e535c620e352033e01d2b"
+          "sha256": "8013d03cbdafd9e8593d281b863ffcb2140863793bfbd79d897b3efed58c2d7e"
         }
       ]
     },
@@ -169,7 +169,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/recipe-visual-graph.json",
-          "sha256": "c4b1410504166028ec423c56a1199ac72dcb60129c4467b97dc2be6bb46c2a3c"
+          "sha256": "b9eb83ef23a0a099920088c4e8c3bcf1953061fb35f205d4d911432f9836b7f4"
         }
       ]
     },
@@ -191,7 +191,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/recipe-build-output.json",
-          "sha256": "5129faf3b1bd53aabb7d375e72f1b2ecc22573f781a736e04989bad86c28be14"
+          "sha256": "5deb169738e9c64201eafc7c57a8e3ad31d125094b46ce11e14fbed329d2124d"
         }
       ]
     },
@@ -205,7 +205,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/recipe-sdk-graph.json",
-          "sha256": "fe13e7ed36a36cfb8ffe40822fca164e4abd6f8800dd88b7877d6f9b41c7113c"
+          "sha256": "c67727444545d00a8b4d151a9676329fcc86610162c7ec246b505c562977d489"
         }
       ]
     },
@@ -221,7 +221,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/recipe-inspection-services.json",
-          "sha256": "68d3f202bb0094139560290b612c83b3994c35e0d34dc185435ef9dbb572f417"
+          "sha256": "972a8b101dd180dd26667d05408e7f75d1ac33069bfe9eaf0779052fa49f91e0"
         }
       ]
     },
@@ -237,7 +237,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/recipe-inspection-values.json",
-          "sha256": "c946d20c5032f431d6b7c4bb1d112645db9554c61a3ed6a8bd87545a4f8a29f0"
+          "sha256": "9ab9bdee44e5033b511336843b37053788e9720148a0ad7767f954bd0f6605f8"
         }
       ]
     },
@@ -250,7 +250,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/campaign-catalog.json",
-          "sha256": "75130b6be30a8124e97f3bec699e4408f847e730b849fbe6744b9174621dd74c"
+          "sha256": "041cef2760420bf922237f730b2203a21f9d83ecbfd7d19883763e5b4a9f19f7"
         }
       ]
     },
@@ -263,7 +263,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/campaign-forms.json",
-          "sha256": "602da139c6ad7aa9e268b1861064116532f2f7abf7cfac48e0e342e8c6cee324"
+          "sha256": "6f1089f047002249c8167540dcc942624abce08a39483b5b6672e722b8d49e04"
         }
       ]
     },
@@ -276,7 +276,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/design-routes.json",
-          "sha256": "96a371dc73cbc9e37b97ed7953b464e489d68389bfa3c30b09a51d5216459e76"
+          "sha256": "70d518ba03ed123637cfc8ac487b8be98bc3b74dbce870934ca6eda11387429b"
         }
       ]
     },
@@ -289,7 +289,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/workflow-graph.json",
-          "sha256": "6fbecc336b5970678202debeb234f8e76a6951f6480da0a73de6a443e6af02ca"
+          "sha256": "28550237cfb1e06afce80164908b87e86643975be89e82886221996b64eced3e"
         }
       ]
     },
@@ -302,7 +302,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/component-family-contract.json",
-          "sha256": "478721ecf62c9d1798da658fc000db1029ab27c5a618e564de83bc74a031837b"
+          "sha256": "a82c9038f93a28cd741ccd7e61c243d7145fce2bd157ed850e4882fdbad4a4c7"
         }
       ]
     },
@@ -315,7 +315,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/profile-control-policy.json",
-          "sha256": "5a4ca50b7715b2edc29d9460c6b03a9942f959405eecc4eb8dda9b2563713f64"
+          "sha256": "ea47c26d9c26a2608938db0c0c21429cd56af69d8f9cac860decf83191906097"
         }
       ]
     },
@@ -328,7 +328,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/profile-read-limits.json",
-          "sha256": "2c6b24d64aca110128650bfa5873e2eae98677b47ea4db21664fa96033f9284f"
+          "sha256": "6d8d06035b8710da41d5bac71b9ed59173e9d420962ad06ca595c470f5e54980"
         }
       ]
     },
@@ -341,7 +341,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/profile-native-windows.json",
-          "sha256": "9de0615be8d57bc3d87f15ded95ae1a69d921be5ce0aadc09a0da15f5eb77085"
+          "sha256": "b5e80e4c2c5ba7c52ed2c7bef430c6e5fdd2a21dfa329721adafc82acd01cc22"
         }
       ]
     },
@@ -354,7 +354,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/panel-design-tokens.json",
-          "sha256": "26697e0da5c3197a5d6ed8d22d621c531b094daa0ac8b04be185d59da5ca6f7f"
+          "sha256": "c0c94832c8e3fb52d8f95a33cd6a41cd73977b5756b4d1123f12c914dcb38297"
         }
       ]
     },
@@ -367,7 +367,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/panel-domain-contracts.json",
-          "sha256": "530ec9cdcfaca6f007b15bb2a3f46fb9e940bc1133630702149ace1bf63abf15"
+          "sha256": "f9ef41d6cc235b0bb675ac608f453dd03e46a68ecc4974b2af4ca187c7a4d391"
         }
       ]
     },
@@ -380,7 +380,59 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/libraries/panel-view-registry.json",
-          "sha256": "b519569254a2290a944940e84ae7820c0dc32bb71aad5b84efddd1b9903d7860"
+          "sha256": "a0ef55fae766561d1689b1fd1c1820302889d764c4a588764409ca7d7bd4c43e"
+        }
+      ]
+    },
+    {
+      "files": [
+        "library/metrics/schema.json"
+      ],
+      "authority": "library/metrics/schema.json#/pullFormats",
+      "reason": "Published adapter formats and registered CLI discovery agree and an additional local adapter returns a real response.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/libraries-01.json",
+          "sha256": "9fab1de731d6a02b4c910fa9336e831c759faec797877bfe204af60cddccaa04"
+        }
+      ]
+    },
+    {
+      "files": [
+        "library/panel-design/governance.json"
+      ],
+      "authority": "library/panel-design/governance.json#/guideReview",
+      "reason": "The actual declared guide and receipt match; changing the policy or guide requires review.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/libraries-02.json",
+          "sha256": "9e590ec1469ad9f77abbede1d50a6ebb16762107dd37bcfaf3080b89329501bf"
+        }
+      ]
+    },
+    {
+      "files": [
+        "library/schema-ids.json"
+      ],
+      "authority": "library/schema-ids.json#/ids",
+      "reason": "The published schema registry loads its control identifier and rejects ambiguous duplicate IDs.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/libraries-03.json",
+          "sha256": "96790a42103e4999ec157622d7a997c0132d63738a3bdddfc9f61be158b79e8f"
+        }
+      ]
+    },
+    {
+      "files": [
+        "library/runtime-limits.json"
+      ],
+      "authority": "library/runtime-limits.json#/network",
+      "reason": "The runtime registry is loaded with its production schema and rejects a nonpositive test limit.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/libraries-04.json",
+          "sha256": "029a00b310cf25b1672591c684897397232631601d79e33fe2e75d8b408c0d1f"
         }
       ]
     }

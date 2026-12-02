@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "20c05fd2dbadcd7227decfdb396c8f32af5cd5dfd3e6a30ee11c4bba76e39d4e",
+  "checks": [
+    {
+      "test": "tests/test_route_design.py",
+      "case": "RouteDesignTests.test_explicit_logo_and_icon_images_use_imagegen",
+      "authority": "library/design-routes.json#/lanes",
+      "covers": [
+        "skills/figma-flow/references/design-routing.md"
+      ],
+      "assertion": "An explicit request to rasterize a logo or icon routes to ImageGen and Figma Flow.",
+      "testSha256": "5d5cdb1e5c82629d9aa116e5961528988cb8a58e4de8c20cac79ad7e16c29b73",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

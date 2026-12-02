@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_graph_governance.py",
+      "case": "PanelGovernanceTests.test_guide_review_binds_real_text_and_declared_policy",
+      "authority": "library/panel-design/governance.json#/guideReview",
+      "covers": [
+        "tools/graph_governance.py"
+      ],
+      "assertion": "The guide verdict binds the actual text and policy and detects changes to either.",
+      "testSha256": "b48e7c5da9373eb4cfef76e91a905d8b61380861d95a59ec02eb999d158b126b",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

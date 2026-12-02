@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "4a92ebe8499fda87a748be54f780fbf2fabc9ffd739b1485163e48de889f357d",
+  "checks": [
+    {
+      "test": "tests/test_asset_example_projection.py",
+      "case": "AssetExampleProjectionTests.test_pinned_graph_edits_rebuild_the_offline_cards_and_preserve_assets",
+      "authority": "examples/asset-exchange/cards.json#/graph",
+      "covers": [
+        "examples/asset-exchange/README.md",
+        "examples/asset-exchange/assets/checker.png",
+        "examples/asset-exchange/assets/inlet.svg",
+        "examples/asset-exchange/assets/ridge.svg",
+        "examples/asset-exchange/cards.json",
+        "examples/asset-exchange/graph.json",
+        "examples/asset-exchange/index.html",
+        "examples/asset-exchange/render.py"
+      ],
+      "assertion": "The offline card preview is rebuilt from the reviewed graph and mapped image paths. Changed graph pins are refused and both distributed asset baselines are verified.",
+      "testSha256": "049f1cedc59939f8fb0ecd3621aae5e957ef9b12c25e402d162104a684fd0083",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_metrics_feedback.py",
+      "case": "FeedbackReportTests.test_submit_retries_identical_bytes_and_stops_on_conflict",
+      "authority": "specs/metrics-export/graph.json#/nodes/18",
+      "covers": [
+        "tools/metrics/feedback.py"
+      ],
+      "assertion": "The local fixture receives identical report bytes on retry and stops on a conflicting response.",
+      "testSha256": "d258cbb548e3cd8ee4b81f7b8461278df2bd7537c4739d3d615522998b2ef3e1",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

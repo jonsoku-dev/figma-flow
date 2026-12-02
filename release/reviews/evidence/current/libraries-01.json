@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "98136a9e0070ec6b91cb1712e4e3b8884079ec3d7c8b32591404c2141e203347",
+  "checks": [
+    {
+      "test": "tests/test_metrics.py",
+      "case": "MetricsSubsystemTests.test_2_adapter_registry_extensibility_and_list_adapters_cli",
+      "authority": "library/metrics/schema.json#/pullFormats",
+      "covers": [
+        "library/metrics/schema.json"
+      ],
+      "assertion": "Published adapter formats and registered CLI discovery agree and an additional local adapter returns a real response.",
+      "testSha256": "b59efd40f297c1a179e15b7e3c4f0de3b898fc6720085f225db3e72f4eb86932",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

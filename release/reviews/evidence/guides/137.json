@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "81cbd9f9db5a5ffb393b71eac4001ab1724f87d169c5ec9d904ed560d667c975",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
   "status": "passed",
   "checks": [
     {
@@ -10,7 +10,7 @@
       "assertion": "The Codex/relay section maps requests, profiles, approval, task execution, readback and errors to the current workspace and profile contracts without claiming that the viewer itself approves or sends work. Test assertion: ControlTests.test_cli_reads_fresh_native_context_and_round_trips_profile_declaration",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_figma_control.py",
-      "testSha256": "166d890d59266b88d3b79749d6cf1ce7101ca3857bb30cf2ef203b67d77bdc34",
+      "testSha256": "fb64a65d8d540259f03765dbfe3206b0bf82b73b236592fd01904855999965c1",
       "case": "ControlTests.test_cli_reads_fresh_native_context_and_round_trips_profile_declaration"
     },
     {
@@ -32,7 +32,7 @@
       "assertion": "The Codex/relay section maps requests, profiles, approval, task execution, readback and errors to the current workspace and profile contracts without claiming that the viewer itself approves or sends work. Test assertion: home exposes workflow, private scope, accessible project filtering, keyboard and empty states",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_workspace_host.cjs",
-      "testSha256": "c9b3e1a65390c780a9da98bf74a78bbad0f9d713e595b34e06657cbcea7a8174",
+      "testSha256": "f9b6f456b8b34adfc6de442019009291e946080c9c399f54d7d63ae905ceca71",
       "case": "home exposes workflow, private scope, accessible project filtering, keyboard and empty states"
     },
     {
@@ -43,7 +43,7 @@
       "assertion": "The Codex/relay section maps requests, profiles, approval, task execution, readback and errors to the current workspace and profile contracts without claiming that the viewer itself approves or sends work. Test assertion: profile gates write dispatches, keeps read on mixed tasks, and masks task user identity",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_workspace_host.cjs",
-      "testSha256": "c9b3e1a65390c780a9da98bf74a78bbad0f9d713e595b34e06657cbcea7a8174",
+      "testSha256": "f9b6f456b8b34adfc6de442019009291e946080c9c399f54d7d63ae905ceca71",
       "case": "profile gates write dispatches, keeps read on mixed tasks, and masks task user identity"
     }
   ]

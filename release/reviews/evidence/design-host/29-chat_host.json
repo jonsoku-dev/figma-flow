@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_workspace_chat.cjs",
       "case": "tests/test_workspace_chat.cjs",
-      "testSha256": "4ce4befb4a0a2826f20d481cb62b6fe98dcbe18ea45c01a90059112391d7170d",
+      "testSha256": "3aef7807e62df4d3e9d98e010c33933c410885225727f3c97404b5e92ed2a8c0",
       "authority": "library/panel-design/contracts.json#/nodes/3",
       "covers": [
         "figma-bridge/workspace_chat.js",

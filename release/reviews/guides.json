@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "guides",
-  "fingerprint": "81cbd9f9db5a5ffb393b71eac4001ab1724f87d169c5ec9d904ed560d667c975",
+  "fingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
   "openFindings": [],
   "scopeLimitations": [
     "Browser capture observations are synthetic/repository fixtures in these witnesses; no actual user web session or Figma file was accessed.",
@@ -51,7 +51,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/001.json",
-          "sha256": "83ee89b12614aa68417b009040248cd8bfb8a2a0819ebbae7bf47c2079e5e5e3"
+          "sha256": "9d3a31ad21c1e45349db834ce5210f86404157ac16564c7501a6db8a836bf0ca"
         }
       ]
     },
@@ -64,7 +64,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/002.json",
-          "sha256": "5eb62f77c7abe36ae242daddadd07da8498f3f880950378b352294598df33479"
+          "sha256": "6412b01fa9ecd8a05a1d9e0982f1e0c181333f34634a1a95362efd3ea33d13bf"
         }
       ]
     },
@@ -77,7 +77,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/003.json",
-          "sha256": "6dae49f13b9b595fbf37b1eda7376a44aafda409b6eeb2835f862b567ade2c2c"
+          "sha256": "cbd59753942ec9d299fda2f1f3e2129fb19527fd298334449432e1faf94c0fc4"
         }
       ]
     },
@@ -90,7 +90,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/004.json",
-          "sha256": "e71a13792cb33237d62b7e103650540f1d9b1bb38a40984e1e6a4f54e45d5251"
+          "sha256": "b783f558645a417a8d26b4b6d6fd9e664b99cd8d6ac73b29ada430438946eadf"
         }
       ]
     },
@@ -103,7 +103,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/005.json",
-          "sha256": "a00c1c6920193adc3217cdce462a81485cca74594025696a9c2b2afd4d38e208"
+          "sha256": "5cf2e064806d491a6723c55474d1fa0f886955b36cf20112ca83984fb45b03a7"
         }
       ]
     },
@@ -116,7 +116,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/006.json",
-          "sha256": "f217542f7c6e5548a191942fa9a9a787d4cb5a3faf27398bb9046002ff7b6cb6"
+          "sha256": "dd6216dd38088bad988c8a17a430feaa1232cda6324dbca41e2fec522a78e574"
         }
       ]
     },
@@ -129,7 +129,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/007.json",
-          "sha256": "0b6f6cfac84d42d1b5efa3adda9f909829f287c9688788fcf07624b2ad28ea31"
+          "sha256": "81f4c7b0b93a7c274ca860419e7a825fef0bf333f4917adfdcee71169094c107"
         }
       ]
     },
@@ -142,7 +142,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/008.json",
-          "sha256": "8a17df6dc917b2a7d42db79041ec5600c6fc97671c33848e95e43dc8328a1a57"
+          "sha256": "d87509b08a478486098eb2b6791a98b38a16f6ab98a98d9bf9fb878e22ce616a"
         }
       ]
     },
@@ -155,7 +155,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/009.json",
-          "sha256": "56b3936a8d318c64dd20c39a31c209b679db387d13e980a3127dd1f1a2312011"
+          "sha256": "673a5e466b50b40a73bde2d5a81563bf4dcf8c0c2b408acea2953e61392eba81"
         }
       ]
     },
@@ -198,7 +198,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/010.json",
-          "sha256": "ec4b529bb879091f457f6e3c35c02b324d48d85606870a327a8fe953818b2c35"
+          "sha256": "b1aae8aab706476d9b63c5f862eb13ae85ec8dd58623d9a89795c4ef9449a73b"
         }
       ]
     },
@@ -241,7 +241,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/011.json",
-          "sha256": "ff5f80bf8032cb0986fb578c6e36eb395c5f8e9c0cd713a06e8552c7f90a5800"
+          "sha256": "b73ca6125dd2ce44d8c48fd2ce927ebfa894c2c875b0a9f9dc012b3dbf6a0bef"
         }
       ]
     },
@@ -284,7 +284,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/012.json",
-          "sha256": "dc99316a9c071417bf2e69fd68683890efac2179c880070b81b4d7f6f63cc0b9"
+          "sha256": "60d91a848f7189c109a14dc82088c761a2064d7e704691a3cd9c74ed11563c94"
         }
       ]
     },
@@ -327,7 +327,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/013.json",
-          "sha256": "8f4562064efba1c7acce780aac1c79449fe80c33b5691e66d2c46daa24a0f60d"
+          "sha256": "03cc7ebd3f81338dd2c0539ecc6cb5fb526e48a6ac421ddeb85850acc9b2fd02"
         }
       ]
     },
@@ -370,7 +370,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/014.json",
-          "sha256": "61c0e54fa7a9094538825af6ced8b9825f1e7076c7b7a34259acbb4ac9133e64"
+          "sha256": "83afa71ae77973dad0066666437002a2d252ec7c27e5727c2edebddb766e95ec"
         }
       ]
     },
@@ -413,7 +413,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/015.json",
-          "sha256": "08d5ee4dba588fec9ba5744618d0bd60aed51583e2a8fa17153571c4e7da3bfc"
+          "sha256": "edb9fbcf1060564d4ef23fe22a428c472bd9816c9cbfb0c9eeff083b4d9721e3"
         }
       ]
     },
@@ -456,7 +456,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/016.json",
-          "sha256": "044e9116da30e46098730f27e914c4be07bef6d88fbc3cc84fb92a5c7db6ea0d"
+          "sha256": "609db8053703312e36f2cb4e2afdfdae552f45670a55198eabbd422e49dd7dcb"
         }
       ]
     },
@@ -499,7 +499,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/017.json",
-          "sha256": "b60f9c49314ed8700a69a0cf0e359dc5c03bf6e50bba655c91e8ef874cc7bfe1"
+          "sha256": "1461558ca32c06c81a45c7fcacd5ec0ca989ed376e1a144e62e75ae48868ab4c"
         }
       ]
     },
@@ -542,7 +542,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/018.json",
-          "sha256": "57bbab0086ebbaab1b5d670ef292935ca2747d3cd232c7d88928461db3b9b910"
+          "sha256": "d2dfc0b765b995005a8da9d6cfa218b52503be55dd2a8c92e2d21ec360eedd02"
         }
       ]
     },
@@ -585,7 +585,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/019.json",
-          "sha256": "08d5ee4dba588fec9ba5744618d0bd60aed51583e2a8fa17153571c4e7da3bfc"
+          "sha256": "edb9fbcf1060564d4ef23fe22a428c472bd9816c9cbfb0c9eeff083b4d9721e3"
         }
       ]
     },
@@ -628,7 +628,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/020.json",
-          "sha256": "044e9116da30e46098730f27e914c4be07bef6d88fbc3cc84fb92a5c7db6ea0d"
+          "sha256": "609db8053703312e36f2cb4e2afdfdae552f45670a55198eabbd422e49dd7dcb"
         }
       ]
     },
@@ -641,7 +641,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/021.json",
-          "sha256": "98da5e73fc5b0f42d6cf570b0868698d9ed8302dba25d68a2f26f329b88ffede"
+          "sha256": "d8c151dc0269657e2b14b97cacdcf0c5949835e6e54c12b322ae0ee1c4100ca0"
         }
       ]
     },
@@ -654,7 +654,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/022.json",
-          "sha256": "047f5cc79d349dc2a29781b8fb48c0f06c9f92fb5e35d0e0c8df90eb606ccfcf"
+          "sha256": "848857f90f4d35f341130a582a4d467499d55f8e628b709d30b2f59bc8b3e259"
         }
       ]
     },
@@ -667,7 +667,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/023.json",
-          "sha256": "a6213dd1a844200f8254c4d8e4acd8d0ff1128943b8c309ae3ea08efc1c02b3f"
+          "sha256": "b8ed32308e07b98de05c6756ef47a3e5dfaf588d793576e072b495e8088fe2f5"
         }
       ]
     },
@@ -680,7 +680,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/024.json",
-          "sha256": "2d6d2df3d5e11cf74b9dad17c6bfb293c59cbfef573539785a7d72fb5cc2de52"
+          "sha256": "8683278642739df3386593782d9dcda86f0daab310c6192f0d8ab01cfc31e356"
         }
       ]
     },
@@ -693,7 +693,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/025.json",
-          "sha256": "d060a214713eb3eeb3b394f9fcb429b6a46b6d78dc6dd70e1518269b1c703401"
+          "sha256": "731d0b556af414cc6989b0f40932dfc6945252f02eb8fdff115ef93c71e4a386"
         }
       ]
     },
@@ -706,7 +706,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/026.json",
-          "sha256": "cc72addb0496b8c733016dbca3435a902eb89f24e646c6b221ddc2493a6b7abb"
+          "sha256": "e5ba26f8282ce7f3811398931082c14d6786b6abfbe8180874c51b01ae88b327"
         }
       ]
     },
@@ -719,7 +719,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/027.json",
-          "sha256": "b2cd3b7068d5c6649956e73213afe464d9fd5284055bf60b50f1d7f83058c06b"
+          "sha256": "3151cb7419455ff4e0382956a87fe20f8ae86e98b1abf30ef20b940309554a3f"
         }
       ]
     },
@@ -732,7 +732,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/028.json",
-          "sha256": "c6fe47ba2d0402f638a4b0fa41d868c7e8b69c3fb5f71f7ebead1fe1930487a7"
+          "sha256": "31668786198557223bba48485f844fb9bea0ff776c402edd275758da7601eb9e"
         }
       ]
     },
@@ -745,7 +745,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/029.json",
-          "sha256": "e46c4a643dff94a67957364213f319da2509b8080d04a2f24114fe369e5c6590"
+          "sha256": "a11de62f61bc45097690619a147f680dd72edfbb65ebc91ee106a31bd0f3fcac"
         }
       ]
     },
@@ -758,7 +758,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/030.json",
-          "sha256": "8d154dd498ae517b8297584af2987fbba323dfcbb03ef151b21813713db7069e"
+          "sha256": "095f866191ea5ea4214ece5fdcf42ca6a91b8773f0cff30fa5424310cfa4cad0"
         }
       ]
     },
@@ -771,7 +771,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/031.json",
-          "sha256": "435df44b732edd1fc2d69940a59876e896902c4f2c40e894243f026317181c52"
+          "sha256": "6980128c5647ec42531633c7ac2f8911f24aae8ceb8a46a2c0d386e7826e4822"
         }
       ]
     },
@@ -784,7 +784,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/032.json",
-          "sha256": "a05292c1a0a115bf606758b3f0314702fe3651912f52efe5ec3a0065bd273a1e"
+          "sha256": "88e1c1b0b89555be7d4c0cd33ba1cdd0d09cbe002e9c9a30d02330c47334cddc"
         }
       ]
     },
@@ -797,7 +797,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/033.json",
-          "sha256": "0d7805679d90d299e47dd8110e1ab1eac5b892217612bb39eed828d20ab79efc"
+          "sha256": "c6190ea23ce0627008c16f1dc81289fb7969113a194755589249ae3148ccd2df"
         }
       ]
     },
@@ -810,7 +810,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/034.json",
-          "sha256": "c43e6f6249dad4668927d674245db29d3d1cf5e9a40deefb0db51c3970cc7862"
+          "sha256": "353e41857c7bcf3663749c813b5fd9073d0b79258d7e6108f93741c9ae8da3d4"
         }
       ]
     },
@@ -823,7 +823,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/035.json",
-          "sha256": "b79a13e3e48e88fb5fd2065a631675fe194b4271e526e1147394d02fda4e0b51"
+          "sha256": "f476971f82335ae1f26309f1126fcb8baaafbf49b9b399aa2a1823bd3db2614c"
         }
       ]
     },
@@ -836,7 +836,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/036.json",
-          "sha256": "667f1f16905b467395e65d805c96af4fb29d66818c4c3b39e2dd2d02c9876c16"
+          "sha256": "a0e81b22a7e71385193d7baa5f9de953b91a1ec870f47c39ba995bfb7dd877c6"
         }
       ]
     },
@@ -849,7 +849,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/037.json",
-          "sha256": "d817492304c6ff315371bd10ed87129e9b967967453136ff9498929dfd82702e"
+          "sha256": "35b3c1c1e354983c433eb54360fe760bc83abc66f6941bab015684e2ec3d32e6"
         }
       ]
     },
@@ -862,7 +862,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/038.json",
-          "sha256": "e9e4aac8951949b4b81f1617755b9d0f91989cc7d999bd288efa45013ccc0c96"
+          "sha256": "27a351641d59c50e40a092172979c5b85cb2d7f3a754ba062018f0964f62849a"
         }
       ]
     },
@@ -875,7 +875,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/039.json",
-          "sha256": "62180bf867e48be9596dc4a3dfc7c09dda9bbf601cca2dbc8565fb55d7dff66b"
+          "sha256": "08a094caedb064375e61b34dc4e59665f2a31d8326fe6434c0049dd2494aca6b"
         }
       ]
     },
@@ -888,7 +888,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/040.json",
-          "sha256": "69e9ebe3d56d59235a38a633ece6e80953861ac36037acde07b552a8d3b1f9cc"
+          "sha256": "6f1b6a6408ff95778da2267af08e71463223f7c1ccb0a9cde2db2e3c2dddc02e"
         }
       ]
     },
@@ -901,7 +901,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/041.json",
-          "sha256": "a6c7011b40dd809a30ac03d3b0fa4cb9f2d1e1f2b704b1ec93d88bd4f9744fb9"
+          "sha256": "dd4f31c46d7a3ef95317ef4d086d98b3ca1a4709591f366a70f810958379d64e"
         }
       ]
     },
@@ -914,7 +914,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/042.json",
-          "sha256": "8e8b34259782ebef34fbd339bc8a2755383b2f727597d1826164ce5c62cb6c69"
+          "sha256": "e9002f65f7cfda4207593319d2dba33ef6928d4f798736f01a801493c1d2339c"
         }
       ]
     },
@@ -927,7 +927,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/043.json",
-          "sha256": "8cfdaef40d9dad2485e948b4e1f7059f343bc4f92301ead935d8f6f1bca1d85d"
+          "sha256": "7a4c84d3b28debab6d9fb69ce63870d97c8779c2712c9c654795bf9503c5da84"
         }
       ]
     },
@@ -940,7 +940,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/044.json",
-          "sha256": "611447e2570e0c7e999a6a6c669d0435b8a63c514525b850e16add0f49534e5e"
+          "sha256": "d53b37ff5959ef53592a92a717fa7f36ce1bca90e446b56955031c6589882cd0"
         }
       ]
     },
@@ -953,7 +953,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/045.json",
-          "sha256": "f43f5fd7d3469bff5101e9a824f3efebe82602bf2c78d429a275574ab3d1a9c3"
+          "sha256": "efd5f0eb1365e19e04555bc2eb0b458fbb9d16cc5d822312a6bf1cb197e91f9f"
         }
       ]
     },
@@ -966,7 +966,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/046.json",
-          "sha256": "e55493c30ee20b079484431070ce4b5e9c6ee4300a1f6747f964c8a20aff2a3d"
+          "sha256": "76bca3b86703c4b5b077fb2fc51e56a2f10a443d68f6475075d54f82301f0380"
         }
       ]
     },
@@ -979,7 +979,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/047.json",
-          "sha256": "e6a587eec1a608a72ccc3a595534b8b6e8605c0a9ce40ff7b44137ef6e15bf25"
+          "sha256": "8d25ede0531ea61005413662cb094bb90f33bf8cae6977621d80775d428c738f"
         }
       ]
     },
@@ -992,7 +992,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/048.json",
-          "sha256": "b7fac50c64116c3f8f5dcfffc4a67b101d6f03d759df8d84437092d3baa9dd25"
+          "sha256": "4e274ef881c9052e7bf3467e240abdf58fe16b2ab353dc4b8fb4127e49abb8ba"
         }
       ]
     },
@@ -1005,7 +1005,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/049.json",
-          "sha256": "c6471788785cc2d1483628263642f32347ac4330981c4cb734edb3878b2ba007"
+          "sha256": "19c5863d58717c2a70b701d7e58b3c3b56dd64105a5966a9653130e95a9a20fb"
         }
       ]
     },
@@ -1022,7 +1022,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/050.json",
-          "sha256": "896eb2f21bac02d5ed31bab26ed4817eda51629231815031aa1c40f42a341935"
+          "sha256": "e37d7437aedc1dee61fc3cc48659f5cc2d1c78b208ee75ebe8aaf1225d9222f3"
         }
       ]
     },
@@ -1039,7 +1039,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/051.json",
-          "sha256": "ab830a494db04110ad94af968dc9b4fd6ca84ac5444554deae446df3e1d07ca0"
+          "sha256": "7a703b1e3a1dc407d347538677c579f42385bc9a88f789646a5a8c9446105c2d"
         }
       ]
     },
@@ -1056,7 +1056,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/052.json",
-          "sha256": "a0745000b3087fe71edc92446579d232898a9292ff7de584588d0d438329bd97"
+          "sha256": "23cbc6aee0745a44d7964e08511bfa0d32142c2284aa00d75d2d38016c179cbb"
         }
       ]
     },
@@ -1080,7 +1080,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/053.json",
-          "sha256": "56ddc9826d38739d4785355c76cc95e87c910b57640153fa01e800b02ac09508"
+          "sha256": "24bbc0c1afe757f5422187fa2e70be28b49463662c6ceb21696a7e9093f2aaa9"
         }
       ]
     },
@@ -1104,7 +1104,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/054.json",
-          "sha256": "7fa14889b2d68b7db05fd94113523971dd07d7426b39f20fbb438aa875eb2b66"
+          "sha256": "f8f824c380e89e19b07cc00962f634aafd1ef48ef7aa5a6eae019ec0409a67cf"
         }
       ]
     },
@@ -1128,7 +1128,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/055.json",
-          "sha256": "cc9209436378e2b2e3b5b7721dfc9da55a7211b61a8ba51e5c9884fbab049fc0"
+          "sha256": "a4dfece8174427317c326c87c5e90a5e0ab3652f2b44a2f42caa5cd06507d298"
         }
       ]
     },
@@ -1152,7 +1152,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/056.json",
-          "sha256": "728314b0e8d9174e5a196b3be9c29b440f694dc61e313ab0a5c2a7f1fe49db33"
+          "sha256": "e3f88f570fd735a9dc8b6aea2857aa2894be3cb5db530062c068d7aa7851b209"
         }
       ]
     },
@@ -1165,7 +1165,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/057.json",
-          "sha256": "a218b8fdab5226517880e0dbec5d1867bbd93d9757a5e3933fc6e3535755a732"
+          "sha256": "f870c3d53b259fd8db2ae48c1c2fa86d9dbe9deb572a13bfc86efa92c730d43e"
         }
       ]
     },
@@ -1178,7 +1178,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/058.json",
-          "sha256": "93f69735f7d3d2d996741d88a5cd9e5305fef0c490061b74592c7566c9620648"
+          "sha256": "fbc5d8246ff5f396a12df2bb3fe4841f243653b1467744d01f79007674839885"
         }
       ]
     },
@@ -1191,7 +1191,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/059.json",
-          "sha256": "756b6a73d4492a7e2036668ac816387074784af10518b8d364c2615139f79348"
+          "sha256": "6ae5ba59883fcc6b69cd2428135f3198f7257e5615cbb163a2db1c269190dd21"
         }
       ]
     },
@@ -1204,7 +1204,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/060.json",
-          "sha256": "997394102e89ecc153994280fcf96d16422a28fba3b4248ac2d2ca2d6d20de33"
+          "sha256": "761e7d7138847b66693ae40f9c6d8ff3831788136c052b3c89571dce9a998b49"
         }
       ]
     },
@@ -1217,7 +1217,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/061.json",
-          "sha256": "58c3c7b5a991f36e5dd880a310fb6cc9698313b65598fb4dc7c992ee9ff09da7"
+          "sha256": "ae49a7e6e4e9ec8c6fbfb455b993be400a8d2b83583ae0f54937dd06d6ff9ffb"
         }
       ]
     },
@@ -1230,7 +1230,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/062.json",
-          "sha256": "ccd55c0935eec580df46125b9d8086e62149fa9375560084c2fa9e414a71cdab"
+          "sha256": "7b60991cf45690be960413732f9d2c206dd6c04b27322724ac4f46c228bd3eee"
         }
       ]
     },
@@ -1243,7 +1243,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/063.json",
-          "sha256": "4f8be8a75b93312454536017d723a1ebb600fec178011cb103ad1955550d7b91"
+          "sha256": "d49117651f6f74593f8c12d4099d3ace6e8448c3f815ba45ff8910e8990c3dd5"
         }
       ]
     },
@@ -1256,7 +1256,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/064.json",
-          "sha256": "9f77b78239e84b9477914b7588d3add78cc2267164a42e6b64922967cffaa9d7"
+          "sha256": "746c75b152afaa31b72c4576aba5c95bf761bf462bd58682a798b072880e6684"
         }
       ]
     },
@@ -1269,7 +1269,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/065.json",
-          "sha256": "9792eeea0c1ecd14483753253ffbea89dfe61deb60501a9f3001176665cdb882"
+          "sha256": "6be897e6d117b82e1493d2711d4cea0ed7d2114d5d5355f466272a6200a56373"
         }
       ]
     },
@@ -1282,7 +1282,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/066.json",
-          "sha256": "aea941d41bf47efc8985281535669f7258ecf46ac79ca58b842e8f466a1223c9"
+          "sha256": "54145379085e138e4bc3c1b71665b3bbb7e6483e95b81862e6ad45919700d60a"
         }
       ]
     },
@@ -1295,7 +1295,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/067.json",
-          "sha256": "56405ee13be13bc62d9492f80adc2044c90cf762473c78935efd90e4803b6ccd"
+          "sha256": "f6c9afe4b9aa15f8d35de79c69157774c7fc89e830aec6435f51bde410ffc670"
         }
       ]
     },
@@ -1308,7 +1308,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/068.json",
-          "sha256": "3b86631ff3890f988b278192993b38defb1817a60ac361055300161604c48046"
+          "sha256": "cfc507a60fd963c6da8c190bc795d3d9928a85a37707e09bfed5d0582ff986be"
         }
       ]
     },
@@ -1321,7 +1321,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/069.json",
-          "sha256": "9666df44a86b6f574277b4fd71b164836b0c58e9b64763c1ab9fc4256fcd0780"
+          "sha256": "30a96b51b2e2e3460a47b2fc9408a358a3cde27ed57737f505ff747b8225d6f0"
         }
       ]
     },
@@ -1334,7 +1334,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/070.json",
-          "sha256": "80a0b39e3d04752448d1a675cb8e2d7a7f80b598953fb68fb670989910061dd8"
+          "sha256": "113f85ceeb54cdafae5518d8cffea91797465c325140fd24537fb5c92d0a0414"
         }
       ]
     },
@@ -1347,7 +1347,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/071.json",
-          "sha256": "669be032b8d9473683b690b7bcf0fb771deed9b08381da9e9bd629746f809b42"
+          "sha256": "863e7ec4b8c1396d2742e48a1a433c14ddcbec9bbc73d084b4bfcacde1d4d716"
         }
       ]
     },
@@ -1360,7 +1360,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/072.json",
-          "sha256": "0238c1f3e6919c2626b17eab310197968c33b0e0071219b837cbe1927f917a65"
+          "sha256": "1b59a490d4a49858e6c2ad134f5877016d419f962262e7d415230ae726ebabe4"
         }
       ]
     },
@@ -1373,7 +1373,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/073.json",
-          "sha256": "b868eddc4a6234f1a589d47cec22efd44aecdeec9a8950da63e219826ef335ec"
+          "sha256": "915d86c23143fcd17aa572bda6f793a5c6f3fec1445f3b73d361d0072603bfd7"
         }
       ]
     },
@@ -1386,7 +1386,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/074.json",
-          "sha256": "f19e7cba4667b890c6352f443ca1f36b6ec68f11da01d2fe58916956ffbbc662"
+          "sha256": "43b114943e5914a10e57e169c062661504b798ead9e4cd5817af7b969072f4bc"
         }
       ]
     },
@@ -1399,7 +1399,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/075.json",
-          "sha256": "b8d1418ec9e6e13cca524ccfdec26ea7bac05a4f4bad591db9a07404202c6501"
+          "sha256": "c8e5b577cdbe50bf6cda77d6454a3caeffaad2e63e7a81f0a4f8f6e49c35701b"
         }
       ]
     },
@@ -1412,7 +1412,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/076.json",
-          "sha256": "9d807d5579666f8e58e14912451e7d9e33995f04faa20dded308e31a8f43590a"
+          "sha256": "ab86f55fa9c24241d0701f2312ceee0aef78c108097cc987f8b1b7f03abe0b86"
         }
       ]
     },
@@ -1425,7 +1425,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/077.json",
-          "sha256": "c1422604714a43f63de62269175ef53372bdb1c87e731fcc679db33c869fa69b"
+          "sha256": "c8080841310b9071488e90508022b45459d315e50006f5ea4f1d155d82db01e4"
         }
       ]
     },
@@ -1438,7 +1438,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/078.json",
-          "sha256": "56ebf7f1cedfb1a55c76c080c290d4cbd9e26b098b1ad504bbfa64384093cc1d"
+          "sha256": "af9e2ec23d2027ff03e888181552ba61555fbf76b48c820149e9d63b80a44ca9"
         }
       ]
     },
@@ -1451,7 +1451,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/079.json",
-          "sha256": "e61786f707dc09ecce1397fecc09283e73b373eb297160254debd394bb62ed55"
+          "sha256": "afa4bf8ab436719a7dcb48a37b837dccf8d2f1d0624ffe1515b7b4c467b13429"
         }
       ]
     },
@@ -1473,7 +1473,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/080.json",
-          "sha256": "0111f0bc64fc1f481084833e14cbeba7427225457c0fffb7e9c036d3226ef9a1"
+          "sha256": "089420c04c0eebf0b71808e5d9e10311609dbbc62bd3828b3b8ee15df3f343df"
         }
       ]
     },
@@ -1495,7 +1495,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/081.json",
-          "sha256": "09524b6e6311c8e3028563a98f36b2383f406322c62ac59677cfe38b938eafff"
+          "sha256": "84520894965db57283480eb6b0e6ea2ab02b49115b7199a2eab699b1b7bb2ceb"
         }
       ]
     },
@@ -1517,7 +1517,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/082.json",
-          "sha256": "6b79c1250131a59fead3cc7d368cb0bfa0d5895956ac6897c7d0e094b82413ee"
+          "sha256": "f1f7a9041b7e496a9df3c559352ee211e1079287181f7cad7c4cd7ffdd03864f"
         }
       ]
     },
@@ -1539,7 +1539,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/083.json",
-          "sha256": "1362d38176ff5b043951a03221c00b5838e6d4e226132fd80a1fb603086a49f9"
+          "sha256": "a289c08587b2a59b80a86165cf49aa3f27034282947f463eaa8110698265a886"
         }
       ]
     },
@@ -1561,7 +1561,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/084.json",
-          "sha256": "9f79988f6d67e69b28b277b3712210f9a60ba56de2750a769e913060028617f4"
+          "sha256": "3ca5c4ca043c33e0cfd7dd007fd68e8630b644ca863d835654b56969287ded5a"
         }
       ]
     },
@@ -1578,7 +1578,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/085.json",
-          "sha256": "58a910fad60374518ca2663c3790e8907331a141e8f7b76cb20fd9948f1f03e8"
+          "sha256": "8ddcbe4be26d99f1859a69663dd5568a769c75efc87c53090f6928fd69179362"
         }
       ]
     },
@@ -1595,7 +1595,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/086.json",
-          "sha256": "536e36688786dba8992d3ccd5f9d2ba367a8f8e2468a8a2a884651ff0b3508be"
+          "sha256": "298552a5a4f0257ed4a391da3aa345e87d6c76c2d9d2796190fee2e7aaad886c"
         }
       ]
     },
@@ -1612,7 +1612,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/087.json",
-          "sha256": "6282971b0b65f04267636eabd8d789eb005b98fb56644356a7d5eda4b7c74e63"
+          "sha256": "bcfab47eb9eacda55381c1e0a2dd486125b6baa528390fc81275219717d2273e"
         }
       ]
     },
@@ -1629,7 +1629,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/088.json",
-          "sha256": "ea30a112afcb8c9d055655ebe70850a7ad586d4c91e3907ef452e4e1684c07eb"
+          "sha256": "830d7baf53d43263799413d9d1ff1f9e592bc97ba1591c8f1a21e918bfac20aa"
         }
       ]
     },
@@ -1646,7 +1646,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/089.json",
-          "sha256": "45a8d6d8d620c4ee8d54a898910fce21ee90cfa387ff14bea5d903464936dae0"
+          "sha256": "f58a33c2ff4b97e2f04b726ac65ab263e9c0852a45d050841491409abb2b8e65"
         }
       ]
     },
@@ -1663,7 +1663,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/090.json",
-          "sha256": "a42425e0324e489fed75a8e5833219ebe81fdc0424e2da2c55da49d3fbcbfb70"
+          "sha256": "c04f83fed4b120603a2a1583a459a3ca070ce820d6a487127c66b659525fc2f4"
         }
       ]
     },
@@ -1680,7 +1680,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/091.json",
-          "sha256": "94c9fba6accf841a1284bcd0f6dc95b3a5727b10c07abf2c1bd34b81970647a1"
+          "sha256": "2e08784f1aa22b60a3e74a648da81fc5a4338af8ab190c53046d3076d45cd62d"
         }
       ]
     },
@@ -1697,7 +1697,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/092.json",
-          "sha256": "f2c241ae80e3678c0d288f0142b2be232e4e1f34c2858b571b9bf1d45910fc65"
+          "sha256": "1a5569933a379d1bda0a0db784ee15991a8ac49dd95899f900c1872b923bb18d"
         }
       ]
     },
@@ -1714,7 +1714,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/093.json",
-          "sha256": "d7b8c30711549f916641599e5d8ac2df1b5dc37cfd8c551c7b6d17b89af6f7b2"
+          "sha256": "bf537d78721dec82096211abba33d2fb49bb758bc99b16e466af241b1530444d"
         }
       ]
     },
@@ -1727,7 +1727,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/094.json",
-          "sha256": "a4afe0d01b02fa6f0d3c0c281c6c93494d84c55a74057c0c857bcbb604317fb0"
+          "sha256": "953fa66a30af510bd8a8f432cf1414003a5c6412634980cf9dbc33a9d212c04b"
         }
       ]
     },
@@ -1740,7 +1740,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/095.json",
-          "sha256": "9d681b81cab34597d8db43593dc9752f7ff9a49e7fe78a4a41fbfdc6e8108368"
+          "sha256": "019134056e017f733c2bd13ed6f0884c86249c48e2ea9c52f40f954051ea161a"
         }
       ]
     },
@@ -1753,7 +1753,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/096.json",
-          "sha256": "611a40c24b5bbf7e65a967b4921d31377b8782cef2bb4860be034af354c0ce5c"
+          "sha256": "11881cddb2cadd5639e9a6fc76da26f794fdb5e351a8816eee2707db6a2235a8"
         }
       ]
     },
@@ -1766,7 +1766,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/097.json",
-          "sha256": "0e80ab51e4dc47961ccf709a97b1ece5b2e5de1973bfa0d25a2e5bdd41f84492"
+          "sha256": "3d70f52d61d0227b48b67eadf82dc799beb3569e04d91b222471966cef1bdb8f"
         }
       ]
     },
@@ -1779,7 +1779,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/098.json",
-          "sha256": "b30d6c6026e910f7d04de239a24ceaedcc5ade49e249edb584f67c25172d6d5c"
+          "sha256": "c38d34c2561642572690bb4b8cf5bb7655a6140772703a7ea3ea7b16cd6efa22"
         }
       ]
     },
@@ -1792,7 +1792,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/099.json",
-          "sha256": "d98d4c9de9c64cca0661e8aad4829aa0742d35c39c475a50c4681e65e76cfe8c"
+          "sha256": "6c05780584c6fad79773dbff1c5725135f6c83e2a0c00768145209b38070a09b"
         }
       ]
     },
@@ -1805,7 +1805,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/100.json",
-          "sha256": "75a02cf074454b01a1f6db1d06af54e158de3e44d761970e32b42678b4cf9b64"
+          "sha256": "5bdf7530b1b68cf8c8e8c41291dfd289bb6b1c1bf83b0d2b1a66ce8df0693370"
         }
       ]
     },
@@ -1818,7 +1818,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/101.json",
-          "sha256": "b42f0c2b981a92522fac5b33e7f9c31b4ccda1519f725fc5df75082229ba3759"
+          "sha256": "27e1e95d4b9bb7ad53df0c47d23770695099c5780ab91ed03f834f218c86b89a"
         }
       ]
     },
@@ -1831,7 +1831,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/102.json",
-          "sha256": "71d8e27a266323a70904efc68d8f304068014b5f78d35cfcdc4d79ab88889b6b"
+          "sha256": "39c971cb31975f7667cc28b0918b32c058ed83141624059a86c2493187d82950"
         }
       ]
     },
@@ -1844,7 +1844,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/103.json",
-          "sha256": "6c69d6aad6db1e4bfc4b458f66a9f33f2f70756d714782de879bdfa5186379d3"
+          "sha256": "5c44170dc13362efb158158ca98a9a1f3b9f3e830086c0aa24e14308b689c939"
         }
       ]
     },
@@ -1857,7 +1857,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/104.json",
-          "sha256": "8714176190bf97d5cbd194d6177a1089c99e32f444c30d28f74d13f219e82930"
+          "sha256": "cb1058a16bd33efe1dddf4eb338d8eeec8bf444f0faef1e963633112d685daf3"
         }
       ]
     },
@@ -1870,7 +1870,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/105.json",
-          "sha256": "fa4c354ba7537b0774ccfcaa4af4b9bb95440031de653ebc1030554c1f982eae"
+          "sha256": "815e78df901eec4a73e0d71800d79d4d685933d0d1292471aa7c33118b32a3f8"
         }
       ]
     },
@@ -1883,7 +1883,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/106.json",
-          "sha256": "076bc30a7e6d2f504582b267ed586313fd657c2400279a20c2a96dcd670b3cb7"
+          "sha256": "dfc78f6dffd9b0907a6266871811a2efecc594d076fb2334f2d1f169765e3948"
         }
       ]
     },
@@ -1896,7 +1896,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/107.json",
-          "sha256": "5c38a9d4c4bb8b7794af4a380d0fa4c569efbbf325930671d415f1a06bfbb4a9"
+          "sha256": "d0b3e63e2077cddad6cec5021dd3d921700ba44f5c1234bd35a60c0c51ab0fef"
         }
       ]
     },
@@ -1909,7 +1909,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/108.json",
-          "sha256": "42c7335535de062ac02da804eacd6915cd6c45fd2e011a26465f951083958e2d"
+          "sha256": "03f267f3e0d8b6afbef7c0fc87b97a4081c0f4fc0abe4bdb492857a042579f2a"
         }
       ]
     },
@@ -1922,7 +1922,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/109.json",
-          "sha256": "a45fe045af9bec24d514c73c6d29d0e58804d4428f1a626b8a1d26e479318731"
+          "sha256": "abe44f18817bf3b9e02c55f9b1c411965fc8a5d54b882d4ab3140ca8bae81fca"
         }
       ]
     },
@@ -1935,7 +1935,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/110.json",
-          "sha256": "0e3890ad72e87a7b4ffbdf4dd28049d1179662fe760ec7a3f20416dd0227e4ac"
+          "sha256": "c3ea85deca551d2c544b33fc48d2c02a7a4b734be2b1c44801d539b8abd32e40"
         }
       ]
     },
@@ -1948,7 +1948,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/111.json",
-          "sha256": "c3b7e24f09295efaa189ad7fac939f59504382b0b201012748bae8418f3dca3c"
+          "sha256": "3819c71929c1a0bd35428423662de36b5ea09f38582f45ef2abbda736240e286"
         }
       ]
     },
@@ -1961,7 +1961,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/112.json",
-          "sha256": "a0e8ab27f58c95d700813354a7758bb41844940b6b05f45e2e3eb1277d8e8976"
+          "sha256": "274d280acdc21b5d7e4269a9bec2da454cdc2809e94629049f871fc8e59eabff"
         }
       ]
     },
@@ -1974,7 +1974,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/113.json",
-          "sha256": "b5304e3d4944dd1b8caa761881d4f1a32a32b2543564a77957b81e0b36def7cc"
+          "sha256": "7816857ca418c8d7bf136a73ddce701d0f7a653fe9d336fdffd2391343e265c9"
         }
       ]
     },
@@ -1987,7 +1987,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/114.json",
-          "sha256": "b3c4038e3eb65f74f984544c3f6b28334ae1957ae4da69f8a1e9888f181cee7d"
+          "sha256": "d3f663dbb7a0566b5bd7c9122d952f5b0c9cb63da49a91758918ec2b5867be7c"
         }
       ]
     },
@@ -2000,7 +2000,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/115.json",
-          "sha256": "59eab25acf5a973df7e8aa46f535c6f50f0ad3b9084b053ae551d873b468a34e"
+          "sha256": "9dfa5b637cdecf8d75d517fc616a926f2f59ba92c2ec418029d89cf621ddc6ea"
         }
       ]
     },
@@ -2013,7 +2013,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/116.json",
-          "sha256": "fdc01e5f49bb78731f2bf265dee73425620e967a0bc91fb7491c518db689cb4e"
+          "sha256": "8edbea9db05ac9bb59d55eed00f999e6f7234d8f5c4779e232da6306dc1de701"
         }
       ]
     },
@@ -2026,7 +2026,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/117.json",
-          "sha256": "bc67731e5cb735463cf73298205fae190189edfbc035591d7ed50bceed7a5959"
+          "sha256": "622c196c9b99a48d6424a7bb972019179763851bbb8854c58f3593aef0c4e171"
         }
       ]
     },
@@ -2039,7 +2039,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/118.json",
-          "sha256": "3e37a8e75359be22aa3ee54b3b880214a3a8fa9bcea917fa2c140125ee73749b"
+          "sha256": "446684d6ead1807f23bf9539dcb77e518d8dd9ae4bbfcc5612b7cf93c4da6b6e"
         }
       ]
     },
@@ -2052,7 +2052,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/119.json",
-          "sha256": "67e1aa6e43663609ce8d812acca635f9b4f88d08f3865150ba91eb0c45b00c26"
+          "sha256": "6fe13efd4edfbd42dc840ab8041c6525868a60eb3f40b0e1c42e381646fc2879"
         }
       ]
     },
@@ -2065,7 +2065,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/120.json",
-          "sha256": "4062af0635028bc6bf926148609517cbe80f0b65e97cd708b1dcf935e9d57350"
+          "sha256": "89f3e04abdc2222c7e1f184dc5ef00feee60268d947b1106ad214e5716b2a65e"
         }
       ]
     },
@@ -2078,7 +2078,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/121.json",
-          "sha256": "0e2a4d9033c26a3d5c2b3e1c75e8fee155a8d1958463eb047784e33217f22592"
+          "sha256": "e7e0a1707e949d8eab8b705d6fae4b00f1b7d2e1f1a8c1dfecbb383ed9ca52ad"
         }
       ]
     },
@@ -2091,7 +2091,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/122.json",
-          "sha256": "dc532aafa418d44bdbc024cdc179fce2bdbc36b3112002e6e512228223b37773"
+          "sha256": "f0d42d1aefbf33ea63791f1bd755a04ae220d6ac2cb3614f701877257b2577cc"
         }
       ]
     },
@@ -2104,7 +2104,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/123.json",
-          "sha256": "d0cd5a0c3315eaf5203ec38c4159dd5d526d62cb258332005a58878e6e9ad859"
+          "sha256": "4d94cafe37a1144707e0c6a2f8074ab0c5e0e54619986c1a6775da183bf42c7a"
         }
       ]
     },
@@ -2117,7 +2117,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/124.json",
-          "sha256": "b60433b502ac9730797a2446d2ba92d3196a9fd200bada5992856ca895d598ef"
+          "sha256": "4794bb630271d05f66e420abd54c9f7b158f09cb737122cfd4873a038a8cb0e5"
         }
       ]
     },
@@ -2130,7 +2130,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/125.json",
-          "sha256": "13c9e6ed415123378ec21ae00e47f707bed880859f4ebc102e5c1693f4a577f5"
+          "sha256": "4c58dc3d7ae7d1b48c34b3aa13b37f7c8478e72a1dbdefa4aee1a226d8ea3a9c"
         }
       ]
     },
@@ -2143,7 +2143,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/126.json",
-          "sha256": "b3a187181f77588d4d1f5892b17496fce4fcf63d9768e31ea3bace9d2b9bd802"
+          "sha256": "517dadd8897756dbcb26aa14876e6355264d307d19bca4ae28bc407b879cc034"
         }
       ]
     },
@@ -2156,7 +2156,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/127.json",
-          "sha256": "fc1c3652ec2bb831743838dc5a0ca8cdb5e1ce2b81fd5abe66d63b0e8fda9b24"
+          "sha256": "34dda9b3241c06e6029eb57b93c184e9dbb4f360cba2ab8ae9ba1bce22dea1c0"
         }
       ]
     },
@@ -2169,7 +2169,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/128.json",
-          "sha256": "3c2ffdc984a1ba3cf34419ee8829f615692b14b4150ca7c246914b3875cc373f"
+          "sha256": "5cfac7ecdc71a4d78d893e6cd0cef929a1cb1314830d29e66933ad84e95d305d"
         }
       ]
     },
@@ -2182,7 +2182,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/129.json",
-          "sha256": "0aff33b569e1c466a140c8290a045ee348b56e280980559776a022d17ffc217b"
+          "sha256": "7fb6657dd5b9322444be777e541f7bc66a232464a69752a91af0fc59bb54f29a"
         }
       ]
     },
@@ -2195,7 +2195,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/130.json",
-          "sha256": "1703527bba241a2461a145b20b665377d0a24faa6415efd7844e4889e79e98f4"
+          "sha256": "61796e9829bb12c778b78ee9db54390376917b16e3ab2a70c10fcd8c27cf199d"
         }
       ]
     },
@@ -2208,7 +2208,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/131.json",
-          "sha256": "58df1ef030928db616f5939a95b5cb0a888b96abfd9dba521be6be0dc03026c8"
+          "sha256": "9191421fceb2c9ac86109ce5ef693ddb3b72a0e7b00aac551a66dacced1968d1"
         }
       ]
     },
@@ -2221,7 +2221,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/132.json",
-          "sha256": "4a3cc981b002b573e85edca0230ca4cc627e101beeca76da5228efc132223f98"
+          "sha256": "6d238419601a90de2103eb5a84258701f4b5c77b2de2d63aaee7ff2c720e8032"
         }
       ]
     },
@@ -2234,7 +2234,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/133.json",
-          "sha256": "663646b9b8b45eb19ecd05b7777273de208bb13b763737fb33687b42e33e238c"
+          "sha256": "449bd622409b0f6e54e49a18439a34180642af8fc615ebf926dad4e44be7a8c5"
         }
       ]
     },
@@ -2247,7 +2247,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/134.json",
-          "sha256": "24ffab328601dbbeb8b06f5b1c5feee6ee0808b1448c786d217e005b18e633b1"
+          "sha256": "34a4771d82d9f5db7f0beb78cc1b642a2db12a4cfe9ec833aadd9b727c355127"
         }
       ]
     },
@@ -2260,7 +2260,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/135.json",
-          "sha256": "593d1cf405cc2a4c0c7ac5837ee522896a154a2c60dd8a8cf0680b1e30c36594"
+          "sha256": "e049f303563b3ac3b7bc11be019536fd648fb578321bf997dd7e5f3a1d552894"
         }
       ]
     },
@@ -2273,7 +2273,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/136.json",
-          "sha256": "a6543b84d226c95aa8034d463ee4a3fcfe6b47d7a1bccab936988b4598982192"
+          "sha256": "34decb264d86bc3d6445dc28d0cd3eea9f6ceb04337d4e4dafed0120bd9277a4"
         }
       ]
     },
@@ -2286,7 +2286,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/137.json",
-          "sha256": "81a8c5d14bb9685b1fec787096df579e2c7dcf76972cfc8f3360b5b4a43dfb17"
+          "sha256": "85896dad376a57081cb18b5de1ee53f0b284b401f255434915ea54796beeddd1"
         }
       ]
     },
@@ -2299,7 +2299,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/138.json",
-          "sha256": "418b0fa024efd41846304a7e1d8d34a1825abd0dfbb6f5918d9a681b9ff4a03e"
+          "sha256": "3667977424db23c08eb1bace56bba87f0107e6d4c131cf1cfd075da7fe4dd1e2"
         }
       ]
     },
@@ -2312,7 +2312,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/139.json",
-          "sha256": "91df954346e2fded164b3e31ee7299c68e2220150a23f6b0624d795831539924"
+          "sha256": "8230bda94730bdce351240cc131321aad2a08de7a0c59b35e8e6e09d97dc7ade"
         }
       ]
     },
@@ -2325,7 +2325,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/140.json",
-          "sha256": "566afc066f4b7b99d0dc8781e5ba760ef1985e7ff40a550247fe5bad8fe229c6"
+          "sha256": "58969ec147f01819bbab05314f327eb334e7ae6e4db5227a86e474da2986c8ae"
         }
       ]
     },
@@ -2338,7 +2338,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/141.json",
-          "sha256": "2b674fdebebd6fc90107820e1c81c0c35b6ee069205ecf0324e274fe58428d46"
+          "sha256": "8f7796a96f8c2ea34a7552e5f2953f8312d92e369858fbbaa1860a369aa3adff"
         }
       ]
     },
@@ -2351,7 +2351,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/142.json",
-          "sha256": "4a890e2bc30cf5f41d0a17cf14d97d8dd2d395155904b9dc66ae93ed987ffe1d"
+          "sha256": "2c2c0e666f472f996f50660faee19a643eda3ed9bf69b80b76148886542c2271"
         }
       ]
     },
@@ -2364,7 +2364,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/guides/143.json",
-          "sha256": "7e853ee2d93e3b6f09062e3517563d9a7bfacad54814e711a429da578d491dff"
+          "sha256": "634c9a0ecf1051905164af8534a9d9819dc89d3f858a8b0fa46632e51e8ecc55"
         }
       ]
     },
@@ -2378,7 +2378,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance/guides-1.json",
-          "sha256": "dc2636efae82c6cff9649e3172092e5646638b7c7bec4e6c2f84d6ceb15b69a9"
+          "sha256": "b26e7996393be99e78de3391ccfac8b42e5c4421d859cf53bd0dfd650c290a98"
         }
       ]
     },
@@ -2391,7 +2391,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/guides-1.json",
-          "sha256": "2673ed3a9cc51f18ab169a2ed65e91748ae92e85229a8f8b0ca2eb0de5544c48"
+          "sha256": "d13e2ffb7673f9a0df6ea5683885c939c66d67252fabf30d065f1c42f6452620"
         }
       ]
     },
@@ -2405,7 +2405,111 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/guides-2.json",
-          "sha256": "4d9f2765d60dd44a11d03682a09f1d35a5fa1d80ef922296c49639f96d2c4e9b"
+          "sha256": "1a60386e949a224fee3003822cdcc9e49ee83658e6f301f6d2f190f48bc99ea1"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/asset-exchange.md"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/34",
+      "reason": "The documented two-revision comparison and rebaseline require accepted signed exports and preserve unselected targets.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-01.json",
+          "sha256": "b675258e90d2fca4a56323b309c767d0404a4fd19a8e25d5b8288425f6e9c08b"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/development-changes.md"
+      ],
+      "authority": "AGENTS.md#/sections/교정과 검증 근거",
+      "reason": "The documented development analysis commands expose their switches through the published CLI.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-02.json",
+          "sha256": "71f7576222f5f289ec9a7baf3966480976a4ddfebdf1ca2f24155d8cb8724136"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/generated/panel-boundaries.md"
+      ],
+      "authority": "tools/maintenance-contract.json#/panelBoundaries",
+      "reason": "The generated boundary guide follows the maintenance policy and detects stale output.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-03.json",
+          "sha256": "1a6261b7efc009c668ea7eba6e4e1662d87f7fd3bed1d653459b80e72af5b987"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/graph-governance-review.json"
+      ],
+      "authority": "library/panel-design/governance.json#/guideReview",
+      "reason": "The guide review receipt is invalidated by changes to the published text or bound policy.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-04.json",
+          "sha256": "334df06e6cf54f0c2141b818902cab39edec399e7fa0b4490eda52e767d37a3c"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/graph-governance-constitution.md"
+      ],
+      "authority": "library/panel-design/governance.json#/nodes/0",
+      "reason": "The distributed constitution is within the maintainer review scope alongside its enforcement inputs.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-05.json",
+          "sha256": "4ee294be836abb7cde5c8dd7efa6c2f50e5ec3c71d21e08987f0216a1bf333bd"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/guide.md"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/22",
+      "reason": "The first-read flow prepares once and confirms only the selected node read bound to the active file, page and task.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-06.json",
+          "sha256": "ae192232dc5255eff113794feedb0e4737d5d74f318afa71dfda7852846eab47"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/guide.md"
+      ],
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "reason": "The example CLI exports a handoff that resolves the real local project symbol and the exact selected Design node.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-07.json",
+          "sha256": "80acdef43fe778a852998ae916538b64473339a196ef6675fb88a3b6971cc161"
+        }
+      ]
+    },
+    {
+      "files": [
+        "docs/guide.md"
+      ],
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "reason": "An edited source symbol and an unbound target produce distinct handoff statuses.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/guides-08.json",
+          "sha256": "f0744fb711830a49f70f21c58fb260af2a5e7d28fa1bd6ac30f9d0c9a551c3d4"
         }
       ]
     }

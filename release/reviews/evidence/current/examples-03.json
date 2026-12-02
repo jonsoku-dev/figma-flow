@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "4a92ebe8499fda87a748be54f780fbf2fabc9ffd739b1485163e48de889f357d",
+  "checks": [
+    {
+      "test": "tests/test_traceable_handoff.py",
+      "case": "TraceableHandoffTests.test_drift_and_unbound_targets_have_separate_statuses",
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "covers": [
+        "examples/idea-notes/prepare-handoff.py"
+      ],
+      "assertion": "An edited source symbol and an unbound target produce distinct handoff statuses.",
+      "testSha256": "7c81bb2b36c7177611a509304946e347276c8933d74ed1e9f53624cae424aa6a",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "e176ad26f5e6ec28cdbe4c8cf66a203e77761d1f9365556a901e6f0c4b45f435",
+  "checks": [
+    {
+      "test": "tests/test_relay_publication.py",
+      "case": "RelayPublicationTests.test_language_switches_without_a_control_server",
+      "authority": "specs/codex-relay/graph.json#/nodes/45",
+      "covers": [
+        "panel-ui/src/RelayViewer.jsx",
+        "panel-ui/src/useRelaySnapshot.js"
+      ],
+      "assertion": "The published registered viewer switches language locally while retaining its bound state.",
+      "testSha256": "a77f9880280b2e0914648a5dd1148d999f67fbffdfd4c2b16524532c7d64d9b7",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

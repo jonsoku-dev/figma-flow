@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "81cbd9f9db5a5ffb393b71eac4001ab1724f87d169c5ec9d904ed560d667c975",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
   "status": "passed",
   "checks": [
     {
@@ -21,7 +21,7 @@
       "assertion": "The single-collapsible input contract and reachable-state boundary match the canonical disclosure graph/spec; open, close, sibling switch, answer/content digests, and disconnected-cycle rejection are covered by the public compiler cases. Test assertion: WebDesignTests.test_observed_disclosure_clicks_compile_into_a_pinned_plan_and_bundle",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_observed_disclosure_clicks_compile_into_a_pinned_plan_and_bundle"
     },
     {
@@ -32,7 +32,7 @@
       "assertion": "The single-collapsible input contract and reachable-state boundary match the canonical disclosure graph/spec; open, close, sibling switch, answer/content digests, and disconnected-cycle rejection are covered by the public compiler cases. Test assertion: WebDesignTests.test_disclosure_join_and_validation_reject_contract_violations",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_disclosure_join_and_validation_reject_contract_violations"
     },
     {
@@ -43,7 +43,7 @@
       "assertion": "The single-collapsible input contract and reachable-state boundary match the canonical disclosure graph/spec; open, close, sibling switch, answer/content digests, and disconnected-cycle rejection are covered by the public compiler cases. Test assertion: WebDesignTests.test_public_entrypoints_reject_disconnected_disclosure_cycle",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_public_entrypoints_reject_disconnected_disclosure_cycle"
     },
     {
@@ -54,7 +54,7 @@
       "assertion": "The single-collapsible input contract and reachable-state boundary match the canonical disclosure graph/spec; open, close, sibling switch, answer/content digests, and disconnected-cycle rejection are covered by the public compiler cases. Test assertion: WebDesignTests.test_checked_in_synthetic_fixture_runs_through_both_public_commands",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_checked_in_synthetic_fixture_runs_through_both_public_commands"
     }
   ]

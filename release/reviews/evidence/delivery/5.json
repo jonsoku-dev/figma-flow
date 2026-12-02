@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "382cedee6d5ffa61b5e22e62f2b8d35cad8600c3a09fcb5267a22292a5ddcb74",
+  "surfaceFingerprint": "febd36eb7b3e7334224dd880e80999cb0cc7019599403bffc8986a7f27004a5c",
   "status": "passed",
   "checks": [
     {
@@ -9,7 +9,7 @@
         "library/delivery/graph.json"
       ],
       "test": "tests/test_delivery_review.py",
-      "testSha256": "44e6c303eb3133263d7be5cb32b4c14e73a5f446ce4cbec871dde0e814653472",
+      "testSha256": "37cdebddee3be24f507844ff199fca874b6dd622e53fd439ae0f9bfbfcbae0cd",
       "case": "DeliveryReviewTests.test_git_and_npm_keep_local_state_and_lock_files_out_of_distribution",
       "assertion": "Project-local npm reads its tracked lock-file policy.",
       "observed": "Git excluded the private/lockfile probes and admitted the public controls; an offline npm install produced no lockfile."

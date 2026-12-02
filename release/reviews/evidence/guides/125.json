@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "81cbd9f9db5a5ffb393b71eac4001ab1724f87d169c5ec9d904ed560d667c975",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
   "status": "passed",
   "checks": [
     {
@@ -43,7 +43,7 @@
       "assertion": "The feature discovery entry lists the currently published Figma routes, directs the user through the local command surface, and distinguishes capability search from API availability. Test assertion: RouteDesignTests.test_every_action_uses_the_resolved_direction_protocol",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_route_design.py",
-      "testSha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
+      "testSha256": "5d5cdb1e5c82629d9aa116e5961528988cb8a58e4de8c20cac79ad7e16c29b73",
       "case": "RouteDesignTests.test_every_action_uses_the_resolved_direction_protocol"
     },
     {
@@ -51,11 +51,11 @@
       "covers": [
         "docs/guide.md"
       ],
-      "assertion": "The feature discovery entry lists the currently published Figma routes, directs the user through the local command surface, and distinguishes capability search from API availability. Test assertion: RouteDesignTests.test_explicit_logo_as_image_uses_identity_and_imagegen",
-      "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
+      "assertion": "Requests to generate a raster logo or icon route to ImageGen and Figma Flow.",
+      "observed": "The router returned the ImageGen and Figma Flow skills for both Korean requests.",
       "test": "tests/test_route_design.py",
-      "testSha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
-      "case": "RouteDesignTests.test_explicit_logo_as_image_uses_identity_and_imagegen"
+      "testSha256": "5d5cdb1e5c82629d9aa116e5961528988cb8a58e4de8c20cac79ad7e16c29b73",
+      "case": "RouteDesignTests.test_explicit_logo_and_icon_images_use_imagegen"
     }
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "checks": [
+    {
+      "test": "tests/test_asset_exchange.py",
+      "case": "AssetExchangeCLI.test_two_signed_revisions_compare_replacements_and_rebaseline_selected_cards",
+      "authority": "specs/codex-relay/graph.json#/nodes/34",
+      "covers": [
+        "docs/asset-exchange.md"
+      ],
+      "assertion": "The documented two-revision comparison and rebaseline require accepted signed exports and preserve unselected targets.",
+      "testSha256": "e966542bfb7844cb3c2162950ea3db58bf9b58ad5b22abac7bdf9685b76466ae",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "examples",
-  "fingerprint": "34f48513493191ec6c9ebf43ac03a92d7a78a3a88e962b23af9ef179f5a65f6f",
+  "fingerprint": "4a92ebe8499fda87a748be54f780fbf2fabc9ffd739b1485163e48de889f357d",
   "openFindings": [],
   "bindings": [
     {
@@ -13,7 +13,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/graph-ssot.json",
-          "sha256": "8ef7d141e6ab87782c104bb8b7781b71a3b753285c8fb74513bf5e204eb06b32"
+          "sha256": "245cde850201bb417e241eb08667a285603565bc920b893bb40c7a2c1427c253"
         }
       ]
     },
@@ -40,7 +40,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/idea-notes-graph.json",
-          "sha256": "6f13faa74965e1c797194834ee00ba58f19e6cad03a9f625818403ead3fbe35b"
+          "sha256": "ba926c529ed2ca6da32b13a19663b1800f78488c15624e59db00960dfb193fe8"
         }
       ]
     },
@@ -60,7 +60,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/idea-notes-visual.json",
-          "sha256": "6afc1aabcc80dfb9b53da01e8389e85f43c39a7e834a71835ffd773fd0bd6ff7"
+          "sha256": "a8d66525043f034c87075a110b4409bbc5288a5b945c422f7645727523ab66d6"
         }
       ]
     },
@@ -90,7 +90,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/native-direction.json",
-          "sha256": "f08d601f352c0d35dc4e0f5481a9f9b60db1a3b2caeb89dd1d8a6797765d3eaa"
+          "sha256": "60930d585dd50ce7315fba5ff6f9ae1d7a9210c93b79cbaf0c612013bd107f36"
         }
       ]
     },
@@ -110,7 +110,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/component-family-css.json",
-          "sha256": "65d872ef15c3a34f25cc666e25c4d39859e5de3c54d8a949e2928bfeda0e5cee"
+          "sha256": "ff388200763dcfe8f0700a531ebe79df0ba37ee8a47cf4a48a04d72d8e9d7d33"
         }
       ]
     },
@@ -130,7 +130,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/component-family-runtime.json",
-          "sha256": "27961948189f70dc317bcc70c75880b1cc10af83dcfa2567cb6cf00717e13081"
+          "sha256": "9894c0d9ae9d8c62edd9a9710b2e1d26cec22fcf0c674afe9fc3ddf8fc8afc9d"
         }
       ]
     },
@@ -148,7 +148,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/owned-baseline-tokens.json",
-          "sha256": "14a46a230f93a1e8b8ea8f534302f745ca209d33626478aeb3085061aa6dcfb9"
+          "sha256": "d05a426d7f5b2eaccd924fb3a41bae1de6ad2d22f2474704c414faea51a2e037"
         }
       ]
     },
@@ -166,7 +166,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/owned-baseline-manifest.json",
-          "sha256": "2ea425243e6226d487a655d391f21c6cec67083a6b3df2707d03f684cd400e5f"
+          "sha256": "9f867717bd0dbf4acd8ddcf84bc43d42f33391f909c648ef924a9e6986ec8a20"
         }
       ]
     },
@@ -188,7 +188,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/production-workspace-tokens.json",
-          "sha256": "e7c53288314538682206e681f3ec7d36c61a3f921d4357716daab5c2990cd0b2"
+          "sha256": "16ccc12f9ab7360c2068651802715e6dd652b7042b7b5329ad61f34794d13da2"
         }
       ]
     },
@@ -210,7 +210,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/production-workspace-manifest.json",
-          "sha256": "01e3310af690dfc1d8836df0d89afd28f892f72bb8e2517f0b2d01aec8186a2f"
+          "sha256": "dc528f75a27f110a5180d329c9bba5a9f36ef597acf97f34fcc7c7fbdd03a415"
         }
       ]
     },
@@ -255,7 +255,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-apps.json",
-          "sha256": "984af019e35963f5a7aa6c245d734706e6435923a29be937e593b801df4b06c6"
+          "sha256": "2b1a46411fa870fdcff8c889983d924d28dc27e02b2de07ecf09336d33b29075"
         }
       ]
     },
@@ -271,7 +271,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-expectations.json",
-          "sha256": "85d83a9f1469766b62ad3864b61856925edc84b46d39751f5f1e91b95edf7cec"
+          "sha256": "5f100e4a0a60553d89f49e10d31282d7312fc22f7bd681a5992302ce445c6cdf"
         }
       ]
     },
@@ -286,7 +286,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-server.json",
-          "sha256": "f4b0ede529343c29c63001e8c18cf834ae7c69293f84e03d525176a6596e49a7"
+          "sha256": "d595b5ee58da4c0cb331e0caf9f3b70c7b3a39475b16668e6d79ab06e013b511"
         }
       ]
     },
@@ -312,7 +312,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-design-system.json",
-          "sha256": "a371275ecdab4e5e4d7e9e0eaa1e553590deb6463d36dc3802151db2970ee552"
+          "sha256": "c7e5add5424d73f2be5bf24397d775fa63ab876f8d8e205c7070a58cca57776b"
         }
       ]
     },
@@ -332,7 +332,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-html-assets.json",
-          "sha256": "745038c455bad647c3a08ec158e7853d4febe41248395087b21ed2fd61d6ece9"
+          "sha256": "6ab74cdac2c7a204165768d1d1cb8288fb0c06750a90efbb1c668c0454c36f0e"
         }
       ]
     },
@@ -366,7 +366,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-html-adapters.json",
-          "sha256": "0970891d0ba338e83375cfd21178fbf26c771bb310b3d30f4331426021c7c164"
+          "sha256": "e1fd371bbe8b4161b5a05a8c5109adb9e873444e69965c62001784b440cc3194"
         }
       ]
     },
@@ -386,7 +386,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-url-snapshots.json",
-          "sha256": "a6f8de8ce4c8bbbd719b588941d343161c2b8002e9bb44743455dc06073ba13a"
+          "sha256": "6691d1ea5b1fb2b550ef256e08d1232a02fe2d5e107e383de2fd4d4bb3440764"
         }
       ]
     },
@@ -401,7 +401,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/regression-runtime-libs.json",
-          "sha256": "8745243956b268bec1fe39f9b32664ed3808fa50468cb9fc6af389d03e22b0ce"
+          "sha256": "a66fe2aae62b2c8bc35811803435551c512c4fbe5de503e863d17091aaef562f"
         }
       ]
     },
@@ -462,7 +462,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/review-cards.json",
-          "sha256": "71104cdff627389a21050a2250287e6a382780c3508a7998176894332ac67fad"
+          "sha256": "f4d40bbaa772f2d2ddc786994e31323e47cbbd1f5865ed13b9d479d79d8da0c1"
         }
       ]
     },
@@ -487,7 +487,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/review-design.json",
-          "sha256": "a7b5a1873fc085a88c5eb3c04dbf3891a2656da2d89a27d4adcbee4efb23e227"
+          "sha256": "2a82943bdce56d3abcee350c3d420310bcef1b37e972fa0b652b6864321911ac"
         }
       ]
     },
@@ -500,7 +500,53 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/examples/web-css-effects.json",
-          "sha256": "96228d9d0b4c3f5e9b89b9101423bf25c24cb8a44500c796a1086f6a212025c2"
+          "sha256": "1f45c3dcb2d9e6bac7060ba7ee6cfef2f30f3cb46b745c2061649406b94f638c"
+        }
+      ]
+    },
+    {
+      "files": [
+        "examples/asset-exchange/README.md",
+        "examples/asset-exchange/assets/checker.png",
+        "examples/asset-exchange/assets/inlet.svg",
+        "examples/asset-exchange/assets/ridge.svg",
+        "examples/asset-exchange/cards.json",
+        "examples/asset-exchange/graph.json",
+        "examples/asset-exchange/index.html",
+        "examples/asset-exchange/render.py"
+      ],
+      "authority": "examples/asset-exchange/cards.json#/graph",
+      "reason": "The offline card preview is rebuilt from the reviewed graph and mapped image paths. Changed graph pins are refused and both distributed asset baselines are verified.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/examples-01.json",
+          "sha256": "7723940799d1e84a1de782556efd11f305d72ff3fe06a98cb746cdc41ae854b5"
+        }
+      ]
+    },
+    {
+      "files": [
+        "examples/idea-notes/prepare-handoff.py"
+      ],
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "reason": "The example CLI exports a handoff that resolves the real local project symbol and the exact selected Design node.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/examples-02.json",
+          "sha256": "783e649bb6a47a4102f9999549cce692c5cb8beb0ff2fb0997c362886100bd45"
+        }
+      ]
+    },
+    {
+      "files": [
+        "examples/idea-notes/prepare-handoff.py"
+      ],
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "reason": "An edited source symbol and an unbound target produce distinct handoff statuses.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/examples-03.json",
+          "sha256": "913dbdd1e5a28f12cd6076cedfbf32c356ab1c0d494b46c1340364e04494911e"
         }
       ]
     }

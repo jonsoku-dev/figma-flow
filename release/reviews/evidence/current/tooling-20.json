@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_asset_library.py",
+      "case": "AssetLibraryTests.test_file_link_matches_published_component_and_distinguishes_ids",
+      "authority": "specs/codex-relay/graph.json#/nodes/36",
+      "covers": [
+        "tools/asset_library.py"
+      ],
+      "assertion": "A scoped library lookup distinguishes the published key, file key and node identifiers.",
+      "testSha256": "200f5c4fe2d0dff5639e1bbae8dbd20055dd035146e869dcd07a4e5924a08763",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

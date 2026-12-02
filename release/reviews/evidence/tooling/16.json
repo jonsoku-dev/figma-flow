@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "26fcfd3bb55c45e8d7068456525a039bf0ece98c23ade0d6cfc27a9a58217ddc",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
   "status": "passed",
   "checks": [
     {
@@ -11,7 +11,7 @@
       ],
       "test": "tests/test_delivery_review.py",
       "case": "DeliveryReviewTests.test_marketplace_uses_local_product_identity_and_preserves_fork_policy",
-      "testSha256": "44e6c303eb3133263d7be5cb32b4c14e73a5f446ce4cbec871dde0e814653472",
+      "testSha256": "37cdebddee3be24f507844ff199fca874b6dd622e53fd439ae0f9bfbfcbae0cd",
       "assertion": "Installation metadata and delivery workflows consume the actual product/toolchain inputs; the release archive is gated on its committed bytes and real witnesses.",
       "observed": "The generated delivery config followed changed pins and product identity; an isolated tag was withheld when its committed review did not satisfy the gate."
     },
@@ -24,7 +24,7 @@
       ],
       "test": "tests/test_delivery_review.py",
       "case": "DeliveryReviewTests.test_ci_pins_and_node_selection_follow_their_declared_sources",
-      "testSha256": "44e6c303eb3133263d7be5cb32b4c14e73a5f446ce4cbec871dde0e814653472",
+      "testSha256": "37cdebddee3be24f507844ff199fca874b6dd622e53fd439ae0f9bfbfcbae0cd",
       "assertion": "Installation metadata and delivery workflows consume the actual product/toolchain inputs; the release archive is gated on its committed bytes and real witnesses.",
       "observed": "The generated delivery config followed changed pins and product identity; an isolated tag was withheld when its committed review did not satisfy the gate."
     },
@@ -37,7 +37,7 @@
       ],
       "test": "tests/test_major_release.py",
       "case": "MajorReleaseTests.test_tag_packaging_checks_ref_bytes_not_dirty_checkout_or_supplied_same_major_base",
-      "testSha256": "060b995cbb3a5c4df636ee71b40e97beae29259828ad01ed0030573669064ca3",
+      "testSha256": "b6b82b4093f487a1c59579cbaa04dcba850c601b762a8b93b95f04d1e14ad291",
       "assertion": "Installation metadata and delivery workflows consume the actual product/toolchain inputs; the release archive is gated on its committed bytes and real witnesses.",
       "observed": "The generated delivery config followed changed pins and product identity; an isolated tag was withheld when its committed review did not satisfy the gate."
     },

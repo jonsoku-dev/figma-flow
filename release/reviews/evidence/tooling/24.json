@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "26fcfd3bb55c45e8d7068456525a039bf0ece98c23ade0d6cfc27a9a58217ddc",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
   "status": "passed",
   "checks": [
     {
@@ -11,7 +11,7 @@
       ],
       "test": "tests/test_route_design.py",
       "case": "RouteDesignTests.test_every_action_uses_the_resolved_direction_protocol",
-      "testSha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
+      "testSha256": "5d5cdb1e5c82629d9aa116e5961528988cb8a58e4de8c20cac79ad7e16c29b73",
       "assertion": "Design actions, campaign form selection and the local route display consume the same graph lanes and selection protocol.",
       "observed": "Compared the local HTTP plan to its shared router and confirmed a multi-form design request stayed pending selection."
     },
@@ -24,7 +24,7 @@
       ],
       "test": "tests/test_route_design.py",
       "case": "RouteDesignTests.test_ui_and_all_campaign_forms_plan_selection_without_claiming_approval",
-      "testSha256": "aa7d10a3a470a7b12bfff2537cddf061130f5bbf45e70f407d31a28e80d0323d",
+      "testSha256": "5d5cdb1e5c82629d9aa116e5961528988cb8a58e4de8c20cac79ad7e16c29b73",
       "assertion": "Design actions, campaign form selection and the local route display consume the same graph lanes and selection protocol.",
       "observed": "Compared the local HTTP plan to its shared router and confirmed a multi-form design request stayed pending selection."
     },

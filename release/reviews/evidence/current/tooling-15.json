@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_feedback_collector.py",
+      "case": "FeedbackCollectorTests.test_retry_lost_response_restart_and_conflicting_body",
+      "authority": "specs/feedback-collection/graph.json#/nodes/4",
+      "covers": [
+        "tools/metrics/collector.py"
+      ],
+      "assertion": "A local receiver deduplicates a retried report after restart and rejects conflicting bytes.",
+      "testSha256": "84698b5a27154d2098905ebcc8474f3d309a9ec83d2cb155670a0246d57ff3b6",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

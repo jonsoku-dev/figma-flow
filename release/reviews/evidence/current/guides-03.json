@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "checks": [
+    {
+      "test": "tests/test_graph_generated.py",
+      "case": "GeneratedPanelTests.test_policy_projection_follows_boundary_owner",
+      "authority": "tools/maintenance-contract.json#/panelBoundaries",
+      "covers": [
+        "docs/generated/panel-boundaries.md"
+      ],
+      "assertion": "The generated boundary guide follows the maintenance policy and detects stale output.",
+      "testSha256": "b04a63cce2e9220b0c9c091cd19624e2bee918b163e48ffbe8e70522473f3563",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

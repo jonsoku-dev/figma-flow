@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_metrics.py",
+      "case": "MetricsSubsystemTests.test_10_statsd_udp_adapter_and_cli_add_sink",
+      "authority": "library/metrics/schema.json#/defaults/statsdPort",
+      "covers": [
+        "tools/metrics/adapters/sink_statsd.py"
+      ],
+      "assertion": "The CLI adds a local StatsD destination and the test receives the emitted UDP metrics.",
+      "testSha256": "b59efd40f297c1a179e15b7e3c4f0de3b898fc6720085f225db3e72f4eb86932",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

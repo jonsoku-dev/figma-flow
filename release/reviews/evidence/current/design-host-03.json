@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
+  "checks": [
+    {
+      "test": "tests/test_asset_place.cjs",
+      "case": "signed batch inserts at explicit positions, preserves siblings and rejects external drift",
+      "authority": "specs/codex-relay/graph.json#/nodes/38",
+      "covers": [
+        "figma-bridge/asset_place.js"
+      ],
+      "assertion": "Signed native placement requires the pinned insertion state and preserves the other nodes.",
+      "testSha256": "54bdc15a35c23ac3703cbc6760695939a57698bd544c542e9436eb82ea129c37",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

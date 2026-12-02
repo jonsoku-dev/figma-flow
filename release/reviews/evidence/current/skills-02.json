@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "20c05fd2dbadcd7227decfdb396c8f32af5cd5dfd3e6a30ee11c4bba76e39d4e",
+  "checks": [
+    {
+      "test": "tests/test_asset_place.cjs",
+      "case": "find is read-only and uses a signed published set lookup when explicitly applied",
+      "authority": "specs/codex-relay/graph.json#/nodes/32",
+      "covers": [
+        "skills/figma-flow/references/figma-feature-routes.md"
+      ],
+      "assertion": "The documented library lookup is read-only and imports published components only when explicitly applied.",
+      "testSha256": "54bdc15a35c23ac3703cbc6760695939a57698bd544c542e9436eb82ea129c37",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

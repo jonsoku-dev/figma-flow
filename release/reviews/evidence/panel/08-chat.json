@@ -1,19 +1,19 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "9f8365c184e223d524143eeb30e56a2a470c0be696e9a38146a9b5c7290522c5",
+  "surfaceFingerprint": "e176ad26f5e6ec28cdbe4c8cf66a203e77761d1f9365556a901e6f0c4b45f435",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_panel_release_witness.cjs",
-      "case": "chat input helpers classify bounded selection and recoverable errors",
-      "testSha256": "cfeba70b2645ac53d4fcf982e406e3cf9570166e04364d032a0e7361155897e4",
+      "case": "chat input helpers generate a request ID and summarize a selection",
+      "testSha256": "c7522194338d39dfc966407cf5601caaa304cda96d236123133077f4c629f64a",
       "authority": "library/panel-design/contracts.json#/nodes/3",
       "covers": [
         "panel-ui/src/ChatPanel.jsx",
         "panel-ui/src/panelContracts.mjs"
       ],
-      "assertion": "chat input helpers classify bounded selection and recoverable errors",
-      "observed": "Chat helper compatibility parsing and stable coded error mapping preserve user-facing localized responses."
+      "assertion": "A UUID is generated and the selection summary counts supported node types while malformed text yields no rows.",
+      "observed": "The named panel helper returned a UUID, counted two frames and one text node, and rejected malformed input."
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "81cbd9f9db5a5ffb393b71eac4001ab1724f87d169c5ec9d904ed560d667c975",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
   "status": "passed",
   "checks": [
     {
@@ -21,7 +21,7 @@
       "assertion": "The tab observation schema follows the canonical observed-click spec; each distinct panel state and source-frame control is pinned and only observed click transitions compile to the signed plan. Test assertion: WebDesignTests.test_observed_tab_clicks_compile_into_a_pinned_plan",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_observed_tab_clicks_compile_into_a_pinned_plan"
     },
     {
@@ -32,7 +32,7 @@
       "assertion": "The tab observation schema follows the canonical observed-click spec; each distinct panel state and source-frame control is pinned and only observed click transitions compile to the signed plan. Test assertion: WebDesignTests.test_tab_join_refuses_unobserved_or_ambiguous_transitions",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_tab_join_refuses_unobserved_or_ambiguous_transitions"
     },
     {
@@ -43,7 +43,7 @@
       "assertion": "The tab observation schema follows the canonical observed-click spec; each distinct panel state and source-frame control is pinned and only observed click transitions compile to the signed plan. Test assertion: WebDesignTests.test_checked_in_synthetic_fixture_runs_through_both_public_commands",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_web_design.py",
-      "testSha256": "6eb694f7393a06fad95e0502a1e3b58e4f81571cb6fb5648d8a64730e65668f9",
+      "testSha256": "b0dc92d5a302a7ea2894f97ca11e543d6cfb3d54028ac2a3f92fa4b770416a6f",
       "case": "WebDesignTests.test_checked_in_synthetic_fixture_runs_through_both_public_commands"
     }
   ]

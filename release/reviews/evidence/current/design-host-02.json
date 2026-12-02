@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
+  "checks": [
+    {
+      "test": "tests/test_asset_export.cjs",
+      "case": "reads actual linked main, native modes, overrides, and descendant paint references",
+      "authority": "specs/codex-relay/graph.json#/nodes/32",
+      "covers": [
+        "figma-bridge/asset_identity.js"
+      ],
+      "assertion": "Native getter fixtures distinguish the actual linked main, overrides and paint references.",
+      "testSha256": "0c3402aad698c4b36b1d85412f7a3a01711cbfbffa151386738324f194570d43",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

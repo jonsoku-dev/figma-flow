@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_metrics_journal.py",
+      "case": "LocalJournalTests.test_rotation_restart_and_interrupted_tail",
+      "authority": "specs/metrics-export/graph.json#/nodes/23",
+      "covers": [
+        "tools/metrics/journal.py"
+      ],
+      "assertion": "A bounded journal rotates, reopens and recovers from an interrupted final row.",
+      "testSha256": "69a271e575a6692bd2f97a7c8bd7a5fab9c96b99904c1aef3b7d0783420d1765",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_figma_bridge.py",
       "case": "FigmaBridgeTests.test_generated_js_and_realistic_api_lifecycle_readback",
-      "testSha256": "8079fe4cc43db1fc804348fa9ca18a1b1cbc69784bad660c962f3a4b8f963c44",
+      "testSha256": "f46b2b6409c3a48e96c50d548dc78de5e1fea1c68f9b671373766825250c5c76",
       "authority": "figma-bridge/presentation.json#/modules/importer/fields",
       "covers": [
         "figma-bridge/code.js",

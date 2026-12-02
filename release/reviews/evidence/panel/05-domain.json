@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "9f8365c184e223d524143eeb30e56a2a470c0be696e9a38146a9b5c7290522c5",
+  "surfaceFingerprint": "e176ad26f5e6ec28cdbe4c8cf66a203e77761d1f9365556a901e6f0c4b45f435",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_panel_release_witness.cjs",
       "case": "task domain helpers preserve selection, evidence, freshness and current execution state",
-      "testSha256": "cfeba70b2645ac53d4fcf982e406e3cf9570166e04364d032a0e7361155897e4",
+      "testSha256": "c7522194338d39dfc966407cf5601caaa304cda96d236123133077f4c629f64a",
       "authority": "library/panel-design/contracts.json#/nodes/2",
       "covers": [
         "panel-ui/src/Workspace.jsx",

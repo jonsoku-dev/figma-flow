@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_metrics_improvement.py",
+      "case": "DiagnosticsTests.test_counts_and_rates_exclude_unknown_and_compare_across_operations",
+      "authority": "library/metrics/schema.json#/diagnostics",
+      "covers": [
+        "tools/metrics/improvement.py"
+      ],
+      "assertion": "Rates keep unknown outcomes separate across operations.",
+      "testSha256": "aac2ea4a80a242119df527a3b62135b2e819237d8fb0c3eccbcaf762e47d0ba7",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

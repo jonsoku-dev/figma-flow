@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "28a1bea2d9dbf2354f6da216fa8ccfdd7a492a73171a04432a3fabefde1a772a",
+  "checks": [
+    {
+      "test": "tests/test_relay_publication.py",
+      "case": "RelayPublicationTests.test_language_switches_without_a_control_server",
+      "authority": "specs/codex-relay/graph.json#/nodes/45",
+      "covers": [
+        "specs/codex-relay/spec.md",
+        "specs/codex-relay/graph.json"
+      ],
+      "assertion": "The registered viewer changes language without a local server.",
+      "testSha256": "a77f9880280b2e0914648a5dd1148d999f67fbffdfd4c2b16524532c7d64d9b7",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

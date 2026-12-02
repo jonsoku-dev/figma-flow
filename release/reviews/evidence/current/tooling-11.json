@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_metrics_local_context.py",
+      "case": "LocalContextJournalTests.test_accepted_readback_keeps_design_content_and_never_stores_secrets",
+      "authority": "specs/metrics-export/graph.json#/nodes/36",
+      "covers": [
+        "tools/metrics/local_context.py"
+      ],
+      "assertion": "Local context preserves accepted document content while removing credential values.",
+      "testSha256": "8ad0c02dd257cc264ce296b6d21358b899206bfe286bd84631dab582564eb14b",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

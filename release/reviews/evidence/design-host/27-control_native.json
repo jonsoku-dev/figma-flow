@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_workspace_control.cjs",
       "case": "native graph review uses the signed native-edit read and apply contract",
-      "testSha256": "7cd5b5cb8c5f0d9dc6cbc77c0ad0a0031e6eddbe3580c4502b8e2d6e49e921ac",
+      "testSha256": "a43dd59337cd4577a3b97a219d064368abb304ab853f5cc0ab39097a7e139ca9",
       "authority": "library/panel-design/contracts.json#/nodes/2",
       "covers": [
         "figma-bridge/audit_log.js",

@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "98136a9e0070ec6b91cb1712e4e3b8884079ec3d7c8b32591404c2141e203347",
+  "checks": [
+    {
+      "test": "tests/test_ssot_scan.py",
+      "case": "RepositoryTests.test_schema_ids_and_runtime_limits_validate",
+      "authority": "library/schema-ids.json#/ids",
+      "covers": [
+        "library/schema-ids.json"
+      ],
+      "assertion": "The published schema registry loads its control identifier and rejects ambiguous duplicate IDs.",
+      "testSha256": "89ecffc3de085498f2a74c72d5a49f207fd12f11f8fef96b0c050f351632657e",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

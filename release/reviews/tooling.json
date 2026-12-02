@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "tooling",
-  "fingerprint": "26fcfd3bb55c45e8d7068456525a039bf0ece98c23ade0d6cfc27a9a58217ddc",
+  "fingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
   "openFindings": [],
   "bindings": [
     {
@@ -15,7 +15,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/1.json",
-          "sha256": "66211228025f9c1c88e3cef5d85f57e54b6d9c243c8a5889c541e9700aea2991"
+          "sha256": "b814bdfe5869f6846a9fc8f2509a685b17c67844f03f792955c8f0b602355d16"
         }
       ]
     },
@@ -29,7 +29,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/2.json",
-          "sha256": "c99059aa37b385c6d933acc1664bab77201448c6c211524e8bfd2a09105ae247"
+          "sha256": "6ddeefb393c09308926ff13631039f4755ca9903b80fc99d8c246f3e6d6b0f37"
         }
       ]
     },
@@ -42,7 +42,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/3.json",
-          "sha256": "32c01ec82be973999f011d8235126e1d686b54bcaf795d3020f80c0aef879eec"
+          "sha256": "5f96ee791a5eb10925cae9a1421cd1c2aaf1593c6624e70e75b62494e929effb"
         }
       ]
     },
@@ -57,7 +57,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/4.json",
-          "sha256": "7bbef16311e1d04a57bd5e7b8bf5c45ef797e0e406c9428b95fe71ccc3941f23"
+          "sha256": "1ddf86c4b0532f9da4fbe88b689b3cfbaed575d23ede8155fa993f1db3ee68c5"
         }
       ]
     },
@@ -75,7 +75,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/5.json",
-          "sha256": "679f322c24809bb32844e85ff1a1514261652fa913e435b70f108d106a373b8d"
+          "sha256": "8e632139e1a91ab85ac5834c7c33118f7c61fe80adc04fdcea8ddfaab42cf796"
         }
       ]
     },
@@ -90,7 +90,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/6.json",
-          "sha256": "860f81a51c84a1f56854f487879fb3e5f31e41aec7b9176262aea350d69774ad"
+          "sha256": "6b4421ab9a9715c77f74be3cea57e68bfb7135506e75ed9f0c308dacab0182f0"
         }
       ]
     },
@@ -100,12 +100,12 @@
         "tools/change_journal.py",
         "tools/figma_follow.py"
       ],
-      "authority": "specs/live-change-sync/graph.json#/nodes/13",
+      "authority": "specs/live-change-sync/graph.json#/nodes/14",
       "reason": "Scoped and fresh readback can supply a graph proposal; uncertain, stale or conflicting input must preserve authored artifacts.",
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/7.json",
-          "sha256": "b7a664096b61f927ab6a2bd69e4ca7aada297fc39af4fb9d4d1b3456af77bced"
+          "sha256": "4f3214e0fccf4d5e02671389bb12b1846b5f3daa0ac68936d81dc608f489d42b"
         }
       ]
     },
@@ -124,7 +124,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/8.json",
-          "sha256": "f5834ba09d9544e15940715a96e07fb24707ad7c5be77f73c4681a7c2f16edd4"
+          "sha256": "989ea1ba92159a8dba2f085c3687eeb6675f6dbc3f4a535e73c367bea38867a4"
         }
       ]
     },
@@ -138,7 +138,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/9.json",
-          "sha256": "3d9d652ee7fd4eafdf4fadf072b73304a15cdf83dead36c2e9e4afef2b1795ec"
+          "sha256": "7ad29de087045d35642fd5f7e1123ef80221bdd19326f6dc07ed4c32ab685f3d"
         }
       ]
     },
@@ -157,7 +157,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/10.json",
-          "sha256": "ecd44e78c239eccbfed1ab950874fb8fb2908eb5088bfdded6c9c07fe1c0873b"
+          "sha256": "4b5f00a7fc92a4461651caa185acba0612a48f49472d83da8406d16d687db178"
         }
       ]
     },
@@ -175,7 +175,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/11.json",
-          "sha256": "77db05140e503ea1a075f52fc5b4010718e2166c19ad8af96fe14d6a5f002fd2"
+          "sha256": "cc9f6c4395f344d39d8106a1e8e36aa797c30411028d5033b14bebf5c327ea60"
         }
       ]
     },
@@ -191,7 +191,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/12.json",
-          "sha256": "5c05500e067e291604f2336604fc16dd8ae05c87d98669587a44440263b2fa30"
+          "sha256": "21f8416b3ec57294f36af0d512d006eb62f9b839c2b28eeb577bf1bf707dc618"
         }
       ]
     },
@@ -219,7 +219,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/13.json",
-          "sha256": "92e1c708a7c43e16ba4e2d53e5cec7896265d12a1b05829b88aae12f2dc83c20"
+          "sha256": "8c0f9ba487d8b7a6558a693914b988eff8af4227ccc15b820bad36694e39a5da"
         }
       ]
     },
@@ -248,7 +248,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/14.json",
-          "sha256": "e437a10a85d19dde8c055dec5062438e8cd064a5adf3483ff696a7d2581fe393"
+          "sha256": "310384249b33809ea1c19edf0f4f648f8ee77055b2bc000bb4e217d901183d5b"
         }
       ]
     },
@@ -263,7 +263,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/15.json",
-          "sha256": "77b036b8dc61e281f51270ebb0184a98fa2d223cd419930b64df5f2e559087ab"
+          "sha256": "a672f9a26db355b0fe3d8962fd529785ea1552d0187d024ad3cea7d1ccf8e8e9"
         }
       ]
     },
@@ -278,7 +278,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/16.json",
-          "sha256": "e2e40c44a77d23f07824759c7a57fc60dcbb9b2cda64d06fb754932794e8c7b2"
+          "sha256": "dbe4222280e8195d8466aab09b079f4d3c8ea560c436fa8742b3ded574e3a44a"
         }
       ]
     },
@@ -296,7 +296,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/17.json",
-          "sha256": "6b32367bb32acba75007bf2076d85c794f37a16dbed08b602518e51fe0b4f36f"
+          "sha256": "f5efebd8735759dadf0a6af7064fe4ee250eb046d230dda90e0f765433c179b3"
         }
       ]
     },
@@ -310,7 +310,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/18.json",
-          "sha256": "fc66d9e1b49e48b46209140fe06beab3213b7351c88305016257de4aff33c7d3"
+          "sha256": "7bd09af1cbf9ce769d09b61fbd914978b3034028e65e868a07131f5033a88129"
         }
       ]
     },
@@ -323,7 +323,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/19.json",
-          "sha256": "ebb61f2a8ff48b17d371d10dd9e16a61fa85dd4c73ecd32d1baf3a4f7d06f139"
+          "sha256": "71fceec741c71c0ae99c5be7d6e05531ce0316746e1d2bb3077b5393767aa960"
         }
       ]
     },
@@ -339,7 +339,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/20.json",
-          "sha256": "9caf0169b116ec6978ccde6987bc66b21b95ef7f9055668bb3497b47d3f52156"
+          "sha256": "4702fbcdc45c8818b426c724b9cd608a665a7e4330e7c698ed7d623d2567340a"
         }
       ]
     },
@@ -352,7 +352,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/21.json",
-          "sha256": "4c9419b2b0f537215d910b929cfdc61056699fc31dc892b6e50bf7df5585de0e"
+          "sha256": "5e544185c6e0aaade404e0a65977284fa64ffda1e5d4f6c503e6bdfe56904e28"
         }
       ]
     },
@@ -365,7 +365,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/22.json",
-          "sha256": "a686036be02eca53da1a968eea152f5e7d2d25795c92e27c64c6d135b7274429"
+          "sha256": "9686b8ce2e1d5f663e0d0710c7858941278a2f7191a2596d961e322a1dd9d62c"
         }
       ]
     },
@@ -380,7 +380,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/23.json",
-          "sha256": "e27fe3593389ed8da10a6c9847d5600a83f4b9301bcf5da69f852348ffea8775"
+          "sha256": "9858551158792cad3ecd5bddf74bf3fa2f461bccbff65b82397517d2338dc537"
         }
       ]
     },
@@ -395,7 +395,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/24.json",
-          "sha256": "45799e0e7945d3c87e40d08b061767d816e17d4be0888f78d12017f950a82153"
+          "sha256": "b427dae383494b0ae6461d778ea6d676fe033eddbd4521bfe8751e3d2e170ce3"
         }
       ]
     },
@@ -408,7 +408,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/25.json",
-          "sha256": "c8a566ab1520f50aa6f617c32c3e3b08d0936060e2dc354de5d316f954266d9d"
+          "sha256": "742c53dd0bcd2e81d0bb7879d1d4ed6861bf46ba228e90ab592be32b80808b44"
         }
       ]
     },
@@ -422,7 +422,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/26.json",
-          "sha256": "243a78a3fd9bf95c47afecffdb2302997e86afab213de65aa6b64712f5b78d24"
+          "sha256": "d4de36ffc5a86a6b47fb9ddf73aec4284dd3323608f7416a670924da16a9b84c"
         }
       ]
     },
@@ -435,7 +435,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/27.json",
-          "sha256": "7167783955d1c274b357378de2b5c4aa4e53eee917315a3b09ae71c75f41ff61"
+          "sha256": "eada6dddc40901cae23fdd1d31bce001cd7d171784c3350b43a3e0edc8bb730d"
         }
       ]
     },
@@ -450,7 +450,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/28.json",
-          "sha256": "160243974a811ddc01ece95e836e2dc00e2196b373174c7ec3dd038610a19403"
+          "sha256": "92bfa9fb287733dd261c216581062db990b2980ca33ac09818b7f08fce72ce4a"
         }
       ]
     },
@@ -465,7 +465,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/29.json",
-          "sha256": "12b4a97633440f60ef2ba50e85c97d8761825ee6afe315c173ed2048659352f9"
+          "sha256": "bb92a30b2bd178a274116635938963d7fb45463f7c3583019289c94d21609297"
         }
       ]
     },
@@ -479,7 +479,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/30.json",
-          "sha256": "f4094ad8513e7c9bbd65e3c80385fdf0d9b727967a7c77c9b9c6c53c6f26a747"
+          "sha256": "8d3e648ff66e5f532a853107a75b8575324d3083c4e937bffcff4607fd9429b1"
         }
       ]
     },
@@ -495,7 +495,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/31.json",
-          "sha256": "effe8512721e9cd2001bb3a0446c48e0d8c69e5391533d5852816dd7305a417d"
+          "sha256": "9b69b620b14dbed86d83459c37cef5b83c98b4924eecfcda5cc811906e06af50"
         }
       ]
     },
@@ -508,7 +508,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/32.json",
-          "sha256": "5d0483aa35cf4752d6b7693a1f07a35047b8b5db221480de2b52f77e7e3958d9"
+          "sha256": "e5de3e82dee961942dbbea875398f9e304c04247306c384e9792edf3273a2d29"
         }
       ]
     },
@@ -525,7 +525,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/33.json",
-          "sha256": "3d995a1c42b1531d9264559015982e54538d2c2fd239237a1875da0f8254001e"
+          "sha256": "edcd914c3f6b48f903d118ee77c178ea7cd82310287f3b70e92c2594a2f5f8b9"
         }
       ]
     },
@@ -538,7 +538,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/34.json",
-          "sha256": "f83adcfcf715849e2b80f4ab3655116972efacbeb7c343cb45409dea0a14643c"
+          "sha256": "3309e36cb9b112e95a70277b688308f290874850f20b33f474b0b727c1028787"
         }
       ]
     },
@@ -552,7 +552,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/35.json",
-          "sha256": "f1d99be8a4e81e61ec0df558158544e41afd2029cf60d4c9eb5854df92f372b3"
+          "sha256": "fdaaa8450f931fbe90f28f4324802711f39ada78bb10397f14e03a81ad53ff74"
         }
       ]
     },
@@ -565,7 +565,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/36.json",
-          "sha256": "5e1e1b5024f4d378ccfcebbaa72d0fbc261c2b4f5e1d7e14b7f60af352daeb83"
+          "sha256": "8ab33a4f657aa37fe5f816cecb6aeba30a935980354cd0cbda12cb43e6af8d69"
         }
       ]
     },
@@ -582,7 +582,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/37.json",
-          "sha256": "f2de3ce9bbf5b86a1b198518d5634d9ebe6415f5286ddfd60e4ad809ce23dc6a"
+          "sha256": "744cb63bef5c70b9f347eeb917e9ea99f2c22ca90370dca6c78759ad13df7841"
         }
       ]
     },
@@ -598,7 +598,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/38.json",
-          "sha256": "a0024c5fa43e65de9d9acb9f341f24d80c5b7edd1e62f5df9d27f7d1e9f885f1"
+          "sha256": "14696c4719d288c7ff28b044fba8efc635b9b1472f1f376925a81fb0aa86478d"
         }
       ]
     },
@@ -613,7 +613,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/39.json",
-          "sha256": "98f281b33e73453caa513e4735c8f12e77be291b5e2adb17c3dd985416e07010"
+          "sha256": "846af0a9836dc96aeb3645df72bc704ee24a1a2b780dac2917ab087f8ddbe6ea"
         }
       ]
     },
@@ -626,7 +626,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/40.json",
-          "sha256": "b3f543d73115081c8333eb9b4e486f31d548c9ccf508b9cf79f280ceff4feea6"
+          "sha256": "ab0fcea83cdd3afa5ff83b82d49e2aae6d950ced8b82af7ce8a25c3fd6db60bb"
         }
       ]
     },
@@ -641,7 +641,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/41.json",
-          "sha256": "ab1097dab3797c917b606356ec8f2b25176c1b59d46b475411e15762f7cd2209"
+          "sha256": "552eb4195fce255c4738e7b112b39e49bc8df580c76d9845b198d6a1e952df02"
         }
       ]
     },
@@ -657,7 +657,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/42.json",
-          "sha256": "0d7df1886a62c00bef3143bc3739e9f65d2ff397d099174c7bc221341a3ae4dc"
+          "sha256": "b8eba6d20d51bcfe8ddb6d45f8a5411a955bfb61d7f5545a9ea5cb8072ca0c86"
         }
       ]
     },
@@ -671,7 +671,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/43.json",
-          "sha256": "fe33eb0531c7ac80dae504e37dbbcbb46f6cda07fd123cd11b82e90cefc42ee2"
+          "sha256": "2b5cc1ebe90434a159aaf8897a698f6f2744b489e16ef5f46a3c84372f49b543"
         }
       ]
     },
@@ -684,7 +684,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/tooling/44.json",
-          "sha256": "a7aa75943fd606561a2cec29e3d7289280b87f42703bd8bab09ae086f0a47afb"
+          "sha256": "62d5be6d0770664dbeb2f63318b6d7b502587131f1435cfbebeb5d934f3c9ba2"
         }
       ]
     },
@@ -704,7 +704,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance/tooling-1.json",
-          "sha256": "74856330080503c7a993448a80d4db5ad7d286f8171e8f1453ee33cec138cb81"
+          "sha256": "2a801c3016edf8752475dfa45e671db8d84f6e3a760a82814c85a88e49e2c8b5"
         }
       ]
     },
@@ -718,7 +718,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance/tooling-2.json",
-          "sha256": "0f8181c4d7b3b8db7abd299bccd0b8a1b95d284f72f39b31a2161d50b242f616"
+          "sha256": "d1b4fc6a681f9bd173b5a3ac414500d58193e838d24b44ba226c741ff186d97f"
         }
       ]
     },
@@ -732,7 +732,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/tooling-1.json",
-          "sha256": "0f957fe1686b97fd6a5df21ff5e2d37376258a292f0e188c4acd8a0402731101"
+          "sha256": "fa95499e9d28df06c0b5d590c1595130f8712d2a047db2b9e945a2f534c68405"
         }
       ]
     },
@@ -745,7 +745,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/tooling-2.json",
-          "sha256": "13a0ccaca4417937ac314ba3bffc78463bbbbdb5e14fec51f90579ea8e349eda"
+          "sha256": "29fd9c6c50d2a692ce44fd551bfeb8ec18ece12a3912c5e837db4342cc142644"
         }
       ]
     },
@@ -758,7 +758,490 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/mysql-example/tooling-1.json",
-          "sha256": "0ca3f223bd68897f295d99fe974c72534372f1a9b1fa62443a181fa81b325819"
+          "sha256": "3a2eb0dd210366a4e6cd16ad4a46622dfe3131aba6a99597d65ad3aac917d15f"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/__init__.py",
+        "tools/metrics/ports.py",
+        "tools/metrics/registry.py",
+        "tools/metrics/adapters/__init__.py"
+      ],
+      "authority": "library/metrics/schema.json#/pullFormats",
+      "reason": "Adapter discovery exposes the built-in formats and permits a fixture Pull adapter to render through the hub.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-01.json",
+          "sha256": "24682292cf02a1920f68ea8cd60130574cbd0fee37ed80b364eac7bd6607e1ad"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/config.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/12",
+      "reason": "Default local collection leaves Pull disabled and the control server ready.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-02.json",
+          "sha256": "7529d1821b2d390275af2533baa00816028efeab416ff99e3754688ad8b04955"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/adapters/pull_json.py",
+        "tools/metrics/adapters/pull_prometheus.py"
+      ],
+      "authority": "library/metrics/schema.json#/pullFormats",
+      "reason": "Authenticated loopback scrapes render both published formats and current gauges.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-03.json",
+          "sha256": "9570c4889f76d206d9d36e953733f2094d1f60252d24087ebdc6459679e51ae2"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/adapters/sink_http_json.py",
+        "tools/metrics/adapters/sink_otlp_http.py",
+        "tools/metrics/adapters/sink_jsonl.py",
+        "tools/metrics/types.py"
+      ],
+      "authority": "library/metrics/schema.json#/sinkTypes",
+      "reason": "Fixture receivers decode HTTP, OTLP and JSONL samples and check routing by source.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-04.json",
+          "sha256": "be8f82919656f58e5309f3938376a7a0891740240f3c4f6f99631b9e1f4ad26d"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/adapters/sink_statsd.py"
+      ],
+      "authority": "library/metrics/schema.json#/defaults/statsdPort",
+      "reason": "The CLI adds a local StatsD destination and the test receives the emitted UDP metrics.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-05.json",
+          "sha256": "97f2bfe751627bf77f760102f77802246c6b92023293fb4b5f62f53daa792d13"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/hub.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/16",
+      "reason": "A failing sink and full queue retain a responsive control path.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-06.json",
+          "sha256": "cb0e6e0fa52a3bbe1aad5fcac56c3032f2869ec29b7aec6c0ef4941fdc9bed88"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/cli.py",
+        "tools/metrics/sources.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/17",
+      "reason": "CLI subprocesses submit domain events to the selected server and exercise source hooks.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-07.json",
+          "sha256": "993fe5abf2da8b2197150199cb33a921283b7097fbe610a8c21cebde7fbdc982"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/feedback.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/18",
+      "reason": "The local fixture receives identical report bytes on retry and stops on a conflicting response.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-08.json",
+          "sha256": "fab3199c6f61bd7d78144d0d64b697add62281210d4ee95bb28d6663537567a9"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/destinations.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/24",
+      "reason": "A configured REST destination receives the exact aggregate and one idempotency key across attempts.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-09.json",
+          "sha256": "425c21d112a6ff6140a47c70f32097b9a20516c3b0a80cb85511cd88d7af3d7a"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/journal.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/23",
+      "reason": "A bounded journal rotates, reopens and recovers from an interrupted final row.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-10.json",
+          "sha256": "3749c33d37d657465d68415b4833e2871ffa59d3d9f5a8951f6e973ace3e9762"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/local_context.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/36",
+      "reason": "Local context preserves accepted document content while removing credential values.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-11.json",
+          "sha256": "d87412b2ef6e800f685180180c6dcb36f3a3357ec6c24eb6177f01cc527f14eb"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/improvement.py"
+      ],
+      "authority": "library/metrics/schema.json#/diagnostics",
+      "reason": "Rates keep unknown outcomes separate across operations.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-12.json",
+          "sha256": "b281c048210bd36fb975c5c55c511b68f724fc030365b9397536fbd5371d8a6e"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/retouch.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/25",
+      "reason": "The same accepted partial receipt is counted once without private fields.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-13.json",
+          "sha256": "261dc670dbaae1a1c8fcce5c250819d5784870481953c71d445eb3096239eeff"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/secrets.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/36",
+      "reason": "The scrubber masks credentials in quoted, header and encoded forms.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-14.json",
+          "sha256": "fdef152b73eab7e5710d531142f9eda3cef43a405acee8cb0f1dc4b261051beb"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/metrics/collector.py"
+      ],
+      "authority": "specs/feedback-collection/graph.json#/nodes/4",
+      "reason": "A local receiver deduplicates a retried report after restart and rejects conflicting bytes.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-15.json",
+          "sha256": "f11d57727a08313dd6d5b75c0021a449a0830bcfcd6988b8497c5f7d538e6b01"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/feedback_collector.py"
+      ],
+      "authority": "specs/feedback-collection/graph.json#/nodes/3",
+      "reason": "The launcher refuses a public grants file before opening its database or listening.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-16.json",
+          "sha256": "2d8155f81f4d09ad06da03628d58fd688c363128f3da7bcacc2fa37736c6b9a6"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/asset_exchange.py",
+        "tools/asset_exchange_io.py"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/34",
+      "reason": "The CLI previews a scoped export, writes only selected reviewed bytes, and serializes racing writers.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-17.json",
+          "sha256": "0e2bd32d53ae1172840bfe44f3bebb32e7ba1be8367012c808d9a64c444deef1"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/asset_export.py"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/30",
+      "reason": "The generated plan pins filenames, sizes, target nodes and selection.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-18.json",
+          "sha256": "130a96ad84dbd01d3ef96a44dfde7d109f8e1f5e69539ecdd43697cbc20cdc15"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/asset_place.py"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/38",
+      "reason": "A prepared placement contains the pinned SVG, PNG and JPEG bytes without exposing source paths.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-19.json",
+          "sha256": "01043cb52fc715abafa8faeecea7f26a616af788246cd482b7c527fa4b094641"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/asset_library.py"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/36",
+      "reason": "A scoped library lookup distinguishes the published key, file key and node identifiers.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-20.json",
+          "sha256": "09f2f90f21e8f3d3c6c5c176701e71b5f49ba9536488d9b7848c0c79e13a7a03"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/development_changes.py",
+        "tools/release_ownership.py"
+      ],
+      "authority": "AGENTS.md#/sections/교정과 검증 근거",
+      "reason": "The analysis distinguishes historical, staged and working ownership without running the candidate tests or modifying inputs.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-21.json",
+          "sha256": "de19c1955185c2eb09d6fa81c49931370969ace65aa263cd795bd882045fdc62"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/development_witnesses.py"
+      ],
+      "authority": "AGENTS.md#/sections/교정과 검증 근거",
+      "reason": "A matching digest alone cannot turn an incomplete candidate record into test coverage.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-22.json",
+          "sha256": "bf31246fcfc978ad44969cdbecb4fc5469ca794028c0f49c68a737b49e84b369"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/graph_impact.py"
+      ],
+      "authority": "library/panel-design/governance.json#/relationTypes",
+      "reason": "Change traces use one revision per relationship chain.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-23.json",
+          "sha256": "2740e3252c2a637fef566a7474d825ab0f9fcb9fe69d8e3dfd56f10485060a68"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/graph_governance.py"
+      ],
+      "authority": "library/panel-design/governance.json#/guideReview",
+      "reason": "The guide verdict binds the actual text and policy and detects changes to either.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-24.json",
+          "sha256": "dc34846e9351d0cc078de4f50a94bec626ca6b01423d8756c59fac77f661c9c1"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/graph_generated.py",
+        "tools/panel_artifacts.py"
+      ],
+      "authority": "tools/maintenance-contract.json#/panelArtifacts",
+      "reason": "A changed panel script name propagates to generated output and its runtime reader.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-25.json",
+          "sha256": "26150c98d4fbdd133bcd0826c75c4b916c3826da5d49b41b006d37fe2ccc1bd0"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/ssot_scan.py",
+        "tools/ssot-scan.json",
+        "tools/ssot-baseline.json"
+      ],
+      "authority": "tools/ssot-scan.json#/rules",
+      "reason": "The distributed SSoT scan executes its active rules against the repository with an empty debt baseline.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-26.json",
+          "sha256": "1f642489a237fa9d3842538486f263e5e4f8ef8d37e10427f140bf19bb77a454"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/local_endpoint.py"
+      ],
+      "authority": "library/figma-profile/policy.json#/controlEndpoint",
+      "reason": "Shared bind/connect origins and timeout values follow the endpoint policy.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-27.json",
+          "sha256": "2fa07a3dfe75b6ae00e1dc50e30770e35d39d144902e92559b1ce1bdb7f387dd"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/private_io.py"
+      ],
+      "authority": "specs/metrics-export/graph.json#/nodes/2",
+      "reason": "Local state uses owner-only atomic files and rejects symbolic-link destinations.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-28.json",
+          "sha256": "33140964acdd5dca257781c15952da3d39af60b00730f2fe748acb480cb4a3ea"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/runtime_limits.py"
+      ],
+      "authority": "library/runtime-limits.json#/network",
+      "reason": "The runtime limit reader rejects a nonpositive limit.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-29.json",
+          "sha256": "3e2774e00e3669b4074c6f8541f0ef5a978c0242b55d9a27fecb7fce77e4dc60"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/schema_ids.py"
+      ],
+      "authority": "library/schema-ids.json#/ids",
+      "reason": "The schema registry loads the control identifier and rejects duplicated identifiers.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-30.json",
+          "sha256": "f1f1c315c781c2939b973108800c6081083151fc7a6cf53853a23bbad0b81676"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/test_env.py"
+      ],
+      "authority": "CONTRIBUTING.md#/sections/변경 검증",
+      "reason": "The isolated runner propagates private configuration to descendants and cleans up after failure.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-31.json",
+          "sha256": "0287a93e170e3dc3a49b013fd4328b502a2cfd319ae7036df1c372e80b26e0ba"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/workspace_registry.py"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/21",
+      "reason": "Explicit registration preserves an existing malformed registry rather than replacing user data.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-32.json",
+          "sha256": "afb366f50e6720776e7384e07a6dc17402af9b6f0a231712945f254d3d0e37d6"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/major_release.py"
+      ],
+      "authority": "CONTRIBUTING.md#/sections/메이저 배포 전 그래프·하드코딩 검사",
+      "reason": "A disposable distribution replays the named ESM check only with the installed dependency and removes its temporary link.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-33.json",
+          "sha256": "fe6344c831e960fdc9bd05e3ff1d3bdbca8ea6edba53694a45e58c36889f454d"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/figma_control.py"
+      ],
+      "authority": "specs/codex-relay/graph.json#/nodes/22",
+      "reason": "The first-read flow prepares once and confirms only the selected node read bound to the active file, page and task.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-34.json",
+          "sha256": "155fc16689909600f2191f4a0d7f2ac47e005afae4736e3e29815568cfc2d708"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/traceable_handoff.py",
+        "tools/check_project.py"
+      ],
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "reason": "The example CLI exports a handoff that resolves the real local project symbol and the exact selected Design node.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-35.json",
+          "sha256": "eda48370f9f712e331e96c77b3fbc21927219f60edd9d2be356fd143f64fbbf3"
+        }
+      ]
+    },
+    {
+      "files": [
+        "tools/traceable_handoff.py",
+        "tools/check_project.py"
+      ],
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "reason": "An edited source symbol and an unbound target produce distinct handoff statuses.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/current/tooling-36.json",
+          "sha256": "f6c7d164e7a1967459caaf59ea7afa72872a6271732c04be1b09b3cc6af49b47"
         }
       ]
     }

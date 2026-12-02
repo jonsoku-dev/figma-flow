@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_ssot_scan.py",
+      "case": "RepositoryTests.test_repository_has_no_ssot_debt_and_empty_baseline",
+      "authority": "tools/ssot-scan.json#/rules",
+      "covers": [
+        "tools/ssot_scan.py",
+        "tools/ssot-scan.json",
+        "tools/ssot-baseline.json"
+      ],
+      "assertion": "The distributed SSoT scan executes its active rules against the repository with an empty debt baseline.",
+      "testSha256": "89ecffc3de085498f2a74c72d5a49f207fd12f11f8fef96b0c050f351632657e",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

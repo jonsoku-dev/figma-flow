@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "checks": [
+    {
+      "test": "tests/test_major_review_guides.py",
+      "case": "MajorReviewGuideTests.test_development_guide_options_resolve_in_the_installed_cli",
+      "authority": "AGENTS.md#/sections/교정과 검증 근거",
+      "covers": [
+        "docs/development-changes.md"
+      ],
+      "assertion": "The documented development analysis commands expose their switches through the published CLI.",
+      "testSha256": "26b167009558cdc59783449345bd5499ba13bf0000e22b089987b862a5f2bb5c",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

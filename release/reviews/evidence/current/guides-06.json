@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "checks": [
+    {
+      "test": "tests/test_setup_continuity.py",
+      "case": "SetupContinuityTests.test_first_read_prepares_once_and_confirms_the_scoped_native_reply",
+      "authority": "specs/codex-relay/graph.json#/nodes/22",
+      "covers": [
+        "docs/guide.md"
+      ],
+      "assertion": "The first-read flow prepares once and confirms only the selected node read bound to the active file, page and task.",
+      "testSha256": "1612276b0f7ee46fe06d44a5421c55c221a8a4d63a55093f76848cec17768f99",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

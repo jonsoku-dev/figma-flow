@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_web_design.cjs",
       "case": "a measured semantic button can drive a native tab route without admitting decorative components",
-      "testSha256": "3c527d0b0414ccee4018dddeba7a4f84c8ee8c3a4c5cfa2a807a5c6913c2a73c",
+      "testSha256": "3a61d515b8961f24da3813ba7136ab234467cc02b4572fe0db486d0b9697098b",
       "authority": "tools/web-interaction-contract.json#/tabs",
       "covers": [
         "figma-bridge/presentation.json",

@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
+  "checks": [
+    {
+      "test": "tests/test_relay_publication.py",
+      "case": "RelayPublicationTests.test_language_switches_without_a_control_server",
+      "authority": "specs/codex-relay/graph.json#/nodes/45",
+      "covers": [
+        "figma-bridge/panel_i18n.js",
+        "figma-bridge/locales/relay.json",
+        "figma-bridge/workspace_host.js"
+      ],
+      "assertion": "The published local panel switches among languages without a control server.",
+      "testSha256": "a77f9880280b2e0914648a5dd1148d999f67fbffdfd4c2b16524532c7d64d9b7",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

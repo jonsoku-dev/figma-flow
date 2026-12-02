@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "26fcfd3bb55c45e8d7068456525a039bf0ece98c23ade0d6cfc27a9a58217ddc",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
   "status": "passed",
   "checks": [
     {
@@ -49,7 +49,7 @@
       ],
       "test": "tests/test_relay_alignment.py",
       "case": "RelayAlignmentTests.test_relay_sections_share_their_leading_edge_at_narrow_and_card_widths",
-      "testSha256": "915f360654a3a568c625aad1575632a9b2963ac726d82a5719da2f3bf9b67175",
+      "testSha256": "15ab2344014fdd60873d63ecd7f380578e30a4f6b5403c00d20c6edfc2eb0a4a",
       "assertion": "Box and paint observations retain scope, declared alignment rules, actual pixel measurements and viewport identity.",
       "observed": "Real Chromium compared ink and bounds and the comparison refused nonmatching dimensions/rules."
     }

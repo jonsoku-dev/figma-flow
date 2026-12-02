@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_ssot_scan.py",
+      "case": "RepositoryTests.test_private_io_writes_owner_only_and_refuses_symlinks",
+      "authority": "specs/metrics-export/graph.json#/nodes/2",
+      "covers": [
+        "tools/private_io.py"
+      ],
+      "assertion": "Local state uses owner-only atomic files and rejects symbolic-link destinations.",
+      "testSha256": "89ecffc3de085498f2a74c72d5a49f207fd12f11f8fef96b0c050f351632657e",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

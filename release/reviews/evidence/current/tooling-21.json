@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_development_changes.py",
+      "case": "DevelopmentChangesTests.test_routes_working_index_and_base_without_running_checks_or_changing_files",
+      "authority": "AGENTS.md#/sections/교정과 검증 근거",
+      "covers": [
+        "tools/development_changes.py",
+        "tools/release_ownership.py"
+      ],
+      "assertion": "The analysis distinguishes historical, staged and working ownership without running the candidate tests or modifying inputs.",
+      "testSha256": "df0118d8ebae480826515567f1ba7e39fc69dded73bd2ac594583f145d54a55e",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

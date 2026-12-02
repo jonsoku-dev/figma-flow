@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
+  "checks": [
+    {
+      "test": "tests/test_direction_review_localization.cjs",
+      "case": "readable Japanese board preserves the compiled specification and connected binding",
+      "authority": "specs/codex-relay/graph.json#/nodes/45",
+      "covers": [
+        "figma-bridge/direction_review.js",
+        "figma-bridge/locales/review.json"
+      ],
+      "assertion": "A Japanese review board retains the compiled specification and its connected binding.",
+      "testSha256": "235eaa436112aad03bc38e1283cde30aed32a05c5fd8e75d502cc4cef30c7ec8",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

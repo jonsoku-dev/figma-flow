@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "checks": [
+    {
+      "test": "tests/test_graph_governance.py",
+      "case": "PanelGovernanceTests.test_guide_review_binds_real_text_and_declared_policy",
+      "authority": "library/panel-design/governance.json#/guideReview",
+      "covers": [
+        "docs/graph-governance-review.json"
+      ],
+      "assertion": "The guide review receipt is invalidated by changes to the published text or bound policy.",
+      "testSha256": "b48e7c5da9373eb4cfef76e91a905d8b61380861d95a59ec02eb999d158b126b",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

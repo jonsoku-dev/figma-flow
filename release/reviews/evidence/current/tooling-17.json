@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_asset_exchange.py",
+      "case": "AssetExchangeCLI.test_cli_saves_previews_selectively_applies_retries_and_serializes_writers",
+      "authority": "specs/codex-relay/graph.json#/nodes/34",
+      "covers": [
+        "tools/asset_exchange.py",
+        "tools/asset_exchange_io.py"
+      ],
+      "assertion": "The CLI previews a scoped export, writes only selected reviewed bytes, and serializes racing writers.",
+      "testSha256": "e966542bfb7844cb3c2162950ea3db58bf9b58ad5b22abac7bdf9685b76466ae",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

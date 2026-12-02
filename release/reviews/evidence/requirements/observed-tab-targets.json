@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "b9ed49b16879728a44205e9c4fe8dfdfc925eadcb31244503b5ac0f3ab48dc5a",
+  "surfaceFingerprint": "28a1bea2d9dbf2354f6da216fa8ccfdd7a492a73171a04432a3fabefde1a772a",
   "status": "passed",
   "checks": [
     {
@@ -17,7 +17,7 @@
     {
       "test": "tests/test_web_design.cjs",
       "case": "a measured semantic button can drive a native tab route without admitting decorative components",
-      "testSha256": "3c527d0b0414ccee4018dddeba7a4f84c8ee8c3a4c5cfa2a807a5c6913c2a73c",
+      "testSha256": "3a61d515b8961f24da3813ba7136ab234467cc02b4572fe0db486d0b9697098b",
       "authority": "specs/interactive-web/graph.json#/edges",
       "covers": [
         "specs/interactive-web/graph.json",

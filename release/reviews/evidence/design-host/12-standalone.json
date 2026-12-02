@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_standalone_view_authority.cjs",
       "case": "standalone Design views apply graph-owned CSS and input limits to actual browser elements",
-      "testSha256": "8b9fcc6cfa93d6b604309af331319d1c8af9d08d6ae7f72e126300e3f60acefb",
+      "testSha256": "30f6f06980efcf880020f7431bcc62411e10fd2911c87985e36d01c2c666535b",
       "authority": "figma-bridge/chat-input.json#/message",
       "covers": [
         "figma-bridge/chat-input.json",

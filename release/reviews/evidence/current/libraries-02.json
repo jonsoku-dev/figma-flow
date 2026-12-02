@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "98136a9e0070ec6b91cb1712e4e3b8884079ec3d7c8b32591404c2141e203347",
+  "checks": [
+    {
+      "test": "tests/test_graph_governance.py",
+      "case": "PanelGovernanceTests.test_guide_review_binds_real_text_and_declared_policy",
+      "authority": "library/panel-design/governance.json#/guideReview",
+      "covers": [
+        "library/panel-design/governance.json"
+      ],
+      "assertion": "The actual declared guide and receipt match; changing the policy or guide requires review.",
+      "testSha256": "b48e7c5da9373eb4cfef76e91a905d8b61380861d95a59ec02eb999d158b126b",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "surfaceFingerprint": "81cbd9f9db5a5ffb393b71eac4001ab1724f87d169c5ec9d904ed560d667c975",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
   "status": "passed",
   "checks": [
     {
@@ -43,7 +43,7 @@
       "assertion": "The graph sync instructions preserve selected scope, user confirmation, fresh readback, pairing and conflict-handling boundaries of the published graph sync route. Test assertion: actual readback downloads unchanged, stays available after errors, and reports recovery conflicts",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_graph_panel.cjs",
-      "testSha256": "63a6dda9bd6a9938d98fb97257816001bc22aa5f3ff917da5d1b25dde6e6c4c1",
+      "testSha256": "c4da5261f948b04a589dcf71cf001629e3c5d4d1319536e6a5e2436519435e20",
       "case": "actual readback downloads unchanged, stays available after errors, and reports recovery conflicts"
     },
     {
@@ -54,7 +54,7 @@
       "assertion": "The graph sync instructions preserve selected scope, user confirmation, fresh readback, pairing and conflict-handling boundaries of the published graph sync route. Test assertion: sync asks for explicit scope confirmation, then sends one apply and blocks duplicate work",
       "observed": "The named assertion passed in the isolated source snapshot with no skip or expected failure.",
       "test": "tests/test_graph_panel.cjs",
-      "testSha256": "63a6dda9bd6a9938d98fb97257816001bc22aa5f3ff917da5d1b25dde6e6c4c1",
+      "testSha256": "c4da5261f948b04a589dcf71cf001629e3c5d4d1319536e6a5e2436519435e20",
       "case": "sync asks for explicit scope confirmation, then sends one apply and blocks duplicate work"
     }
   ]

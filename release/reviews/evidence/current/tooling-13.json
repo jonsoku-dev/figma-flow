@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_metrics_retouch.py",
+      "case": "RetouchReceiptTests.test_accepted_partial_receipt_is_classified_once_without_private_fields",
+      "authority": "specs/metrics-export/graph.json#/nodes/25",
+      "covers": [
+        "tools/metrics/retouch.py"
+      ],
+      "assertion": "The same accepted partial receipt is counted once without private fields.",
+      "testSha256": "3be27a7724e6e7808ea7b8beb86c0913cd6d781a5dec3442ecca93b30cba0fbf",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

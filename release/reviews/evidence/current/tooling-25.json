@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_graph_generated.py",
+      "case": "GeneratedPanelTests.test_script_rename_propagates_to_bundle_css_legal_comments_and_runtime_reader",
+      "authority": "tools/maintenance-contract.json#/panelArtifacts",
+      "covers": [
+        "tools/graph_generated.py",
+        "tools/panel_artifacts.py"
+      ],
+      "assertion": "A changed panel script name propagates to generated output and its runtime reader.",
+      "testSha256": "b04a63cce2e9220b0c9c091cd19624e2bee918b163e48ffbe8e70522473f3563",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

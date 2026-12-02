@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "e176ad26f5e6ec28cdbe4c8cf66a203e77761d1f9365556a901e6f0c4b45f435",
+  "checks": [
+    {
+      "test": "tests/test_panel_release_witness.cjs",
+      "case": "chat error messages use stable codes and expose the recovery actions",
+      "authority": "library/panel-design/contracts.json#/nodes/3",
+      "covers": [
+        "panel-ui/src/ChatPanel.jsx",
+        "panel-ui/src/panelContracts.mjs"
+      ],
+      "assertion": "Coded chat errors expose localized recovery actions and retain their technical diagnostics.",
+      "testSha256": "c7522194338d39dfc966407cf5601caaa304cda96d236123133077f4c629f64a",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

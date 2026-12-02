@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "28a1bea2d9dbf2354f6da216fa8ccfdd7a492a73171a04432a3fabefde1a772a",
+  "checks": [
+    {
+      "test": "tests/test_feedback_collector.py",
+      "case": "FeedbackCollectorTests.test_retry_lost_response_restart_and_conflicting_body",
+      "authority": "specs/feedback-collection/graph.json#/nodes/4",
+      "covers": [
+        "specs/feedback-collection/spec.md",
+        "specs/feedback-collection/graph.json"
+      ],
+      "assertion": "Local report ingestion preserves exact identity across response loss and restart while rejecting conflicts.",
+      "testSha256": "84698b5a27154d2098905ebcc8474f3d309a9ec83d2cb155670a0246d57ff3b6",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

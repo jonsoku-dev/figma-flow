@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "checks": [
+    {
+      "test": "tests/test_major_review_guides.py",
+      "case": "MajorReviewGuideTests.test_governance_controls_route_to_the_maintainer_named_by_codeowners",
+      "authority": "library/panel-design/governance.json#/nodes/0",
+      "covers": [
+        "docs/graph-governance-constitution.md"
+      ],
+      "assertion": "The distributed constitution is within the maintainer review scope alongside its enforcement inputs.",
+      "testSha256": "26b167009558cdc59783449345bd5499ba13bf0000e22b089987b862a5f2bb5c",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

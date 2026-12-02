@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_traceable_handoff.py",
+      "case": "TraceableHandoffTests.test_complete_uses_the_actual_project_symbol_and_exact_selection",
+      "authority": "specs/graph-review/graph.json#/nodes/21",
+      "covers": [
+        "tools/traceable_handoff.py",
+        "tools/check_project.py"
+      ],
+      "assertion": "The example CLI exports a handoff that resolves the real local project symbol and the exact selected Design node.",
+      "testSha256": "7c81bb2b36c7177611a509304946e347276c8933d74ed1e9f53624cae424aa6a",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

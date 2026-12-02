@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "5e22ef92d16648b18477f200ef380d3f28860029961d5258eef8698650973d46",
+  "checks": [
+    {
+      "test": "tests/test_feedback_collector_entry.py",
+      "case": "FeedbackCollectorEntryTests.test_public_grants_refuse_startup_before_opening_the_database",
+      "authority": "specs/feedback-collection/graph.json#/nodes/3",
+      "covers": [
+        "tools/feedback_collector.py"
+      ],
+      "assertion": "The launcher refuses a public grants file before opening its database or listening.",
+      "testSha256": "6c4ab5fda9684d26ca69bba133ca66fb4b339acf18d97556d81742f8d447f1a0",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

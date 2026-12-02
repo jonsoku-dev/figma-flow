@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "28a1bea2d9dbf2354f6da216fa8ccfdd7a492a73171a04432a3fabefde1a772a",
+  "checks": [
+    {
+      "test": "tests/test_metrics.py",
+      "case": "MetricsSubsystemTests.test_1_default_local_readiness_preserved_and_pull_off",
+      "authority": "specs/metrics-export/graph.json#/nodes/12",
+      "covers": [
+        "specs/metrics-export/spec.md",
+        "specs/metrics-export/graph.json"
+      ],
+      "assertion": "The default reliability criterion is witnessed by a ready local control service with the pull interface disabled.",
+      "testSha256": "b59efd40f297c1a179e15b7e3c4f0de3b898fc6720085f225db3e72f4eb86932",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

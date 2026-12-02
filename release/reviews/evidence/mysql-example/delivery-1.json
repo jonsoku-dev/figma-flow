@@ -1,11 +1,11 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "382cedee6d5ffa61b5e22e62f2b8d35cad8600c3a09fcb5267a22292a5ddcb74",
+  "surfaceFingerprint": "febd36eb7b3e7334224dd880e80999cb0cc7019599403bffc8986a7f27004a5c",
   "checks": [
     {
       "test": "tests/test_delivery_review.py",
       "case": "DeliveryReviewTests.test_app_workflow_projects_service_credentials_into_actual_staging_settings",
-      "testSha256": "44e6c303eb3133263d7be5cb32b4c14e73a5f446ce4cbec871dde0e814653472",
+      "testSha256": "37cdebddee3be24f507844ff199fca874b6dd622e53fd439ae0f9bfbfcbae0cd",
       "covers": [
         ".github/workflows/little-hands.yml",
         "library/delivery/little-hands.yml.in",

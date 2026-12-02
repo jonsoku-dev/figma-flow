@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "20c05fd2dbadcd7227decfdb396c8f32af5cd5dfd3e6a30ee11c4bba76e39d4e",
+  "checks": [
+    {
+      "test": "tests/test_registry_intent.py",
+      "case": "RegistryIntentTests.test_discovery_requires_choice_when_default_is_missing",
+      "authority": "specs/codex-relay/graph.json#/nodes/21",
+      "covers": [
+        "skills/figma-plugin-setup/SKILL.md"
+      ],
+      "assertion": "Discovery requires explicit choice when multiple known workspaces lack a valid default.",
+      "testSha256": "55c8210a8a459147426684d4e8d2755a0d68e86ae95987ab4aea2dc0d3c2fa79",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}

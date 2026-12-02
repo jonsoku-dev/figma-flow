@@ -1,12 +1,12 @@
 {
   "schema": "figma-flow-major-witness-v1",
-  "surfaceFingerprint": "7bac999302cb8fed000298c4ed84dc0eef3a8f208182048c8652eba81361407e",
+  "surfaceFingerprint": "964751a8fa2b9c0d19708b59382c306f25527f7e502bdd88f6dce9c8610619ad",
   "status": "passed",
   "checks": [
     {
       "test": "tests/test_relay_alignment.py",
       "case": "RelayAlignmentTests.test_relay_sections_share_their_leading_edge_at_narrow_and_card_widths",
-      "testSha256": "915f360654a3a568c625aad1575632a9b2963ac726d82a5719da2f3bf9b67175",
+      "testSha256": "15ab2344014fdd60873d63ecd7f380578e30a4f6b5403c00d20c6edfc2eb0a4a",
       "authority": "specs/codex-relay/parity-inventory.json#/items",
       "covers": [
         "figma-bridge/relay_view.js",

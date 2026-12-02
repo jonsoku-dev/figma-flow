@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "surfaceFingerprint": "febd36eb7b3e7334224dd880e80999cb0cc7019599403bffc8986a7f27004a5c",
+  "checks": [
+    {
+      "test": "tests/test_major_review_guides.py",
+      "case": "MajorReviewGuideTests.test_governance_controls_route_to_the_maintainer_named_by_codeowners",
+      "authority": "docs/maintenance-verification.md#/sections/Figma 패널 Graph 검증",
+      "covers": [
+        ".github/CODEOWNERS"
+      ],
+      "assertion": "The CODEOWNERS rules assign the declared governance controls, including their own file, to the same maintainer.",
+      "testSha256": "26b167009558cdc59783449345bd5499ba13bf0000e22b089987b862a5f2bb5c",
+      "observed": "The named case passed with the described assertion in the candidate archive."
+    }
+  ]
+}
