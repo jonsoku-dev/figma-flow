@@ -11,7 +11,8 @@ python3 -B specs/live-change-sync/formal/verify.py --jar PATH_TO/tla2tools.jar
 python3 -B specs/live-change-sync/formal/verify.py --jar PATH_TO/tla2tools.jar --lean PATH_TO/lean
 python3 -B tools/test_env.py python3 -B -m unittest \
   tests.test_graph_recovery tests.test_graph_recovery_race \
-  tests.test_graph_sync tests.test_figma_live_projection tests.test_asset_publish_race
+  tests.test_graph_recovery_missing tests.test_graph_sync \
+  tests.test_figma_live_projection tests.test_asset_publish_race
 ```
 
 ## 검증 대상과 한계
@@ -23,6 +24,7 @@ python3 -B tools/test_env.py python3 -B -m unittest \
 | 발행 순서와 중단 | [`import_values`](../../../tools/graph_sync.py), [`update_graph_values`](../../../tools/graph_design_system.py) | 그래프를 정본으로 유지한다. 중단으로 웹이 뒤처질 수 있고 pairing은 전진하지 않는다. |
 | 처음부터 다른 웹 파일 | [`recover_projection`](../../../tools/graph_sync.py), [회귀](../../../tests/test_graph_recovery.py) | 같은 그래프에 대한 오래된 저널이라도 새 웹 파일과 기존 기록을 보존하고 충돌을 보고한다. |
 | 마지막 비교 직후의 저장 | [조건부 파일 발행](../../../tools/conditional_publish.py), [회귀](../../../tests/test_graph_recovery_race.py) | 교환으로 밀려난 파일을 소유자 전용 복구 디렉터리에 남기고 오류에 경로를 제공한다. 교환과 겹치기 전에 발견한 수정은 원래 위치에 남긴다. |
+| 준비·발행 직전의 오래된 입력 | [실제 회귀](../../../tests/test_graph_recovery_missing.py) | 중간에 다시 읽은 그래프가 처음과 다르면 복구 저널을 만들기 전에 거절한다. 발행 직전에 사라진 웹 파일은 복구 대신 새 입력 확인을 안내한다. |
 | 세 방향 비교 | [`merge_roots`](../../../tools/graph_sync.py), [조합 검사](../../../tests/test_graph_sync.py) | 기준·로컬·Figma 값 27개 조합에서 독립 변경, 수렴, 충돌을 판정한다. |
 
 `legacy-recovery.cfg`는 이전 웹 상태 검사를 제거한다. `unguarded-swap.cfg`는 이전 웹 상태를 확인한 뒤에도 교환으로 밀려난 파일을 보관하지 않는다. 두 설정은 같은 `NoRecoveryOverwrite`를 깨는 실행 순서를 출력한다. `recovery.cfg`는 같은 규칙으로 유한 상태를 검사한다. 상태와 실행 순서를 그림으로 검토할 때는 pstack의 `/statechart`를 사용할 수 있다.

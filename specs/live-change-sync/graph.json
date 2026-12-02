@@ -29,6 +29,7 @@
     {"id":"TEST-LIVE-GRAPH","type":"test","title":"Graph import mapping and conflict behavior","status":"unverified","source":"../../tests/test_graph_sync.py"},
     {"id":"TEST-LIVE-RECOVERY","type":"test","title":"Interrupted recovery rejects a changed or newly created projection","status":"unverified","source":"../../tests/test_graph_recovery.py"},
     {"id":"TEST-LIVE-RECOVERY-RACE","type":"test","title":"Late editor save is recoverable after the final target stat","status":"unverified","source":"../../tests/test_graph_recovery_race.py"},
+    {"id":"TEST-LIVE-RECOVERY-INPUT","type":"test","title":"Reject deleted projections and graph drift before preparing or committing recovery","status":"unverified","source":"../../tests/test_graph_recovery_missing.py"},
     {"id":"TEST-LIVE-RECOVERY-MODEL","type":"test","title":"Check recovery safety and run both counterexample configurations","status":"unverified","source":"formal/verify.py"}
   ],
   "edges": [
@@ -72,6 +73,7 @@
     {"from":"AC-LIVE-04","type":"checked by","to":"TEST-LIVE-GRAPH"},
     {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY"},
     {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-RACE"},
+    {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-INPUT"},
     {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-MODEL"}
   ]
 }
