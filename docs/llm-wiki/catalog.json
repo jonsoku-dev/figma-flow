@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.5.2",
     "1.5.1",
     "1.5.0",
     "1.4.0",
@@ -23935,6 +23936,193 @@
           "version": "1.5.2"
         }
       ]
+    },
+    {
+      "commit": "e736bc75a413f3ce5658e5a867a57b9037d36b80",
+      "diff_sha256": "a4848613982905c3c79694c8de317dd466fe3f8299a47250e6f9573f486fc46a",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/14b32c5001479086455ed8126adfbd9a4ac14fd3.md",
+        "docs/llm-wiki/patches/4bfbbe969d51307939fdd9fce063f6e4a1223e09.md",
+        "docs/llm-wiki/patches/9c987ca93d3e5edc779322388688f6001f8c48d4.md",
+        "docs/llm-wiki/patches/9d370ab2a1375880282413f2aae23c74abbc3b9b.md",
+        "docs/llm-wiki/patches/a0b8977a95faf4c80c776816e4774a9da2fdc11b.md",
+        "docs/llm-wiki/patches/b9784543967b81a57288e99dccfa5b5af1a2ed92.md",
+        "docs/llm-wiki/patches/d91c9975187ada2a21a743a7bf6126be4dfba473.md",
+        "docs/llm-wiki/patches/f612cb679681a9f2648d8dbc550ad8f5d16626ae.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "14b32c5001479086455ed8126adfbd9a4ac14fd3"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.5.2 release verification",
+      "tree": "48d7c18b3f64696bd522cdc0d0cbc898b3dc3552",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "a3067673192883bd91ad61ccd511ff97a206abe3",
+      "diff_sha256": "aa88a7b9e0f842f176436f6ce178f2d16fd57f3c8cc08008b77307ab728ef01b",
+      "files": [
+        "specs/live-change-sync/formal/ReverseSyncRecovery.tla",
+        "specs/live-change-sync/formal/legacy-recovery.cfg",
+        "specs/live-change-sync/formal/recovery.cfg",
+        "tests/test_graph_recovery.py"
+      ],
+      "parents": [
+        "e736bc75a413f3ce5658e5a867a57b9037d36b80"
+      ],
+      "subject": "test(sync): pin reverse recovery overwrite witness",
+      "tree": "244ccb886c2920af6691e07edede49bf492acb36",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "d2d1144d9f79f5cf284ff564224f50586e55a16a",
+      "diff_sha256": "c59ab4c6fc8edb8e12493abba595db93c684ddcfe762c9f3bca3f240644c56f8",
+      "files": [
+        "tools/graph_design_system.py",
+        "tools/graph_sync.py"
+      ],
+      "parents": [
+        "a3067673192883bd91ad61ccd511ff97a206abe3"
+      ],
+      "subject": "fix(sync): preserve newer web bytes during reverse recovery",
+      "tree": "7c8df81c3ce1515d2070b237297edd9e8ac4790c",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "ab5b15831ba433dd173137f908cdb8021fa05b04",
+      "diff_sha256": "fe5fdec112052fb9d85bf1f79ed5ece50f87fa72f23c4ffa7120e97024ed4d05",
+      "files": [
+        "tests/test_graph_recovery_race.py"
+      ],
+      "parents": [
+        "d2d1144d9f79f5cf284ff564224f50586e55a16a"
+      ],
+      "subject": "test(sync): pin a web save after recovery compares the target",
+      "tree": "35acaa26c514e5b3d21ef7c7c709645bf9e61b33",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "2bce7a2bfdf656d5b01b4cc28e9ec326f87ed544",
+      "diff_sha256": "cc1d899ed7847a250dc1c4db51f1be9bd53dd83807c9abff028789a0f5b1c2b0",
+      "files": [
+        "tools/asset_exchange_io.py",
+        "tools/conditional_publish.py",
+        "tools/graph_design_system.py"
+      ],
+      "parents": [
+        "ab5b15831ba433dd173137f908cdb8021fa05b04"
+      ],
+      "subject": "fix(sync): retain web saves that race with recovery",
+      "tree": "5c84472b20ba1b8540c3d6375f1e109f29654ef9",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "361fc605f3cb27ae9a6537028af6eac154b0dd28",
+      "diff_sha256": "361a0e31121acd0ef6454c6101f88b6fc13deb7154600ca49031949e8ba184ff",
+      "files": [
+        "examples/graph-ssot/README.md",
+        "skills/graph-ssot/SKILL.md",
+        "specs/live-change-sync/formal/README.md",
+        "specs/live-change-sync/formal/RecoveryRule.lean",
+        "specs/live-change-sync/formal/ReverseSyncRecovery.tla",
+        "specs/live-change-sync/formal/legacy-recovery.cfg",
+        "specs/live-change-sync/formal/recovery.cfg",
+        "specs/live-change-sync/formal/unguarded-swap.cfg",
+        "specs/live-change-sync/formal/verify.py",
+        "specs/live-change-sync/graph.json",
+        "specs/live-change-sync/spec.md",
+        "tests/test_graph_sync.py"
+      ],
+      "parents": [
+        "2bce7a2bfdf656d5b01b4cc28e9ec326f87ed544"
+      ],
+      "subject": "verify(sync): check recovery interleavings and replay their counterexamples",
+      "tree": "e8c9c129803490519d0ee5b78b0e4ddaff776dfa",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5",
+      "diff_sha256": "b9797b216a8fb3ada821ebe7a96cefcec2220ebfc5dd065fd86b2595a6268f92",
+      "files": [
+        "skills/verify-change-invariants/SKILL.md",
+        "skills/verify-change-invariants/references/evidence-plan.md",
+        "skills/verify-change-invariants/references/examples/RetryCommit.cfg",
+        "skills/verify-change-invariants/references/examples/RetryCommit.tla",
+        "skills/verify-change-invariants/references/examples/RetryCommitNegative.cfg",
+        "skills/verify-change-invariants/references/methods.md",
+        "skills/verify-change-invariants/references/retry-model.md"
+      ],
+      "parents": [
+        "361fc605f3cb27ae9a6537028af6eac154b0dd28"
+      ],
+      "subject": "feat(skills): add portable invariant verification workflow",
+      "tree": "cc871f27ff24cf9b129bb9916348c315497f2eb4",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -24065,6 +24253,7 @@
     "2b69e389b2e9eb8d79e808e6dbb30257ce92d2a9": "ec2e99a2fd9f6362e416427808e25928b81c4af151b546f2433956d2084d8a65",
     "2b7dd7d57b70201ad41a50acc0e8ca90eb658fc6": "03fa413feaeec9075449074357dc5c0434539d6207794189e60b945362071065",
     "2bc687579e5059cba6702bc5c4a2690c9e34b509": "796966b6f514821f1cc81448fbd03ab61403f107ba9f023af2aee13259a44e4f",
+    "2bce7a2bfdf656d5b01b4cc28e9ec326f87ed544": "2d5eab730047152bc4e0307d8e6363bea126e6841e0de72869ca678332b70036",
     "2c67289ffe5599db2fb5dca835324a3549f340b6": "606057aaf041ceeaa77c7210d20cfc2e3ddd2afcf589159176199018aa09b9f0",
     "2c762e74fc27db91fc60712405e91a5e83caf5f8": "cdc83144a8cb8ce3b2529fec98df913f25a9c2e4b381942c5ec7db4b0d2c8873",
     "2c7c2928119a080d84270a3a27c635fc5ded4c99": "48f1c3267adafd12eab27e1c9d8f0a77b66cedbd86d4f2eee08cd7a1909e8c66",
@@ -24094,6 +24283,7 @@
     "35572d449d50223437c95ba95e430a2a101c456c": "1e9f6b6c5f08c158e899645278b84fcbc9f0c816338e39b5bb52f39004ffd12b",
     "35c6d3e3e798dee10c51335719d6ef9cd0539fb8": "57e66fd038cc6cfae4611ad95a163464d18dfa3c6e7217c6431a9b34e75a66d8",
     "35ce92863e8977aa18969133b24b715d145f405a": "62761ed60a1c6c34629424e4d8a5f4c9c6616c3b0066991b84f307e93a05c5b1",
+    "361fc605f3cb27ae9a6537028af6eac154b0dd28": "7dff8603b5aa3a54ef6860d70bf7efbe6f71edcb398469814c896d93b593c9e7",
     "362900b623e750646c73493393b84cb08be53b04": "31d5d641a779a9bea9a8522c5481fd179e0b72ae93c6689171c6fb2186d97fb3",
     "368db1a9826de1455fe1d4598671ddd57bb9aa77": "85c68530537fe7fe3677352ac0a3b80c7e3e9c66353e241572d69cf29d57e5c6",
     "375988904b40854a90adf8ef9c654beb4e6faa5c": "64bc581d0dfce99b695b47a0a972d5a58b3a58d3403a746c59254a2e7baedffe",
@@ -24196,6 +24386,7 @@
     "5a1c20bd56951111194253efa143f5df5765f396": "2975c4e4ec26a3feba629fc3a6c43921c159eac9aedbb9d907645ccdcffba26b",
     "5a23f947043e5721f3ff849c46400691f45193f0": "db123be0c7cc98ae7d29e7a145811da5026f05a7044b8d6963dd6ca23b7266e8",
     "5a3a88fd6760b7822a6efcf98ef26b0f9f881434": "e82f0693d61fe8491856809f626dd39b08bdcae9a2988f6e1d3edf6c9deb704a",
+    "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5": "b820d8a22f54b3ef4b4e9f531ea0929e66f257418c72969b5cacdbe9ba37c94f",
     "5c7fd51084bb5115ff99d81763272b4a6ea90a60": "3ffa367dc00f3986850130c31c44c1853005ce2d6f3fc200bac6ad745c080a79",
     "5caacfd96b70a03abd80d331a5a8b5317a38e2bf": "4ce682d00bf0b76e1ce62a1b57399ff7991959b367e5eec3f0b91282aa319ca7",
     "5d068b010d5fb53147a15913efbd458737eb8281": "dc7b7fe997ea3bdf74a44c66eca76111484d6866b44adb9db16eb616f153dbcc",
@@ -24386,6 +24577,7 @@
     "a1ede2a37a03f631dbad93047488031f661a29ca": "f88c676103d3f5b834186eec7e1b1179133e11c3d2877056da20059505bc05f6",
     "a24adcc9b6a7930702e82eb4d7d439f84f601aa3": "0f9346a277fc8731ca3431b5d1c08d80476547a10d85cd94a48a43fba68e2b2a",
     "a2a88ff32191f8cec67cb3d93be008689ae7d266": "a4f71c261351c9b939e823eff11ec67f549ecf934ec522e4cd230299aa5782dd",
+    "a3067673192883bd91ad61ccd511ff97a206abe3": "a57f451d6e28c94030f216451905fa9e4ce773633b58ff7c9b2f46f5348629bf",
     "a3f73316d7783b6bf69354149fc9cf5f7fdb47d5": "6f4fed5bdc8b1b6eb9ea75725fd13391b627a0f52db792e4c6efcd4b48ec5d67",
     "a447283ab18da87a078dbacb2b9ea937f820d100": "1c4c1b923809036605a83d8ea4cee8a57dcca82c67c309e4e8baa34865b04288",
     "a46a608d94731afdf0af5f1214d6e7b00dd495af": "bbf9829a5ee582ccafd43f5f4177b56e714794e9ca5cc7f5a21b944f13153132",
@@ -24408,6 +24600,7 @@
     "aa3acddf626642b7bf0db2f04730cab9cc533a4b": "e87cc5c94ced516465ba20410c25d59481af350f6e3ed16b53dac6d051950e69",
     "aa8b7191405b160d1119c403510152a12e0ae801": "54cbbb00a583768919a9b7e0b55f7b81856bea4671572c502868b4bfb822c74b",
     "ab1c8200cd77e2c24a3e322ddde643d80b179239": "cfe81c94bbe740755a66a14845051416ed74a6f429ea97802ecb7b54b4fe59ff",
+    "ab5b15831ba433dd173137f908cdb8021fa05b04": "87552a68dbcbb76de953ce23e0bd0c83b27814eaeedf0bdbd821eebee8bc0d7b",
     "ab8b1fe594b960fb2b22936dff34e3b7e711ff21": "eeda4fb2ffc63662d4b6bfe478bb32f4b5446a1fd635c3d371bdea59717ace03",
     "abd3af873fa7cf47a02f7c8aeaa1825f46ac7e1c": "e6c6c4b562e0fbf140427409daffde76379770fe8185ef4e5c13c8ca4fc442e3",
     "ac02ac4a7d5b5533cc34263571fad4e35202c7d0": "92cf396256b520aedd3ccca2dc19fb89c3c5bab36b2a8f938a0d4bf13e1311a5",
@@ -24522,6 +24715,7 @@
     "d2035bc66468b51fef14f8e1c7902391cc0a41fa": "9343ed92444ecdee1737b27c9dd5ad9a42cab7fef8962ad84ba51efa1e24bf22",
     "d2122ffbe9ec04470f69dba3010eef0def1fdc6b": "3bd936504f621cb92eafa983678f89bf0f9b38ab7415ca0dd129171d1ffefcbe",
     "d26df89c9f8b0ec5ca704c02acc07c23222e6047": "44136ad2fbad548dccea5a15cc40d7c47852d9494ad54088a7aa094d03828da3",
+    "d2d1144d9f79f5cf284ff564224f50586e55a16a": "c99013c5befefe4e6754ad3bde8e447d7e808eb181f378d6708d4f577be039cb",
     "d2de8c2b7c390e259c0535a7ca32d6fea7e83661": "41cc02ea7db9324c6f2e6ccc146d7d02a949f3d0dbd715b051953172933c69e2",
     "d2e1b384ffe60e403c111b542df688b5e238deac": "bc2e241d5e1ab51e158e0ad9ebf0f02e9dcdb59bc9fcdc878a0244529ac35320",
     "d33465669a67665f2914cedfbad6a6456b5528fe": "9fe0e278091af262243f445c086c700f06fc45814ff02c6565081d00b8b313e8",
@@ -24582,6 +24776,7 @@
     "e6b71d55b51c980224e130e399e53502bd79e04d": "4a35a8ccaac574d07901216879cbc512aab2ddf3649596b589210a65fc838878",
     "e6f4fd848a11cd292d9f8d9f50dad54ccb53ea10": "8a34bee32fe9ddc41543864e28c8aabf3ad93b9286d249cbd4b69d65c62620fb",
     "e70d94b4cf7be62536c74157a52aa6ec0c3c9a09": "ab7888f55aab9338d682d4bb23ca65ec862c99a534bc31de1f1fcc881080a7f6",
+    "e736bc75a413f3ce5658e5a867a57b9037d36b80": "ea41bdeae7bcc53b94715c48e12ec8f397f40e728fa070b5142d1505cc577942",
     "e75d60b7b95fc48144368f7d659ad0d0918fddce": "5c47ca4f6f872bbb15e07db8e9f846ecb78e0313de97cd09ef257e8098cd45e2",
     "e7858484dbe115efb1c744058f46555352349d8c": "f9ea50c16732ea9541a3de9a140fa0007c5667f8cfa91853a595618391da118b",
     "e7b1efbda8fcbe78bec9aa77d480daa0438c1039": "09a8d0ea3bd101bacb9d6bcb8f421dbd22c0931738ca0e771c2e459462631b7e",
@@ -24965,6 +25160,10 @@
     },
     {
       "observed_at_commit": "5a3a88fd6760b7822a6efcf98ef26b0f9f881434",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -25792,13 +25991,23 @@
         "v1.5.1"
       ],
       "version": "1.5.1"
+    },
+    {
+      "source_commits": [
+        "e736bc75a413f3ce5658e5a867a57b9037d36b80"
+      ],
+      "tagged": true,
+      "tags": [
+        "v1.5.2"
+      ],
+      "version": "1.5.2"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "14b32c5001479086455ed8126adfbd9a4ac14fd3",
+  "source_commit": "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -25984,6 +26193,11 @@
       "commit": "9d370ab2a1375880282413f2aae23c74abbc3b9b",
       "tag": "v1.5.1",
       "version": "1.5.1"
+    },
+    {
+      "commit": "e736bc75a413f3ce5658e5a867a57b9037d36b80",
+      "tag": "v1.5.2",
+      "version": "1.5.2"
     }
   ]
 }

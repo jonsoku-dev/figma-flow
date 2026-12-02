@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 미출시
+
+- 역동기화 복구가 뒤이은 웹 수정을 감지하면 중단합니다. 파일 교환과 겹친 저장도 복구 사본에 남깁니다. [검증 기록](docs/llm-wiki/releases.md#unreleased-reverse-sync-recovery)
+- 다른 저장소에서도 복사해 쓸 수 있는 불변식 검증 스킬을 추가했습니다. [스킬](skills/verify-change-invariants/SKILL.md)
+
 ## 1.5.2 · 2026-12-03
 
 - Knip이 보고서를 쓰지 못할 때 원래 오류를 표시합니다. 정상 보고서와 사용량 진단 형식은 유지합니다.
