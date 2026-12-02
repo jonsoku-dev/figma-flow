@@ -21336,6 +21336,58 @@
           "version": "1.3.0"
         }
       ]
+    },
+    {
+      "commit": "903d1721ef869ee38965a4e29586fab78e4378b5",
+      "diff_sha256": "a5bb918801501ca1b2e6e35c75b8053a557f5f8ec19c44a5e11562b8debfbd07",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/297cfb0ee659379e781ea0eeebcb4e2363870e43.md",
+        "docs/llm-wiki/patches/2cee6e49fa2a984b10e465d715639ee43b53ef8a.md",
+        "docs/llm-wiki/patches/5465a40b2e5d853e27dbb9e5fc58af6f03bfcd48.md",
+        "docs/llm-wiki/patches/ae3847e3a6acefbee543dc4f981580033f88e10c.md",
+        "docs/llm-wiki/patches/e8bd9e19e0d9294dbb5386d64ce8ee4be2f97d30.md",
+        "docs/llm-wiki/patches/e95fac4ea4dfeae88c114cbae05172c7dccc2c5d.md",
+        "docs/llm-wiki/patches/eaf4f3b7823465c34a558640a540d4b451aa91c0.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "eaf4f3b7823465c34a558640a540d4b451aa91c0"
+      ],
+      "subject": "docs(wiki): record final 1.3.0 security acceptance",
+      "tree": "2f225ff56e4ca26f78ddda2149e48cc0d962d90a",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "1dbe021b74b6808ec2a39246f402eb13dac13f2b",
+      "diff_sha256": "e4f2266489fcf069c4449d6c6b311c354616efd9670782b5a8c064ffefc6436a",
+      "files": [
+        "tests/test_asset_exchange.py"
+      ],
+      "parents": [
+        "903d1721ef869ee38965a4e29586fab78e4378b5"
+      ],
+      "subject": "test(assets): close the metrics writer before workspace cleanup",
+      "tree": "e94a64dcb0e3619908c3655a96ea4c6d19de320f",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -21417,6 +21469,7 @@
     "1cfe00b16c17ebeaa4b4cc8bddbede6ecc64222d": "c063bf2420c22c540e94e5c302c00a2919dc39e99d946596432b868b6aee4a1a",
     "1d0b5c0f176dc089f82fd1100cecd13c90996fc8": "2acc241b5f4813c6167dad8cf945dffe4f4d07bd88df9b555b54538a41f161a9",
     "1d61a5ebb41d9ed269dbd48c4d4e34040bd84e81": "225ae468d898c22219c2fbaa5963d5a6af997ededf373bfc2fdf7366ac1b405b",
+    "1dbe021b74b6808ec2a39246f402eb13dac13f2b": "81729000fe418b52f984dc9816899e6536272cccda45444d87168afefd377718",
     "1dc4890d8e294dc30619b76e9aa4ca2e08dd79e5": "fe44998229f49bb280d38a93b2a4f37199eca8c301903c4ec52fd8bc4c5b41b8",
     "1df062881c2f421c55c16a058d4528a2c70c0f47": "0a6691044af8d39ebde56679b395ff5995e1243044b66695f8c6c02421af5f64",
     "1e64ada88f76180ab72d6be01c79841d9714335e": "da7b8149162cbc160558aa483ff49ea08fb7eaf04090aea1bf59521be5a93b82",
@@ -21685,6 +21738,7 @@
     "8e3bb31a9f77a4dac72124f2556c532345c6188d": "e12e745df65d6a35e29ea04594751977ef0859b1d7779c82e99f15766bfba43d",
     "8ec39c76e6915e48a05a084bded4fb3429e93364": "875bc29a59ba251ddf6aee60952d7bf0fd6d4451af0b59db40474c62d4d25d46",
     "8f2d51b5a65d01a5e161a6158e4766934fc28ad0": "1799f9fa82fd348367f7c9a1904c36a46fc500e7dda25db4f058869b0db500e0",
+    "903d1721ef869ee38965a4e29586fab78e4378b5": "6ecabc9498824548ce039d78690eb3211948a82f7e3e7b347d85ec7ede229022",
     "904175b5b8ed48f6c2a3bd5f8c23ed0066dfb3c2": "cdfb13022a7047be39eb743d13708beb50fac6e7bd7ea51d429fcb570fa56355",
     "90629b118330c1729329ed17fff6c88be2cb6834": "a7102fc2bbbcdfee352350c4856872af73a9751c941f532023bb644795458f6f",
     "90f9195600dd54131c80a817bebdd88fd63fe52a": "c00c37d72810e54a0b74e50d4fdb5bd29039c756ec0bea59681618d98bb7b958",
@@ -22076,6 +22130,10 @@
     },
     {
       "observed_at_commit": "1d0b5c0f176dc089f82fd1100cecd13c90996fc8",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "1dbe021b74b6808ec2a39246f402eb13dac13f2b",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -23062,7 +23120,7 @@
     },
     {
       "source_commits": [
-        "eaf4f3b7823465c34a558640a540d4b451aa91c0"
+        "1dbe021b74b6808ec2a39246f402eb13dac13f2b"
       ],
       "tagged": false,
       "tags": [],
@@ -23073,7 +23131,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "eaf4f3b7823465c34a558640a540d4b451aa91c0",
+  "source_commit": "1dbe021b74b6808ec2a39246f402eb13dac13f2b",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
