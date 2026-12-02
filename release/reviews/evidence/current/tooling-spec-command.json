@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "test": "tests/test_spec_graph_coverage_cli.py",
+      "case": "SpecGraphCoverageCliTests.test_clean_and_incomplete_roots_emit_json_and_matching_exit_codes",
+      "authority": "specs/graph-roots.json#/roots",
+      "covers": [
+        "tools/spec_graph_coverage.py"
+      ],
+      "assertion": "The standalone audit reports a JSON list and exit 0 for the reviewed repository, or exit 1 and a structural finding for an incomplete root.",
+      "observed": "The command printed an empty JSON list for the candidate and a missing-specs-root finding for a disposable empty directory.",
+      "testSha256": "8744fc22f2d11f6b6efd0c97868823182e70ee28634d466e48ecdb79491ca842"
+    }
+  ],
+  "surfaceFingerprint": "7217bf75de0fb6c0013dadb75c21f01064fba3a54a68782685790d8754c69642"
+}
