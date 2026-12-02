@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from plugin_panel import render_panel
 from specification_contract import spec_label_prelude
-from graph_design_system import load_graph, resolve_design_system, emit_web_module, update_graph_values, _atomic_write, _encode, _validate_value, _validate_property, SUPPORTED_PROPERTY_TYPES
+from graph_design_system import load_graph, resolve_design_system, emit_web_module, read_web_module, recover_web_module, update_graph_values, _atomic_write, _encode, _validate_value, _validate_property, SUPPORTED_PROPERTY_TYPES
 import runtime_limits
 
 SCHEMA = 'figma-flow-graph-token-sync-v1'
@@ -1301,16 +1301,21 @@ def import_values(graph_path, pairing, readback, web_module, out, apply=False, n
         save(output / 'import-report.json', report)
         if apply:
             print(json.dumps({'applying_component_scope': report['affected_components'], 'unsupported_changes': unsupported}, ensure_ascii=False), file=sys.stderr)
+            web_before = read_web_module(web_module)
+            web_before_sha256 = None if web_before is None else hashlib.sha256(web_before).hexdigest()
+            if expected_web_sha256 is not None and web_before_sha256 != expected_web_sha256:
+                raise ValueError('stale web projection: expected SHA256 does not match')
             projection = output / 'web.after.mjs'
             projection.write_bytes(staged_web.read_bytes())
             recovery = {'graph_path': str(Path(graph_path).resolve()),
                 'web_module': str(Path(web_module).resolve()), 'before_sha256': graph.source_sha256,
                 'after_sha256': report['graph_sha256_after'], 'projection_path': str(projection.resolve()),
-                'projection_sha256': hashlib.sha256(projection.read_bytes()).hexdigest(), 'state': 'prepared'}
-            save(output / 'recovery.json', recovery)
+                'projection_sha256': hashlib.sha256(projection.read_bytes()).hexdigest(),
+                'web_before_sha256': web_before_sha256, 'state': 'prepared'}
             (output / 'graph.before.json').write_bytes(Path(graph_path).read_bytes())
-            if Path(web_module).exists():
-                (output / 'web.before.mjs').write_bytes(Path(web_module).read_bytes())
+            if web_before is not None:
+                (output / 'web.before.mjs').write_bytes(web_before)
+            save(output / 'recovery.json', recovery)
             try:
                 update_graph_values(graph_path, updates, graph.source_sha256, web_module=web_module,
                                     **({'expected_web_sha256':expected_web_sha256} if expected_web_sha256 is not None else {}))
@@ -1469,24 +1474,18 @@ def recover_projection(journal_path):
     graph_path, web_module = Path(recovery['graph_path']), Path(recovery['web_module'])
     if graph_path.resolve() == web_module.resolve():
         raise ValueError('web module must not overwrite graph')
-    graph = load_graph(graph_path)
-    if graph.source_sha256 != recovery['after_sha256']:
-        raise ValueError('stale recovery: graph drifted; export again')
     projection = Path(recovery['projection_path']).read_bytes()
     if hashlib.sha256(projection).hexdigest() != recovery['projection_sha256']:
         raise ValueError('staged web projection hash mismatch')
-    with tempfile.TemporaryDirectory() as temporary:
-        snapshot, expected = Path(temporary) / 'graph.json', Path(temporary) / 'tokens.mjs'
-        snapshot.write_bytes(graph_path.read_bytes())
-        if load_graph(snapshot).source_sha256 != recovery['after_sha256']:
-            raise ValueError('stale recovery: graph changed')
-        emit_web_module(snapshot, expected)
-        if expected.read_bytes() != projection:
-            raise ValueError('staged projection differs from canonical graph')
-        emit_web_module(graph_path, web_module, expected_sha256=recovery['after_sha256'])
-    recovery['state'] = 'complete'
-    save(journal_path, recovery)
-    return {'recovered': True, 'graph_sha256': graph.source_sha256, 'pairing_advanced': False}
+    if 'web_before_sha256' not in recovery:
+        original = read_web_module(Path(journal_path).with_name('web.before.mjs'))
+        recovery['web_before_sha256'] = None if original is None else hashlib.sha256(original).hexdigest()
+    recover_web_module(graph_path, web_module, graph_sha256=recovery['after_sha256'],
+                       before_web_sha256=recovery['web_before_sha256'], projection=projection)
+    if recovery['state'] != 'complete':
+        recovery['state'] = 'complete'
+        save(journal_path, recovery)
+    return {'recovered': True, 'graph_sha256': recovery['after_sha256'], 'pairing_advanced': False}
 
 
 def main(argv=None):

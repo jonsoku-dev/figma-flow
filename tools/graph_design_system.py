@@ -254,6 +254,32 @@ def emit_web_module(graph_path, out, *, expected_sha256=None):
         return _emit_web_module_locked(path, out)
 
 
+def read_web_module(path):
+    try:
+        return Path(path).read_bytes()
+    except FileNotFoundError:
+        return None
+
+
+def recover_web_module(graph_path, out, *, graph_sha256, before_web_sha256, projection):
+    path = Path(graph_path).resolve()
+    _check_web_path(path, out)
+    with _locked_graph(path):
+        graph = load_graph(path)
+        if graph.source_sha256 != graph_sha256:
+            raise ValueError('stale recovery: graph drifted; export again')
+        canonical = web_module_source(resolve_design_system(graph)).encode('utf-8')
+        if canonical != projection:
+            raise ValueError('staged projection differs from canonical graph')
+        current = read_web_module(out)
+        if current == projection:
+            return
+        observed = None if current is None else hashlib.sha256(current).hexdigest()
+        if observed != before_web_sha256:
+            raise ValueError('stale web projection: recovery would overwrite a change; review the current file')
+        _atomic_write(out, projection)
+
+
 def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None, expected_web_sha256=None):
     """Hold CAS lock through optional web publication; publication errors leave graph canonical.
 
