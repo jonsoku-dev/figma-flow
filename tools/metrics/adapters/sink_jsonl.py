@@ -49,23 +49,39 @@ class JsonlFileSinkAdapter(PushSinkAdapter):
             raw = raw.replace('$WORKSPACE', str(workspace))
         return Path(raw).expanduser().absolute()
 
-    def _rotate_if_needed(self, path: Path, incoming_bytes: int) -> None:
+    def _rotate_if_needed(self, path: Path, incoming_bytes: int, *, dir_fd: int | None = None) -> bool:
         max_bytes = int(self.sink_config['max_bytes'])
         max_files = int(self.sink_config['max_files'])
-        if not path.exists():
-            return
-        if path.stat().st_size + incoming_bytes <= max_bytes:
-            return
+        try:
+            size = os.stat(path, dir_fd=dir_fd).st_size
+        except FileNotFoundError:
+            return False
+        if size + incoming_bytes <= max_bytes:
+            return False
         for idx in range(max_files - 1, 0, -1):
             src = Path(f'{path}.{idx}')
             dst = Path(f'{path}.{idx + 1}')
-            if src.exists():
-                if idx + 1 > max_files:
-                    src.unlink(missing_ok=True)
-                else:
-                    os.replace(src, dst)
-        if max_files >= 1:
-            os.replace(path, Path(f'{path}.1'))
+            try:
+                os.stat(src, dir_fd=dir_fd)
+                os.replace(src, dst, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+            except FileNotFoundError:
+                continue
+        os.replace(path, Path(f'{path}.1'), src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+        return True
+
+    def _persist(self, target: Path, payload: bytes) -> None:
+        if target.is_symlink():
+            raise ValueError('Refusing symlink jsonl-file target')
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with self._lock:
+            self._rotate_if_needed(target, len(payload))
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            with os.fdopen(fd, 'ab') as stream:
+                if os.name == 'posix':
+                    os.fchmod(stream.fileno(), 0o600)
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
 
     def send(self, items: list[dict[str, Any]], snapshot: MetricSnapshot | None = None) -> SendResult:
         started = time.monotonic()
@@ -80,25 +96,9 @@ class JsonlFileSinkAdapter(PushSinkAdapter):
             }]
         if not rows:
             return SendResult(ok=True, sent_count=0, latency_ms=(time.monotonic() - started) * 1000)
-        payload = ''.join(json.dumps(row, ensure_ascii=True, allow_nan=False) + '\n' for row in rows).encode('utf-8')
         try:
-            target = self._resolved_path()
-            if target.is_symlink():
-                raise ValueError('Refusing symlink jsonl-file target')
-            if os.name == 'posix':
-                target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-            with self._lock:
-                self._rotate_if_needed(target, len(payload))
-                fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-                try:
-                    if os.name == 'posix':
-                        os.fchmod(fd, 0o600)
-                    os.write(fd, payload)
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
+            payload = ''.join(json.dumps(row, ensure_ascii=True, allow_nan=False) + '\n' for row in rows).encode('utf-8')
+            self._persist(self._resolved_path(), payload)
             return SendResult(ok=True, sent_count=len(rows), latency_ms=(time.monotonic() - started) * 1000)
         except (OSError, ValueError) as exc:
             return SendResult(

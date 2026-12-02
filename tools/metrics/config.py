@@ -34,18 +34,18 @@ def workspace_config_path(workspace_root: str | Path) -> Path:
 
 
 def default_config(schema: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Return the default disabled (opt-in) configuration template."""
+    """Return the local diagnostics defaults, with no configured egress."""
     schema_doc = schema if schema is not None else load_schema()
     return {
         'schema': schema_doc['configSchema'],
-        'enabled': False,
+        'enabled': True,
         'privacy': {
             'scope_labels': 'strict',
             'include_host_tag': False,
             'static_tags': {},
         },
         'sources': {
-            source_id: (source_id == 'operations')
+            source_id: source_id in {'operations', 'quality'}
             for source_id in schema_doc['sources']
         },
         'pull': {
@@ -138,7 +138,7 @@ def validate_config(
         raise ValueError(f'Unknown metrics config keys: {", ".join(sorted(extra_top))}')
     if raw.get('schema') != schema_doc['configSchema']:
         raise ValueError(f'Metrics config schema must be {schema_doc["configSchema"]}')
-    enabled = raw.get('enabled', False)
+    enabled = raw.get('enabled', True)
     if not isinstance(enabled, bool):
         raise ValueError('Metrics config "enabled" must be a boolean')
 
@@ -244,6 +244,14 @@ def validate_config(
     return merged
 
 
+def _explicit_layer(raw: dict[str, Any], validated: dict[str, Any]) -> dict[str, Any]:
+    partial = {key: validated[key] for key in raw}
+    for section in ('privacy', 'sources', 'pull'):
+        if section in partial:
+            partial[section] = {key: partial[section][key] for key in raw[section]}
+    return partial
+
+
 def load_effective_config(
     workspace_root: str | Path | None = None,
     *,
@@ -256,6 +264,8 @@ def load_effective_config(
     effective = default_config(schema_doc)
     loaded_files: list[str] = []
     errors: list[dict[str, str]] = []
+    export_enabled = False
+    export_sources = {source_id: source_id == 'operations' for source_id in schema_doc['sources']}
 
     candidates: list[tuple[str, Path]] = [('global', user_config_path())]
     if workspace_root is not None:
@@ -267,10 +277,11 @@ def load_effective_config(
         try:
             raw = _read_private_json(path, limit)
             validated = validate_config(raw, schema=schema_doc, registry=registry)
-            # Merge only explicitly present keys from the raw layer onto effective
-            partial = {k: v for k, v in validated.items() if k in raw}
-            partial['schema'] = validated['schema']
+            partial = _explicit_layer(raw, validated)
             effective = validate_config(_merge_dicts(effective, partial), schema=schema_doc, registry=registry)
+            # Missing flags retain the opt-in defaults for previously configured exporters.
+            export_enabled = partial.get('enabled', export_enabled)
+            export_sources.update(partial.get('sources', {}))
             loaded_files.append(f'{layer}:{redact_value(path)}')
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             errors.append({'layer': layer, 'path': redact_value(path), 'error': redact_value(exc)})
@@ -280,6 +291,8 @@ def load_effective_config(
         'errors': errors,
         'has_workspace_config': workspace_root is not None and workspace_config_path(workspace_root).exists(),
         'has_global_config': user_config_path().exists(),
+        'export_enabled': export_enabled,
+        'export_sources': export_sources,
     }
     return effective, provenance
 
@@ -290,11 +303,13 @@ def save_config(
     *,
     schema: dict[str, Any] | None = None,
     registry: AdapterRegistry | None = None,
+    preserve_layer: bool = False,
 ) -> dict[str, Any]:
     """Validate and atomically write a 0600 private metrics config file."""
     validated = validate_config(config, schema=schema, registry=registry)
-    _atomic_write_private(Path(path), validated)
-    return validated
+    stored = _explicit_layer(config, validated) if preserve_layer else validated
+    _atomic_write_private(Path(path), stored)
+    return stored
 
 
 def config_fingerprint(workspace_root: str | Path | None = None) -> tuple[Any, ...]:

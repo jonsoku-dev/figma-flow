@@ -123,7 +123,7 @@ class MetricsSubsystemTests(unittest.TestCase):
         finally:
             conn.close()
 
-    def test_1_default_off_zero_side_effects_and_readiness_preserved(self):
+    def test_1_default_local_readiness_preserved_and_pull_off(self):
         recorder = metrics.NullRecorder()
         self.assertFalse(recorder.is_enabled())
         self.assertEqual(recorder.record_source('operations', {'event': 'operation_terminal'}), 0)
@@ -158,7 +158,9 @@ class MetricsSubsystemTests(unittest.TestCase):
         self.assertEqual(code, 200)
         doc = json.loads(raw)
         self.assertEqual(doc['schema'], 'figma-flow-metrics-doctor-v1')
-        self.assertFalse(doc['enabled'])
+        self.assertTrue(doc['enabled'])
+        self.assertFalse(doc['pull']['enabled'])
+        self.assertEqual(doc['sinks'], [])
         self.assertTrue(doc['server_online'])
 
         # Existing readiness contract unchanged and no workspace files mutated (no uncertainty.json created)
@@ -550,7 +552,7 @@ class MetricsSubsystemTests(unittest.TestCase):
 
         code, raw = run_cli('metrics', 'init', '--workspace', str(self.root))
         self.assertEqual(code, 0)
-        self.assertFalse(json.loads(raw)['config']['enabled'])
+        self.assertTrue(metrics.load_effective_config(self.root)[0]['enabled'])
 
         code, _ = run_cli('metrics', 'add-sink', '--workspace', str(self.root), '--id', 'local-rest', '--type', 'http-json', '--url', f'http://127.0.0.1:{collector.server_port}/ingest')
         self.assertEqual(code, 0)

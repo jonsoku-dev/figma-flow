@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from collections import deque
+from contextlib import nullcontext
 import hashlib
 import json
+import os
 from pathlib import Path
 import socket
 import threading
@@ -12,7 +14,9 @@ import uuid
 from typing import Any, Callable
 
 from .adapters import register_builtin_adapters
+from .adapters.sink_jsonl import JsonlFileSinkAdapter
 from .config import config_fingerprint, load_effective_config
+from .journal import LocalJournalSink, owns_path
 from .ports import MetricRecorder, PushSinkAdapter
 from .registry import AdapterRegistry, PrivacyFilter, load_schema
 from .secrets import SecretResolver, redact_value
@@ -51,6 +55,7 @@ class _SinkWorker:
         hub: 'MetricsHub',
         *,
         max_queue_size: int,
+        local_only: bool = False,
     ):
         self.adapter = adapter
         self.sink_cfg = dict(sink_cfg)
@@ -65,8 +70,10 @@ class _SinkWorker:
         raw_sources = sink_cfg.get('include_sources')
         self.include_sources: set[str] | None = set(raw_sources) if raw_sources is not None else None
         self.exclude_metrics: set[str] = set(sink_cfg.get('exclude_metrics') or [])
+        self.local_only = local_only
 
         self._lock = threading.Lock()
+        self._flush_lock = threading.Lock() if local_only else nullcontext()
         self._queue: deque[dict[str, Any]] = deque()
         self._wake = threading.Event()
         self._stop = threading.Event()
@@ -111,8 +118,9 @@ class _SinkWorker:
                 dropped_count += 1
             self._queue.append(item)
             should_wake = len(self._queue) >= self.batch_size
-        for _ in range(dropped_count):
-            self.hub._record_internal_drop(self.sink_id)
+        if not self.local_only:
+            for _ in range(dropped_count):
+                self.hub._record_internal_drop(self.sink_id)
         if should_wake:
             self._wake.set()
 
@@ -125,20 +133,17 @@ class _SinkWorker:
             self.flush_once()
 
     def flush_once(self, *, ignore_circuit: bool = False) -> SendResult | None:
-        now_mono = time.monotonic()
-        if not ignore_circuit and now_mono < self.circuit_open_until:
-            return None
-        with self._lock:
-            if not self._queue and self.sink_cfg.get('mode') != 'snapshot':
+        with self._flush_lock:
+            if not ignore_circuit and time.monotonic() < self.circuit_open_until:
                 return None
-            batch: list[dict[str, Any]] = []
-            while self._queue and len(batch) < self.batch_size:
-                batch.append(self._queue.popleft())
-        if not batch and self.sink_cfg.get('mode') != 'snapshot':
-            return None
-        snapshot = self.hub.snapshot()
-        result = self._deliver_with_retry(batch, snapshot)
-        return result
+            with self._lock:
+                batch: list[dict[str, Any]] = []
+                while self._queue and len(batch) < self.batch_size:
+                    batch.append(self._queue.popleft())
+            if not batch and self.sink_cfg.get('mode') != 'snapshot':
+                return None
+            snapshot = None if self.local_only else self.hub.snapshot()
+            return self._deliver_with_retry(batch, snapshot)
 
     def _deliver_with_retry(self, batch: list[dict[str, Any]], snapshot: MetricSnapshot | None) -> SendResult:
         last_result = SendResult(ok=False, error='No delivery attempted', retryable=False)
@@ -166,7 +171,8 @@ class _SinkWorker:
                 self.last_error = last_result.error or 'Delivery failed'
                 if self.consecutive_failures >= 5:
                     self.circuit_open_until = time.monotonic() + 30.0
-        self.hub._record_internal_export(self.sink_id, 'ok' if last_result.ok else 'error')
+        if not self.local_only:
+            self.hub._record_internal_export(self.sink_id, 'ok' if last_result.ok else 'error')
         return last_result
 
     def health(self) -> SinkHealth:
@@ -219,6 +225,7 @@ class MetricsHub(MetricRecorder):
         self._histograms: dict[tuple[str, tuple[tuple[str, str], ...]], dict[str, Any]] = {}
         self._gauge_collectors: list[Callable[[], list[MetricSample]]] = []
         self._workers: dict[str, _SinkWorker] = {}
+        self._journal_worker: _SinkWorker | None = None
         self._config_fp: tuple[Any, ...] | None = None
         self._config: dict[str, Any] = {}
         self._provenance: dict[str, Any] = {}
@@ -243,7 +250,19 @@ class MetricsHub(MetricRecorder):
             old_workers = list(self._workers.values())
             new_workers: dict[str, _SinkWorker] = {}
             max_q = int(self.schema['limits']['maxQueueSize'])
-            if cfg.get('enabled'):
+            if cfg['enabled'] and self.workspace_root and os.name == 'posix':
+                if self._journal_worker is None:
+                    journal = LocalJournalSink(self.workspace_root, self.schema, self.plugin_version)
+                    self._journal_worker = _SinkWorker(
+                        journal, journal.sink_config, self, max_queue_size=max_q, local_only=True,
+                    )
+                    if self._start_workers:
+                        self._journal_worker.start()
+            elif self._journal_worker is not None:
+                old_workers.append(self._journal_worker)
+                self._journal_worker = None
+
+            if prov['export_enabled']:
                 for sink_cfg in cfg.get('sinks') or []:
                     if not sink_cfg.get('enabled', True):
                         continue
@@ -251,7 +270,7 @@ class MetricsHub(MetricRecorder):
                         enriched = dict(sink_cfg)
                         if self.workspace_root:
                             enriched['_workspace_root'] = self.workspace_root
-                        adapter = self.registry.create_sink(enriched, secret_resolver=self.secret_resolver)
+                        adapter = self._create_sink(enriched)
                         worker = _SinkWorker(adapter, enriched, self, max_queue_size=max_q)
                         if self._start_workers:
                             worker.start()
@@ -276,6 +295,14 @@ class MetricsHub(MetricRecorder):
         if config_fingerprint(self.workspace_root) != self._config_fp:
             self.reload(force=False)
 
+    def _create_sink(self, config: dict[str, Any]) -> PushSinkAdapter:
+        adapter = self.registry.create_sink(config, secret_resolver=self.secret_resolver)
+        if (self.workspace_root and isinstance(adapter, JsonlFileSinkAdapter)
+                and owns_path(self.workspace_root, adapter._resolved_path())):
+            adapter.close()
+            raise ValueError('Configured JSONL sinks require a path outside the local metrics journal')
+        return adapter
+
     def is_enabled(self) -> bool:
         self.maybe_reload()
         with self._lock:
@@ -284,12 +311,15 @@ class MetricsHub(MetricRecorder):
     def source_enabled(self, source_id: str) -> bool:
         self.maybe_reload()
         with self._lock:
-            return bool(self._config.get('enabled') and self._config.get('sources', {}).get(source_id))
+            return self._source_enabled_unlocked(source_id)
+
+    def _source_enabled_unlocked(self, source_id: str) -> bool:
+        return bool(self._config['enabled'] and self._config['sources'].get(source_id))
 
     def is_pull_enabled(self, format_id: str) -> bool:
         self.maybe_reload()
         with self._lock:
-            if not self._config.get('enabled'):
+            if not self._provenance['export_enabled']:
                 return False
             pull = self._config.get('pull') or {}
             return bool(pull.get('enabled') and format_id in (pull.get('formats') or []))
@@ -349,35 +379,43 @@ class MetricsHub(MetricRecorder):
         )
 
     def inc(self, name: str, value: float = 1.0, labels: dict[str, str] | None = None, *, source: str = 'operations') -> None:
-        if not self.source_enabled(source):
-            return
-        with self._lock:
-            stored = self._store_sample_unlocked(MetricSample(name=name, kind='counter', value=value, labels=labels or {}, source=source))
-            workers = list(self._workers.values())
-        if stored:
-            event = MetricEvent(name=stored.name, source=source, kind='counter', value=stored.value, labels=stored.labels, timestamp_ns=stored.timestamp_ns).to_dict()
-            for worker in workers:
-                worker.enqueue(event)
+        self._record_sample(MetricSample(name=name, kind='counter', value=value, labels=labels or {}, source=source))
 
     def set_gauge(self, name: str, value: float, labels: dict[str, str] | None = None, *, source: str = 'operations') -> None:
-        if not self.source_enabled(source):
-            return
-        with self._lock:
-            stored = self._store_sample_unlocked(MetricSample(name=name, kind='gauge', value=value, labels=labels or {}, source=source))
-            workers = list(self._workers.values())
-        if stored:
-            event = MetricEvent(name=stored.name, source=source, kind='gauge', value=stored.value, labels=stored.labels, timestamp_ns=stored.timestamp_ns).to_dict()
-            for worker in workers:
-                worker.enqueue(event)
+        self._record_sample(MetricSample(name=name, kind='gauge', value=value, labels=labels or {}, source=source))
 
     def observe(self, name: str, value: float, labels: dict[str, str] | None = None, *, source: str = 'operations') -> None:
-        if not self.source_enabled(source):
-            return
+        self._record_sample(MetricSample(name=name, kind='histogram', value=value, labels=labels or {}, source=source))
+
+    def _enqueue_local_unlocked(self, sample: MetricSample) -> bool:
+        worker = self._journal_worker
+        if worker is not None:
+            event = worker.adapter.event(sample)
+            if event is not None:
+                worker.enqueue(event)
+                return True
+        return False
+
+    def emit_local_event(self, name: str, labels: dict[str, str], *, source: str = 'quality') -> None:
+        """Record a local-only diagnostic counter observation with closed label vocabularies."""
+        self.maybe_reload()
         with self._lock:
-            stored = self._store_sample_unlocked(MetricSample(name=name, kind='histogram', value=value, labels=labels or {}, source=source))
+            if self._source_enabled_unlocked(source):
+                self._enqueue_local_unlocked(MetricSample(name=name, kind='counter', value=1.0, labels=labels, source=source))
+
+    def _record_sample(self, sample: MetricSample) -> None:
+        self.maybe_reload()
+        with self._lock:
+            if not self._source_enabled_unlocked(sample.source):
+                return
+            self._enqueue_local_unlocked(sample)
+            if not self._provenance['export_sources'].get(sample.source):
+                return
+            stored = self._store_sample_unlocked(sample)
             workers = list(self._workers.values())
         if stored:
-            event = MetricEvent(name=stored.name, source=source, kind='histogram', value=stored.value, labels=stored.labels, timestamp_ns=stored.timestamp_ns).to_dict()
+            event = MetricEvent(name=stored.name, source=stored.source, kind=sample.kind, value=stored.value,
+                                labels=stored.labels, timestamp_ns=stored.timestamp_ns).to_dict()
             for worker in workers:
                 worker.enqueue(event)
 
@@ -391,9 +429,10 @@ class MetricsHub(MetricRecorder):
         kind: str = 'event',
         attributes: dict[str, Any] | None = None,
     ) -> None:
-        if not self.source_enabled(source):
-            return
+        self.maybe_reload()
         with self._lock:
+            if not self._source_enabled_unlocked(source) or not self._provenance['export_sources'].get(source):
+                return
             clean_labels = self._privacy.filter_labels(name, labels) if name in self.schema['metrics'] else {}
             clean_attrs = self._privacy.filter_attributes(attributes)
             workers = list(self._workers.values())
@@ -410,9 +449,16 @@ class MetricsHub(MetricRecorder):
         samples, events = adapter.normalize(payload)
         stored_count = 0
         with self._lock:
+            if not self._source_enabled_unlocked(source_id):
+                return 0
+            export = self._provenance['export_sources'].get(source_id)
             for sample in samples:
-                if self._store_sample_unlocked(sample) is not None:
+                journalled = self._enqueue_local_unlocked(sample)
+                stored = export and self._store_sample_unlocked(sample) is not None
+                if journalled or stored:
                     stored_count += 1
+            if not export:
+                return stored_count
             workers = list(self._workers.values())
             filtered_events: list[dict[str, Any]] = []
             for event in events:
@@ -438,7 +484,7 @@ class MetricsHub(MetricRecorder):
         with self._lock:
             ts = now_unix_ns()  # the instant the counters below were read; interval reports border on it
             collectors = list(self._gauge_collectors)
-            cfg = dict(self._config)
+            sources = dict(self._provenance['export_sources'])
             privacy = self._privacy
             counters = [
                 {'name': name, 'labels': _labels_from_key(lkey), 'value': val}
@@ -486,7 +532,7 @@ class MetricsHub(MetricRecorder):
             generated_at_iso=now_iso(ts),
             generated_at_ns=ts,
             privacy_mode=privacy.mode,
-            sources=dict(cfg.get('sources') or {}),
+            sources=sources,
             counters=counters,
             gauges=gauges,
             histograms=histograms,
@@ -506,21 +552,22 @@ class MetricsHub(MetricRecorder):
         """Synchronously drain all active sink worker queues (useful for shutdown and tests)."""
         with self._lock:
             workers = list(self._workers.items())
-        results: dict[str, SendResult | None] = {}
-        for sink_id, worker in workers:
-            last: SendResult | None = None
-            while True:
-                res = worker.flush_once(ignore_circuit=True)
-                if res is None:
-                    break
-                last = res
-                if not res.ok:
-                    break
-                with worker._lock:
-                    if not worker._queue:
-                        break
-            results[sink_id] = last
-        return results
+            journal = self._journal_worker
+        if journal is not None:
+            self._drain_worker(journal)
+        return {sink_id: self._drain_worker(worker) for sink_id, worker in workers}
+
+    @staticmethod
+    def _drain_worker(worker: _SinkWorker) -> SendResult | None:
+        last: SendResult | None = None
+        while True:
+            result = worker.flush_once(ignore_circuit=True)
+            if result is None:
+                return last
+            last = result
+            with worker._lock:
+                if not result.ok or not worker._queue:
+                    return result
 
     def test_sink(self, sink_id: str, *, dry_run: bool = False) -> dict[str, Any]:
         """Validate and optionally send a single synthetic probe item to one configured sink."""
@@ -534,7 +581,7 @@ class MetricsHub(MetricRecorder):
         enriched = dict(sink_cfg)
         if self.workspace_root:
             enriched['_workspace_root'] = self.workspace_root
-        adapter = self.registry.create_sink(enriched, secret_resolver=self.secret_resolver)
+        adapter = self._create_sink(enriched)
         secret_status = self.secret_resolver.inspect_refs(sink_cfg)
         probe_event = MetricEvent(
             name='figma_flow_operations_total',
@@ -591,7 +638,7 @@ class MetricsHub(MetricRecorder):
                 enriched['_workspace_root'] = self.workspace_root
             hc: dict[str, Any] = {'sink_id': sid, 'type': row.get('type')}
             try:
-                temp_adapter = self.registry.create_sink(enriched, secret_resolver=self.secret_resolver)
+                temp_adapter = self._create_sink(enriched)
                 try:
                     hc = temp_adapter.healthcheck()
                 finally:
@@ -630,7 +677,7 @@ class MetricsHub(MetricRecorder):
             },
             'sources': dict(cfg.get('sources') or {}),
             'pull': {
-                'enabled': bool(cfg.get('pull', {}).get('enabled', False)),
+                'enabled': bool(prov['export_enabled'] and cfg['pull']['enabled']),
                 'auth': cfg.get('pull', {}).get('auth', 'control-token'),
                 'formats': list(cfg.get('pull', {}).get('formats') or []),
             },
@@ -645,5 +692,8 @@ class MetricsHub(MetricRecorder):
         with self._lock:
             workers = list(self._workers.values())
             self._workers = {}
+            if self._journal_worker is not None:
+                workers.append(self._journal_worker)
+                self._journal_worker = None
         for worker in workers:
             worker.close()
