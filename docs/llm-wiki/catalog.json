@@ -20672,6 +20672,270 @@
           "version": "1.2.2"
         }
       ]
+    },
+    {
+      "commit": "f2c90861239cc1814a7e0371899ab3474b18597e",
+      "diff_sha256": "25257ea489ffd7e5f2fb1cd440ae792908cac4a7be483811d04a694e07c088e0",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/1d61a5ebb41d9ed269dbd48c4d4e34040bd84e81.md",
+        "docs/llm-wiki/patches/2111e8c2dc0f7b5d032e4d44ca749f2bd8735849.md",
+        "docs/llm-wiki/patches/21649516292c6ac0eca595719d5bda0a61f8341c.md",
+        "docs/llm-wiki/patches/2b7dd7d57b70201ad41a50acc0e8ca90eb658fc6.md",
+        "docs/llm-wiki/patches/34bff3532d0bc3d39283d9dfc4814fd417c525f7.md",
+        "docs/llm-wiki/patches/465c9687040221ec5016e50ea9c173e2605ea3a2.md",
+        "docs/llm-wiki/patches/64f61e9d45966d381d365364be4a919d391426c1.md",
+        "docs/llm-wiki/patches/6a70efa4bb53b82aa25cc7bc8a4628d175b5a45a.md",
+        "docs/llm-wiki/patches/77d6b5ee21882bee5671a565eb0c5b9fd9050d87.md",
+        "docs/llm-wiki/patches/81ef04b5f6d68d8d10e9456bbd473144a6e80ed4.md",
+        "docs/llm-wiki/patches/8ec39c76e6915e48a05a084bded4fb3429e93364.md",
+        "docs/llm-wiki/patches/947b6595fd21f2fe4f9d19f4b19af7388d641dae.md",
+        "docs/llm-wiki/patches/99b6ab63a6f21242e28948bfeaa22b7bad3bdcd9.md",
+        "docs/llm-wiki/patches/a6db072b52899510ec6a57987689a7ace1562c41.md",
+        "docs/llm-wiki/patches/a8ea03acfb60c25f5cbeef10309c28c1cf0b86c1.md",
+        "docs/llm-wiki/patches/b775404b6db83af807ba83b7d2d5af895223e225.md",
+        "docs/llm-wiki/patches/bcfc122e0673a5b4f3f17de32ebd6bd36c15d89c.md",
+        "docs/llm-wiki/patches/ebd16a16e8804db77899fc5c3610d37dc6197443.md",
+        "docs/llm-wiki/patches/f34644d01be19d7f969dc58290e8c8bcad6e9e0f.md",
+        "docs/llm-wiki/patches/fb09b9fdfb7f58c5687ab6969dd3aef84c5c228b.md",
+        "docs/llm-wiki/patches/fd2475c746a809d6cdff874107014cccbc3f7a7e.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "21649516292c6ac0eca595719d5bda0a61f8341c"
+      ],
+      "subject": "docs(wiki): record web fidelity, relay and diagnostic acceptance",
+      "tree": "26c38e739c3bc1eef6bde86d0b1e37fe0cac0b7e",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "50fc768404385f3d8ccb98aac69c9e23baea2a6a",
+      "diff_sha256": "1ba5d0d34b456829ce88d44fa36aed6b93326ba04d1d7a2535c3ea32223c414f",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/1d61a5ebb41d9ed269dbd48c4d4e34040bd84e81.md",
+        "docs/llm-wiki/patches/2111e8c2dc0f7b5d032e4d44ca749f2bd8735849.md",
+        "docs/llm-wiki/patches/21649516292c6ac0eca595719d5bda0a61f8341c.md",
+        "docs/llm-wiki/patches/2b7dd7d57b70201ad41a50acc0e8ca90eb658fc6.md",
+        "docs/llm-wiki/patches/34bff3532d0bc3d39283d9dfc4814fd417c525f7.md",
+        "docs/llm-wiki/patches/465c9687040221ec5016e50ea9c173e2605ea3a2.md",
+        "docs/llm-wiki/patches/64f61e9d45966d381d365364be4a919d391426c1.md",
+        "docs/llm-wiki/patches/6a70efa4bb53b82aa25cc7bc8a4628d175b5a45a.md",
+        "docs/llm-wiki/patches/77d6b5ee21882bee5671a565eb0c5b9fd9050d87.md",
+        "docs/llm-wiki/patches/81ef04b5f6d68d8d10e9456bbd473144a6e80ed4.md",
+        "docs/llm-wiki/patches/8ec39c76e6915e48a05a084bded4fb3429e93364.md",
+        "docs/llm-wiki/patches/947b6595fd21f2fe4f9d19f4b19af7388d641dae.md",
+        "docs/llm-wiki/patches/99b6ab63a6f21242e28948bfeaa22b7bad3bdcd9.md",
+        "docs/llm-wiki/patches/a6db072b52899510ec6a57987689a7ace1562c41.md",
+        "docs/llm-wiki/patches/a8ea03acfb60c25f5cbeef10309c28c1cf0b86c1.md",
+        "docs/llm-wiki/patches/b775404b6db83af807ba83b7d2d5af895223e225.md",
+        "docs/llm-wiki/patches/bcfc122e0673a5b4f3f17de32ebd6bd36c15d89c.md",
+        "docs/llm-wiki/patches/ebd16a16e8804db77899fc5c3610d37dc6197443.md",
+        "docs/llm-wiki/patches/f34644d01be19d7f969dc58290e8c8bcad6e9e0f.md",
+        "docs/llm-wiki/patches/fb09b9fdfb7f58c5687ab6969dd3aef84c5c228b.md",
+        "docs/llm-wiki/patches/fd2475c746a809d6cdff874107014cccbc3f7a7e.md"
+      ],
+      "parents": [
+        "f2c90861239cc1814a7e0371899ab3474b18597e"
+      ],
+      "subject": "docs(wiki): link exact source commits and refresh authored page hashes",
+      "tree": "60002da24de10808a35139bf1d2f56064047baff",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "f546e73d29e1ff1be52f92abb2ab3d78a2f3de1d",
+      "diff_sha256": "9570cbd39562535a8bde7583c00bc19aa19d954018861dfed3b5294d742bd88c",
+      "files": [
+        "tests/test_metrics_retouch.py"
+      ],
+      "parents": [
+        "50fc768404385f3d8ccb98aac69c9e23baea2a6a"
+      ],
+      "subject": "test: pin accepted receipt rework evidence and retry boundaries",
+      "tree": "244545bcfefa7f81600338c915b732420266d739",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "e631a61d1d931ea9d7ac6cc300a8a163513a104c",
+      "diff_sha256": "93af4907322d4c2b4174947b5dc44e371e129e1ad9f8839ae584023af8e30446",
+      "files": [
+        "library/metrics/schema.json",
+        "tools/figma_control.py",
+        "tools/metrics/retouch.py"
+      ],
+      "parents": [
+        "f546e73d29e1ff1be52f92abb2ab3d78a2f3de1d"
+      ],
+      "subject": "feat(metrics): derive local rework signals from accepted native evidence",
+      "tree": "695b7c794eba272cfde92aa728122512a5c5ddf4",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "1542608b504d30d3146b77f244292f7bdad82001",
+      "diff_sha256": "a59a19416854ff8bca1789e0a51800c5c1e839a9fb0016e2f3564c778eedd406",
+      "files": [
+        "tests/test_metrics_improvement.py",
+        "tools/metrics/improvement.py"
+      ],
+      "parents": [
+        "e631a61d1d931ea9d7ac6cc300a8a163513a104c"
+      ],
+      "subject": "feat(metrics): rank local Figma rework candidates",
+      "tree": "7debd1e150333505ef28f06bf3dfb43d7f95e1f1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "079631fa0ae382fc67d53eb59e6c375b328a1590",
+      "diff_sha256": "6273f508e4683da90f7a548b9d64cce65ff85240c584bacaa447178690e77d8c",
+      "files": [
+        "tests/test_metrics_destinations.py",
+        "tools/metrics/destinations.py",
+        "tools/metrics/feedback.py"
+      ],
+      "parents": [
+        "1542608b504d30d3146b77f244292f7bdad82001"
+      ],
+      "subject": "feat(metrics): configure explicit Slack and REST destinations",
+      "tree": "f61d08867657aee7a0967c647ceb56bf560b4e96",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "092f45632ede07fc8ff2e16c46c78d5fc5e085a2",
+      "diff_sha256": "fecc2f1526a422274ee7a944f44c67a1dea9ef98cc79fce27c8bf8e9bbf88f96",
+      "files": [
+        "tests/test_metrics.py",
+        "tests/test_metrics_journal.py",
+        "tools/metrics/adapters/sink_jsonl.py",
+        "tools/metrics/config.py",
+        "tools/metrics/hub.py",
+        "tools/metrics/journal.py"
+      ],
+      "parents": [
+        "079631fa0ae382fc67d53eb59e6c375b328a1590"
+      ],
+      "subject": "feat(metrics): retain strict diagnostics in a private journal",
+      "tree": "4c968d0e63f45c047501e34b9a70eac02398b8c8",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "ba56e30eae3b3c06cfaccf575781d19a06fc3310",
+      "diff_sha256": "e90bfbd050994adda77de79c845ad0856ad252f9cbe040b8609db43ea5428ec9",
+      "files": [
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "specs/README.md",
+        "specs/metrics-export/graph.json",
+        "specs/metrics-export/spec.md",
+        "tests/test_metrics_insights_cli.py",
+        "tests/test_metrics_journal.py",
+        "tools/figma_feature.py",
+        "tools/metrics/cli.py",
+        "tools/metrics/config.py",
+        "tools/metrics/journal.py",
+        "tools/metrics/retouch.py"
+      ],
+      "parents": [
+        "092f45632ede07fc8ff2e16c46c78d5fc5e085a2"
+      ],
+      "subject": "feat(metrics): integrate local history, delivery and rework diagnostics",
+      "tree": "3f445a62cb3e1960bcd8170b91dd279032f4ae2e",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
+    },
+    {
+      "commit": "496d6096c3e6c4e38d09eb77ac87507e2c9d5d99",
+      "diff_sha256": "4b3f826f0bb596db28f161e0e97eb5376b01cd5cda063409a5de567226a3915d",
+      "files": [
+        "tools/metrics/cli.py",
+        "tools/metrics/destinations.py",
+        "tools/metrics/journal.py"
+      ],
+      "parents": [
+        "ba56e30eae3b3c06cfaccf575781d19a06fc3310"
+      ],
+      "subject": "chore(metrics): name validation bounds and clarify export opt-in",
+      "tree": "0a1745d017ddddd40a377612b3081f9e524606cb",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.2.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.2.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -20695,8 +20959,10 @@
     "06ce2b5439d18b0d0b2483cabce4f097a5b68945": "0b417a5a4f4cfd9b16f41c0b387685436f8658f7fd3aa8db66e1b7ee2213c4ea",
     "071c114790aed5dd800758cf9bd6ea964260ea89": "ac6777f3c95baa93303b9bd918cc927cc3bb70cd334f940d86f9c9c875cde17d",
     "074fbba12678a336817d2337f07d3a3dbc0a5e8a": "0e7dda881321ecd5c9e379ced8c8b8bd7a0474613fb0d2d8ac099ee33810ae67",
+    "079631fa0ae382fc67d53eb59e6c375b328a1590": "6885950e05f28ba66c51c14f8f526e53364485a012a8d92e8e38ada1a567a905",
     "07befb0bfc019d46ef53b1dcc76311f14873bb90": "f9ad366631d8b46be0b7e15f828eddf0213a25e55fe1a642b4418d4ac6067922",
     "07d32a81eb3523babd7d4039cdb6a39857b7517c": "38f5b574949617f2c492ec2979dbd4b85046c1ccaf0591a1867f3131a036948e",
+    "092f45632ede07fc8ff2e16c46c78d5fc5e085a2": "a67f723ab0482340162a19d0c5cfecfed5c38e11dca7e82aa33f4d9c8984bde1",
     "09ea462e817112edc790234f6482cc19e7c7e4a2": "7798a5eae63f252b63c8bb276f0ee6140adc1f40797c883eedf85c8fa8d5a4ac",
     "0ab3b4d188928ae91b58baf6e2740321db1c1eca": "fc428fad09fcf01221e015388e56e9c49cbda128204abc050911cbb67dc13630",
     "0ad26187e423973a3895b3ae63e6953c0189761b": "1059832a262f3ce91d6a3dc676a2a44e2253992af6e5254447e861f323d78e26",
@@ -20729,6 +20995,7 @@
     "1430fdfbed0cc7862ff2bbf9648c2faf468cf3de": "5f2b7a311e12c35569029d1556b3dd2842d65940a30d79ce1aeca5046864c300",
     "15051541950b339c5f23dd246f4910e794a597c9": "b63931105a4d263c0d5734bdbfe53cd25cf1a3fc7405081194b9a9a29d614518",
     "150aeeb1fc28b14fec5af09af0b6351f1b709f74": "efa387a7ee7934052ab67a630bdc0b33f7f5a59a55cd34cad5e4d7be877d2e68",
+    "1542608b504d30d3146b77f244292f7bdad82001": "c370782b58ada339dc2412a75e7411577f162cbe35b88a599094489d0304cbc1",
     "159f3ae64bca897fe04734929bd406744b27932f": "ac67c67b1a72f2754170de1701582c6dd1c40461f5b96cb58096aa8db24a8a01",
     "15f29963c1f4e7685a7deb6b851a1d360fcbad6b": "5001d2f08dba44969ed63b29f62eb2531ddb3a9df18484c3b7355c555ac6b6b5",
     "163aab118eb134d6fd8d677a1644f2d78dde4532": "3eb71f867b0c3979ba6c26d48ca5cae2e126cc8014083f2de15fcc8078ef3ec2",
@@ -20861,6 +21128,7 @@
     "47edd8f73e47b3e3d605f55fd2cdd11596e2c803": "2d299112a943c73814aa50afd4575357b4c030ca2dcd2063794d45daf401d554",
     "493ee6f561112181f82e90a45b58fa35482c7219": "1fd28fc76114b59787c226c4b7dd58020843dde5aaa362ffd9c09ecbcdc7c512",
     "494f63f62cea516fb5c626e183a0584b0e00c834": "16abce4e1a5d643c04ce1162c9a56583ca8ef8c12f54c0953118f9d64177652e",
+    "496d6096c3e6c4e38d09eb77ac87507e2c9d5d99": "d02a113ff2f37fe061ad0264505d119c0550c1c86e55fb8f887e46b2704cbfb0",
     "4a6314c0584daf8ae1615ea73d8e3d79b60a73f6": "d760ff1beea172e5f9d98a2ee29c912124e17628e5f04b32b876aaa6f49a6533",
     "4aadf135a82d1bd4a0dde2fbdd525cfffcd93a6a": "2bfa8003fb557d7d884bba577c3bb1e99ebf97b817b3a251ae4d57ced8589d1a",
     "4c0666548a46169680f08ab6e93073d872d61e9e": "60eb4b1cdd6030afef24118265d6a50ced11f37a0b13641d65df08523a8eb02f",
@@ -20881,6 +21149,7 @@
     "4fd5cfecb7b0a201cdd7fcc5b409e677de2eb3c2": "93497eea9992f6ebfaac86fd6f7b7273e21c612a162a1135b72ec4eb49c1d917",
     "503a532696a7c9f912824d80c3157ee11eaefcd0": "6dc5716ec717ab678f90c0fbbfbf17020e4f2793250f2c56ee2aab4d3d8c1806",
     "5080a2b2738fdf5b6300a04b90304cd8f3c0b82a": "862f7fc68a9ba2b39cf48ab683c2d1d8f6b888d25f661a3c50879073c342c888",
+    "50fc768404385f3d8ccb98aac69c9e23baea2a6a": "63c84ef928b1f261a28816fc8e0876e87a9af3f86a67aa5244d34c819bf10cce",
     "517b26733de38a1ea1ae885498b8b5ec41f3b3f4": "ae54ef0fa6ada4a6fa658055805159dd1a9e1280c3758fa1fab408d967b60451",
     "5218dfe91cec6f19d8714800bb37043624f84b3c": "dc601d6b4019a5ed23e0a932fd73612a009a819197850c66ccc38f0bd74419a0",
     "5302e7ec33c30964a7c343b0a85497a6f70e61a7": "bbe9bb786cd83f51f6b746f76900d85946898a3c12b37d0c516c1cdb6bcb78d5",
@@ -21137,6 +21406,7 @@
     "b9f440fb0fd4d16dce800cd10813e16d39ce4c07": "846f7b9fe4defbfd90cf5a95feccb9a512b903b9b4a99663e19f3370eb87718b",
     "ba390f93a7da8d74a4cd5cd1993c8a9244c91467": "1c088036c784d10dcc779037d6d5aecf9401e6efc9555002e0a127e2eaaecf2f",
     "ba489a8114650d77ae505ff1589d78df666ba4f6": "a30d14e597296433509212a5d089a7fd2dcaa2249cf5321068abaf0713fdfa39",
+    "ba56e30eae3b3c06cfaccf575781d19a06fc3310": "f84531b15b6160ff5e3ccb97bc1e298f17baa29cb597ae9a9109df2d3bd89224",
     "baac57eb1582698d4cdfef2cbf63b2c34d3ba9fd": "aa2d3a7e17fc25281aa6de9d0ed537a978c6135d503ea2d102f1f92a57f97ca3",
     "bacb81cbe48f1afdad79bcc135778af4ffe1c2b4": "60e3d7b0291406611a381e27097a75a3491203fda742b22894b8ea8436ddbd35",
     "bb443799f1e91b44f68c4dafc430ac27fb685514": "210fdb8bf826433f4cde1787ad5a8f779ebc26110e821a2c3b810aa627061c8b",
@@ -21254,6 +21524,7 @@
     "e4e9d5d866f8805cc52181cae76b7484e4ade3b3": "9d0c632f5a3654f9fe0f4d92cfe463914883748276993f2fd7ad2b24cb8fb43c",
     "e4f2da50dbc3224119d70b99cb687c8951764cb8": "fec51957da5e3bfb168f509c57cc8c0a920d05b6832cf2df0ceb79642564528e",
     "e4f974ffeed2f9509c948141bce42de13027d157": "0fafc04266ee9445ce0675b04c7523ce0f0888af3d5e182ed0b09dd6399ef0cb",
+    "e631a61d1d931ea9d7ac6cc300a8a163513a104c": "dbaefbdc58fad78f28c609b973687682cfe021f07ecf3f03a8454810ad8b1bef",
     "e69bc58d0ef5e0d7a2e127924d2ce23f6963cae5": "58e93d455b241bcafa1892b730ea18be1c3bd194a07050552d3076ac057010ee",
     "e69e7ac27bb2e9305de644e1a5930f92f8943b5d": "5eaa2a350b583f7581e6db165011594a774b3eaba545192871cced7e62e99504",
     "e6b71d55b51c980224e130e399e53502bd79e04d": "4a35a8ccaac574d07901216879cbc512aab2ddf3649596b589210a65fc838878",
@@ -21292,12 +21563,14 @@
     "f219eba38aab407a4c8da21695748db62cc8e17c": "125828e2d13e54c5f4a6ead34b0a7a9144c120a3d5386a129ac7587d2ad476ca",
     "f27863defeab1367eb4e74a9ecf5c2fa553e5b1a": "7eb372c438b550cab7c8cc820d4e5cce01b6779ca59f39ed6d54dfb13bf32a2a",
     "f290f48aba0bbabe12a8eda3f315d8cf2205457b": "e7f236ee01f526a36361927398d796f430a1f0336b91ebf48d3c2815ac0720f5",
+    "f2c90861239cc1814a7e0371899ab3474b18597e": "bfb21e18d9616d2b0c6b9bd4d63f16e4694d83d0d3ebe620faa6bcdc4207b886",
     "f30bd55957a7a9edb294a786e225ada8b3598ceb": "29021fb21efbcd377f4b0983be026a2795c5c0b90a9c55acd5c971e8fe519e9e",
     "f3312c646c92563358c23ffc0ace26c58217b214": "0bc2a0a879d72182af00aca638488437babfd672173ef6223525f76c430bb693",
     "f34644d01be19d7f969dc58290e8c8bcad6e9e0f": "990baabb10dbdd4cf0c82c3223700d23bca1e1962c21fef4f279c802d22a7e8a",
     "f3ec102c6dbe436495ff15391f599cddfd86a449": "e4c6ee3db8f9e045bafc1d629567150280ee52b78ab1082fc35eb9dcb928075e",
     "f49dba18aa822a9b6463514b66e2079d8e0a7e05": "6650348d7a6eb311c26e626b19a1e4cf3dddda8d5a98d577b366bd0fcd9e081f",
     "f4e138702df5ae8e517d347a215de032416109b9": "c48ed142c67209aa0ea9e02ecbb63b9e80b1b89a55e2b998436ae4a2fbbe0830",
+    "f546e73d29e1ff1be52f92abb2ab3d78a2f3de1d": "c5857ce732bf1c435ae4b9554c4299a1c1acaaaba352e1962819a846142920aa",
     "f5e853a2056798c94b5cf5419484255998f6bd85": "37b7291658a8e7725b27a8ee6d0683cebc9f1c9514ddc4cf3567d0fdfa693475",
     "f64d9a9e592343a0910cec236d358cd841b8e207": "e6555760478a5aa671d3d761103d5f24bad9e09eb4a0defacd24bdb640561d02",
     "f6af842f0420301ee533ac0994f3f9b0fbe21109": "6459a5553865aca20a3da70366ec37673fe4adb07b41c9232ad9a0bcda7949f6",
@@ -21527,6 +21800,10 @@
     },
     {
       "observed_at_commit": "494f63f62cea516fb5c626e183a0584b0e00c834",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "496d6096c3e6c4e38d09eb77ac87507e2c9d5d99",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -22348,7 +22625,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "21649516292c6ac0eca595719d5bda0a61f8341c",
+  "source_commit": "496d6096c3e6c4e38d09eb77ac87507e2c9d5d99",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
