@@ -21388,6 +21388,96 @@
           "version": "1.3.0"
         }
       ]
+    },
+    {
+      "commit": "f82583c514b6ca6ff03c47a88bfde4f2fdd76588",
+      "diff_sha256": "d9c5b851be88fc639af9a61cbe2d87e074a72e0f50f5ac00c39a7317aecf52aa",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/1dbe021b74b6808ec2a39246f402eb13dac13f2b.md",
+        "docs/llm-wiki/patches/903d1721ef869ee38965a4e29586fab78e4378b5.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "1dbe021b74b6808ec2a39246f402eb13dac13f2b"
+      ],
+      "subject": "docs(wiki): record deterministic asset fixture shutdown",
+      "tree": "088dfd58d4be036940c4052bfe9ffdeed6e3b049",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "4ab971e76e18e1b31c55f5857b3d1b197c65376b",
+      "diff_sha256": "468da78e1f28af06bbd18404b6ae84c5d2875d8b13470d60d8cda3e1fecd1349",
+      "files": [
+        "tests/relay_locale_oracle.mjs"
+      ],
+      "parents": [
+        "f82583c514b6ca6ff03c47a88bfde4f2fdd76588"
+      ],
+      "subject": "test(relay): pin offline language selection through the host",
+      "tree": "44ecf79b2c77898f568a601cdb4b7385883a5c4f",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "758fcc69b3557b8c54563abbfe737305be9ee222",
+      "diff_sha256": "c66f1accb7a9daddffb2dd142bec0ff15b207184445b9c57c62783cc4339e98c",
+      "files": [
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "figma-bridge/assets/panels.css",
+        "figma-bridge/assets/panels.js",
+        "figma-bridge/audit_log.js",
+        "figma-bridge/graph-panel.html",
+        "figma-bridge/locales/graph.json",
+        "figma-bridge/locales/relay.json",
+        "figma-bridge/panel_i18n.js",
+        "figma-bridge/workspace_host.js",
+        "library/figma-api/coverage-baseline.json",
+        "panel-ui/src/DiagnosticExport.jsx",
+        "panel-ui/src/RelayViewer.jsx",
+        "panel-ui/src/components.jsx",
+        "panel-ui/src/styles/relay.css",
+        "panel-ui/src/useRelaySnapshot.js",
+        "specs/codex-relay/graph.json",
+        "specs/codex-relay/spec.md",
+        "tests/helpers/relay_viewer.mjs",
+        "tests/test_graph_panel.cjs",
+        "tests/test_relay_publication.py",
+        "tests/test_workspace_host.cjs"
+      ],
+      "parents": [
+        "4ab971e76e18e1b31c55f5857b3d1b197c65376b"
+      ],
+      "subject": "feat(figma): expose Korean, Japanese and English in the native panels",
+      "tree": "b0e032ea5cab13e6fbdafe6a05f5e059bd9e8100",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -21589,6 +21679,7 @@
     "496d6096c3e6c4e38d09eb77ac87507e2c9d5d99": "d02a113ff2f37fe061ad0264505d119c0550c1c86e55fb8f887e46b2704cbfb0",
     "4a6314c0584daf8ae1615ea73d8e3d79b60a73f6": "d760ff1beea172e5f9d98a2ee29c912124e17628e5f04b32b876aaa6f49a6533",
     "4aadf135a82d1bd4a0dde2fbdd525cfffcd93a6a": "2bfa8003fb557d7d884bba577c3bb1e99ebf97b817b3a251ae4d57ced8589d1a",
+    "4ab971e76e18e1b31c55f5857b3d1b197c65376b": "07128255025757ae89f1bea151f0db0b08c9cb34bcb9d6f5ba628c2d6b0df4e4",
     "4c0666548a46169680f08ab6e93073d872d61e9e": "60eb4b1cdd6030afef24118265d6a50ced11f37a0b13641d65df08523a8eb02f",
     "4c3b39218e5b214e0e21b762678a23dc55a3cd1f": "d51b1d7b1c8c10cc870b3792f6ea9db33aecba738ec9dc93ce03ebd2b6793b88",
     "4c49dc395ec0f6f8a3bfbc1137da714f1f2b92f8": "735d532e57d6d25be49eb1f77a22c06d8c5d040702971962265d3fce003c7d24",
@@ -21687,6 +21778,7 @@
     "7334235e347ce9f9bbc9a6c40d9f6bb7fa55c304": "95eecff23ecb1d18685b1afb28ad26ded3439950ecd1146bbd3b4d31ca3fc9e6",
     "733784f12d4baf9ac34a416b107e00f98ba33a8e": "55f3dde3c93382d878bab6979b0034ece280456a15bc86b4c4edcfbe8f89de40",
     "73622ea4bd2f2b4392bcb6c75b6a7f7817c97ac2": "503787be10ba57d0d51bb7b06cae6390ccdcfe19dc5b573d040f61e382b12676",
+    "758fcc69b3557b8c54563abbfe737305be9ee222": "747673aef08d0989d55003077805037a9f1658c5ae354440261f1b19c681c8f7",
     "76a2d2b73a1d71631abe6f717073d15068c08155": "9b175199e2d70598828dbe899ae02fe5edd29853a3ea47f6a7632ec1f597d132",
     "77d6b5ee21882bee5671a565eb0c5b9fd9050d87": "4c186238f51e6aee54bc4182ec86bc11ab69193b269d7749bc0f41265547929a",
     "7842f505eba1676e9151eaf2550086b2fac9175c": "523e0c591618e2920c800f8965956d82cae6d33fcc853840c0161452af24fe67",
@@ -22044,6 +22136,7 @@
     "f64d9a9e592343a0910cec236d358cd841b8e207": "e6555760478a5aa671d3d761103d5f24bad9e09eb4a0defacd24bdb640561d02",
     "f6af842f0420301ee533ac0994f3f9b0fbe21109": "6459a5553865aca20a3da70366ec37673fe4adb07b41c9232ad9a0bcda7949f6",
     "f798d57e5690501a542c130bebaa52f3a59485e2": "a487b5e8f752772e7b0c76b778f0f47e18429804b4747384d9a2d6b1524ad16c",
+    "f82583c514b6ca6ff03c47a88bfde4f2fdd76588": "6dbc0adc92fe6d48feec4ce31bd1beba3e928129cd693dd635ae43646e44690a",
     "f838d46167cc8078e755c579bc3340c85968f8aa": "58cfcc4d03a25f590a3d2d6ab7ee4b696d048b24355567a317cd497419cbc524",
     "f88643bcb99f060f1f9af09e618bc3491c5e8f02": "dcf4df6fa03552ea5ac6a7e604f30c7796a5b1f1c6bf3c3fce3e831415f5bbef",
     "f8ccbff18d207ae881242d7f23bb46da7af6eac5": "51586ebea866b3403e1fb83065ea0a610ffb624aecb2b8482d5b5232d523fc3d",
@@ -22422,6 +22515,10 @@
     },
     {
       "observed_at_commit": "73622ea4bd2f2b4392bcb6c75b6a7f7817c97ac2",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "758fcc69b3557b8c54563abbfe737305be9ee222",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -23120,10 +23217,12 @@
     },
     {
       "source_commits": [
-        "1dbe021b74b6808ec2a39246f402eb13dac13f2b"
+        "f82583c514b6ca6ff03c47a88bfde4f2fdd76588"
       ],
-      "tagged": false,
-      "tags": [],
+      "tagged": true,
+      "tags": [
+        "v1.3.0"
+      ],
       "version": "1.3.0"
     }
   ],
@@ -23131,7 +23230,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "1dbe021b74b6808ec2a39246f402eb13dac13f2b",
+  "source_commit": "758fcc69b3557b8c54563abbfe737305be9ee222",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -23297,6 +23396,11 @@
       "commit": "8ec39c76e6915e48a05a084bded4fb3429e93364",
       "tag": "v1.2.2",
       "version": "1.2.2"
+    },
+    {
+      "commit": "f82583c514b6ca6ff03c47a88bfde4f2fdd76588",
+      "tag": "v1.3.0",
+      "version": "1.3.0"
     }
   ]
 }
