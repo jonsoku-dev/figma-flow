@@ -26,7 +26,7 @@
         }
       }
     },
-    "panelInstall": "npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund",
+    "panelInstall": "(npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund && cd panel-ui && (node --input-type=module -e \"import 'knip'\" || { echo 'Knip failed to load. Reinstall panel-ui dependencies with optional packages using the Node version from .nvmrc.' >&2; exit 1; }))",
     "panelGovernanceCheck": "Panel Graph Governance",
     "appCi": {
       "root": "apps/little-hands",

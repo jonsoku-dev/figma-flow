@@ -23,7 +23,7 @@ jobs:
       - name: Prepare dependencies for the post-0.x archive witnesses
         run: |
           if node -e "process.exit(Number(require('./plugin.json').version.split('.')[0]) > 0 ? 0 : 1)"; then
-            npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund
+            (npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund && cd panel-ui && (node --input-type=module -e "import 'knip'" || { echo 'Knip failed to load. Reinstall panel-ui dependencies with optional packages using the Node version from .nvmrc.' >&2; exit 1; }))
             python -m pip install -r requirements-optional.txt -r library/figma-rest/requirements.txt
             brew install mysql@8.4 pkgconf fribidi docker docker-compose
             export DOCKER_CONFIG="$RUNNER_TEMP/figma-flow-compose"

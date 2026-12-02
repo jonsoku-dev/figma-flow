@@ -43,7 +43,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           base=$(git merge-base HEAD "$COMPARE_SHA")
-          npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund
+          (npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund && cd panel-ui && (node --input-type=module -e "import 'knip'" || { echo 'Knip failed to load. Reinstall panel-ui dependencies with optional packages using the Node version from .nvmrc.' >&2; exit 1; }))
           python -B tools/test_env.py python -B tools/graph_governance.py verify --base "$base"
   test:
     runs-on: macos-15
@@ -97,7 +97,7 @@ jobs:
           python -B tools/figma_widget_project.py build "$widget_dir" --typescript "$FIGMA_SDK_TEST_TYPESCRIPT"
           python -B tools/test_env.py node library/figma-recipes/test-rollback.cjs
       - name: Install the offline panel dependencies for product tests
-        run: npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund
+        run: (npm --prefix panel-ui install --ignore-scripts --no-package-lock --no-audit --no-fund && cd panel-ui && (node --input-type=module -e "import 'knip'" || { echo 'Knip failed to load. Reinstall panel-ui dependencies with optional packages using the Node version from .nvmrc.' >&2; exit 1; }))
       - name: Rebuild typed regression components
         run: |
           node examples/regression-program/design-system/build.mjs
