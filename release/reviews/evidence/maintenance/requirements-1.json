@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "28a1bea2d9dbf2354f6da216fa8ccfdd7a492a73171a04432a3fabefde1a772a",
+  "surfaceFingerprint": "04b683770fe237b0c46f93369575c26c829800348727c5d1e47a1aee6465fc9b",
   "checks": [
     {
       "test": "tests/test_maintenance_contract.py",
