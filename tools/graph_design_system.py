@@ -12,6 +12,7 @@ from pathlib import Path
 import tempfile
 
 from graph_document import decode_json
+from conditional_publish import PublishConflict, publish, root_directory
 import runtime_limits
 
 MAX_SELECTOR_LEN = 1024
@@ -271,13 +272,16 @@ def recover_web_module(graph_path, out, *, graph_sha256, before_web_sha256, proj
         canonical = web_module_source(resolve_design_system(graph)).encode('utf-8')
         if canonical != projection:
             raise ValueError('staged projection differs from canonical graph')
-        current = read_web_module(out)
-        if current == projection:
-            return
-        observed = None if current is None else hashlib.sha256(current).hexdigest()
-        if observed != before_web_sha256:
-            raise ValueError('stale web projection: recovery would overwrite a change; review the current file')
-        _atomic_write(out, projection)
+        target = Path(out)
+        parent = target.parent.resolve()
+        try:
+            with root_directory(parent, write=True) as directory:
+                result = publish(directory, target.name, projection, before_web_sha256,
+                                 write=True, new_mode=0o644, temporary_prefix='.graph-recovery-')
+        except PublishConflict as error:
+            raise ValueError(f'stale web projection: review the retained file at {parent / error.recovery_path}') from error
+        if result['status'] == 'conflict':
+            raise ValueError(f"stale web projection: {result['reason']}")
 
 
 def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None, expected_web_sha256=None):

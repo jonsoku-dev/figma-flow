@@ -1,20 +1,12 @@
 """Validate native export bytes and publish files relative to opened directories."""
-from contextlib import contextmanager
-import ctypes
-import errno
-import fcntl
 import math
-import os
 from pathlib import Path
 import re
-import secrets
-import stat
-import sys
 import xml.etree.ElementTree as ET
 
-import figma_workspace as workspace
-import private_io
 from asset_export import EXPORT_LIMITS
+import conditional_publish
+from conditional_publish import PublishConflict, directory, exchange_files, read_file, root_directory, signature
 from web_design import valid_png
 from web_design_media import SVG_ATTRS
 
@@ -228,170 +220,10 @@ def measure(data, format):
     return dict(zip(('width', 'height', 'unit'), (*dimensions, unit)))
 
 
-@contextmanager
-def directory(parts, *, start=None):
-    fd = os.dup(start) if start is not None else os.open('/', os.O_DIRECTORY | os.O_RDONLY)
-    try:
-        for part in parts:
-            child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
-            os.close(fd)
-            fd = child
-        yield fd
-    finally:
-        os.close(fd)
-
-
-@contextmanager
-def root_directory(path, *, write=False):
-    parts = Path(path).expanduser().absolute().parts[1:]
-    if '..' in parts:
-        raise ValueError('Root directory must be an explicit path without traversal')
-    with directory(parts) as fd:
-        fcntl.flock(fd, fcntl.LOCK_EX if write else fcntl.LOCK_SH)
-        yield fd
-
-
-def read_file(parent, name, limit, *, missing=False, private=False):
-    try:
-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
-    except FileNotFoundError:
-        if missing:
-            return None, None
-        raise
-    with os.fdopen(fd, 'rb') as stream:
-        info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
-            raise ValueError('Expected a bounded regular file')
-        if private and (info.st_uid != os.getuid() or info.st_mode & 0o077):
-            raise ValueError('Expected an owner-only control file')
-        data = stream.read(limit + 1)
-        if len(data) > limit or signature(os.fstat(fd)) != signature(info):
-            raise ValueError('File changed while reading')
-    return data, info
-
-
-def signature(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_mode,
-            info.st_uid, info.st_gid, info.st_nlink, info.st_ctime_ns)
-
-
-def exchange_files(source, destination, name):
-    library = ctypes.CDLL(None, use_errno=True)
-    if sys.platform == 'darwin':
-        exchange = getattr(library, 'renameatx_np', None)  # RENAME_SWAP
-    elif sys.platform.startswith('linux'):
-        exchange = getattr(library, 'renameat2', None)  # RENAME_EXCHANGE
-    else:
-        exchange = None
-    if exchange is None:
-        raise OSError(errno.ENOTSUP, 'Atomic file exchange is unavailable')
-    exchange.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
-    exchange.restype = ctypes.c_int
-    encoded = os.fsencode(name)
-    if exchange(source, encoded, destination, encoded, 2) != 0:
-        error = ctypes.get_errno()
-        raise OSError(error, os.strerror(error))
-
-
-class PublishConflict(ValueError):
-    def __init__(self, recovery_path):
-        self.recovery_path = recovery_path
-        super().__init__(f'Could not verify the displaced entry after publication. Check '
-                         f'{recovery_path} relative to the target directory for recovery.')
-
-
 def observed_sha(parent, name):
-    """Digest of the entry now at name, or None when it is absent or no longer a readable regular file."""
-    try:
-        data = read_file(parent, name, MAX_ASSET_BYTES, missing=True)[0]
-    except (OSError, ValueError):
-        return None
-    return None if data is None else workspace.digest(data)
+    return conditional_publish.observed_sha(parent, name, MAX_ASSET_BYTES)
 
 
 def publish(parent, name, data, baseline, *, write):
-    """Compare-and-swap one file and report the hashes this call observed before and after it."""
-    before, info = read_file(parent, name, MAX_ASSET_BYTES, missing=True)
-    current = workspace.digest(before) if before is not None else None
-
-    def result(status, reason=None, after=current):
-        return {'status': status, 'before_sha256': current, 'after_sha256': after} | (
-            {'reason': reason} if reason else {})
-
-    def raced(reason):
-        return result('conflict', reason, observed_sha(parent, name))
-
-    def written():
-        after = observed_sha(parent, name)
-        if after != workspace.digest(data):
-            return result('conflict', 'Target changed after publication', after)
-        return result('written', after=after)
-
-    if before == data:
-        return result('unchanged')
-    if current != baseline:
-        return result('conflict', 'Target bytes differ from the reviewed baseline')
-    if info is not None and info.st_nlink != 1:
-        return result('conflict', f'Target has {info.st_nlink} hard links; replacing it would detach the other links')
-    if not write:
-        return result('ready')
-    temporary = '.asset-exchange-' + secrets.token_hex(16)
-    os.mkdir(temporary, 0o700, dir_fd=parent)
-    keep = False
-    try:
-        with directory([temporary], start=parent) as staging:
-            try:
-                private_io.atomic_write_dir_fd(staging, name, data, exclusive=True)
-                if info is None:
-                    try:
-                        os.link(name, name, src_dir_fd=staging, dst_dir_fd=parent, follow_symlinks=False)
-                    except FileExistsError:
-                        return raced('Target was created by another writer during publication')
-                    return written()
-
-                with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW, dir_fd=staging), 'rb') as stream:
-                    os.fchmod(stream.fileno(), stat.S_IMODE(info.st_mode) & 0o777)
-                    prepared = os.fstat(stream.fileno())
-                try:
-                    latest = os.stat(name, dir_fd=parent, follow_symlinks=False)
-                except FileNotFoundError:
-                    return raced('Target was removed during publication')
-                if signature(latest) != signature(info):
-                    return raced('Target changed during publication')
-
-                # After the exchange even an unverified entry belongs to the editor.
-                recovery = f'{temporary}/{name}'
-                keep = True
-                try:
-                    exchange_files(staging, parent, name)
-                except OSError as error:
-                    try:
-                        staged = os.stat(name, dir_fd=staging, follow_symlinks=False)
-                    except OSError:
-                        raise PublishConflict(recovery) from error
-                    if signature(staged) != signature(prepared):
-                        raise PublishConflict(recovery) from error
-                    keep = False
-                    if isinstance(error, FileNotFoundError):
-                        return raced('Target was removed during publication')
-                    raise
-
-                try:
-                    displaced, moved = read_file(staging, name, MAX_ASSET_BYTES)
-                except (OSError, ValueError) as error:
-                    raise PublishConflict(recovery) from error
-                # Exchange can change ctime even if the inode and bytes match.
-                if displaced != before or signature(moved)[:-1] != signature(info)[:-1]:
-                    raise PublishConflict(recovery)
-                # shortcut: atomic saves are covered, later writes through old descriptors need retained backups.
-                keep = False
-                return written()
-            finally:
-                if not keep:
-                    try:
-                        os.unlink(name, dir_fd=staging)
-                    except FileNotFoundError:
-                        pass
-    finally:
-        if not keep:
-            os.rmdir(temporary, dir_fd=parent)
+    return conditional_publish.publish(parent, name, data, baseline, write=write, limit=MAX_ASSET_BYTES,
+                                       new_mode=0o600, temporary_prefix='.asset-exchange-')
