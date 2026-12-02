@@ -369,6 +369,46 @@
       "title": "Historical SVG filter and native screen summary",
       "source": "historical-visual-observations.json#/observations/1",
       "detail": "Sanitized prior graph/capture/readback digests support the six-logo pixel counts, vector counts, SVG byte totals, and preview bounds. Source screenshots are unavailable in this distribution; the recorded 30% property-panel reading is marked as reported without its screenshot."
+    },
+    {
+      "id": "REQ-WEB-FEEDBACK-EXTENT",
+      "type": "requirement",
+      "title": "Capture the whole document unless the first screen is requested",
+      "status": "observed",
+      "source": "../../tools/web_design_capture.js",
+      "detail": "A capture without an explicit extent measures the scrolled document, and each tab state keeps its own document height. extent viewport keeps only the first screen. Each screen records the requested and applied extent, its last captured text, and the reasons a range is partial: viewport request, Figma frame height limit, clipped internal scroll container, unloaded media, or omitted content. The native receipt reads back whether that last text sits inside the created frame."
+    },
+    {
+      "id": "REQ-WEB-FEEDBACK-VISUALS",
+      "type": "requirement",
+      "title": "Keep reported browser paint details in native screens",
+      "status": "observed",
+      "source": "../../tools/web_design_capture.js",
+      "detail": "Directional borders keep only their painted sides as native per-side stroke weights; unequal solid side colors become one edge fill per side inside a frame. Positioned z-index layers keep CSS paint order among siblings. A PNG embedded in an SVG pattern keeps its original pixels as an image layer, and other paint servers are listed as omitted content with a reason. Placeholders use their pseudo-element style, and text-transform reaches the visible characters."
+    },
+    {
+      "id": "AC-WEB-FEEDBACK-EXTENT",
+      "type": "acceptance",
+      "title": "Bring each long tab's last text into Figma by default",
+      "status": "unverified",
+      "source": "../../tests/test_web_design_feedback_fidelity.cjs",
+      "detail": "On a synthetic page and two long tabs measured in Chromium, the default capture keeps the bottom text of the page and of each tab at its own height, the viewport control stays at 720 px and names the excluded document, and a mocked plugin reports the last text as verified. Figma Desktop readback is pending."
+    },
+    {
+      "id": "AC-WEB-FEEDBACK-VISUALS",
+      "type": "acceptance",
+      "title": "Show reported borders, icon order, pattern image, placeholder and label case in Figma",
+      "status": "unverified",
+      "source": "../../tests/test_web_design_feedback_fidelity.cjs",
+      "detail": "A synthetic page measured in Chromium and applied through a mocked plugin keeps left, bottom, right and top-only borders, four separate edge colors, the search icon above its input, the pattern PNG bytes with a circular radius, the placeholder color and size, and uppercase labels. Figma Desktop readback is pending."
+    },
+    {
+      "id": "TEST-WEB-FEEDBACK-FIDELITY",
+      "type": "test",
+      "title": "Chromium capture and mocked native apply of the reported fidelity cases",
+      "status": "verified",
+      "source": "../../tests/test_web_design_feedback_fidelity.cjs",
+      "detail": "Runs the capture in local headless Chromium against the synthetic fixture, builds the graph and native plan, and applies it to a mocked plugin to assert per-side strokes and edge fills, child order, image bytes, text style and coverage readback. It skips when Chromium is unavailable."
     }
   ],
   "edges": [
@@ -721,6 +761,76 @@
       "from": "AC-WEB-SVG-FILTER",
       "to": "OBS-HISTORICAL-WEB-SVG-FIDELITY-0322",
       "type": "summarized in"
+    },
+    {
+      "from": "REQ-WEB-CAPTURE",
+      "to": "REQ-WEB-FEEDBACK-EXTENT",
+      "type": "refined by"
+    },
+    {
+      "from": "REQ-WEB-CAPTURE",
+      "to": "REQ-WEB-FEEDBACK-VISUALS",
+      "type": "refined by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-EXTENT",
+      "to": "AC-WEB-FEEDBACK-EXTENT",
+      "type": "accepted by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-VISUALS",
+      "to": "AC-WEB-FEEDBACK-VISUALS",
+      "type": "accepted by"
+    },
+    {
+      "from": "AC-WEB-FEEDBACK-EXTENT",
+      "to": "TEST-WEB-FEEDBACK-FIDELITY",
+      "type": "checked by"
+    },
+    {
+      "from": "AC-WEB-FEEDBACK-VISUALS",
+      "to": "TEST-WEB-FEEDBACK-FIDELITY",
+      "type": "checked by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-EXTENT",
+      "to": "CODE-WEB-CAPTURE",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-VISUALS",
+      "to": "CODE-WEB-CAPTURE",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-EXTENT",
+      "to": "CODE-WEB-SOURCE",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-VISUALS",
+      "to": "CODE-WEB-SOURCE",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-EXTENT",
+      "to": "CODE-WEB-PLAN",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-VISUALS",
+      "to": "CODE-WEB-PLAN",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-EXTENT",
+      "to": "CODE-WEB-IMPORT",
+      "type": "implemented by"
+    },
+    {
+      "from": "REQ-WEB-FEEDBACK-VISUALS",
+      "to": "CODE-WEB-IMPORT",
+      "type": "implemented by"
     }
   ]
 }
