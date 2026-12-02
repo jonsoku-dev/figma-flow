@@ -155,11 +155,13 @@ python3 tools/figma_workspace.py prepare --workspace WORKSPACE \
 # Apply the accepted repair; actual native/web verification and pair finish the transaction.
 ```
 
-The importer updates graph roots and derived foundations, then publishes the web module under the same graph lock. Interruption between file replacements leaves a recovery journal and never advances pairing.
+The importer updates graph roots and derived foundations, then publishes the web module under the same graph lock. Interruption between file replacements leaves a recovery journal. Pairing remains the original comparison baseline.
 
 ```sh
 python3 tools/graph_sync.py recover --recovery ACCEPTED/recovery.json
 ```
+
+Recover while the graph still matches the journal. The web module must match the recorded input file, be absent when originally absent, or already match the generated result. Keep any changed file and inspect it before retrying. If a save races with the final atomic exchange, the error includes the retained file's location beside the web module. Preserve that directory until you reconcile the files. [Recovery checks](../../specs/live-change-sync/formal/README.md)
 
 Supported design properties are fontFamily/fontSize, padding sides, backgroundColor/color/borderColor, borderWidth/borderRadius, gap, and supported width/height/minimum dimensions. Colors are opaque solid RGB. Normal/disabled variants can have separate graph components/selectors with nonoverlapping property scopes. Width/height require existing FIXED sizing; HUG uses minimum constraints. Complex structural/vector redesign, mixed paints and style-backed paints require explicit modeling/migration and are not silently inferred.
 

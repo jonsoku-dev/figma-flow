@@ -21,11 +21,15 @@
     {"id":"AC-LIVE-07","type":"acceptance","title":"Report watcher stop only after its lock is released","status":"unverified","source":"spec.md"},
     {"id":"AC-LIVE-08","type":"acceptance","title":"Bound latest values and invalidate them on feed gaps","status":"unverified","source":"spec.md"},
     {"id":"AC-LIVE-09","type":"acceptance","title":"Claim reads queued during a bounded idle poll without delaying edits","status":"unverified","source":"spec.md"},
+    {"id":"AC-LIVE-10","type":"acceptance","title":"Preserve a newer web file during recovery and retain bytes from a racing save","status":"unverified","source":"spec.md"},
     {"id":"TEST-LIVE-FEED","type":"test","title":"Change feed metadata and scope behavior","status":"unverified","source":"../../tests/test_workspace_changes.cjs"},
     {"id":"TEST-LIVE-CONTROL","type":"test","title":"Authenticated control and change journal behavior","status":"unverified","source":"../../tests/test_figma_control.py"},
     {"id":"TEST-LIVE-RELAY","type":"test","title":"Plugin poll hold opt-in, wake and capability reset","status":"unverified","source":"../../tests/test_workspace_control.cjs"},
     {"id":"TEST-LIVE-PROJECTION","type":"test","title":"Current-state preview, guarded apply, queue, and recovery","status":"unverified","source":"../../tests/test_figma_live_projection.py"},
-    {"id":"TEST-LIVE-GRAPH","type":"test","title":"Graph import mapping and conflict behavior","status":"unverified","source":"../../tests/test_graph_sync.py"}
+    {"id":"TEST-LIVE-GRAPH","type":"test","title":"Graph import mapping and conflict behavior","status":"unverified","source":"../../tests/test_graph_sync.py"},
+    {"id":"TEST-LIVE-RECOVERY","type":"test","title":"Interrupted recovery rejects a changed or newly created projection","status":"unverified","source":"../../tests/test_graph_recovery.py"},
+    {"id":"TEST-LIVE-RECOVERY-RACE","type":"test","title":"Late editor save is recoverable after the final target stat","status":"unverified","source":"../../tests/test_graph_recovery_race.py"},
+    {"id":"TEST-LIVE-RECOVERY-MODEL","type":"test","title":"Check recovery safety and run both counterexample configurations","status":"unverified","source":"formal/verify.py"}
   ],
   "edges": [
     {"from":"REQ-LIVE-01","type":"implemented by","to":"CODE-LIVE-FEED"},
@@ -49,6 +53,7 @@
     {"from":"REQ-LIVE-05","type":"accepted by","to":"AC-LIVE-07"},
     {"from":"REQ-LIVE-05","type":"accepted by","to":"AC-LIVE-08"},
     {"from":"REQ-LIVE-02","type":"accepted by","to":"AC-LIVE-09"},
+    {"from":"REQ-LIVE-03","type":"accepted by","to":"AC-LIVE-10"},
     {"from":"CODE-LIVE-FEED","type":"verified by","to":"TEST-LIVE-FEED"},
     {"from":"AC-LIVE-01","type":"checked by","to":"TEST-LIVE-FEED"},
     {"from":"CODE-LIVE-JOURNAL","type":"verified by","to":"TEST-LIVE-CONTROL"},
@@ -64,6 +69,9 @@
     {"from":"AC-LIVE-09","type":"checked by","to":"TEST-LIVE-CONTROL"},
     {"from":"AC-LIVE-09","type":"checked by","to":"TEST-LIVE-RELAY"},
     {"from":"CODE-LIVE-SYNC","type":"verified by","to":"TEST-LIVE-GRAPH"},
-    {"from":"AC-LIVE-04","type":"checked by","to":"TEST-LIVE-GRAPH"}
+    {"from":"AC-LIVE-04","type":"checked by","to":"TEST-LIVE-GRAPH"},
+    {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY"},
+    {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-RACE"},
+    {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-MODEL"}
   ]
 }

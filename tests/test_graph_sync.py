@@ -1,4 +1,6 @@
 import copy
+import hashlib
+from itertools import product
 import json
 import re
 import shutil
@@ -103,6 +105,36 @@ class GraphSyncTests(unittest.TestCase):
         update_graph_values(self.path, {'b/size/button': 30}, load_graph(self.path).source_sha256)
         with self.assertRaisesRegex(ValueError, 'drifted'):
             recover_projection(output / 'recovery.json')
+
+    def test_rejected_noop_import_cannot_recover_over_a_web_edit(self):
+        emit_web_module(self.path, self.web)
+        before = self.path.read_bytes()
+        expected_web = hashlib.sha256(self.web.read_bytes()).hexdigest()
+        replacement = b'// newer web bytes\n'
+
+        def drift_after_preview(*args, **kwargs):
+            self.web.write_bytes(replacement)
+            return update_graph_values(*args, **kwargs)
+
+        output = self.directory / 'mid-import-drift'
+        with patch('graph_sync.update_graph_values', side_effect=drift_after_preview):
+            with self.assertRaisesRegex(ValueError, 'stale web projection'):
+                import_values(self.path, self.pairing, self.focused, self.web, output, True,
+                              expected_web_sha256=expected_web)
+        journal = output / 'recovery.json'
+        journal_before = journal.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'stale web projection'):
+            recover_projection(journal)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.web.read_bytes(), replacement)
+        self.assertEqual(journal.read_bytes(), journal_before)
+
+        output = self.directory / 'preexisting-web-drift'
+        with self.assertRaisesRegex(ValueError, 'stale web projection'):
+            import_values(self.path, self.pairing, self.focused, self.web, output, True,
+                          expected_web_sha256=expected_web)
+        self.assertFalse((output / 'recovery.json').exists())
+        self.assertEqual(self.web.read_bytes(), replacement)
 
     def test_export_actual_identities_plugin_and_exact_web(self):
         result = export_bundle(self.path, self.directory / 'export', self.web, baseline=self.native, plugin_id='12345')
@@ -215,6 +247,25 @@ class GraphSyncTests(unittest.TestCase):
         update_graph_values(self.path, {'b/size/button': 30}, load_graph(self.path).source_sha256)
         with self.assertRaisesRegex(ValueError, 'divergent'):
             merge_roots(load_graph(self.path), self.pairing, observed)
+
+    def test_three_way_merge_preserves_local_only_edits_across_value_combinations(self):
+        root, alias = 'b/size/button', 'b/type/button'
+        initial_graph = self.path.read_bytes()
+        for base, local, native in product((18, 24, 30), repeat=3):
+            with self.subTest(base=base, local=local, native=native):
+                graph = load_graph(self.path)
+                graph['design_system']['tokens'][root]['value'] = local
+                pairing = copy.deepcopy(self.pairing)
+                pairing['tokens'].update({root: base, alias: base})
+                observed, _ = verify_readback(self.plan, self.changed(root, native))
+                if native == base or native == local:
+                    self.assertEqual(merge_roots(graph, pairing, observed), {})
+                elif local == base:
+                    self.assertEqual(merge_roots(graph, pairing, observed), {root: native})
+                else:
+                    with self.assertRaisesRegex(ValueError, 'divergent'):
+                        merge_roots(graph, pairing, observed)
+                self.assertEqual(self.path.read_bytes(), initial_graph)
 
     def test_wrong_scope_alias_binding_identity_rejected_without_graph_write(self):
         mutations = [lambda d: d.update(status='rolled-back'), lambda d: d.update(status='rollback-conflict'),
