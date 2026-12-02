@@ -170,6 +170,43 @@ python3 tools/native_handoff.py --readback FULL_NATIVE_JSON \
   --offline-pack --confirm-included-text --out NEW_OUTPUT_DIR
 ```
 
+<a id="traceable-handoff"></a>
+
+### 프로젝트의 Design 노드와 코드 심볼을 함께 인계하기
+
+디자이너가 선택한 화면을 개발자가 구현 파일에서 찾을 수 있도록 `bindings.json`의 `traceable_handoff.targets`에 그래프 대상 ID를 키로 추가합니다. 각 대상에 `figma`의 `file_key`, `page_id`, `node_id`와 `code_node`를 지정합니다. 화면·상태·동작에서 코드 노드로 연결된 `implemented by` 관계와 코드 노드의 `source`를 확인합니다. `source`는 `app/app.js#render`처럼 그래프 폴더 기준 경로와 최상위 선언 이름을 사용합니다. JavaScript와 Python 소스를 검사하며, 프로젝트 코드는 실행하지 않습니다. [요구사항과 인수 조건](../specs/graph-review/spec.md#traceable-project-handoff)
+
+Idea Notes 예제는 원본의 복사본에서 목록 화면을 `app/app.js#render`에 연결합니다. 먼저 실제 Idea Notes 목록을 가져온 Design 프레임의 파일 키, 페이지 ID, 노드 ID를 확인합니다. 기존 프로젝트라면 예제 복사 단계를 건너뛰고 자체 graph와 bindings를 사용합니다.
+
+```sh
+python3 -B examples/idea-notes/prepare-handoff.py --out "$PROJECT" \
+  --file-key "$FILE" --page-id "$PAGE" --node-id "$NODE"
+python3 -B tools/check_project.py --init --intent inspect \
+  --brief "$PROJECT/brief.md" --graph "$PROJECT/graph.json" \
+  --bindings "$PROJECT/bindings.json" --out "$BASE"
+```
+
+선택 읽기 전에는 `missing-getter`가 표시되고 종료 코드 2가 반환됩니다. `$BASE/manifest-001.json`의 `manifest_sha256`을 `MANIFEST_SHA`로 사용합니다. Design에서 목록 프레임을 선택하고 등록한 뷰어를 실행합니다. Codex는 같은 파일·페이지에 고정한 `discover` 작업의 키와 리비전으로 현재 선택을 읽습니다.
+
+```sh
+python3 -B tools/figma_control.py run --workspace "$WORKSPACE" --key "$KEY" \
+  --expected-revision "$REV" --file-key "$FILE" --page-id "$PAGE" \
+  --operation selection-info --handoff-manifest-sha256 "$MANIFEST_SHA"
+python3 -B tools/check_project.py "$BASE/manifest-001.json" \
+  --handoff-workspace "$WORKSPACE" --handoff-operation "$OPERATION_ID" --out "$REPORT"
+```
+
+`OPERATION_ID`는 성공한 첫 명령의 `id`입니다. 여러 페이지를 검토했다면 페이지마다 따로 읽고 `--handoff-operation`을 반복합니다. `traceable-handoff.md`에는 대상별 Design 링크, 코드 파일·심볼과 줄 번호가 표시됩니다. `traceable-handoff.json`에는 정확한 기준본, 소스와 읽기 해시가 기록됩니다. 미완료 시 먼저 해당 행의 이유를 확인합니다.
+
+| 상태 | 의미 |
+| --- | --- |
+| `complete` | 현재 기준본의 코드 심볼이 확인됐고 같은 기준본과 작업으로 읽은 선택에 정확한 Design 노드가 있습니다. |
+| `missing-binding` | 대상·관계·소스 경로 또는 심볼을 확인할 수 없습니다. |
+| `missing-getter` | 확인할 수 있는 서명된 선택 읽기가 없거나 해당 선택에 노드가 없습니다. |
+| `stale` | 프로젝트 기준본, 코드 또는 작업 리비전이 관측 근거와 달라졌습니다. |
+
+보고서는 읽기 시점의 연결을 증명합니다. 이후 캔버스 변경을 확인하려면 선택을 다시 읽습니다. 로컬 작업공간이 읽기 결과를 인증하고, 보고서에는 작업공간 키나 선택한 레이어 이름이 들어가지 않습니다.
+
 ## 1. 두 플러그인의 위치 확인
 
 | 어디에서 | 설치하거나 여는 것 | 역할 |

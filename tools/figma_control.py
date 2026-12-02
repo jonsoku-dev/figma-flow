@@ -713,6 +713,12 @@ def scope(file_key, page_id, revision):
         raise ValueError('Exact task revision SHA256 required')
 
 
+def handoff_request_signature(root, request):
+    fields = ('id', 'key', 'operation', 'file_key', 'page_id', 'revision', 'handoff_manifest_sha256')
+    pins = {key: request[key] for key in fields}
+    return workspace.sign_catalogue(root, {'handoff_request': pins})['signature']
+
+
 def task(root, request):
     catalogue = workspace.current(root)
     matches = [row for row in catalogue['tasks'] if row['key'] == request['key']]
@@ -742,6 +748,15 @@ def task(root, request):
     for field, argument in (('fileKey', 'file_key'), ('pageId', 'page_id')):
         if row.get(field) is not None and row[field] != request[argument]:
             raise ValueError('Prepared task scope differs from command scope')
+    if 'handoff_manifest_sha256' in request and (
+            not isinstance(request['handoff_manifest_sha256'], str)
+            or not re.fullmatch(r'[a-f0-9]{64}', request['handoff_manifest_sha256'])
+            or (request['operation'], request.get('viewer_options')) != ('selection-info', {'include_text': False})
+            or (row['kind'], row.get('fileKey'), row.get('pageId')) != ('discover', request['file_key'], request['page_id'])):
+        raise ValueError('Handoff requires a manifest SHA-256 and a selected-node read on an exact prepared file and page')
+    if 'handoff_manifest_sha256' in request and not hmac.compare_digest(
+            str(request.get('handoff_request_signature', '')), handoff_request_signature(root, request)):
+        raise ValueError('Handoff request signature mismatch')
     if not isinstance(request.get('focus_page', False), bool):
         raise ValueError('Page focus must be an explicit boolean')
     if request.get('focus_page') and (row.get('fileKey') != request['file_key'] or row.get('pageId') != request['page_id']):
@@ -1448,7 +1463,7 @@ def enable(root, port, *, refresh=False):
     return {'enabled': True, 'port': port, 'refresh_required': needs_refresh, 'refreshed': did_refresh}
 
 
-def enqueue(root, key, operation, file_key, page_id, revision, timeout, *, focus_page=False, fresh=False, selected_ids=None, plan_sha256=None, viewer_options=None):
+def enqueue(root, key, operation, file_key, page_id, revision, timeout, *, focus_page=False, fresh=False, selected_ids=None, plan_sha256=None, viewer_options=None, handoff_manifest_sha256=None):
     scope(file_key, page_id, revision)
     max_wait = runtime_limits.LIMITS['control']['maxWaitSeconds']
     if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not 1 <= timeout <= max_wait:
@@ -1489,6 +1504,9 @@ def enqueue(root, key, operation, file_key, page_id, revision, timeout, *, focus
             request['viewer_options'] = operation_options(operation, viewer_options or {})
         elif viewer_options is not None:
             raise ValueError('Viewer options are available only for viewer operations')
+        if handoff_manifest_sha256 is not None:
+            request['handoff_manifest_sha256'] = handoff_manifest_sha256
+            request['handoff_request_signature'] = handoff_request_signature(root, request)
         task(root, request)
         _reserve_slot(directory, by_file, file_key)
         record_phase(request, 'queued')
@@ -1674,6 +1692,11 @@ def _poll_once(root, payload):
         return poll_reply({**native, 'operation': command})
 
 
+def handoff_signature(root, receipt):
+    signed = {key: value for key, value in receipt.items() if key != 'handoff_signature'}
+    return workspace.sign_catalogue(root, {'schema': 'figma-flow-handoff-attestation-v1', 'receipt': signed})['signature']
+
+
 def result(root, payload, *, large_body_bytes=None):
     required = {'id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision', 'status'}
     if not required <= set(payload) or set(payload) - required - {'readback_json', 'error'} or payload['status'] not in {'ok', 'error'}:
@@ -1739,6 +1762,9 @@ def result(root, payload, *, large_body_bytes=None):
             raise ValueError('Successful operation requires the actual native result JSON')
         if payload['status'] == 'ok' and request['operation'] == 'sync' and json.loads(raw).get('status') not in {'baseline', 'applied', 'unchanged'}:
             raise ValueError('Successful sync requires a native baseline, applied or unchanged result')
+        handoff = 'handoff_manifest_sha256' in request and payload['status'] == 'ok'
+        if handoff and not any(event['phase'] == 'native-started' for event in request.get('phase_events', ())):
+            raise ValueError('Handoff result requires the verified native start for this claim')
         if raw is not None:
             path = directory / 'readbacks' / (request['id'] + '.json')
             workspace.atomic(path, raw.encode('utf-8'))
@@ -1758,6 +1784,9 @@ def result(root, payload, *, large_body_bytes=None):
             if recovered:
                 request['recovery_of'] = list(recovered)
                 record_phase(request, 'reconciled')
+        if handoff:
+            request['handoff_readback_sha256'] = workspace.digest(raw.encode('utf-8'))
+            request['handoff_signature'] = handoff_signature(root, request)
         save(directory, request)
         if recovered:
             for operation_id in recovered:
@@ -2561,6 +2590,7 @@ def main(argv=None):
             command.add_argument('--timeout', type=float, default=120)
             command.add_argument('--fresh', action='store_true', help='Import the source as a new page')
             command.add_argument('--plan-sha256')
+            command.add_argument('--handoff-manifest-sha256', help='Pin selected-node evidence to an existing project manifest')
             command.add_argument('--selected-id', action='append', dest='selected_ids')
             command.add_argument('--node-id')
             command.add_argument('--language')
@@ -2654,6 +2684,7 @@ def main(argv=None):
                 args.workspace, args.key, args.operation, args.file_key, args.page_id, args.expected_revision, args.timeout,
                 focus_page=args.focus_page, fresh=args.fresh, selected_ids=args.selected_ids, plan_sha256=args.plan_sha256,
                 no_wait=args.no_wait,
+                handoff_manifest_sha256=args.handoff_manifest_sha256,
                 viewer_options=viewer_options if args.operation in relay_view.OPERATIONS | CAROUSEL_OPERATIONS else None)
         print(json.dumps(value, ensure_ascii=True, allow_nan=False))
         return 2 if value.get('state') in {'error', 'uncertain', 'expired', 'scope-changed', 'unconfirmed', 'offline', 'stale-native', 'busy'} else 0

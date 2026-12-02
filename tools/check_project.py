@@ -203,7 +203,7 @@ def reject_output_references(out, manifest_path, manifest, data, bindings, graph
                 raise ValueError(f"Output directory contains a declared input: {value}")
 
 
-def check_project(manifest_path, out, *, own_output=False, previous_graph=None, audit=False, project=None, specs=(), review=None, intent="auto"):
+def check_project(manifest_path, out, *, own_output=False, previous_graph=None, audit=False, project=None, specs=(), review=None, intent="auto", handoff_workspace=None, handoff_operations=()):
     manifest_path = Path(manifest_path).absolute()
     out = Path(out).absolute()
     manifest_bytes_hash, manifest_bytes = ssot.read_local(manifest_path, capture=True)
@@ -232,6 +232,11 @@ def check_project(manifest_path, out, *, own_output=False, previous_graph=None, 
             or check["inputs"]["graph"]["sha256"] != graph_hash
             or check["inputs"]["bindings"]["sha256"] != bindings_hash):
         raise ValueError("Manifest, graph or bindings changed during validation; no report was generated.")
+    handoff_result = None
+    if 'traceable_handoff' in bindings or handoff_operations:
+        import traceable_handoff
+        handoff_result = traceable_handoff.evaluate(data, bindings.get('traceable_handoff'), inputs['graph'], manifest,
+                                                    base, check, handoff_workspace, handoff_operations)
     diff = graph_diff.compare_graphs(previous_graph, inputs["graph"], manifest, check) if previous_graph else None
     audit_result = None
     if audit:
@@ -325,6 +330,12 @@ def check_project(manifest_path, out, *, own_output=False, previous_graph=None, 
         summary["trace_error"] = str(exc)
     if diff is not None:
         graph._write_exclusive(out / "graph-diff.html", graph_diff.render_diff(diff, has_trace="trace_error" not in summary))
+    if handoff_result is not None:
+        graph._write_exclusive(out / 'traceable-handoff.json', json.dumps(handoff_result, ensure_ascii=False, indent=2) + '\n')
+        graph._write_exclusive(out / 'traceable-handoff.md', traceable_handoff.markdown(handoff_result))
+        summary.update(traceable_handoff_status=handoff_result['status'], traceable_handoff_report='traceable-handoff.json')
+        if summary['status'] == 'current' and handoff_result['status'] != 'complete':
+            summary['status'] = 'handoff-incomplete'
     graph._write_exclusive(out / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     if app_state_result is not None and not app_state_result['passed']:
         return 1
@@ -334,7 +345,10 @@ def check_project(manifest_path, out, *, own_output=False, previous_graph=None, 
         return 1
     if summary['status'] == 'invalid' or audit_result and audit_result['status'] in ('findings', 'error'):
         return 1
-    return 2 if audit_result and audit_result['status'] == 'review' else ssot_exit
+    if (audit_result and audit_result['status'] == 'review'
+            or handoff_result is not None and handoff_result['status'] != 'complete'):
+        return 2
+    return ssot_exit
 
 
 def init_project(brief, graph_path, bindings_path, out, *, audit=False, project=None, specs=(), review=None, intent="auto"):
@@ -402,12 +416,16 @@ def main():
     parser.add_argument('--project', type=Path, help='explicit local project root for --audit')
     parser.add_argument('--spec', action='append', default=[], type=Path, help='additional active requirement document for --audit')
     parser.add_argument('--review', type=Path, help='pinned reviewer candidates for --audit')
+    parser.add_argument('--handoff-workspace', type=Path, help='registered Figma workspace that accepted the selected-node getter')
+    parser.add_argument('--handoff-operation', action='append', default=[], help='exact selected-node control operation ID')
     parser.add_argument("--out", required=True, type=Path, help="new output directory; parent must exist")
     args = parser.parse_args()
     if args.audit and not args.project:
         parser.error('--audit requires --project')
     if not args.audit and (args.project or args.spec or args.review):
         parser.error('--project, --spec and --review require --audit')
+    if bool(args.handoff_workspace) != bool(args.handoff_operation) or args.init and args.handoff_operation:
+        parser.error('Supply --handoff-workspace and --handoff-operation together with an existing manifest')
     if args.init:
         if args.manifest or args.previous_graph or not all((args.brief, args.graph, args.bindings)):
             parser.error("--init requires --brief, --graph and --bindings; it cannot be combined with a manifest or --previous-graph")
@@ -415,7 +433,8 @@ def main():
         parser.error("supply a manifest, or use --init with all three input flags")
     try:
         result = (init_project(args.brief, args.graph, args.bindings, args.out, audit=args.audit, project=args.project, specs=args.spec, review=args.review, intent=args.intent) if args.init else
-                  check_project(args.manifest, args.out, previous_graph=args.previous_graph, audit=args.audit, project=args.project, specs=args.spec, review=args.review, intent=args.intent))
+                  check_project(args.manifest, args.out, previous_graph=args.previous_graph, audit=args.audit, project=args.project, specs=args.spec, review=args.review, intent=args.intent,
+                                handoff_workspace=args.handoff_workspace, handoff_operations=args.handoff_operation))
         print(f"Report: {args.out / 'summary.json'}")
         return result
     except (OSError, UnicodeError, ValueError, TypeError, KeyError, AttributeError) as exc:

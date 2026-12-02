@@ -140,6 +140,48 @@
       "title": "직군별 검토·재실행 증거",
       "status": "observed",
       "source": "spec.md"
+    },
+    {
+      "id": "REQ-dev-handoff",
+      "type": "requirement",
+      "title": "Design 선택에서 프로젝트의 코드 심볼을 추적한다.",
+      "status": "observed",
+      "source": "spec.md#traceable-project-handoff"
+    },
+    {
+      "id": "SCR-dev-handoff",
+      "type": "screen",
+      "title": "Idea Notes 목록의 Design과 코드 인계",
+      "status": "observed",
+      "source": "../../docs/guide.md#traceable-handoff"
+    },
+    {
+      "id": "FIG-dev-handoff",
+      "type": "figma",
+      "title": "Design에서 선택한 Idea Notes 목록 프레임",
+      "status": "planned",
+      "source": "spec.md#traceable-project-handoff"
+    },
+    {
+      "id": "AC-dev-handoff",
+      "type": "acceptance",
+      "title": "서명된 Design 선택과 코드 기준본을 맞추고 누락과 변경을 표시한다.",
+      "status": "observed",
+      "source": "spec.md#traceable-project-handoff"
+    },
+    {
+      "id": "CODE-dev-handoff",
+      "type": "code",
+      "title": "프로젝트 검사에서 인계 보고서를 만든다.",
+      "status": "observed",
+      "source": "../../tools/check_project.py#check_project"
+    },
+    {
+      "id": "TEST-dev-handoff",
+      "type": "test",
+      "title": "프로젝트 CLI의 서명, 소스, 누락과 변경 판정",
+      "status": "observed",
+      "source": "../../tests/test_traceable_handoff.py"
     }
   ],
   "edges": [
@@ -231,6 +273,31 @@
     {
       "from": "AC-dev",
       "to": "TEST-dev",
+      "type": "verified by"
+    },
+    {
+      "from": "REQ-dev-handoff",
+      "to": "SCR-dev-handoff",
+      "type": "describes"
+    },
+    {
+      "from": "REQ-dev-handoff",
+      "to": "AC-dev-handoff",
+      "type": "has acceptance criterion"
+    },
+    {
+      "from": "SCR-dev-handoff",
+      "to": "FIG-dev-handoff",
+      "type": "represented by"
+    },
+    {
+      "from": "SCR-dev-handoff",
+      "to": "CODE-dev-handoff",
+      "type": "implemented by"
+    },
+    {
+      "from": "AC-dev-handoff",
+      "to": "TEST-dev-handoff",
       "type": "verified by"
     }
   ]
