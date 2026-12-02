@@ -23,6 +23,9 @@ class RuntimeAssemblyTests(unittest.TestCase):
         activity_graph = json.loads((ROOT / 'specs/workspace-activity/graph.json').read_text(encoding='utf-8'))
         activity = next(node for node in activity_graph['nodes'] if node['id'] == 'CONTRACT-ACTIVITY-01')
         expected += 'globalThis.WORKSPACE_ACTIVITY_CONTRACT = ' + json.dumps(activity, ensure_ascii=True, allow_nan=False, separators=(',', ':')) + ';\n'
+        chat = json.loads((bridge / 'locales/chat.json').read_text(encoding='utf-8'))
+        copy = {'defaultPrompt': chat['chat.defaultPrompt'], 'redactedEmail': chat['chat.redactedEmail']}
+        expected += 'const FLOW_CHAT_COPY = ' + json.dumps(copy, ensure_ascii=True) + ';\n'
         expected += '\n'.join((bridge / name).read_text(encoding='utf-8') for name in names)
         self.assertEqual(workspace.assemble_shared_runtime(bridge), expected)
         trusted = source[source.index('def trusted_sources'):source.index('def load_runtime_boundary_trace')]
