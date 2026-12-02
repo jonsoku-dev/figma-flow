@@ -17,7 +17,9 @@ def report(plugin='figma-flow', version='1.2.2', day=1, buckets=None):
     return {
         'schema': 'figma-flow-feedback-v1', 'plugin_id': plugin,
         'plugin_version': version, 'report_id': str(uuid4()),
-        'period': {'start': f'2026-12-{day:02d}', 'end_exclusive': f'2026-12-{day + 1:02d}'},
+        'interval': 'complete',
+        'period': {'start': f'2026-12-{day:02d}T00:00:00Z',
+                   'end_exclusive': f'2026-12-{day + 1:02d}T00:00:00Z'},
         'operations': [{
             'operation': 'selection-info', 'outcome': 'ok', 'completed_count': 20,
             'queue_ms': {'count': 20, 'sum': 4800, 'cumulative_buckets': buckets or
@@ -91,7 +93,7 @@ class FeedbackCollectorTests(unittest.TestCase):
 
     def test_registered_adapter_and_project_role_isolation(self):
         def second_plugin(payload):
-            if set(payload) != {'plugin_id', 'plugin_version', 'schema', 'report_id', 'period', 'operations'}:
+            if set(payload) != {'plugin_id', 'plugin_version', 'schema', 'report_id', 'period', 'interval', 'operations'}:
                 raise ValueError('invalid fields')
             if payload['operations']:
                 raise ValueError('unsupported data')
