@@ -21159,6 +21159,183 @@
           "version": "1.3.0"
         }
       ]
+    },
+    {
+      "commit": "e95fac4ea4dfeae88c114cbae05172c7dccc2c5d",
+      "diff_sha256": "fb48c06f22919e4076024f76ac2ff405158b07887ba46cf19e29762f34a25b00",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/109b257c718cfe5baf9ff1fbad0efa44cb79b20a.md",
+        "docs/llm-wiki/patches/1b098fd4843db0ddbf3b7526d8cd27e287089ec1.md",
+        "docs/llm-wiki/patches/2628667bb35a6062c564a716e1a757b2698f8dcc.md",
+        "docs/llm-wiki/patches/57d1666d8c05511f9ab96dbd4bccca40f5770a25.md",
+        "docs/llm-wiki/patches/5a3a88fd6760b7822a6efcf98ef26b0f9f881434.md",
+        "docs/llm-wiki/patches/6c0090b0faf1e9e50a19f153971042bdee0fe472.md",
+        "docs/llm-wiki/patches/8066175b2258c204a726bed676c17c2da4b26e23.md",
+        "docs/llm-wiki/patches/9efa627641ae0938d94150ee4f87d7c6d32f2057.md",
+        "docs/llm-wiki/patches/fbe37385c9b1f628c9da497530967a5f7e657346.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "8066175b2258c204a726bed676c17c2da4b26e23"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.3.0 acceptance",
+      "tree": "04fda46d764652378c4a7142d553c938c6263d66",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "5465a40b2e5d853e27dbb9e5fc58af6f03bfcd48",
+      "diff_sha256": "28ef0243b6ca910f584da2b4ff8bc1be59cbd7b875e476370f2536ca5bb96534",
+      "files": [
+        "CHANGELOG.md",
+        "requirements-optional.txt"
+      ],
+      "parents": [
+        "e95fac4ea4dfeae88c114cbae05172c7dccc2c5d"
+      ],
+      "subject": "fix(security): reject vulnerable imaging and font dependency versions",
+      "tree": "759a994707451403e2c09fcbb98dce6e28cead0f",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "ae3847e3a6acefbee543dc4f981580033f88e10c",
+      "diff_sha256": "fd66a243d2a9e26fb7d391a4a7e8aa08db9564ff34146f8ea625b92c1794ce04",
+      "files": [
+        "tests/test_metrics_context_locking.py"
+      ],
+      "parents": [
+        "5465a40b2e5d853e27dbb9e5fc58af6f03bfcd48"
+      ],
+      "subject": "test(metrics): prove context projection leaves readers responsive",
+      "tree": "ecf411dded2e8e9991d868d18a45e0883824422f",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "e8bd9e19e0d9294dbb5386d64ce8ee4be2f97d30",
+      "diff_sha256": "8c5b614d12c42975c931cd4756e6a64f1d14d67cc32e74054ec04d3f531a68b3",
+      "files": [
+        "CHANGELOG.md",
+        "requirements-optional.txt",
+        "specs/metrics-export/graph.json",
+        "specs/metrics-export/spec.md",
+        "tests/test_metrics_local_context.py",
+        "tools/figma_control.py",
+        "tools/metrics/hub.py",
+        "tools/metrics/journal.py",
+        "tools/metrics/local_context.py",
+        "tools/metrics/secrets.py"
+      ],
+      "parents": [
+        "ae3847e3a6acefbee543dc4f981580033f88e10c"
+      ],
+      "subject": "fix(security): bound local credential parsing and keep it outside control locks",
+      "tree": "45109c8f676cbddc7987336948f03f4747bbf03e",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "2cee6e49fa2a984b10e465d715639ee43b53ef8a",
+      "diff_sha256": "fd556471f22a5d6186bad71ce15f4ab7bbeb299db0d713694014d7c88d296ca7",
+      "files": [
+        "tests/test_metrics_insights_cli.py"
+      ],
+      "parents": [
+        "e8bd9e19e0d9294dbb5386d64ce8ee4be2f97d30"
+      ],
+      "subject": "test(metrics): pin the legacy sink credential output boundary",
+      "tree": "23c61ac4c02e9a39d8683a55e2c228d3046ae77a",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "297cfb0ee659379e781ea0eeebcb4e2363870e43",
+      "diff_sha256": "f2b819092358f7533c7bc4bd01995d1394e98c2443641f3be6779f51d0664c6c",
+      "files": [
+        "tools/metrics/cli.py"
+      ],
+      "parents": [
+        "2cee6e49fa2a984b10e465d715639ee43b53ef8a"
+      ],
+      "subject": "fix(security): keep legacy sink credentials out of CLI output",
+      "tree": "79f336206eca764ebd42f7f53537482c8dac6622",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "eaf4f3b7823465c34a558640a540d4b451aa91c0",
+      "diff_sha256": "a422a927f1e9afcafed7d1a8f23e6fe53b4bc4647cdf3375e88da278490762d1",
+      "files": [
+        "tests/test_delivery_review.py",
+        "tests/test_metrics_local_context.py",
+        "tools/metrics/secrets.py"
+      ],
+      "parents": [
+        "297cfb0ee659379e781ea0eeebcb4e2363870e43"
+      ],
+      "subject": "fix(metrics): preserve structured redaction and verify secure dependency resolution",
+      "tree": "1200f855573b8c40712b4b5038977729d71407cc",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -21271,6 +21448,7 @@
     "28eb39bc286e5728563d0b204928c7e323a6259f": "43cbe4f1a707d200c686c23ce4a9e4522728aee99b3c3749e2c77801b2aa7960",
     "28fd80f0f084450ac61220ddbd7c471367c3358b": "087597b8f47d55c206e2721f006609c67c648cf34edd4d2f80cd7bf13d1f8f09",
     "29198999ebfe2aa9975576dc5792939315fbc850": "a045523c07d77719a1090426b2ecaa07143bfafb7e75c1a5829e0570b2116927",
+    "297cfb0ee659379e781ea0eeebcb4e2363870e43": "12e38cb86e0fad78c4a195f77847631f2863be450a75b1bf7dd6407ba2e8293f",
     "2a5bec07b6b887e4ef8ee40582484ae2a3d0b0cc": "59bd8761fc1af3202993762f59abf544808f78bb69ebcd35a464eb661b3300a2",
     "2a8e3adde7b0e2bb8d5baddc72ea2a1800e524f9": "c6bf5b34744a9469343e51e66215c5a1ee40515254288b2748724cdf971f05cf",
     "2ae6c2aed4c6c45e79d92b10e46b0d3cb10e48de": "cb22f107fba474d02cdc48753d883fd717077a495e91cb73f3ac311986495999",
@@ -21280,6 +21458,7 @@
     "2c67289ffe5599db2fb5dca835324a3549f340b6": "606057aaf041ceeaa77c7210d20cfc2e3ddd2afcf589159176199018aa09b9f0",
     "2c762e74fc27db91fc60712405e91a5e83caf5f8": "cdc83144a8cb8ce3b2529fec98df913f25a9c2e4b381942c5ec7db4b0d2c8873",
     "2c7c2928119a080d84270a3a27c635fc5ded4c99": "48f1c3267adafd12eab27e1c9d8f0a77b66cedbd86d4f2eee08cd7a1909e8c66",
+    "2cee6e49fa2a984b10e465d715639ee43b53ef8a": "b11872082d7e16ca2a4da8e9bc9ccff0e5927e2c99694609b9f24c4b1e7a5da0",
     "2cf4ce74557f9a2e65b8bc817b92eb3486067554": "dc74175fc83549d2feb280ebac7ac93c1697a9dcdf91cdf902d23ce579c2afdf",
     "2db4fdafa3e8e337c68cdb4d4dd53f9d1f30a797": "1238da541f9a7c3aea1a35b65a40f48c2dfc85b65633152e151f7a8bc9ed7ee4",
     "2de5f65d63c76054f04155d90201d96129af4433": "ae7568b1c22bb2f51631b74cbcc787efc45e5fc3522d7515522830ef78f4905f",
@@ -21381,6 +21560,7 @@
     "5302e7ec33c30964a7c343b0a85497a6f70e61a7": "bbe9bb786cd83f51f6b746f76900d85946898a3c12b37d0c516c1cdb6bcb78d5",
     "531365b4f23774444cdee1440f8756b6cd2068ff": "23f870449c1a2b18871c22a850be5cefa137d320b27e9f5780d6d5b29349c38d",
     "5355e61fb65f3c1a47f9cfbccdd26f71ec6a9979": "9c53f969ba7c610e4fd063bc9b74a03d0edbb11d89983018d7ff57669dbfcc3e",
+    "5465a40b2e5d853e27dbb9e5fc58af6f03bfcd48": "c0db145082cb7cdb9188ae75396be65b3529d4aa8d5cc2a5af3e584d79b6c686",
     "550da40d10c9520d8e96478455cc6f14982fc322": "7f6cd0ea80f869bc1eccb855009ab51cb290f4a22b605c3791dca5ecdf8d05e7",
     "55267d1eb771e6ee403dc30e5e191b0c3742d9cc": "6a8661f86cf9dea9b9a8e0af296f8d44dcb8024f25cc7583faab7d667432eb50",
     "56034e24e922a9ff9b5e4b45e3a5cab00001a248": "c020e12f9dd804ea187979f8deeb80308d6b8b6a31b9c536381730f9d4befba9",
@@ -21601,6 +21781,7 @@
     "ad7f9b8604734a64f843179ed9f4f4a00bbfca9b": "738f1069b27c83ece84ac03dce656a6c191ac7103ec3dd833a0d92e0f08f7944",
     "ade259ac05cb2ab4894dbd464279d8a1ba1ba266": "e9b6e8af0f93e5e30e85cc972c924e0c4d5bed3a3fde96fe9ae3c42df3339b57",
     "ae0df29e3e3a44849a8946466ff566163c0b2c91": "f9715f05bdf6bc94f9b825a03553600e3a916e2299025f176f24fbefde89d276",
+    "ae3847e3a6acefbee543dc4f981580033f88e10c": "9d736151f057ed28d1a05c91e9b8983093557a6359db387cd64174ec1437e8fc",
     "af2a027d7bebe176de697878f3b36d191ef35fe9": "81dd5da7e6cb4b778181d765efb93d92386dda1f5972a281a2c86c0a662bc513",
     "b05f2c444105fa3cf261eabb6f79db5e2ec89675": "55d81975928aaec85692c9952fb6bb53c8e962b8cdbfec212a8b8bd889b84609",
     "b08a778410917942eae007572834688bfd60d1cc": "90a324ce599816398e41a22ba8a9b01f3bcff329d16b406ec16332be2566a920",
@@ -21768,11 +21949,14 @@
     "e8855f9227d3487fb427339323527060ea32be8d": "41dc5618d0f588cd0f7c40ee6d6f23a2713a723c5e32f7d7db179b8487f666af",
     "e8a0ba7e7d6ed97c6f9e594114bfc44430e72f58": "f11c95546d483e9c14f6ef1df9b1ba3b6cb3277a639ec5b2d8d5e1c3ab62fc38",
     "e8ada75f03b253aed9ab4d9528872575f7cc8051": "69fc0a6c5fa74eb53a7f7ad58ebd1d0543b9564db9f88047d9a6b74a76b2b407",
+    "e8bd9e19e0d9294dbb5386d64ce8ee4be2f97d30": "f1365ee1a385ce567c45ab2661cd02165caed35b16eb5f6d0df9a2b9888dc0dc",
     "e92b3ad6e251fc5c2db009036ab8696e45396a38": "6aabcc73c48ea208cbbb35b77713f052a513cd338646b3ea94ed4f4bb963fe13",
+    "e95fac4ea4dfeae88c114cbae05172c7dccc2c5d": "586eb7b8109e132716c1626dfdd760b6695602a7c44ff9af5d1e411f989f4392",
     "ea0255ca9a21c6dade98fded44a712f5af1d9100": "06ba08ea7702902a3cea72dfbdf4575ce96d6e0ddd4d5426e6f44ad46c7b5644",
     "ea1b24831175c123553276a804101e824a3267b0": "ea952d31d87be6bc477c4005440e0cb3085a38ae029685249793181f60eaba28",
     "ea574f67f1a2fe1ba75f1ce767829d5b6af591d2": "f3819c88d81a79d44ba359b49fe032922050866e36bfe8da7264ecefe345e2f7",
     "ea5f87b5c52b19b82522866335f2bc4e46de5e53": "bc7bce7a2418b4321d350bf56c7d01806e988f34f30b2352fe07ba127faacb1c",
+    "eaf4f3b7823465c34a558640a540d4b451aa91c0": "7b748349baaed61ce0f6571c7e5c8715e0b0f46ac3ce8ebe39220ce82f80a889",
     "eb59c03eb370eaf1effdd10d9ff8f02d3d56abfb": "2dc3defe4fb53fae84e7d6d875b73e00d0e4f010e1ac236d011c11d4160d12e5",
     "ebd16a16e8804db77899fc5c3610d37dc6197443": "02abc32d5053e5a0f260890f713599edf560f14b0aecc9b352809dfaa0ee74cc",
     "ec4eb36a89cf19af988b0d5b812b3a804bf61a41": "015021112b8f4f0437aae3d8f24e7db018acae1deb4d8b389263d6b81c756918",
@@ -21947,6 +22131,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "297cfb0ee659379e781ea0eeebcb4e2363870e43",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "2da0b90f8b07cc6fd8ca64d3158f8c62e2f1b078",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -22080,6 +22268,10 @@
     },
     {
       "observed_at_commit": "5080a2b2738fdf5b6300a04b90304cd8f3c0b82a",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "5465a40b2e5d853e27dbb9e5fc58af6f03bfcd48",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -22432,6 +22624,10 @@
     },
     {
       "observed_at_commit": "ea5f87b5c52b19b82522866335f2bc4e46de5e53",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "eaf4f3b7823465c34a558640a540d4b451aa91c0",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -22866,7 +23062,7 @@
     },
     {
       "source_commits": [
-        "8066175b2258c204a726bed676c17c2da4b26e23"
+        "eaf4f3b7823465c34a558640a540d4b451aa91c0"
       ],
       "tagged": false,
       "tags": [],
@@ -22877,7 +23073,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "8066175b2258c204a726bed676c17c2da4b26e23",
+  "source_commit": "eaf4f3b7823465c34a558640a540d4b451aa91c0",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
