@@ -13,9 +13,11 @@ const capture = await page.evaluate(captureWebDesign, {
 await require('node:fs/promises').writeFile('capture.json', JSON.stringify(capture), { flag: 'wx' });
 ```
 
-`screenId`는 다시 측정해도 같은 화면을 찾을 수 있는 ID다. `extent: 'document'`는 현재 페이지의 문서 영역을, `'viewport'`는 현재 보이는 크기를 측정한다. 반응형 기준점과 로그인 상태가 다르면 서로 다른 화면 ID를 사용한다. 브라우저가 지연 로딩한 이미지나 움직이는 레이어는 측정 시점의 상태를 따른다.
+`screenId`는 다시 측정해도 같은 화면을 찾을 수 있는 ID다. 기본 범위는 현재 페이지의 문서 전체(`document`)다. 첫 화면만 이관하려면 `extent: 'viewport'`를 지정한다. 탭 캡처도 탭을 열 때마다 문서 높이를 다시 읽는다. 첫 화면만 필요하면 `web_tabs_capture.mjs --extent viewport`를 쓴다. 반응형 기준점과 로그인 상태가 다르면 서로 다른 화면 ID를 사용한다.
 
-산출물은 화면 크기, 실제 DOM 순서의 배경 프레임·편집 가능한 줄별 텍스트·컨트롤·단순 SVG, 부모 경로, 같은 출처 이미지 요청 목록, 누락 항목을 담는다. 폼 레이블과 placeholder는 서로 구분된다. 텍스트의 폰트 이름·크기·행 높이·무게·색은 브라우저 측정값이다. CSS `letter-spacing`이 계산된 픽셀 값이면 텍스트의 `letterSpacing`에 부호가 있는 숫자로 기록한다. CSS 값이 `normal`이면 필드를 생략한다. 그래프 검증과 해시로 고정된 native plan은 이 선택 필드를 그대로 보존한다. [`tests/test_web_design_tracking.py`](../tests/test_web_design_tracking.py)는 숫자 자간 보존과 normal 생략을 확인한다.
+산출물은 화면 크기, 브라우저가 그리는 순서의 배경 프레임·편집 가능한 줄별 텍스트·컨트롤·단순 SVG, 부모 경로, 같은 출처 이미지 요청 목록과 누락 항목을 담는다. 단방향 테두리는 해당 변에만 적용한다. 여러 변에 서로 다른 단색을 쓰면 각 변을 별도 레이어로 표현한다. 폼의 플레이스홀더에는 `::placeholder` 스타일을 사용하며, 텍스트에는 지원되는 `text-transform`을 적용한다. 글꼴·크기·행 높이·무게·색은 브라우저 측정값이다. 숫자 자간은 `letterSpacing`에 기록하고 `normal`이면 생략한다. [자간 회귀 검사](../tests/test_web_design_tracking.py)
+
+적용 영수증의 `coverage`에서 요청 범위, 반영 높이, 누락 사유와 캡처한 마지막 텍스트 위치를 확인한다. 지연 로딩은 측정 시점의 결과이고, 내부 스크롤과 잘린 영역은 제한으로 기록한다. 가상 목록은 화면에 렌더된 항목을 기반으로 하므로 데이터 전체를 확인하려면 필요한 상태를 각각 연 뒤 캡처한다. 한 화면이 1,500개 레이어 한도를 넘으면 범위를 나눠 캡처한다. 지원 범위에 맞는 인라인 SVG의 PNG 패턴은 이미지 레이어로 보존하며, 적용할 수 없는 효과는 누락 이유를 표시한다.
 
 같은 `componentKey`의 텍스트 컴포넌트는 자간을 포함한 캡처 스타일과 배경·테두리·레이아웃이 같을 때만 main component를 공유한다. 자간이 다르면 별도 main을 사용한다. 인스턴스의 텍스트 override를 읽을 때는 Figma의 native range API가 반환한 `PIXELS` 단위와 숫자를 캡처값과 비교한다. 캡처값이 없으면 기본 native 자간을 유지하고 자간 readback을 요구하지 않는다. 제공한 자간을 native API에서 읽을 수 없거나 값이 다르면 화면 적용이 실패한다.
 
