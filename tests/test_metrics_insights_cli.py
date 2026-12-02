@@ -150,6 +150,19 @@ class MetricsInsightsCliTests(unittest.TestCase):
             self.close_hub()
             self.assertFalse((self.root / 'metrics-local').exists())
 
+    def test_legacy_sink_configuration_does_not_echo_credentials(self):
+        url = 'http://127.0.0.1:20000/ingest?token=fixture-query-credential'
+        header = 'Authorization=Bearer fixture-header-credential'
+        result = self.run_cli('add-sink', '--id', 'private', '--type', 'http-json',
+                              '--url', url, '--header', header)
+        self.assertEqual(result['sink']['id'], 'private')
+        output = json.dumps(result)
+        self.assertNotIn('fixture-query-credential', output)
+        self.assertNotIn('fixture-header-credential', output)
+        stored = json.loads((self.root / 'metrics.json').read_bytes())['sinks'][0]
+        self.assertEqual(stored['url'], url)
+        self.assertEqual(stored['headers']['Authorization'], 'Bearer fixture-header-credential')
+
     def test_global_init_keeps_legacy_export_dormant_and_rejects_combined_overflow(self):
         from metrics.config import load_effective_config, save_config, user_config_path
 
