@@ -20,6 +20,6 @@ python3 tools/native_edit.py graph-review --graph specs/graph-review/graph.json 
 
 디자이너가 Design에서 Idea Notes 목록 프레임을 선택하면 개발자는 같은 프로젝트의 구성요소를 구현하는 `app/app.js#render`를 찾을 수 있다. `REQ-dev-handoff`는 그래프와 코드 기준본을 묶은 서명된 선택 읽기와 대상별 상태를 요구한다.
 
-`AC-dev-handoff`는 실제 Design 선택을 읽어 `SCR-001`의 파일·페이지·노드 ID와 코드 심볼이 보고서에서 일치하는지 확인한다. 기준본과 다른 소스 또는 오래된 작업은 `stale`이다. 필요한 관계와 심볼의 누락은 `missing-binding`이다. 서명, 읽기 바이트 또는 선택 노드가 일치하지 않으면 `missing-getter`이다. 이 표시는 원래 프로젝트 검사 결과를 덮어쓰지 않는다. [재현 절차](../../docs/guide.md#traceable-handoff) · [검사 코드](../../tests/test_traceable_handoff.py)
+`AC-dev-handoff`는 실제 Design 선택을 읽어 목록 화면의 파일·페이지·노드 ID와 코드 심볼이 보고서에서 일치하는지 확인한다. 기준본과 다른 소스 또는 오래된 작업은 `stale`이다. 필요한 관계와 심볼의 누락은 `missing-binding`이다. 서명, 읽기 바이트 또는 선택 노드가 일치하지 않으면 `missing-getter`이다. 이 표시는 원래 프로젝트 검사 결과를 덮어쓰지 않는다. [재현 절차](../../docs/guide.md#traceable-handoff) · [검사 코드](../../tests/test_traceable_handoff.py)
 
 [0.31 실제 반응형 검증](../../docs/responsive-web-verification.md) · [API 우선순위와 관측](../../docs/api-priority.md) · [이전 릴리스 원문](https://github.com/jonsoku-dev/figma-flow/blob/v0.31.0/specs/graph-review/spec.md)
