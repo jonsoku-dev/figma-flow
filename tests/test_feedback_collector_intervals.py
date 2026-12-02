@@ -6,11 +6,20 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from metrics.collector import ambiguous_intervals, chart, connect, prepare_db, purge
+from metrics.collector import ambiguous_intervals, chart, connect, prepare_db, purge, summarize_signals
 from metrics.feedback import write_new
 
 
 class FeedbackCollectorIntervalTests(unittest.TestCase):
+    def test_weekly_changes_keep_unknown_origin_and_observation_count(self):
+        events = {'changes': [{'change_type': 'PROPERTY_CHANGE', 'origin': 'unknown', 'count': 3}],
+                  'gaps': [{'reason': 'native_overflow', 'count': 1}]}
+        report = {'schema': 'test', 'plugin_version': '1.0.0', 'live_changes': events}
+        row, = summarize_signals([report, report])
+        self.assertEqual(row['live_change_reports'], 2)
+        self.assertEqual(row['change_events'], [{**events['changes'][0], 'count': 6}])
+        self.assertEqual(row['change_gaps'], {'native_overflow': 2})
+
     @unittest.skipUnless(os.name == 'posix', 'directory modes are POSIX-specific')
     def test_feedback_write_keeps_existing_directory_permissions(self):
         with tempfile.TemporaryDirectory() as folder:

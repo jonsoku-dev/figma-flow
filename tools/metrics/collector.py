@@ -215,19 +215,25 @@ def summarize_operations(reports):
 
 
 def summarize_signals(reports):
-    grouped = defaultdict(lambda: {'change_gaps': Counter(), 'delivery': Counter(),
+    grouped = defaultdict(lambda: {'change_gaps': Counter(), 'change_events': Counter(), 'delivery': Counter(),
                                     'live_change_reports': 0, 'delivery_reports': 0})
     for report in reports:
         row = grouped[report['schema'], report['plugin_version']]
         if 'live_changes' in report:
             row['live_change_reports'] += 1
+            for change in report['live_changes']['changes']:
+                row['change_events'][change['change_type'], change['origin']] += change['count']
             for gap in report['live_changes']['gaps']:
                 row['change_gaps'][gap['reason']] += gap['count']
         if 'delivery' in report:
             row['delivery_reports'] += 1
             row['delivery'].update(report['delivery'])
-    return [{'schema': schema, 'plugin_version': version, **row}
-            for (schema, version), row in sorted(grouped.items())]
+    result = []
+    for (schema, version), row in sorted(grouped.items()):
+        events = [{'change_type': change, 'origin': origin, 'count': count}
+                  for (change, origin), count in sorted(row.pop('change_events').items())]
+        result.append({'schema': schema, 'plugin_version': version, **row, 'change_events': events})
+    return result
 
 
 def review_candidates(groups, signals):
