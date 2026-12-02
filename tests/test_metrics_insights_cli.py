@@ -75,11 +75,16 @@ class MetricsInsightsCliTests(unittest.TestCase):
         self.assertFalse((self.root / 'metrics.json').exists())
         journal = self.root / 'metrics-local/events.jsonl'
         events = journal.read_bytes()
-        self.assertNotIn(b'fixturefile', events)
+        accepted = [row for row in map(json.loads, events.splitlines())
+                    if row['name'] == 'figma_flow_operations_total']
+        self.assertEqual(len(accepted), 4)
+        self.assertTrue(all(row['context']['file_key'] == 'fixturefile' and row['context']['page_id'] == '12:1'
+                            for row in accepted))
         self.assertNotIn(b'private-marker', events)
         self.assertEqual(journal.stat().st_mode & 0o777, 0o600)
         report = self.root.parent / 'diagnostics.json'
         diagnostics = self.run_cli('improve', '--out', str(report))
+        self.assertNotIn('fixturefile', json.dumps(diagnostics))
         self.assertEqual(diagnostics['versions'][0]['needs_retouch'], 2)
         self.assertEqual(diagnostics['versions'][0]['unknown'], 2)
         self.assertEqual({row['reason'] for row in diagnostics['candidates']},

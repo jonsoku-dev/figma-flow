@@ -1178,6 +1178,18 @@ def _record_operation_terminal(root, request, *, task_kind='unknown', readback_b
         queue_ms = (claimed - created) * 1000.0 if isinstance(created, (int, float)) and isinstance(claimed, (int, float)) else None
         plugin_ms = (completed - claimed) * 1000.0 if isinstance(claimed, (int, float)) and isinstance(completed, (int, float)) else None
         e2e_ms = (completed - created) * 1000.0 if isinstance(created, (int, float)) and isinstance(completed, (int, float)) else None
+        known_secrets = ()
+        if readback is not None:
+            try:
+                known_secrets = (config(Path(root))['token'], request.get('claim_id'), request.get('session_id'))
+            except (OSError, ValueError):
+                readback = None
+        context = {
+            'file_key': request.get('file_key'),
+            'page_id': request.get('page_id'),
+            'readback': readback,
+            'secrets': known_secrets,
+        }
         hub.record_source('operations', {
             'event': 'operation_terminal',
             'task_kind': task_kind,
@@ -1191,7 +1203,7 @@ def _record_operation_terminal(root, request, *, task_kind='unknown', readback_b
             'file_key': request.get('file_key'),
             'page_id': request.get('page_id'),
             'task_key': request.get('key'),
-        })
+        }, local_context=context)
     except Exception:
         pass
 

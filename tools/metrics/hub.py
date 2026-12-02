@@ -387,10 +387,10 @@ class MetricsHub(MetricRecorder):
     def observe(self, name: str, value: float, labels: dict[str, str] | None = None, *, source: str = 'operations') -> None:
         self._record_sample(MetricSample(name=name, kind='histogram', value=value, labels=labels or {}, source=source))
 
-    def _enqueue_local_unlocked(self, sample: MetricSample) -> bool:
+    def _enqueue_local_unlocked(self, sample: MetricSample, *, context=None) -> bool:
         worker = self._journal_worker
         if worker is not None:
-            event = worker.adapter.event(sample)
+            event = worker.adapter.event(sample, context=context)
             if event is not None:
                 worker.enqueue(event)
                 return True
@@ -440,7 +440,7 @@ class MetricsHub(MetricRecorder):
         for worker in workers:
             worker.enqueue(event)
 
-    def record_source(self, source_id: str, payload: dict[str, Any]) -> int:
+    def record_source(self, source_id: str, payload: dict[str, Any], *, local_context=None) -> int:
         if not self.source_enabled(source_id):
             return 0
         adapter = self.registry.get_source(source_id)
@@ -453,7 +453,8 @@ class MetricsHub(MetricRecorder):
                 return 0
             export = self._provenance['export_sources'].get(source_id)
             for sample in samples:
-                journalled = self._enqueue_local_unlocked(sample)
+                context = local_context if sample.name == 'figma_flow_operations_total' else None
+                journalled = self._enqueue_local_unlocked(sample, context=context)
                 stored = export and self._store_sample_unlocked(sample) is not None
                 if journalled or stored:
                     stored_count += 1

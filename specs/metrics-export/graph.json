@@ -36,7 +36,9 @@
     {"id": "TEST-METRIC-DESTINATIONS", "type": "test", "title": "Allowlisted reports, destination secrets, HTTP and Slack payload contracts", "status": "unverified", "source": "../../tests/test_metrics_destinations.py"},
     {"id": "TEST-METRIC-RETOUCH", "type": "test", "title": "Accepted result inspection without duplicate or private fields", "status": "unverified", "source": "../../tests/test_metrics_retouch.py"},
     {"id": "TEST-METRIC-IMPROVEMENT", "type": "test", "title": "Repeated evidence ranking, rate denominator and safe candidate references", "status": "unverified", "source": "../../tests/test_metrics_improvement.py"},
-    {"id": "TEST-METRIC-INSIGHTS-CLI", "type": "test", "title": "Signed result through history, CLI diagnostics and loopback REST", "status": "unverified", "source": "../../tests/test_metrics_insights_cli.py"}
+    {"id": "TEST-METRIC-INSIGHTS-CLI", "type": "test", "title": "Signed result through history, CLI diagnostics and loopback REST", "status": "unverified", "source": "../../tests/test_metrics_insights_cli.py"},
+    {"id": "AC-METRIC-11", "type": "acceptance", "title": "Keep accepted design context local and mask credential values before writes", "status": "unverified", "source": "spec.md"},
+    {"id": "TEST-METRIC-RELEASE-CONTEXT", "type": "test", "title": "Accepted scope and screen text stay in the private journal while credentials and shareable context are excluded", "status": "unverified", "source": "../../tests/test_metrics_release_context.py"}
   ],
   "edges": [
     {"from": "REQ-METRIC-01", "type": "implemented by", "to": "CODE-METRIC-CORE"},
@@ -96,6 +98,10 @@
     {"from": "CODE-METRIC-DESTINATIONS", "type": "verified by", "to": "TEST-METRIC-DESTINATIONS"},
     {"from": "CODE-METRIC-RETOUCH", "type": "verified by", "to": "TEST-METRIC-RETOUCH"},
     {"from": "CODE-METRIC-IMPROVEMENT", "type": "verified by", "to": "TEST-METRIC-IMPROVEMENT"},
-    {"from": "CODE-METRIC-CLI", "type": "verified by", "to": "TEST-METRIC-INSIGHTS-CLI"}
+    {"from": "CODE-METRIC-CLI", "type": "verified by", "to": "TEST-METRIC-INSIGHTS-CLI"},
+    {"from": "REQ-METRIC-07", "type": "accepted by", "to": "AC-METRIC-11"},
+    {"from": "REQ-METRIC-07", "type": "implemented by", "to": "CODE-METRIC-CONTROL"},
+    {"from": "AC-METRIC-11", "type": "checked by", "to": "TEST-METRIC-RELEASE-CONTEXT"},
+    {"from": "CODE-METRIC-JOURNAL", "type": "verified by", "to": "TEST-METRIC-RELEASE-CONTEXT"}
   ]
 }
