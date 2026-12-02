@@ -164,7 +164,12 @@
     {"id":"standalone-view-styles","type":"authority","source":"figma-bridge/standalone-views.json"},
     {"id":"historical-visual-observations","type":"authority","source":"specs/editable-web/historical-visual-observations.json"},
     {"id":"maintenance-contract","type":"authority","source":"tools/maintenance-contract.json"},
-    {"id":"maintenance-verification","type":"authority","source":"docs/maintenance-verification.md"}
+    {"id":"maintenance-verification","type":"authority","source":"docs/maintenance-verification.md"},
+    {"id":"metric-schema","type":"authority","source":"library/metrics/schema.json"},
+    {"id":"ssot-detectors","type":"authority","source":"tools/ssot-scan.json"},
+    {"id":"runtime-limits","type":"authority","source":"library/runtime-limits.json"},
+    {"id":"shared-schema-ids","type":"authority","source":"library/schema-ids.json"},
+    {"id":"asset-example-cards","type":"authority","source":"examples/asset-exchange/cards.json"}
   ],
   "edges": [
     {"from":"manifests","to":"check-metadata","type":"checked-by"},
@@ -425,6 +430,18 @@
     {"from":"guides","to":"maintenance-verification","type":"owned-by"},
     {"from":"guides","to":"maintenance-contract","type":"owned-by"},
     {"from":"panel","to":"maintenance-contract","type":"owned-by"},
-    {"from":"requirements","to":"maintenance-contract","type":"owned-by"}
+    {"from":"requirements","to":"maintenance-contract","type":"owned-by"},
+    {"from":"tooling","to":"metric-schema","type":"owned-by"},
+    {"from":"tooling","to":"panel-governance","type":"owned-by"},
+    {"from":"tooling","to":"ssot-detectors","type":"owned-by"},
+    {"from":"tooling","to":"runtime-limits","type":"owned-by"},
+    {"from":"tooling","to":"shared-schema-ids","type":"owned-by"},
+    {"from":"libraries","to":"metric-schema","type":"owned-by"},
+    {"from":"libraries","to":"panel-governance","type":"owned-by"},
+    {"from":"libraries","to":"shared-schema-ids","type":"owned-by"},
+    {"from":"libraries","to":"runtime-limits","type":"owned-by"},
+    {"from":"examples","to":"asset-example-cards","type":"owned-by"},
+    {"from":"guides","to":"panel-governance","type":"owned-by"},
+    {"from":"delivery","to":"maintenance-verification","type":"owned-by"}
   ]
 }
