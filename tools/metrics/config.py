@@ -92,7 +92,7 @@ def validate_http_url(url: str, *, allow_insecure_http: bool = False) -> str:
     return url
 
 
-def _merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+def merge_config(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     merged = copy.deepcopy(base)
     for key, value in override.items():
         if key == 'sinks' and isinstance(value, list):
@@ -115,7 +115,7 @@ def _merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, An
                 by_id[sid] = copy.deepcopy(row)
             merged['sinks'] = [by_id[sid] for sid in order]
         elif isinstance(value, dict) and isinstance(merged.get(key), dict):
-            merged[key] = _merge_dicts(merged[key], value)
+            merged[key] = merge_config(merged[key], value)
         else:
             merged[key] = copy.deepcopy(value)
     return merged
@@ -143,7 +143,7 @@ def validate_config(
         raise ValueError('Metrics config "enabled" must be a boolean')
 
     base = default_config(schema_doc)
-    merged = _merge_dicts(base, raw)
+    merged = merge_config(base, raw)
 
     # Validate privacy
     privacy = merged['privacy']
@@ -278,7 +278,7 @@ def load_effective_config(
             raw = _read_private_json(path, limit)
             validated = validate_config(raw, schema=schema_doc, registry=registry)
             partial = _explicit_layer(raw, validated)
-            effective = validate_config(_merge_dicts(effective, partial), schema=schema_doc, registry=registry)
+            effective = validate_config(merge_config(effective, partial), schema=schema_doc, registry=registry)
             # Missing flags retain the opt-in defaults for previously configured exporters.
             export_enabled = partial.get('enabled', export_enabled)
             export_sources.update(partial.get('sources', {}))

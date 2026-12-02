@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timedelta, timezone
 import hashlib
 import http.client
 import json
@@ -16,10 +17,11 @@ import private_io
 
 from . import feedback
 from .config import (
-    default_config,
     load_effective_config,
+    merge_config,
     save_config,
     user_config_path,
+    validate_config,
     workspace_config_path,
 )
 from .hub import MetricsHub, default_registry
@@ -61,7 +63,7 @@ def _load_or_init_target(path: Path, schema: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(raw, dict):
             raise ValueError('Existing metrics config is not a JSON object')
         return raw
-    return default_config(schema)
+    return {'schema': schema['configSchema']}
 
 
 _REPLY_LIMIT = local_endpoint.CHANGE_REPLY_LIMIT
@@ -90,7 +92,9 @@ def _http_post_local(port: int, path: str, token: str, payload: dict[str, Any], 
 
 def register_metrics_subparser(subparsers: argparse._SubParsersAction) -> None:
     """Attach `metrics` subcommands to figma_control.py CLI parser."""
-    metrics_parser = subparsers.add_parser('metrics', help='Configure and inspect optional PC-local metrics')
+    from . import destinations
+
+    metrics_parser = subparsers.add_parser('metrics', help='Inspect PC-local metrics and configure optional delivery')
     actions = metrics_parser.add_subparsers(dest='metrics_action', required=True)
     schema = load_schema()
 
@@ -200,6 +204,13 @@ def register_metrics_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_fsub.add_argument('--max-retries', type=int, default=2)
     p_fsub.add_argument('--allow-insecure-http', action='store_true')
 
+    p_improve = actions.add_parser('improve', help='Summarize rework evidence and suggest regression checks')
+    p_improve.add_argument('--workspace', type=Path, required=True)
+    p_improve.add_argument('--start', help='UTC inclusive start (default: seven days before the end)')
+    p_improve.add_argument('--end-exclusive', help='UTC exclusive end (default: now)')
+    p_improve.add_argument('--out', type=Path, help='Write a new private report for later submission')
+    destinations.register_destination_subparser(actions)
+
 
 _CONFIG_ACTIONS = {'init', 'enable', 'disable', 'set-source', 'set-pull', 'set-privacy', 'add-sink', 'remove-sink'}
 
@@ -207,23 +218,37 @@ _CONFIG_ACTIONS = {'init', 'enable', 'disable', 'set-source', 'set-pull', 'set-p
 def _update_config(args, path, registry):
     schema = registry.schema
     action = args.metrics_action
+    scope = None if getattr(args, 'use_global', False) else args.workspace
+
+    def persist(data):
+        inherited = {} if scope is None else load_effective_config(schema=schema, registry=registry)[0]
+        preview = validate_config(merge_config(inherited, data), schema=schema, registry=registry)
+        save_config(path, data, schema=schema, registry=registry, preserve_layer=True)
+        return preview
+
+    def public_pull(pull):
+        return {key: value for key, value in pull.items() if key != 'bearer_secret'}
+
     if action == 'init':
         if path.exists() and not args.force:
             raise ValueError('Metrics config already exists; pass --force to overwrite')
-        saved = save_config(path, default_config(schema), schema=schema, registry=registry)
+        saved = persist({'schema': schema['configSchema']})
+        saved['pull'] = public_pull(saved['pull'])
+        saved['sinks'] = [{key: row[key] for key in ('id', 'type')} for row in saved['sinks']]
+        saved['privacy'] = {key: value for key, value in saved['privacy'].items() if key != 'static_tags'}
         return 0, json.dumps({'path': redact_value(path), 'config': saved}, ensure_ascii=True) + '\n'
 
     cfg = _load_or_init_target(path, schema)
     if action in {'enable', 'disable'}:
         cfg['enabled'] = (action == 'enable')
-        saved = save_config(path, cfg, schema=schema, registry=registry)
+        saved = persist(cfg)
         return 0, json.dumps({'path': redact_value(path), 'enabled': saved['enabled']}, ensure_ascii=True) + '\n'
 
     if action == 'set-source':
         sources = dict(cfg.get('sources') or {})
         sources[args.source] = args.enabled
         cfg['sources'] = sources
-        saved = save_config(path, cfg, schema=schema, registry=registry)
+        saved = persist(cfg)
         return 0, json.dumps({'path': redact_value(path), 'sources': saved['sources']}, ensure_ascii=True) + '\n'
 
     if action == 'set-pull':
@@ -237,8 +262,8 @@ def _update_config(args, path, registry):
         if args.formats is not None:
             pull['formats'] = list(args.formats)
         cfg['pull'] = pull
-        saved = save_config(path, cfg, schema=schema, registry=registry)
-        return 0, json.dumps({'path': redact_value(path), 'pull': saved['pull']}, ensure_ascii=True) + '\n'
+        saved = persist(cfg)
+        return 0, json.dumps({'path': redact_value(path), 'pull': public_pull(saved['pull'])}, ensure_ascii=True) + '\n'
 
     if action == 'set-privacy':
         privacy = dict(cfg.get('privacy') or {})
@@ -251,8 +276,8 @@ def _update_config(args, path, registry):
             tags[key] = value
         privacy['static_tags'] = tags
         cfg['privacy'] = privacy
-        saved = save_config(path, cfg, schema=schema, registry=registry)
-        return 0, json.dumps({'path': redact_value(path), 'privacy': saved['privacy']}, ensure_ascii=True) + '\n'
+        persist(cfg)
+        return 0, json.dumps({'path': redact_value(path), 'privacy': privacy}, ensure_ascii=True) + '\n'
 
     if action == 'add-sink':
         sink: dict[str, Any] = {'id': args.id, 'type': args.sink_type, 'enabled': args.enabled}
@@ -297,7 +322,7 @@ def _update_config(args, path, registry):
         sinks = [row for row in (cfg.get('sinks') or []) if isinstance(row, dict) and row.get('id') != args.id]
         sinks.append(sink)
         cfg['sinks'] = sinks
-        saved = save_config(path, cfg, schema=schema, registry=registry)
+        saved = persist(cfg)
         stored = next(row for row in saved['sinks'] if row['id'] == args.id)
         return 0, json.dumps({'path': redact_value(path), 'sink': stored}, ensure_ascii=True) + '\n'
 
@@ -307,7 +332,7 @@ def _update_config(args, path, registry):
         if len(before) == len(after):
             raise ValueError(f'Unknown sink id: {args.id}')
         cfg['sinks'] = after
-        save_config(path, cfg, schema=schema, registry=registry)
+        persist(cfg)
         return 0, json.dumps({'path': redact_value(path), 'removed': args.id}, ensure_ascii=True) + '\n'
 
 
@@ -318,6 +343,19 @@ def run_metrics_cli(args: argparse.Namespace, *, live_state_fn: Any = None) -> t
 
     if action == 'list-adapters':
         return 0, json.dumps(registry.describe(), ensure_ascii=True, indent=2) + '\n'
+
+    if action == 'destination':
+        from . import destinations
+
+        return destinations.run_destination(args)
+
+    if action == 'improve':
+        try:
+            return _run_improvement(args)
+        except (ValueError, OverflowError) as exc:
+            return 2, json.dumps({'error': redact_value(exc)[:300]}, ensure_ascii=True) + '\n'
+        except OSError:
+            return 2, json.dumps({'error': 'Check the private journal and output path permissions'}) + '\n'
 
     if action in _CONFIG_ACTIONS:
         path = _target_path(args)
@@ -448,6 +486,24 @@ def run_metrics_cli(args: argparse.Namespace, *, live_state_fn: Any = None) -> t
         return 2, json.dumps({'error': message}, ensure_ascii=True) + '\n'
 
     raise ValueError(f'Unsupported metrics action: {action}')
+
+
+def _run_improvement(args: argparse.Namespace) -> tuple[int, str]:
+    from . import improvement, journal
+
+    now = datetime.now(timezone.utc)
+    end = args.end_exclusive or now.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+    start = args.start
+    if start is None:
+        try:
+            start = (datetime.fromisoformat(end) - timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+        except (ValueError, OverflowError):
+            raise ValueError('Provide a UTC timestamp for --end-exclusive') from None
+    report = improvement.build_diagnostics(journal.iter_local_events(args.workspace), start=start, end_exclusive=end)
+    raw = feedback.canonical_bytes(report)
+    if args.out is not None:
+        feedback.write_new(args.out, raw)
+    return 0, raw.decode('ascii')
 
 
 def _run_feedback(args: argparse.Namespace) -> tuple[int, str]:

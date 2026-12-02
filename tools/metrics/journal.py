@@ -204,8 +204,8 @@ def iter_local_events(workspace_root: str | Path) -> Iterator[dict[str, Any]]:
                                 continue
                             if row is not None:
                                 records.append(row)
-                except (OSError, ValueError):
+                except FileNotFoundError:
                     continue
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return
     yield from sorted(records, key=lambda row: row['timestamp_unix'])

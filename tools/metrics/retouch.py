@@ -23,6 +23,10 @@ def _web_evidence(readback):
         if not isinstance(screen, dict):
             checked = False
             continue
+        # A reused frame omits the original renderer diagnostics.
+        if screen.get('reused') is True:
+            checked = False
+            continue
         coverage = screen.get('coverage')
         if isinstance(coverage, dict):
             last = coverage.get('last_text')
@@ -51,8 +55,18 @@ def record_receipt(hub, request, readback):
     if operation not in _DIAGNOSTICS['operations'] or not hub.source_enabled('quality'):
         return
     observed = readback if isinstance(readback, dict) else {}
+    native = observed.get('native_edit')
     conflicts = observed.get('rollback_conflicts')
-    if isinstance(conflicts, list) and conflicts:
+    unconfirmed = isinstance(native, dict) and (
+        ('applied' in native and native['applied'] is None) or
+        native.get('mutation_state') in ('partial', 'unknown')
+    )
+    graph_conflict = (observed.get('schema') == schema_ids.ID['graphTokenReadback'] and
+                      observed.get('status') == 'rollback-conflict' and
+                      isinstance(conflicts, list) and bool(conflicts))
+    if unconfirmed:
+        outcome, reasons = 'unknown', {'native-unconfirmed'}
+    elif graph_conflict:
         outcome, reasons = 'needs-retouch', {'graph-conflict'}
     elif request.get('state') != 'ok':
         outcome, reasons = 'unknown', {'native-unconfirmed'}

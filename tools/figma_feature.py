@@ -155,11 +155,12 @@ ROUTES = [
              'Explicitly configure the exact official REST endpoint and credential; check minimum scopes, file/admin access, plan and rate limits. REST is not generic canvas node CRUD.']),
     feature('metrics-export', 'metrics|metric|observability|prometheus|otlp|statsd|dogstatsd|telemetry|메트릭|매트릭|지표|관측|모니터링', 'flow',
             ['python3 -B tools/figma_control.py metrics list-adapters',
-             'python3 -B tools/figma_control.py metrics init --workspace WORKSPACE',
+             'python3 -B tools/figma_control.py metrics improve --workspace WORKSPACE',
+             'python3 -B tools/figma_control.py metrics destination --help',
              'python3 -B tools/figma_control.py metrics doctor --workspace WORKSPACE',
              'python3 -B tools/figma_control.py metrics watch --workspace WORKSPACE --until-ready',
              'python3 -B tools/figma_control.py metrics flush --workspace WORKSPACE'],
-            ['Optional PC-local feature; disabled by default (NullRecorder) with zero network side effects.',
+            ['PC-local history is enabled by default; pull endpoints and forwarding require separate configuration.',
              'Configure per-PC sinks (http-json, otlp-http, jsonl-file, statsd-udp) and pull endpoints (prometheus, json) in WORKSPACE/metrics.json or ~/.config/figma-flow/metrics.json (0600); Figma plugin networkAccess remains none.']),
 ]
 

@@ -1018,9 +1018,32 @@ capability는 비공개 폴더에서 생성·재사용되며 공개하지 않습
 
 <a id="private-distribution"></a>
 
-## PC 로컬 메트릭 노출과 외부 API 연계 (옵셔널)
+## 로컬 메트릭, 재작업 진단과 외부 API 연계
 
-기본값에서는 모든 메트릭 수집·노출·외부 전송이 꺼져 있으며(`NullRecorder`), 작업공간 파일이나 네트워크 호출을 추가하지 않습니다. 필요한 PC에서만 비공개 설정 파일(`$WORKSPACE/metrics.json`, 또는 PC 전역 기본값 `~/.config/figma-flow/metrics.json`, 모두 `0600`)로 원하는 소스와 Pull/Push 어댑터를 켜서 사용합니다. 설정 변경은 `figma_control.py serve`가 자동으로 감지하므로 플러그인 재실행이나 서버 재시작이 필요하지 않습니다.
+Figma 작업 실행 및 품질 이벤트는 기본으로 `$WORKSPACE/metrics-local/events.jsonl`에 쌓입니다. 작업 종류, 결과, 경과 시간과 분류된 품질 사유만 저장합니다. 파일·페이지·작업 키, 화면 내용과 토큰은 제외합니다. 소유자만 읽을 수 있으며 파일당 1 MiB로 활성 파일과 백업 3개를 보존합니다. `metrics disable --workspace "$WORKSPACE"`로 새 수집을 멈출 수 있으며 기존 기록은 보존됩니다.
+
+### 재작업 후보 찾기와 공유
+
+`improve`는 기본으로 최근 7일을 살펴봅니다. 웹 화면의 마지막 본문 누락, 캡처 범위 제한, 지원하지 않는 SVG, 대체 렌더링 등 작업 결과로 확인할 수 있는 신호를 집계합니다. 버전별로 **검증된 결과 중 재작업 신호의 비율**과 미확인 건수를 표시합니다. 비교할 때는 같은 시나리오와 기간을 사용하세요. 비율만으로 사람이 실제 수정한 횟수나 시간을 알 수는 없습니다.
+
+`candidates`의 반복 사유를 빈도순으로 보고 `fixture`와 `check`로 재현하세요. 수정 전에 같은 검사가 실패하는지 확인하고, 수정 뒤 동일 검사와 다음 버전의 재작업률을 비교하세요. 보고서 생성은 Figma나 제품 소스를 변경하지 않습니다.
+
+```sh
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" metrics improve --workspace "$WORKSPACE" --out "$REPORT"
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" metrics destination set --workspace "$WORKSPACE" \
+  --name design-slack --type slack --url-ref '${FIGMA_FLOW_SLACK_WEBHOOK}'
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" metrics destination set --workspace "$WORKSPACE" \
+  --name quality-api --type rest --url-ref '${FIGMA_FLOW_QUALITY_URL}' --bearer-ref '${FIGMA_FLOW_QUALITY_TOKEN}'
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" metrics destination list --workspace "$WORKSPACE"
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" metrics destination send --workspace "$WORKSPACE" \
+  --name quality-api --report "$REPORT" --dry-run
+```
+
+전송하려면 원하는 목적지 이름으로 같은 명령을 실행하고 `--dry-run`을 빼세요. [Slack Incoming Webhook](https://api.slack.com/messaging/webhooks)에는 리포트 집계 요약을 보냅니다. REST에는 검증된 리포트 원본을 JSON으로 보내고, 재시도할 때 같은 `Idempotency-Key`를 사용합니다. REST 수신기가 `figma-flow-local-diagnostics-v1`이나 `figma-flow-feedback-v1` 중 전송하는 형식을 지원하는지 확인하세요. 설정에는 환경 변수나 소유자 전용 비밀 파일의 참조만 보존합니다.
+
+### Pull 및 지속적인 싱크 설정
+
+Pull과 Push 싱크는 기본으로 꺼져 있습니다. 비공개 설정 파일(`$WORKSPACE/metrics.json`과 PC 공통 기본값 `~/.config/figma-flow/metrics.json`, 모두 `0600`)에서 활성화할 수 있습니다. 실행 중인 `figma_control.py serve`가 설정 변경을 감지합니다.
 
 ```sh
 # 1. 지원 어댑터 확인

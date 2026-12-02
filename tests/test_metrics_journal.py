@@ -173,7 +173,8 @@ class LocalJournalTests(unittest.TestCase):
         self.operation(hub)
         hub.flush_all()
         self.assertEqual(list(outside.iterdir()), [])
-        self.assertEqual(self.rows(), [])
+        with self.assertRaises(OSError):
+            self.rows()
         self.directory.unlink()
         self.directory.mkdir(mode=0o700)
         other = outside / 'other.jsonl'
@@ -182,7 +183,8 @@ class LocalJournalTests(unittest.TestCase):
         self.operation(hub)
         hub.flush_all()
         self.assertEqual(other.read_bytes(), b'')
-        self.assertEqual(self.rows(), [])
+        with self.assertRaises(ValueError):
+            self.rows()
         self.active.unlink()
         self.config(enabled=True, sinks=[{'id': 'reserved', 'type': 'jsonl-file', 'path': str(self.active)}])
         self.operation(hub)
