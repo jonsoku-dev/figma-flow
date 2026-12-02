@@ -161,6 +161,9 @@ class LocalContextJournalTests(unittest.TestCase):
         mismatched = readback()
         mismatched['selection']['page']['id'] = '0:2'
         self.assertNotIn('selection', self.sink.event(operation(), context=context(mismatched))['context'])
+        mismatched['fileKey'] = 'DifferentFigFile'
+        self.assertEqual(self.sink.event(operation(), context=context(mismatched))['context'],
+                         {'file_key': 'AbCdEf123', 'page_id': '0:1'})
 
     def test_readback_width_text_and_byte_limits(self):
         wide = {'nodes': [{'id': f'1:{index}', 'name': 'n', 'characters': 'x'} for index in range(local_context.MAX_NODES + 5)]}
@@ -240,6 +243,11 @@ class LocalContextJournalTests(unittest.TestCase):
             self.rows()
 
     def test_scrubbing_is_idempotent_and_preserves_design_prose(self):
+        for text, value in (('비밀번호: 4321', '4321'), ('pwd=abc12', 'abc12'),
+                            ('example.test/?key=from-url', 'from-url'),
+                            ('https://example.test/?next=x%26token%3Dnested-key', 'nested-key')):
+            self.assertNotIn(value, scrub_secrets(text))
+        self.assertEqual(scrub_secrets('Local test code abc12', ('abc12',)), 'Local test code [redacted]')
         for text in DESIGN_TEXT + ['Secret: Santa', 'token: 12', 'https://example.com/docs?page=2#intro']:
             self.assertEqual(scrub_secrets(text), text)
         sample = readback()['nodes'][2]['characters']

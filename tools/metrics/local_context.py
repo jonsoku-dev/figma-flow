@@ -19,7 +19,7 @@ MAX_SELECTION = 64
 MAX_SCREENS = 256
 MAX_NAME_CHARS = 200
 MAX_TEXT_CHARS = 2000
-MAX_SOURCE_TEXT_CHARS = 1024 * 1024  # Larger strings are dropped rather than scanned.
+MAX_SOURCE_TEXT_CHARS = 64 * 1024  # Larger strings are dropped rather than holding the relay for scrubbing.
 MAX_COORDINATE = 10_000_000
 _FILE_KEY = re.compile(r'[A-Za-z0-9_-]{1,128}')
 _NODE_ID = re.compile(r'I?[0-9]{1,12}:[0-9]{1,12}(?:;[0-9]{1,12}:[0-9]{1,12}){0,15}')
@@ -27,8 +27,9 @@ _SCREEN_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}')
 _NODE_TYPE = re.compile(r'[A-Z_]{1,32}')
 _SCREEN_STATUS = {'current', 'changed', 'missing'}
 _GEOMETRY = ('x', 'y', 'width', 'height')
-_CREDENTIAL_ENV = re.compile(r'TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIAL|WEBHOOK|AUTH',
-                             re.IGNORECASE)
+_CREDENTIAL_ENV = re.compile(
+    r'(?:^|_)(?:TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|ACCESS_KEY|PRIVATE_KEY|CREDENTIAL|WEBHOOK)(?:$|_)',
+    re.IGNORECASE)
 
 
 class _Projection:
@@ -147,6 +148,9 @@ def _project(file_key: Any, page_id: Any, readback: Any, projection: _Projection
         page_name, selection_nodes = readback.get('page_name'), readback.get('selection')
         screens = readback.get('screens')
     else:
+        scope = {'fileKey': file_key, 'file_key': file_key, 'pageId': page_id, 'page_id': page_id}
+        if any(readback.get(key) not in (None, expected) for key, expected in scope.items()):
+            return context
         selection = readback.get('selection')
         selection_nodes = page_name = None
         if (isinstance(selection, dict) and isinstance(page := selection.get('page'), dict)
