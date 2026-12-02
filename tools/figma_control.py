@@ -29,7 +29,7 @@ import relay_limits
 import change_journal
 import local_endpoint
 import metrics
-from metrics import cli as metrics_cli
+from metrics import cli as metrics_cli, retouch as metrics_retouch
 from metrics.types import MetricSample
 import private_io
 import runtime_limits
@@ -1166,9 +1166,10 @@ def _record_metrics_source(root, source_id, payload):
         pass
 
 
-def _record_operation_terminal(root, request, *, task_kind='unknown', readback_bytes=None, route='normal'):
+def _record_operation_terminal(root, request, *, task_kind='unknown', readback_bytes=None, route='normal', readback=None):
     try:
         hub = get_metrics_hub(root, start_workers=True)
+        metrics_retouch.record_receipt(hub, request, readback)
         if not hub.source_enabled('operations'):
             return
         created = request.get('created_at')
@@ -1673,11 +1674,15 @@ def result(root, payload, *, large_body_bytes=None):
     large_read = large_body_bytes is not None
     if large_read and (payload['status'] != 'ok' or raw is None or not 0 < large_body_bytes <= MAX_LARGE_READ_BODY):
         raise ValueError('A large result requires a successful bounded read')
+    decoded = None
     if raw is not None:
         if not isinstance(raw, str):
             raise ValueError('Readback must be a bounded JSON object string')
         raw_bytes = len(raw.encode('utf-8'))
-        if raw_bytes > (MAX_LARGE_READBACK if large_read else MAX_READBACK) or not isinstance(json.loads(raw), dict):
+        if raw_bytes > (MAX_LARGE_READBACK if large_read else MAX_READBACK):
+            raise ValueError('Readback must be a bounded JSON object string')
+        decoded = json.loads(raw)
+        if not isinstance(decoded, dict):
             raise ValueError('Readback must be a bounded JSON object string')
         if large_read and raw_bytes <= MAX_READBACK and large_body_bytes <= MAX_BODY:
             raise ValueError('Use the ordinary route for this result')
@@ -1730,7 +1735,7 @@ def result(root, payload, *, large_body_bytes=None):
         if payload.get('error'):
             request['error'] = payload['error']
         pending = uncertainties(directory)
-        readback = json.loads(raw) if pending['operations'] and payload['status'] == 'ok' else None
+        readback = decoded if pending['operations'] and payload['status'] == 'ok' else None
         recovered = [identity for identity, original in pending['operations'].items()
                      if readback is not None and recovery_read(request, row, readback, original, root=root)]
         if recovered:
@@ -1762,6 +1767,7 @@ def result(root, payload, *, large_body_bytes=None):
             task_kind=row['kind'],
             readback_bytes=len(raw.encode('utf-8')) if raw is not None else None,
             route='large' if large_read else 'normal',
+            readback=decoded,
         )
         return {'accepted': True, 'id': request['id'], 'state': request['state']}
 

@@ -4,6 +4,20 @@
   "configSchema": "figma-flow-metrics-config-v1",
   "snapshotSchema": "figma-flow-metrics-snapshot-v1",
   "doctorSchema": "figma-flow-metrics-doctor-v1",
+  "diagnostics": {
+    "schema": "figma-flow-local-diagnostics-v1",
+    "operations": ["apply", "import", "sync"],
+    "outcomes": ["verified", "needs-retouch", "unknown"],
+    "minimumCandidateOccurrences": 2,
+    "issueStages": {
+      "web-bottom-missing": "verify",
+      "web-partial-coverage": "capture",
+      "web-svg-omission": "capture",
+      "web-visual-fallback": "native",
+      "graph-conflict": "verify",
+      "native-unconfirmed": "native"
+    }
+  },
   "sources": [
     "operations",
     "live_changes",
@@ -168,6 +182,20 @@
       "unit": "1",
       "help": "Current number of prepared tasks in the workspace catalogue by task kind.",
       "labels": ["kind"]
+    },
+    "figma_flow_retouch_checks_total": {
+      "type": "counter",
+      "source": "quality",
+      "unit": "1",
+      "help": "Locally observed accepted operation outcomes by rework verification status.",
+      "labels": ["operation", "outcome"]
+    },
+    "figma_flow_retouch_issues_total": {
+      "type": "counter",
+      "source": "quality",
+      "unit": "1",
+      "help": "Local observations of known issues by operation, reason and stage.",
+      "labels": ["operation", "reason", "stage"]
     },
     "figma_flow_quality_checks_total": {
       "type": "counter",
