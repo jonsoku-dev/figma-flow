@@ -79,10 +79,8 @@ class TransactionTests(unittest.TestCase):
                 if independent:
                     subprocess.run(independent, env=self.env, check=True, capture_output=True, timeout=8)
                 # An unlocked second writer finishes here. A serialized writer waits for release.
-                try:
+                with self.assertRaises(subprocess.TimeoutExpired):
                     p.wait(timeout=1.5)
-                except subprocess.TimeoutExpired:
-                    pass
             finally:
                 (self.root / 'release').touch()
                 p.communicate(timeout=20)
@@ -95,15 +93,23 @@ class TransactionTests(unittest.TestCase):
         args = ['set-source', *self.local, '--enabled', 'true', '--source']
         result = self.overlap(target, [*args, 'workspace'], [*CONTROL, *args, 'quality'],
                               [*CONTROL, 'enable', '--global'])
-        self.assertFalse(result['enabled'])
-        self.assertTrue(result['sources']['workspace'] and result['sources']['quality'],
-                        'two successful commands must retain both sources')
+        self.assertEqual(set(result), {'schema', 'sources'})
+        self.assertEqual(result['sources'], {'workspace': True, 'quality': True},
+                         'two successful commands must retain both sources')
+        global_path = self.xdg / 'figma-flow' / 'metrics.json'
+        self.assertTrue(json.loads(global_path.read_bytes())['enabled'])
 
     def test_forced_global_init_serializes_with_updates(self):
         target = self.xdg / 'figma-flow' / 'metrics.json'
         result = self.overlap(target, ['enable', '--global'], [*CONTROL, 'init', '--global', '--force'],
                               [*CONTROL, 'enable', *self.local])
-        self.assertFalse(result['enabled'], 'force init must observe the committed predecessor')
+        self.assertEqual(set(result), {'schema'}, 'force init must replace the committed predecessor')
+        sys.path.insert(0, str(TOOLS))
+        from metrics.config import load_effective_config
+        with patch.dict(os.environ, {'XDG_CONFIG_HOME': str(self.xdg)}):
+            effective, provenance = load_effective_config()
+        self.assertTrue(effective['enabled'], 'the reset inherits default local collection')
+        self.assertFalse(provenance['export_enabled'], 'reset must not authorize any exporter')
 
     def test_failed_update_releases_lock_and_preserves_file(self):
         subprocess.run([*CONTROL, 'init', *self.local], env=self.env, check=True, capture_output=True)
