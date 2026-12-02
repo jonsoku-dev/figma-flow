@@ -7,13 +7,14 @@ const [mode, filename, operationId] = process.argv.slice(2);
 
 async function main() {
   const messages = [], calls = [];
+  const lifetime = new AbortController();
   const figma = {fileKey:'fixturefile', currentPage:{id:'12:1'},
     ui:{postMessage: value => messages.push(value)}, showUI(){},
     clientStorage:{getAsync:async()=>({locale:'ko',history:[]}), setAsync:async()=>{}}};
   const context = vm.createContext({figma, __html__:'<html></html>', console,
     setTimeout, clearTimeout, fetch:async(url, options)=>{
       const route = String(url).split('/').at(-1); calls.push(route);
-      const response = await fetch(url, options);
+      const response = await fetch(url, {...options, signal:lifetime.signal});
       if (mode !== 'expired' || route !== 'poll') return response;
       const body = await response.json();
       if (body.operation) body.operation.deadline = Date.now()/1000 - 1;
@@ -58,9 +59,14 @@ async function main() {
     assert.ok(html.includes(operationId), 'actual history UI must render the canonical operation identity');
     assert.ok(html.includes('queued'), 'actual history UI must render the canonical phase');
   } else {
-    await context.workspaceControlTick();
-    assert.ok(calls.includes('poll'), 'oracle must traverse real authenticated poll');
-    assert.ok(!calls.includes('native-started'), `${mode} preflight rejection must not claim native dispatch`);
+    try {
+      await context.workspaceControlTick();
+      assert.ok(calls.includes('poll'), 'oracle must traverse real authenticated poll');
+      assert.ok(!calls.includes('native-started'), `${mode} preflight rejection must not claim native dispatch`);
+    } finally {
+      // The real editor destroys the plugin on close. Release its chained poll in this standalone host.
+      lifetime.abort();
+    }
   }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
