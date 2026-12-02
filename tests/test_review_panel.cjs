@@ -10,7 +10,7 @@ const panelRoot = path.resolve(__dirname, '../panel-ui');
 const panelRequire = createRequire(path.join(panelRoot, 'package.json'));
 const reviewPath = path.join(panelRoot, 'src/ReviewPanel.jsx');
 
-test('selected production labels are truthful in three locales while exploratory review is unchanged', async () => {
+test('exploratory review and selected production render and send the current locale', async () => {
   const entry = `
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,10 +24,38 @@ const translate=locale=>(key,params={})=>{assert(dictionary[key],'missing copy '
 const candidates=[{id:'briefing',title:'Selected briefing'},{id:'notebook',title:'Other direction'}];
 const review={scope:'exploratory-only',candidates,pageName:'DRAFT fixture'};
 const production={scope:'selected-production',selectedProduction:true,candidates:candidates.slice(0,1),pageName:'PRODUCTION fixture',sourceSelection:{candidate_id:'briefing',selection_sha256:'a'.repeat(64)}};
-function render(locale,model){const t=translate(locale);return renderToStaticMarkup(<PanelContext.Provider value={{locale,t,setLocale(){},hostBusy:false}}><ReviewPanel model={model} locale={locale} t={t} send={()=>{throw Error('SSR must not execute');}} Shell={Shell}/></PanelContext.Provider>);}
+function findAction(children, id) {
+  for (const child of React.Children.toArray(children)) {
+    if (!React.isValidElement(child)) continue;
+    if (child.props.id === id) return child.props;
+    const nested = findAction(child.props.children, id);
+    if (nested) return nested;
+  }
+}
+function render(locale, model, activate = false) {
+  const t = translate(locale);
+  const messages = [];
+  let make;
+  function RenderShell(props) {
+    make = findAction(props.children, 'make');
+    return <Shell {...props}/>;
+  }
+  const html = renderToStaticMarkup(
+    <PanelContext.Provider value={{locale,t,setLocale(){},hostBusy:false}}>
+      <ReviewPanel model={model} locale={locale} t={t} send={message => messages.push(message)} Shell={RenderShell}/>
+    </PanelContext.Provider>,
+  );
+  assert.deepEqual(messages, [], 'render must not send a native action');
+  if (activate) {
+    assert.equal(make?.disabled, false);
+    make.onClick();
+    assert.deepEqual(messages, [{type:'draft-review', locale}]);
+  }
+  return html;
+}
 const productionTitles={ko:'선택한 방향 본제작',en:'Selected direction production',ja:'選択した案の本制作'};
 for(const locale of ['ko','en','ja']){
- const t=translate(locale), ordinary=render(locale,review), selected=render(locale,production);
+ const t=translate(locale), ordinary=render(locale,review,true), selected=render(locale,production,true);
  assert(ordinary.includes(t('review.heading',{count:2})));assert(ordinary.includes(t('review.boundary')));
  assert(!ordinary.includes(productionTitles[locale]));
  assert(selected.includes(productionTitles[locale]));assert(selected.includes(t('review.production.readyTitle')));
@@ -52,8 +80,7 @@ for(const locale of ['ko','en','ja']){
  assert.equal(reviewMessageKey(true,rejected.notice.title),'review.rejectedTitle');
  assert.equal(reviewMessageKey(false,'verifiedBody'),'review.verifiedBody');
 }
-assert(fs.readFileSync('./src/ReviewPanel.jsx','utf8').includes("send({ type: 'draft-review' })"));
-console.log('Production and review ready/readback/validation copy and unchanged actions verified in ko/en/ja.');
+console.log('Production and review copy and locale-bound actions verified in ko/en/ja.');
 `;
   // Export private state functions only in this in-memory test build, leaving the shipped API unchanged.
   const {build} = panelRequire('esbuild');
@@ -70,5 +97,5 @@ console.log('Production and review ready/readback/validation copy and unchanged 
   });
   const result = spawnSync(process.execPath, ['-e', built.outputFiles[0].text], {cwd: panelRoot, encoding: 'utf8'});
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /unchanged actions verified/);
+  assert.match(result.stdout, /locale-bound actions verified/);
 });

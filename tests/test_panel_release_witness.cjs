@@ -163,25 +163,44 @@ test('import and review task reducers keep host outcomes fail closed', () => {
   assert.equal(reviewReduce(pendingRead, { type: 'geometry-failure', data: { issue: 'missing' } }).resultKind, 'failure');
 });
 
-test('chat input helpers classify bounded selection and recoverable errors', () => {
-  const source = fs.readFileSync(fromRoot('panel-ui/src/ChatPanel.jsx'), 'utf8')
-    .replace(/^import .*;\s*$/gm, '');
+test('chat input helpers generate a request ID and summarize a selection', () => {
+  const source = fs.readFileSync(fromRoot('panel-ui/src/ChatPanel.jsx'), 'utf8');
   const helpers = source.slice(source.indexOf('const UUID ='), source.indexOf('export default function ChatPanel'));
-  const chatContract = json('library/panel-design/contracts.json').nodes.find(({ id }) => id === 'chat-error-codes');
-  const chatErrorMessageKeys = Object.fromEntries(chatContract.codes.map(({ code, messageKey }) => [code, messageKey]));
-  const { requestId, selectedTypes, errorKey } = new Function('globalThis', 'Uint8Array', 'chatErrorMessageKeys',
-    `${helpers}\nreturn {requestId, selectedTypes, errorKey};`)(
-      { crypto: { getRandomValues(bytes) { bytes.fill(1); return bytes; } } }, Uint8Array, chatErrorMessageKeys);
+  const { requestId, selectedTypes } = new Function('globalThis',
+    `${helpers}\nreturn {requestId, selectedTypes};`)(
+      { crypto: { getRandomValues(bytes) { bytes.fill(1); return bytes; } } });
   assert.match(requestId(() => ''), /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   assert.deepEqual(selectedTypes('draft\n\n{"selection":{"nodes":[{"type":"FRAME"},{"type":"TEXT"},{"type":"FRAME"}]}}'),
     [['FRAME', 2], ['TEXT', 1]]);
   assert.deepEqual(selectedTypes('malformed'), []);
-  assert.equal(errorKey('요청이 불확실합니다'), 'uncertain');
-  assert.equal(errorKey('20개 제한'), 'limitError');
-  assert.equal(errorKey('이전 작업이 만료'), 'expired');
-  assert.equal(errorKey('localized native diagnostic', 'scope'), 'scopeError');
-  assert.equal(errorKey('localized native diagnostic', 'limit'), 'limitError');
-  assert.equal(errorKey('localized native diagnostic', 'uncertain'), 'uncertain');
+});
+
+test('chat error messages use stable codes and expose the recovery actions', async () => {
+  const { chatErrorMessageKeys } = await import(pathToFileURL(fromRoot('panel-ui/src/panelContracts.mjs')));
+  const source = fs.readFileSync(fromRoot('panel-ui/src/ChatPanel.jsx'), 'utf8');
+  const effectStart = source.indexOf('  useEffect(() => {');
+  const effectEnd = source.indexOf('\n  useEffect(', effectStart + 1);
+  let receive;
+  const window = { addEventListener(event, listener) { if (event === 'message') receive = listener; } };
+  const state = {};
+  const set = (key) => (value) => { state[key] = value; };
+  new Function('useEffect', 'window', 'model', 'chatErrorMessageKeys', 'busyRef',
+    'setBusy', 'setDiagnostic', 'setToolsOpen', 'setShowFallback', 'setNotice',
+    source.slice(effectStart, effectEnd))(
+      (effect) => effect(), window, { paired: true }, chatErrorMessageKeys, { current: true },
+      set('busy'), set('diagnostic'), set('toolsOpen'), set('showFallback'), set('notice'));
+
+  const message = '이전 작업이 만료';
+  for (const [code, body] of [
+    ['scope', 'scopeError'], ['limit', 'limitError'], ['uncertain', 'uncertain'],
+    ['expired', 'expired'], ['toString', 'errorHelp'], [undefined, 'errorHelp'],
+  ]) {
+    Object.assign(state, { busy: true, toolsOpen: false, showFallback: false, notice: null });
+    receive({ data: { pluginMessage: { type: 'chat:error', code, message } } });
+    assert.deepEqual(state, {
+      busy: false, diagnostic: message, toolsOpen: true, showFallback: true, notice: { title: 'error', body },
+    });
+  }
 });
 
 test('task domain helpers preserve selection, evidence, freshness and current execution state', async () => {
