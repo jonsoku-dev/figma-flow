@@ -13,6 +13,7 @@ from typing import Any
 if os.name == 'posix':
     import fcntl
 
+from . import local_context
 from .adapters.sink_jsonl import JsonlFileSinkAdapter
 from .registry import load_schema
 from .types import MetricSample, now_iso
@@ -31,6 +32,7 @@ _STATES = {'ok', 'error', 'uncertain', 'expired', 'unknown'}
 _OPERATIONS_LABELS = {'task_kind': _TASK_KINDS, 'operation': _OPERATIONS}
 _TERMINAL_LABELS = {**_OPERATIONS_LABELS, 'state': _STATES}
 _BOOL_TEXT = {'true', 'false'}
+_CONTEXT_METRIC = 'figma_flow_operations_total'
 _LABELS = {
     'figma_flow_operations_total': _TERMINAL_LABELS,
     'figma_flow_operation_queue_ms': _TERMINAL_LABELS,
@@ -87,12 +89,15 @@ def _retained_row(row: Any, schema: dict[str, Any]) -> dict[str, Any] | None:
             or type(timestamp) not in (int, float) or not 0 < timestamp < _MAX_UTC_TIMESTAMP
             or not isinstance(version, str) or not _VERSION.fullmatch(version)):
         return None
-    return {
+    retained = {
         'name': name, 'source': spec['source'], 'kind': spec['type'], 'value': value,
         'labels': {key: labels[key] for key in vocabularies},
         'timestamp_unix': timestamp, 'timestamp_iso': now_iso(round(timestamp * 1_000_000_000)),
         'plugin_version': version,
     }
+    if name == _CONTEXT_METRIC and 'context' in row and (context := local_context.validate(row['context'])):
+        retained['context'] = context  # Rows without context, or with an invalid one, keep their metric.
+    return retained
 
 
 def _check_private(info: os.stat_result, *, directory: bool = False) -> None:
@@ -151,12 +156,16 @@ class LocalJournalSink(JsonlFileSinkAdapter):
         self.schema = schema
         self.plugin_version = plugin_version
 
-    def event(self, sample: MetricSample) -> dict[str, Any] | None:
-        return _retained_row({
+    def event(self, sample: MetricSample, *, context: dict[str, Any] | None = None) -> dict[str, Any] | None:
+        """Build a journal row; only operation totals keep the bounded local design context."""
+        row = {
             'name': sample.name, 'source': sample.source, 'kind': sample.kind,
             'value': sample.value, 'labels': sample.labels,
             'timestamp_unix': round(sample.timestamp_ns / 1_000_000_000, 6), 'plugin_version': self.plugin_version,
-        }, self.schema)
+        }
+        if sample.name == _CONTEXT_METRIC and (projected := local_context.project(context)) is not None:
+            row['context'] = projected
+        return _retained_row(row, self.schema)
 
     def _persist(self, target: Path, payload: bytes) -> None:
         if len(payload) + 1 > MAX_BYTES:

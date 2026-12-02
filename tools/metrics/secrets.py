@@ -99,3 +99,60 @@ class SecretResolver:
 
         walk(value)
         return findings
+
+
+# shortcut: pattern scrubbing cannot recognise unmarked secrets (a bare random string with no key, prefix or
+# known value); callers pass resolved credentials as `known`, upgrade to entropy checks if that gap matters.
+_PRIVATE_KEY = re.compile(
+    r'-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----.*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|\Z)', re.DOTALL)
+_URL = re.compile(r'\b[a-z][a-z0-9+.-]*://[^\s"\'<>]+', re.IGNORECASE)
+_URL_SECRET_PARAM = re.compile(
+    r'(?:^|[?&#;])(?:[a-z0-9_-]*(?:token|secret|password|passwd|signature|credential|api_?key|apikey)|sig|key|code|auth'
+    r'|x-amz-[a-z-]+|x-goog-[a-z-]+|key-pair-id|policy|se|sp|sv|skoid|sktid)=', re.IGNORECASE)
+_WEBHOOK = re.compile(
+    r'\b((?:hooks\.slack(?:-gov)?\.com/(?:services|workflows|triggers)|discord(?:app)?\.com/api/webhooks)/)[^\s"\'<>]+',
+    re.IGNORECASE)
+_AUTHORIZATION = re.compile(
+    r'\b((?:proxy-)?authorization["\']?\s*[:=]\s*["\']?)(?:(basic|bearer|token|digest|negotiate)\s+)?[^\s"\',;]+',
+    re.IGNORECASE)
+# Credentials carry a digit, base64 punctuation or inner capitals, unlike prose such as "Basic membership".
+_SCHEME_CREDENTIAL = re.compile(
+    r'\b((?i:bearer|basic))\s+(?=[A-Za-z0-9._~-]*[0-9+/=]|[A-Za-z0-9._~+/=-]+[A-Z])[A-Za-z0-9._~+/=-]{8,}')
+_SEPARATOR = r'["\']?\s*[:=]\s*["\']?'
+_VALUE = r'[^\s"\',;&<>]{6,}'
+_CREDENTIAL_ASSIGNMENT = re.compile(
+    r'\b([A-Za-z0-9_.-]*?(?:password|passwd|passphrase|secret|api[_-]?key|access[_-]?key|private[_-]?key'
+    r'|credentials?|set-cookie|cookie|session[_-]?id)' + _SEPARATOR + r')' + _VALUE
+    + r'|\b([A-Za-z0-9]+[_-]?token' + _SEPARATOR + r')' + _VALUE
+    + r'|\b(token\s*=\s*["\']?)' + _VALUE,  # A bare "token:" is ordinary design-token prose.
+    re.IGNORECASE)
+_TOKEN_FORMATS = re.compile('|'.join((
+    r'\bxox[abposr]-[A-Za-z0-9-]{10,}', r'\bxapp-[A-Za-z0-9-]{10,}', r'\bgh[pousr]_[A-Za-z0-9]{20,}',
+    r'\bgithub_pat_[A-Za-z0-9_]{20,}', r'\bglpat-[A-Za-z0-9_-]{20,}', r'\bfigd_[A-Za-z0-9_-]{20,}',
+    r'\bsk-[A-Za-z0-9_-]{20,}', r'\b[spr]k_(?:live|test)_[A-Za-z0-9]{10,}', r'\b(?:AKIA|ASIA)[0-9A-Z]{16}\b',
+    r'\bAIza[0-9A-Za-z_-]{35}', r'\bnpm_[A-Za-z0-9]{36}',
+    r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}',
+)))
+MIN_KNOWN_SECRET_CHARS = 8
+REDACTED = '[redacted]'
+
+
+def _redact_url(match: re.Match[str]) -> str:
+    url = re.sub(r'^([a-z][a-z0-9+.-]*://)[^/?#@]+@', r'\1', match.group(0), flags=re.IGNORECASE)
+    cut = min((index for index in (url.find('?'), url.find('#')) if index >= 0), default=-1)
+    if cut >= 0 and _URL_SECRET_PARAM.search(url[cut:]):
+        return url[:cut] + '?' + REDACTED
+    return url
+
+
+def scrub_secrets(text: str, known: tuple[str, ...] = ()) -> str:
+    """Replace known credential values and common credential shapes; idempotent on its own output."""
+    for secret in sorted({value for value in known if len(value) >= MIN_KNOWN_SECRET_CHARS}, key=len, reverse=True):
+        text = text.replace(secret, REDACTED)
+    text = _PRIVATE_KEY.sub('[redacted private key]', text)
+    text = _URL.sub(_redact_url, text)
+    text = _WEBHOOK.sub(r'\1' + REDACTED, text)
+    text = _AUTHORIZATION.sub(lambda m: m.group(1) + (m.group(2) + ' ' if m.group(2) else '') + REDACTED, text)
+    text = _SCHEME_CREDENTIAL.sub(r'\1 ' + REDACTED, text)
+    text = _CREDENTIAL_ASSIGNMENT.sub(lambda m: next(group for group in m.groups() if group is not None) + REDACTED, text)
+    return _TOKEN_FORMATS.sub(REDACTED, text)
