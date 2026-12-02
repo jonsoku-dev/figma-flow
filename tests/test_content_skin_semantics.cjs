@@ -35,6 +35,4 @@ test('the generated skin follows its label, measured caps and declared heading r
     assert.equal(sizes.heading,'appointments');
     await assert.rejects(evaluate("createContentSkin({tag:'h2',label:'Heading',roleId:'heading',imageUrl:'image.png',slice:8,cap:6})"),/titleFor/);
   });
-  const retired=require('../tools/browser_probes.js');
-  for(const call of Object.values(retired)) assert.throws(()=>call(),/disabled/);
 });

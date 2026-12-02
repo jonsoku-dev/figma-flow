@@ -49,7 +49,7 @@ content.append(actualSectionContent);
 const section = createTitledSection({id: 'program-content', roleId: 'program-heading', title: '오늘의 프로그램', content, imageUrl: 'assets/program-heading.png', slice: 48, cap: 16, padding: 6});
 ```
 
-숫자/경로는 예시이며 원본 이미지에 맞게 측정한다. 제목과 `titleFor` 내용은 같은 흐름의 래퍼 안에 있어 긴 문구에서 내용·후속 섹션이 같이 내려간다. 0.14의 `browser_probes.js`는 0.15에서 비활성화했다. 새 관측은 GUI 자동화가 아닌 실제 정적/네이티브 API 결과나 사용자 제공 관측으로 구분하고, 확인하지 않은 라이브 동작은 미검증으로 보고한다. 이 helper의 수치/fixture 테스트가 제품의 실제 생성 자산·시각 비평을 대체하지 않는다. 셸에서 브라우저 드라이버를 새로 띄우지 않는다.
+숫자/경로는 예시이며 원본 이미지에 맞게 측정한다. 제목과 `titleFor` 내용은 같은 흐름의 래퍼 안에 있어 긴 문구에서 내용·후속 섹션이 같이 내려간다. 새 관측은 GUI 자동화가 아닌 실제 정적/네이티브 API 결과나 사용자 제공 관측으로 구분하고, 확인하지 않은 라이브 동작은 미검증으로 보고한다. 이 helper의 수치/fixture 테스트가 제품의 실제 생성 자산·시각 비평을 대체하지 않는다. 셸에서 브라우저 드라이버를 새로 띄우지 않는다.
 
 `responsive_skins`는 실제 선언한 `section_title`/`button_frame` 역할과 실제 웹/Figma 납품 표면에만 요구한다. 장식 없는 실제 텍스트 조작은 그 의미에 맞게 유지할 수 있다.
 
