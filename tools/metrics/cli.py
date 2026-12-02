@@ -436,33 +436,43 @@ def run_metrics_cli(args: argparse.Namespace, *, live_state_fn: Any = None) -> t
         exit_code = 0 if (not args.until_ready or ready_reached) else 2
         return exit_code, '\n'.join(lines) + '\n'
 
+    if action.startswith('feedback-'):
+        try:
+            return _run_feedback(args)
+        except ValueError as exc:  # messages are authored in feedback/config; redact anyway
+            message = redact_value(exc)[:300]
+        except OSError:
+            message = 'Cannot read or write the feedback file; check the path and its permissions'
+        except (KeyError, TypeError):
+            message = 'Unexpected local metrics data; restart serve and run feedback-start again'
+        return 2, json.dumps({'error': message}, ensure_ascii=True) + '\n'
+
+    raise ValueError(f'Unsupported metrics action: {action}')
+
+
+def _run_feedback(args: argparse.Namespace) -> tuple[int, str]:
+    action = args.metrics_action
     if action in {'feedback-start', 'feedback-end'}:
         if args.out.exists() or args.out.is_symlink():
             raise ValueError('Refusing to overwrite an existing feedback file; choose a new --out path')
-        if action == 'feedback-end':
-            start = json.loads(args.start.read_bytes().decode('utf-8'))
+        start = feedback.load_start_file(args.start) if action == 'feedback-end' else None
         totals = feedback.totals(_live_snapshot(args.workspace))
-        if action == 'feedback-start':
-            private_io.atomic_write(args.out, (json.dumps(totals, ensure_ascii=True, sort_keys=True) + '\n').encode('ascii'), create_parent=True)
+        if start is None:
+            feedback.write_new(args.out, (json.dumps(totals, ensure_ascii=True, sort_keys=True) + '\n').encode('ascii'))
             return 0, json.dumps({'start': redact_value(args.out), 'generated_at': totals['generated_at']}, ensure_ascii=True) + '\n'
-        raw = feedback.canonical_bytes(feedback.build_report(start, totals, include_os=args.include_os))
-        private_io.atomic_write(args.out, raw, create_parent=True)
-        report = json.loads(raw)
+        report = feedback.build_report(start, totals, include_os=args.include_os)
+        raw = feedback.canonical_bytes(report)
+        feedback.write_new(args.out, raw)
         return 0, json.dumps({
             'report': redact_value(args.out), 'report_id': report['report_id'], 'interval': report['interval'],
-            'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+            'period': report['period'], 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
         }, ensure_ascii=True) + '\n'
-
     if action == 'feedback-preview':
         raw, _report = feedback.load_report_file(args.report)
         return 0, raw.decode('ascii')
-
-    if action == 'feedback-submit':
-        result = feedback.submit(args.report, args.url, headers=dict(args.headers or []),
-                                 allow_insecure_http=args.allow_insecure_http, max_retries=args.max_retries)
-        return (0 if result['status'] == 'accepted' else 2), json.dumps(result, ensure_ascii=True) + '\n'
-
-    raise ValueError(f'Unsupported metrics action: {action}')
+    result = feedback.submit(args.report, args.url, headers=dict(args.headers or []),
+                             allow_insecure_http=args.allow_insecure_http, max_retries=args.max_retries)
+    return (0 if result['status'] == 'accepted' else 2), json.dumps(result, ensure_ascii=True) + '\n'
 
 
 def _live_snapshot(workspace: Path) -> dict[str, Any]:
@@ -474,4 +484,7 @@ def _live_snapshot(workspace: Path) -> dict[str, Any]:
     if resp[0] != 200:
         raise ValueError('Feedback intervals need metrics enabled with JSON pull and control-token auth: '
                          'metrics enable and metrics set-pull --enabled true --auth control-token --format json')
-    return json.loads(resp[1].decode('utf-8'))
+    try:
+        return json.loads(resp[1].decode('utf-8'))
+    except ValueError:
+        raise ValueError('The running serve returned an unreadable metrics snapshot; restart serve') from None

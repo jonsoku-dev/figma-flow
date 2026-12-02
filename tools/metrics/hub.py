@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import deque
 import hashlib
+import json
+from pathlib import Path
 import socket
 import threading
 import time
@@ -16,6 +18,10 @@ from .registry import AdapterRegistry, PrivacyFilter, load_schema
 from .secrets import SecretResolver, redact_value
 from .sources import register_builtin_sources
 from .types import MetricEvent, MetricSample, MetricSnapshot, SendResult, SinkHealth, now_iso, now_unix_ns
+
+
+# The implementation this process loaded, even if installation files change later.
+LOADED_VERSION = json.loads((Path(__file__).resolve().parents[2] / 'plugin.json').read_bytes())['version']
 
 
 def default_registry() -> AdapterRegistry:
@@ -218,6 +224,7 @@ class MetricsHub(MetricRecorder):
         self._provenance: dict[str, Any] = {}
         self._privacy: PrivacyFilter = PrivacyFilter(self.schema)
         self._instance = uuid.uuid4().hex
+        self.plugin_version = LOADED_VERSION
         self._salt = hashlib.sha256((self.workspace_root or 'global').encode('utf-8')).hexdigest()[:16]
         self.reload(force=True)
 
@@ -429,6 +436,7 @@ class MetricsHub(MetricRecorder):
         """Return a thread-safe point-in-time MetricSnapshot including live gauges."""
         self.maybe_reload()
         with self._lock:
+            ts = now_unix_ns()  # the instant the counters below were read; interval reports border on it
             collectors = list(self._gauge_collectors)
             cfg = dict(self._config)
             privacy = self._privacy
@@ -473,7 +481,6 @@ class MetricsHub(MetricRecorder):
             for (name, lkey), val in sorted(gauges_map.items())
         ]
         sink_health = [worker.health().to_dict() for worker in workers]
-        ts = now_unix_ns()
         return MetricSnapshot(
             schema=self.schema['snapshotSchema'],
             generated_at_iso=now_iso(ts),
@@ -486,6 +493,7 @@ class MetricsHub(MetricRecorder):
             sink_health=sink_health,
             static_tags=dict(privacy.static_tags),
             instance=self._instance,
+            plugin_version=self.plugin_version,
         )
 
     def render_pull(self, format_id: str) -> tuple[str, bytes]:

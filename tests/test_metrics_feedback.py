@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import socket
+import subprocess
 import sys
 import tempfile
 import threading
@@ -35,6 +38,37 @@ def terminal(hub, operation='selection-info', state='ok', queue_ms=200.0, plugin
 
 def snapshot(hub):
     return json.loads(hub.render_pull('json')[1])
+
+
+def utc(text):
+    return datetime.strptime(text, '%Y-%m-%dT%H:%M:%S.%fZ')
+
+
+class _RawCollector:
+    """Answers the first request with a malformed status line, then 201; records every body."""
+
+    def __init__(self):
+        self.sock = socket.create_server(('127.0.0.1', 0))
+        self.port, self.bodies = self.sock.getsockname()[1], []
+        threading.Thread(target=self.serve, daemon=True).start()
+
+    def serve(self):
+        while True:
+            try:
+                conn, _ = self.sock.accept()
+            except OSError:
+                return
+            with conn:
+                data = b''
+                while b'\r\n\r\n' not in data:
+                    data += conn.recv(65536)
+                head, body = data.split(b'\r\n\r\n', 1)
+                length = int([l for l in head.split(b'\r\n') if l.lower().startswith(b'content-length')][0].split(b':')[1])
+                while len(body) < length:
+                    body += conn.recv(65536)
+                self.bodies.append(body)
+                conn.sendall(b'NOT-HTTP garbage\r\n\r\n' if len(self.bodies) == 1 else
+                             b'HTTP/1.1 201 Created\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
 
 
 class _Collector(BaseHTTPRequestHandler):
@@ -123,6 +157,10 @@ class FeedbackReportTests(unittest.TestCase):
         self.assertEqual(json.loads(out)['report_id'], json.loads(raw)['report_id'])
         report = json.loads(raw)
         self.assertEqual(report['interval'], 'complete')
+        self.assertEqual(report['period'], json.loads(out)['period'])
+        self.assertEqual(report['period']['start'], json.loads(start.read_bytes())['generated_at'])
+        self.assertGreater(utc(report['period']['end_exclusive']), utc(report['period']['start']))
+        self.assertEqual(report['plugin_version'], hub.plugin_version)
         rows = {(r['operation'], r['outcome']): r for r in report['operations']}
         self.assertEqual(set(rows), {('selection-info', 'ok'), ('read', 'error'), ('unknown', 'ok')})
         ok = rows[('selection-info', 'ok')]
@@ -147,12 +185,80 @@ class FeedbackReportTests(unittest.TestCase):
         again = self.dir / 'out' / 'again.json'
         code, out = self.run_cli('feedback-end', '--workspace', str(self.root), '--start', str(start), '--out', str(again))
         self.assertNotEqual(json.loads(again.read_bytes())['report_id'], report['report_id'])
-        with self.assertRaisesRegex(ValueError, 'overwrite'):
-            self.run_cli('feedback-end', '--workspace', str(self.root), '--start', str(start), '--out', str(report_path))
+        code, out = self.run_cli('feedback-end', '--workspace', str(self.root), '--start', str(start), '--out', str(report_path))
+        self.assertEqual(code, 2)
+        self.assertIn('overwrite', json.loads(out)['error'])
+        self.assertEqual(report_path.read_bytes(), raw)
 
-    def test_offline_serve_is_refused_instead_of_zero_counts(self):
-        with self.assertRaisesRegex(ValueError, 'running serve'):
-            self.run_cli('feedback-start', '--workspace', str(self.root), '--out', str(self.dir / 's.json'))
+        # Back-to-back intervals inside one second share a border and never overlap.
+        periods = []
+        for index in range(2):
+            s_path, r_path = self.dir / 'seq' / f's{index}.json', self.dir / 'seq' / f'r{index}.json'
+            self.assertEqual(self.run_cli('feedback-start', '--workspace', str(self.root), '--out', str(s_path))[0], 0)
+            terminal(hub)
+            code, out = self.run_cli('feedback-end', '--workspace', str(self.root), '--start', str(s_path), '--out', str(r_path))
+            self.assertEqual(code, 0, out)
+            periods.append(json.loads(r_path.read_bytes())['period'])
+            self.assertEqual(json.loads(r_path.read_bytes())['operations'][0]['completed_count'], 1)
+        self.assertLessEqual(utc(periods[0]['end_exclusive']), utc(periods[1]['start']))
+        self.assertLess((utc(periods[1]['end_exclusive']) - utc(periods[0]['start'])).total_seconds(), 1.0)
+
+        # Attribution follows the running hub, not the CLI's manifest.
+        hub.plugin_version = '9.8.7'
+        s_path, r_path = self.dir / 'seq' / 'mixed-start.json', self.dir / 'seq' / 'mixed.json'
+        self.run_cli('feedback-start', '--workspace', str(self.root), '--out', str(s_path))
+        self.run_cli('feedback-end', '--workspace', str(self.root), '--start', str(s_path), '--out', str(r_path))
+        self.assertEqual(json.loads(r_path.read_bytes())['plugin_version'], '9.8.7')
+
+    def test_named_cli_reports_actionable_errors(self):
+        def cli(*argv):
+            done = subprocess.run([sys.executable, '-B', str(ROOT / 'tools' / 'figma_control.py'), 'metrics', *argv],
+                                  capture_output=True, text=True, timeout=60, env=os.environ)
+            return done.returncode, json.loads(done.stdout)['error'] if done.stdout else done.stderr
+
+        code, error = cli('feedback-start', '--workspace', str(self.root), '--out', str(self.dir / 's.json'))
+        self.assertEqual(code, 2)
+        self.assertIn('running serve', error)
+        self.assertFalse((self.dir / 's.json').exists())
+        stale = self.dir / 'stale.json'
+        stale.write_text('{"schema":"figma-flow-feedback-start-v0"}')
+        os.chmod(stale, 0o600)
+        code, error = cli('feedback-end', '--workspace', str(self.root), '--start', str(stale), '--out', str(self.dir / 'r.json'))
+        self.assertEqual((code, 'run feedback-start again' in error), (2, True))
+        os.chmod(stale, 0o644)
+        code, error = cli('feedback-end', '--workspace', str(self.root), '--start', str(stale), '--out', str(self.dir / 'r.json'))
+        self.assertEqual((code, 'owner-only' in error), (2, True))
+        code, error = cli('feedback-start', '--workspace', str(self.root), '--out', str(stale))
+        self.assertEqual((code, 'overwrite' in error), (2, True))
+        bad = self.dir / 'bad-report.json'
+        bad.write_text('{"schema":"figma-flow-feedback-v1","file_key":"fixturefile"}')
+        os.chmod(bad, 0o600)
+        code, error = cli('feedback-preview', '--report', str(bad))
+        self.assertEqual((code, 'report keys' in error, 'fixturefile' in error), (2, True, False))
+        code, error = cli('feedback-submit', '--report', str(bad), '--url', 'https://collector.invalid/v1')
+        self.assertEqual(code, 2)
+        self.assertNotIn(str(self.dir), error)
+
+    def test_concurrent_exports_never_replace_a_file(self):
+        target = self.dir / 'race' / 'report.json'
+        outcomes = []
+
+        def write(index):
+            try:
+                feedback.write_new(target, f'{index}\n'.encode())
+                outcomes.append(index)
+            except ValueError:
+                outcomes.append(None)
+
+        threads = [threading.Thread(target=write, args=(i,)) for i in range(8)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        winners = [o for o in outcomes if o is not None]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual(target.read_text(), f'{winners[0]}\n')
+        self.assertEqual(oct(target.stat().st_mode & 0o777), '0o600')
 
     def test_restart_and_counter_reset_are_explicit_and_carry_no_counts(self):
         hub = self.hub()
@@ -163,8 +269,9 @@ class FeedbackReportTests(unittest.TestCase):
         self.addCleanup(restarted.close)
         terminal(restarted)
         terminal(restarted)
+        restarted.plugin_version = '1.2.3'  # mixed runtimes across a restart: attribute to the end runtime
         report = feedback.build_report(start, feedback.totals(snapshot(restarted)), include_os=True)
-        self.assertEqual(report['interval'], 'process_restart')
+        self.assertEqual((report['interval'], report['plugin_version']), ('process_restart', '1.2.3'))
         self.assertEqual(report['operations'], [])
         self.assertNotIn('delivery', report)
         self.assertIn(report['os_family'], feedback.OS_FAMILIES)
@@ -173,7 +280,15 @@ class FeedbackReportTests(unittest.TestCase):
         end['operations']['selection-info|ok']['completed_count'] = 0
         reset = feedback.build_report(start, end)
         self.assertEqual((reset['interval'], reset['operations']), ('counter_reset', []))
-        self.assertEqual(feedback.build_report(start, start)['interval'], 'complete')
+        with self.assertRaisesRegex(ValueError, 'same instant'):
+            feedback.build_report(start, start)
+        tampered = dict(end, plugin_version='0.0.1')
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            feedback.build_report(start, tampered)
+        injected = json.loads(json.dumps(start))
+        injected['operations']['fixturefile|ok'] = {'completed_count': 1}
+        with self.assertRaisesRegex(ValueError, 'allowlist'):
+            feedback.validate_start(injected)
 
     def test_validator_rejects_anything_outside_the_allowlist(self):
         base = {
@@ -195,7 +310,13 @@ class FeedbackReportTests(unittest.TestCase):
         bad(lambda p: p.update(file_key='fixturefile'))
         bad(lambda p: p['operations'][0].update(file_key='fixturefile'))
         bad(lambda p: p['operations'][0].update(operation='/Users/me/project'))
+        mixed = json.loads(json.dumps(base))
+        mixed['period'] = {'start': '2026-12-01T00:00:00Z', 'end_exclusive': '2026-12-01T00:00:00.000001Z'}
+        self.assertEqual(feedback.validate_report(mixed)['period'], mixed['period'])
         bad(lambda p: p['period'].update(start='2026-12-01'))
+        bad(lambda p: p['period'].update(start='2026-12-01T00:00:00.5Z'))
+        bad(lambda p: p['period'].update(start='2026-12-01T00:00:00.000000+00:00'))
+        bad(lambda p: p['period'].update(end_exclusive=p['period']['start']))
         bad(lambda p: p['period'].update(end_exclusive='2027-02-01T00:00:00Z'))
         bad(lambda p: p.update(report_id=p['report_id'].upper()))
         bad(lambda p: p.update(report_id='00000000-0000-1000-8000-000000000000'))
@@ -216,6 +337,7 @@ class FeedbackReportTests(unittest.TestCase):
         })
         path = self.dir / 'report.json'
         path.write_bytes(feedback.canonical_bytes(report))
+        os.chmod(path, 0o600)
         return path, report
 
     def test_submit_retries_identical_bytes_and_stops_on_conflict(self):
@@ -237,18 +359,27 @@ class FeedbackReportTests(unittest.TestCase):
         self.assertEqual((redirected['status'], redirected['attempts']), ('failed', 1))
         self.assertEqual(len(server.bodies), 4)
 
+        raw_server = _RawCollector()
+        self.addCleanup(raw_server.sock.close)
+        retried = feedback.submit(path, f'http://127.0.0.1:{raw_server.port}/v1', sleep=lambda _s: None)
+        self.assertEqual((retried['status'], retried['attempts'], retried['failed_attempts']), ('accepted', 2, 1))
+        self.assertEqual(raw_server.bodies, [path.read_bytes()] * 2)
+        raw_server.sock.close()
+        down = feedback.submit(path, f'http://127.0.0.1:{raw_server.port}/v1', max_retries=1, sleep=lambda _s: None)
+        self.assertEqual((down['status'], down['failed_attempts'], down['error']), ('failed', 2, 'connection_failed'))
+
         code, out = self.run_cli('feedback-submit', '--report', str(path), '--url', url, '--max-retries', '0')
         self.assertEqual((code, json.loads(out)['status']), (0, 'accepted'))
-        with self.assertRaisesRegex(ValueError, 'https'):
-            feedback.submit(path, 'http://collector.example/v1/plugin-reports')
+        code, out = self.run_cli('feedback-submit', '--report', str(path), '--url', 'http://collector.example/v1')
+        self.assertEqual(code, 2)
+        self.assertIn('https', json.loads(out)['error'])
 
     def test_edited_report_is_not_previewed_or_submitted(self):
         path, _report = self.write_report()
         data = json.loads(path.read_bytes())
         data['note'] = 'doc text'
         path.write_text(json.dumps(data, indent=2, sort_keys=True) + '\n')
-        with self.assertRaises(ValueError):
-            self.run_cli('feedback-preview', '--report', str(path))
+        self.assertEqual(self.run_cli('feedback-preview', '--report', str(path))[0], 2)
         path.write_bytes(path.read_bytes().replace(b',\n  "note": "doc text"', b'').replace(b'  "note": "doc text",\n', b'') + b' ')
         with self.assertRaisesRegex(ValueError, 'differ'):
             feedback.submit(path, 'http://127.0.0.1:9/x')

@@ -6,8 +6,10 @@ snapshots of the same serve process; only allowlisted aggregate fields ever leav
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import http.client
 import json
 import math
+import os
 from pathlib import Path
 import platform
 import re
@@ -17,11 +19,12 @@ import urllib.error
 import urllib.request
 import uuid
 
+import private_io
 import runtime_limits
 
 from .config import validate_http_url
 from .registry import load_schema
-from .secrets import SecretResolver, redact_value
+from .secrets import SecretResolver
 
 SCHEMA = 'figma-flow-feedback-v1'
 START_SCHEMA = 'figma-flow-feedback-start-v1'
@@ -49,13 +52,19 @@ MAX_ROWS = 64
 MAX_BOUNDS = 32
 MAX_PERIOD = timedelta(days=31)
 MAX_REPORT_BYTES = 65536
-_TIME = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z')
+MAX_START_BYTES = 262144
+# Seconds form stays accepted; exports use exactly six fraction digits. Both are UTC.
+_TIME = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{6})?Z')
 _VERSION = re.compile(r'\d{1,4}\.\d{1,4}\.\d{1,4}')
-_TIME_FORMAT = '%Y-%m-%dT%H:%M:%SZ'
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+_INSTANCE = re.compile(r'[0-9a-f]{32}')
+_START_KEYS = {'schema', 'instance', 'generated_at', 'plugin_version', 'live_changes_enabled',
+               'operations', 'changes', 'gaps', 'delivery'}
 
 
-def plugin_version() -> str:
-    return json.loads((_ROOT / 'plugin.json').read_bytes())['version']
+def utc_from_ns(unix_ns: int) -> str:
+    """Canonical microsecond UTC text, truncated (never rounded up past the instant)."""
+    return (_EPOCH + timedelta(microseconds=unix_ns // 1000)).strftime('%Y-%m-%dT%H:%M:%S.%fZ')
 
 
 def os_family() -> str:
@@ -86,10 +95,11 @@ def _choice(value: Any, allowed: frozenset[str], where: str) -> str:
 
 
 def _time(value: Any, where: str) -> datetime:
-    if not isinstance(value, str) or not _TIME.fullmatch(value):
-        raise ValueError(f'{where} must be YYYY-MM-DDTHH:MM:SSZ')
+    match = _TIME.fullmatch(value) if isinstance(value, str) else None
+    if not match:
+        raise ValueError(f'{where} must be YYYY-MM-DDTHH:MM:SSZ or YYYY-MM-DDTHH:MM:SS.ffffffZ')
     try:
-        return datetime.strptime(value, _TIME_FORMAT).replace(tzinfo=timezone.utc)
+        return datetime.strptime(value, '%Y-%m-%dT%H:%M:%S.%fZ' if match.group(1) else '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
     except ValueError:
         raise ValueError(f'{where} is not a valid UTC time') from None
 
@@ -114,9 +124,9 @@ def _histogram(value: Any, where: str) -> dict:
         try:
             bound = float(key)
         except (TypeError, ValueError):
-            raise ValueError(f'{where} bucket bound {key!r} is not numeric') from None
+            raise ValueError(f'{where} has a non-numeric bucket bound') from None
         if not math.isfinite(bound) or bound <= 0 or bound_key(bound) != key:
-            raise ValueError(f'{where} bucket bound {key!r} must be a positive canonical number')
+            raise ValueError(f'{where} bucket bounds must be positive canonical numbers')
         bounds.append(bound)
     bounds.sort()
     if len(set(bounds)) != len(bounds):
@@ -219,10 +229,10 @@ def totals(snapshot: dict) -> dict:
     """Fold a `figma-flow-metrics-snapshot-v1` dict into allowlisted cumulative totals; all other labels are dropped."""
     if not isinstance(snapshot, dict) or snapshot.get('schema') != 'figma-flow-metrics-snapshot-v1':
         raise ValueError('Local metrics snapshot has an unexpected schema')
-    instance = snapshot.get('instance')
-    if not isinstance(instance, str) or not re.fullmatch(r'[0-9a-f]{32}', instance):
-        raise ValueError('Local metrics snapshot has no process instance; update and restart serve')
-    _time(snapshot.get('generated_at'), 'snapshot.generated_at')
+    instance, version, at_ns = snapshot.get('instance'), snapshot.get('plugin_version'), snapshot.get('generated_at_ns')
+    if (not isinstance(instance, str) or not _INSTANCE.fullmatch(instance) or not isinstance(version, str)
+            or not _VERSION.fullmatch(version) or isinstance(at_ns, bool) or not isinstance(at_ns, int) or at_ns <= 0):
+        raise ValueError('The running serve started before this feedback version; restart serve, then run feedback-start again')
     ops: dict[str, dict] = {}
     changes: dict[str, int] = {}
     gaps: dict[str, int] = {}
@@ -259,8 +269,8 @@ def totals(snapshot: dict) -> dict:
             row['cumulative_buckets'][key] = row['cumulative_buckets'].get(key, 0) + int(value)
     sources = snapshot.get('sources') or {}
     return {
-        'schema': START_SCHEMA, 'instance': instance, 'generated_at': snapshot['generated_at'],
-        'plugin_version': plugin_version(), 'live_changes_enabled': sources.get('live_changes') is True,
+        'schema': START_SCHEMA, 'instance': instance, 'generated_at': utc_from_ns(at_ns),
+        'plugin_version': version, 'live_changes_enabled': sources.get('live_changes') is True,
         'operations': ops, 'changes': changes, 'gaps': gaps, 'delivery': delivery,
     }
 
@@ -295,17 +305,18 @@ def _hist_delta(end: dict | None, start: dict | None) -> dict | None:
 
 def build_report(start: dict, end: dict, *, include_os: bool = False, report_id: str | None = None) -> dict:
     """Return a validated report for the interval [start, end] with a fresh UUID per export."""
-    if start.get('schema') != START_SCHEMA:
-        raise ValueError(f'Start file must be {START_SCHEMA}')
-    if start['plugin_version'] != end['plugin_version']:
-        raise ValueError('Start and end were captured by different Figma Flow versions')
+    start, end = validate_start(start), validate_start(end)
     first, last = _time(start['generated_at'], 'start'), _time(end['generated_at'], 'end')
+    if last == first:
+        raise ValueError('Start and end were captured at the same instant; run feedback-end again')
     if last < first:
-        raise ValueError('End snapshot is older than the start snapshot')
+        raise ValueError('The end snapshot is older than the start file; run feedback-start again')
+    if start['instance'] == end['instance'] and start['plugin_version'] != end['plugin_version']:
+        raise ValueError('The start file does not match the running serve; run feedback-start again')
     report: dict[str, Any] = {
         'schema': SCHEMA, 'plugin_id': PLUGIN_ID, 'plugin_version': end['plugin_version'],
         'report_id': report_id or str(uuid.uuid4()),
-        'period': {'start': start['generated_at'], 'end_exclusive': (last + timedelta(seconds=1)).strftime(_TIME_FORMAT)},
+        'period': {'start': start['generated_at'], 'end_exclusive': end['generated_at']},
         'interval': 'complete', 'operations': [],
     }
     if include_os:
@@ -342,12 +353,74 @@ def build_report(start: dict, end: dict, *, include_os: bool = False, report_id:
     return validate_report(report)
 
 
+def _private_bytes(path: Path, limit: int, what: str) -> bytes:
+    path = Path(path)
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        raise ValueError(f'{what} does not exist') from None
+    if not path.is_file() or path.is_symlink() or info.st_size > limit:
+        raise ValueError(f'{what} must be a regular file of at most {limit} bytes')
+    if os.name == 'posix' and (info.st_mode & 0o077 or info.st_uid != os.getuid()):
+        raise ValueError(f'{what} must be owner-only (0600)')
+    return path.read_bytes()
+
+
+def validate_start(value: Any) -> dict:
+    """Return normalized cumulative totals (a start file or an end capture) or raise ValueError."""
+    _keys(value, _START_KEYS, set(), 'start')
+    if (value['schema'] != START_SCHEMA or not isinstance(value['instance'], str) or not _INSTANCE.fullmatch(value['instance'])
+            or not isinstance(value['plugin_version'], str) or not _VERSION.fullmatch(value['plugin_version'])
+            or not isinstance(value['live_changes_enabled'], bool)):
+        raise ValueError('start header is invalid')
+    _time(value['generated_at'], 'start.generated_at')
+
+    def table(rows: Any, labels: tuple[frozenset[str], ...], where: str) -> dict:
+        if not isinstance(rows, dict) or len(rows) > MAX_ROWS:
+            raise ValueError(f'{where} must be an object of at most {MAX_ROWS} rows')
+        for key in rows:
+            parts = key.split('|') if isinstance(key, str) else []
+            if len(parts) != len(labels) or any(part not in allowed for part, allowed in zip(parts, labels)):
+                raise ValueError(f'{where} has a label outside the allowlist')
+        return rows
+
+    operations = {}
+    for key, row in table(value['operations'], (OPERATIONS, OUTCOMES), 'start.operations').items():
+        _keys(row, {'completed_count'}, set(HISTOGRAMS), 'start.operations row')
+        operations[key] = {'completed_count': _count(row['completed_count'], 'start completed_count'),
+                           **{f: _histogram(row[f], f'start {f}') for f in HISTOGRAMS if f in row}}
+    return {
+        **{k: value[k] for k in ('schema', 'instance', 'generated_at', 'plugin_version', 'live_changes_enabled')},
+        'operations': operations,
+        'changes': {k: _count(n, 'start change count') for k, n in table(value['changes'], (CHANGE_TYPES, ORIGINS), 'start.changes').items()},
+        'gaps': {k: _count(n, 'start gap count') for k, n in table(value['gaps'], (GAP_REASONS,), 'start.gaps').items()},
+        'delivery': {f: _count(n, 'start delivery count') for f, n in _keys(value['delivery'], set(DELIVERY_FIELDS), set(), 'start.delivery').items()},
+    }
+
+
+def load_start_file(path: Path) -> dict:
+    raw = _private_bytes(path, MAX_START_BYTES, 'Start file')
+    try:
+        return validate_start(json.loads(raw.decode('utf-8')))
+    except (UnicodeDecodeError, ValueError):
+        raise ValueError('Start file is not a valid feedback start from this version; run feedback-start again') from None
+
+
+def write_new(path: Path, raw: bytes) -> None:
+    """Create ``path`` owner-only; never replace an existing file, even under concurrent exports."""
+    parent = private_io.ensure_private_parent(path)
+    fd = os.open(parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+    try:
+        private_io.atomic_write_dir_fd(fd, Path(path).name, raw, exclusive=True)
+    except FileExistsError:
+        raise ValueError('Refusing to overwrite an existing feedback file; choose a new --out path') from None
+    finally:
+        os.close(fd)
+
+
 def load_report_file(path: Path) -> tuple[bytes, dict]:
     """Read a report file and require that its bytes are exactly the canonical form of an allowlisted report."""
-    path = Path(path)
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_REPORT_BYTES:
-        raise ValueError('Report must be a regular file under 64 KiB')
-    raw = path.read_bytes()
+    raw = _private_bytes(path, MAX_REPORT_BYTES, 'Report')
     try:
         report = validate_report(json.loads(raw.decode('utf-8')))
     except (UnicodeDecodeError, json.JSONDecodeError):
@@ -378,31 +451,39 @@ def submit(path: Path, url: str, *, headers: dict[str, str] | None = None, allow
     resolved = (secret_resolver or SecretResolver()).resolve_headers(headers)
     resolved['Content-Type'] = 'application/json'
     timeout = float(load_schema()['defaults']['sinkTimeoutSec']) if timeout is None else timeout
-    result = {'report_id': report['report_id'], 'bytes': len(raw), 'attempts': 0, 'status': 'failed', 'http_status': None}
+    result = {'report_id': report['report_id'], 'bytes': len(raw), 'attempts': 0, 'status': 'failed',
+              'http_status': None, 'failed_attempts': 0}
     for attempt in range(max_retries + 1):
         result['attempts'] = attempt + 1
         request = urllib.request.Request(url, data=raw, headers=resolved, method='POST')
-        retryable = True
+        status, error = None, None
         try:
             with _OPENER.open(request, timeout=timeout) as response:
-                result['http_status'] = int(response.status)
+                status = int(response.status)
                 response.read(runtime_limits.NETWORK['maxErrorResponseBytes'])
         except urllib.error.HTTPError as exc:
-            result['http_status'] = int(exc.code)
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            result['http_status'] = None
-            result['error'] = redact_value(exc)
-        status = result['http_status']
-        if status is not None:
-            result.pop('error', None)
-            if 200 <= status < 300:
-                result['status'] = 'accepted'
-                return result
-            if status == 409:
-                result['status'] = 'conflict'
-                return result
-            retryable = status == 429 or status >= 500
-        if not retryable:
+            status = int(exc.code)
+            exc.close()
+        # Categories only: exception text can carry hosts, paths or response fragments.
+        except TimeoutError:
+            status, error = None, 'timeout'
+        except http.client.HTTPException:
+            status, error = None, 'bad_http_response'
+        except (urllib.error.URLError, OSError) as exc:
+            reason = getattr(exc, 'reason', None)
+            status, error = None, 'timeout' if isinstance(reason, TimeoutError) else 'connection_failed'
+        result['http_status'] = status
+        result.pop('error', None)
+        if error:
+            result['error'] = error
+        if status is not None and 200 <= status < 300:
+            result['status'] = 'accepted'
+            return result
+        result['failed_attempts'] += 1
+        if status == 409:
+            result['status'] = 'conflict'
+            return result
+        if status is not None and not (status == 429 or status >= 500):
             return result
         if attempt < max_retries:
             sleep(min(8.0, 0.5 * 2 ** attempt))

@@ -106,6 +106,7 @@ class MetricSnapshot:
     sink_health: list[dict[str, Any]]
     static_tags: dict[str, str] = field(default_factory=dict)
     instance: str = ''  # random per hub process; lets interval reports detect a restart
+    plugin_version: str = ''
 
 
 @dataclass(frozen=True)
