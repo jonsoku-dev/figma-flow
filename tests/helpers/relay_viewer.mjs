@@ -30,7 +30,7 @@ try {
     const post = (id, session, status, extra = {}) => {
       const message = {type: 'workspace-relay-viewer-state', requestId: id, workspaceSession: session, status,
         file: {key:'testfile',name:'Design source'}, page:{id:'2:3',name:'Booking'},
-        selection:[{id:'4:5',name:'Reserve',type:'INSTANCE'}], ...extra};
+        selection:[{id:'4:5',name:'Reserve',type:'INSTANCE'}], resultDetail:null, ...extra};
       return evaluate("window.dispatchEvent(new MessageEvent('message', {data:{pluginMessage:" + JSON.stringify(message) + '}}))');
     };
     const status = "document.querySelector('[role=status]').dataset.state";
@@ -77,6 +77,15 @@ try {
     await waitFor("document.querySelector('.relay-caption')?.innerText.includes('43180')");
     assert.equal(await evaluate("document.querySelector('[role=status]').innerText"), '연결 끊김');
     assert.match(await evaluate("document.querySelector('details').innerText"), /554433[\s\S]*43180[\s\S]*abcdef12/);
+    await post(requestId, 'test-session', 'offline', {
+      locale: 'en', lastResult: 'error', resultDetail: undefined, error: 'Fixture connection diagnostic',
+    });
+    await waitFor("document.querySelector('.relay-result').innerText.startsWith('Last operation failed')");
+    assert.equal(await evaluate("document.querySelector('.relay-result').innerText"), 'Last operation failed',
+      'a missing resultDetail must not put connection text in the result notice');
+    assert.match(await evaluate("document.querySelector('.relay-details').innerText"), /Fixture connection diagnostic/,
+      'connection error belongs in the connection details');
+
     const raw = 'Fixture runtime diagnostic';
     await post(requestId, 'test-session', 'live', {
       locale: 'ja', lastResult: 'error', resultDetail: {code:'native-task-failed', message:raw},
