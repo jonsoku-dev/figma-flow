@@ -1773,15 +1773,15 @@ def result(root, payload, *, large_body_bytes=None):
                 session_entry['seen_at'] = now_seen
             if client.get('session_id') == payload['session_id'] and client.get('runtime') == expected_runtime:
                 client['seen_at'] = now_seen
-        _record_operation_terminal(
-            root,
-            request,
-            task_kind=row['kind'],
-            readback_bytes=len(raw.encode('utf-8')) if raw is not None else None,
-            route='large' if large_read else 'normal',
-            readback=decoded,
-        )
-        return {'accepted': True, 'id': request['id'], 'state': request['state']}
+    _record_operation_terminal(
+        root,
+        request,
+        task_kind=row['kind'],
+        readback_bytes=len(raw.encode('utf-8')) if raw is not None else None,
+        route='large' if large_read else 'normal',
+        readback=decoded,
+    )
+    return {'accepted': True, 'id': request['id'], 'state': request['state']}
 
 
 def status(root, operation_id=None, *, file_key=None):

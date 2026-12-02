@@ -119,6 +119,9 @@ class LocalContextJournalTests(unittest.TestCase):
         self.addCleanup(environment.stop)
         self.sink = journal.LocalJournalSink(self.workspace, load_schema(), '1.3.0')
 
+    def event(self, sample, *, context=None):
+        return self.sink.event(sample, context=local_context.project(context))
+
     def write(self, *rows):
         self.assertTrue(self.sink.send(list(rows)).ok)
 
@@ -126,7 +129,7 @@ class LocalContextJournalTests(unittest.TestCase):
         return list(journal.iter_local_events(self.workspace))
 
     def test_accepted_readback_keeps_design_content_and_never_stores_secrets(self):
-        self.write(self.sink.event(operation(), context=context()))
+        self.write(self.event(operation(), context=context()))
         raw = self.active.read_text()
         for label, value in SENSITIVE.items():
             self.assertNotIn(value, raw, label)
@@ -152,17 +155,17 @@ class LocalContextJournalTests(unittest.TestCase):
         self.assertNotIn('truncated', stored)
 
     def test_scope_without_accepted_readback_or_on_other_metrics(self):
-        self.write(self.sink.event(operation(), context=context(readback=None)))
+        self.write(self.event(operation(), context=context(readback=None)))
         self.assertEqual(self.rows()[0]['context'], {'file_key': 'AbCdEf123', 'page_id': '0:1'})
-        self.assertNotIn('context', self.sink.event(operation('figma_flow_quality_checks_total'), context=context()))
-        self.assertNotIn('context', self.sink.event(operation(), context=context(file_key='https://x/?token=1')))
-        self.assertNotIn('context', self.sink.event(operation(), context=context(page_id='page')))
-        self.assertNotIn('context', self.sink.event(operation()))
+        self.assertNotIn('context', self.event(operation('figma_flow_quality_checks_total'), context=context()))
+        self.assertNotIn('context', self.event(operation(), context=context(file_key='https://x/?token=1')))
+        self.assertNotIn('context', self.event(operation(), context=context(page_id='page')))
+        self.assertNotIn('context', self.event(operation()))
         mismatched = readback()
         mismatched['selection']['page']['id'] = '0:2'
-        self.assertNotIn('selection', self.sink.event(operation(), context=context(mismatched))['context'])
+        self.assertNotIn('selection', self.event(operation(), context=context(mismatched))['context'])
         mismatched['fileKey'] = 'DifferentFigFile'
-        self.assertEqual(self.sink.event(operation(), context=context(mismatched))['context'],
+        self.assertEqual(self.event(operation(), context=context(mismatched))['context'],
                          {'file_key': 'AbCdEf123', 'page_id': '0:1'})
 
     def test_readback_width_text_and_byte_limits(self):
@@ -180,14 +183,14 @@ class LocalContextJournalTests(unittest.TestCase):
         self.assertLessEqual(size, local_context.MAX_CONTEXT_BYTES)
         self.assertGreater(size, local_context.MAX_CONTEXT_BYTES - 12100)  # One escaped node is ~12 KB.
         self.assertTrue(capped['truncated'])
-        self.write(self.sink.event(operation(), context=context(heavy)))
+        self.write(self.event(operation(), context=context(heavy)))
         self.assertEqual(self.rows()[0]['context'], capped)
         huge = {'nodes': [{'id': '1:1', 'characters': 'x' * (local_context.MAX_SOURCE_TEXT_CHARS + 1)}]}
         self.assertEqual(local_context.project(context(huge))['nodes'], [{'id': '1:1'}])
 
     def test_legacy_and_tampered_rows_keep_metrics_but_not_invalid_context(self):
-        legacy = self.sink.event(operation())
-        good = self.sink.event(operation(), context=context())
+        legacy = self.event(operation())
+        good = self.event(operation(), context=context())
         tampered = [
             {**good['context'], 'link': 'https://www.figma.com/design/x'},
             {**good['context'], 'nodes': [{'id': '1:1', 'characters': 'password=hunter2hunter2'}]},
@@ -204,7 +207,7 @@ class LocalContextJournalTests(unittest.TestCase):
         self.assertNotIn('context', rows[0])
         self.assertEqual(rows[1]['context'], good['context'])
         self.assertTrue(all('context' not in row for row in rows[2:]))
-        quality = self.sink.event(operation('figma_flow_quality_checks_total'))
+        quality = self.event(operation('figma_flow_quality_checks_total'))
         self.write({**quality, 'context': good['context']})
         self.assertNotIn('context', self.rows()[-1])
 
@@ -219,7 +222,7 @@ class LocalContextJournalTests(unittest.TestCase):
             self.assertLessEqual(len(json.dumps(projected, ensure_ascii=True)), local_context.MAX_CONTEXT_BYTES)
             self.assertEqual(local_context.validate(projected), projected)
         heavy = {'nodes': [{'id': f'1:{index}', 'characters': 'T' * 2000} for index in range(200)]}
-        row = self.sink.event(operation(), context=context(heavy))
+        row = self.event(operation(), context=context(heavy))
         self.assertLess(50 * (len(json.dumps(row, ensure_ascii=True)) + 1), journal.MAX_BYTES)
 
     def test_scrubber_failure_drops_text_instead_of_storing_it(self):
@@ -237,7 +240,7 @@ class LocalContextJournalTests(unittest.TestCase):
         self.assertTrue(stored['truncated'])
 
     def test_private_owner_file_rules_still_apply(self):
-        self.write(self.sink.event(operation(), context=context()))
+        self.write(self.event(operation(), context=context()))
         self.active.chmod(0o640)
         with self.assertRaises(ValueError):
             self.rows()

@@ -38,7 +38,8 @@
     {"id": "TEST-METRIC-IMPROVEMENT", "type": "test", "title": "Repeated evidence ranking, rate denominator and safe candidate references", "status": "unverified", "source": "../../tests/test_metrics_improvement.py"},
     {"id": "TEST-METRIC-INSIGHTS-CLI", "type": "test", "title": "Signed result through history, CLI diagnostics and loopback REST", "status": "unverified", "source": "../../tests/test_metrics_insights_cli.py"},
     {"id": "AC-METRIC-11", "type": "acceptance", "title": "Keep accepted design context local and mask credential values before writes", "status": "unverified", "source": "spec.md"},
-    {"id": "TEST-METRIC-RELEASE-CONTEXT", "type": "test", "title": "Accepted scope and screen text stay in the private journal while credentials and shareable context are excluded", "status": "unverified", "source": "../../tests/test_metrics_release_context.py"}
+    {"id": "TEST-METRIC-RELEASE-CONTEXT", "type": "test", "title": "Accepted scope and screen text stay in the private journal while credentials and shareable context are excluded", "status": "unverified", "source": "../../tests/test_metrics_release_context.py"},
+    {"id": "TEST-METRIC-CONTEXT-LOCKING", "type": "test", "title": "Control status and metrics snapshots remain available while accepted context is projected", "status": "unverified", "source": "../../tests/test_metrics_context_locking.py"}
   ],
   "edges": [
     {"from": "REQ-METRIC-01", "type": "implemented by", "to": "CODE-METRIC-CORE"},
@@ -102,6 +103,7 @@
     {"from": "REQ-METRIC-07", "type": "accepted by", "to": "AC-METRIC-11"},
     {"from": "REQ-METRIC-07", "type": "implemented by", "to": "CODE-METRIC-CONTROL"},
     {"from": "AC-METRIC-11", "type": "checked by", "to": "TEST-METRIC-RELEASE-CONTEXT"},
-    {"from": "CODE-METRIC-JOURNAL", "type": "verified by", "to": "TEST-METRIC-RELEASE-CONTEXT"}
+    {"from": "CODE-METRIC-JOURNAL", "type": "verified by", "to": "TEST-METRIC-RELEASE-CONTEXT"},
+    {"from": "AC-METRIC-11", "type": "checked by", "to": "TEST-METRIC-CONTEXT-LOCKING"}
   ]
 }

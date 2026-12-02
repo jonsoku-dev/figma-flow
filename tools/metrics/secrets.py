@@ -113,16 +113,14 @@ _URL_SECRET_PARAM = re.compile(
 _WEBHOOK = re.compile(
     r'\b((?:hooks\.slack(?:-gov)?\.com/(?:services|workflows|triggers)|discord(?:app)?\.com/api/webhooks)/)[^\s"\'<>]+',
     re.IGNORECASE)
-_AUTHORIZATION = re.compile(
-    r'\b((?:proxy-)?authorization["\']?\s*[:=]\s*["\']?)(?:(basic|bearer|token|digest|negotiate)\s+)?[^\s"\',;]+',
-    re.IGNORECASE)
 _CREDENTIAL_HEADER = re.compile(
-    r'\b((?:proxy-)?authorization["\']?\s*[:=]\s*["\']?digest\s+|'
-    r'(?:set-)?cookie["\']?\s*[:=]\s*(?=[^\r\n=]+\s*=))[^\r\n]+', re.IGNORECASE)
+    r'\b((?:proxy-)?authorization|(?:set-)?cookie)["\']?[ \t]*+[:=][ \t]*+', re.IGNORECASE)
+_AUTH_SCHEME = re.compile(r'["\']?(basic|bearer|token|digest|negotiate)[ \t]++', re.IGNORECASE)
+_COOKIE_PAIR = re.compile(r'["\']?[!#$%&\'*+.^_`|~A-Za-z0-9-]{1,128}[ \t]*+=')
 # Credentials carry a digit, base64 punctuation or inner capitals, unlike prose such as "Basic membership".
 _SCHEME_CREDENTIAL = re.compile(
     r'\b((?i:bearer|basic))\s+(?=[A-Za-z0-9._~-]*[0-9+/=]|[A-Za-z0-9._~+/=-]+[A-Z])[A-Za-z0-9._~+/=-]{8,}')
-_SEPARATOR = r'["\']?\s*[:=]\s*'
+_SEPARATOR = r'["\']?[ \t]*+[:=][ \t]*+'
 _QUOTED_VALUE = r'"(?:\\.|[^"\\\r\n])*"|\'(?:\\.|[^\'\\\r\n])*\''
 _VALUE = r'(?:' + _QUOTED_VALUE + r'|[^\s"\',;&<>]{6,})'
 _SHORT_CREDENTIAL_ASSIGNMENT = re.compile(
@@ -154,6 +152,24 @@ def _redact_url(match: re.Match[str]) -> str:
     return url
 
 
+def _scrub_headers(text: str) -> str:
+    lines = text.split('\n')
+    for index, line in enumerate(lines):
+        for match in _CREDENTIAL_HEADER.finditer(line):
+            start = match.end()
+            if start == len(line):
+                continue
+            scheme = ''
+            if match.group(1).lower().endswith('cookie'):
+                if not _COOKIE_PAIR.match(line, start):
+                    continue
+            elif named_scheme := _AUTH_SCHEME.match(line, start):
+                scheme = named_scheme.group(1) + ' '
+            lines[index] = line[:start] + scheme + REDACTED + ('\r' if line.endswith('\r') else '')
+            break
+    return '\n'.join(lines)
+
+
 def scrub_secrets(text: str, known: tuple[str, ...] = ()) -> str:
     """Replace known credential values and common credential shapes; idempotent on its own output."""
     for secret in sorted({value for value in known if value}, key=len, reverse=True):
@@ -165,8 +181,7 @@ def scrub_secrets(text: str, known: tuple[str, ...] = ()) -> str:
     text = _URL.sub(_redact_url, text)
     text = _SECRET_QUERY.sub(r'\1' + REDACTED, text)
     text = _WEBHOOK.sub(r'\1' + REDACTED, text)
-    text = _CREDENTIAL_HEADER.sub(r'\1' + REDACTED, text)
-    text = _AUTHORIZATION.sub(lambda m: m.group(1) + (m.group(2) + ' ' if m.group(2) else '') + REDACTED, text)
+    text = _scrub_headers(text)
     text = _SCHEME_CREDENTIAL.sub(r'\1 ' + REDACTED, text)
     text = _CREDENTIAL_ASSIGNMENT.sub(lambda m: next(group for group in m.groups() if group is not None) + REDACTED, text)
     text = _SHORT_CREDENTIAL_ASSIGNMENT.sub(r'\1' + REDACTED, text)

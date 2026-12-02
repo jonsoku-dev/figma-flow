@@ -163,8 +163,8 @@ class LocalJournalSink(JsonlFileSinkAdapter):
             'value': sample.value, 'labels': sample.labels,
             'timestamp_unix': round(sample.timestamp_ns / 1_000_000_000, 6), 'plugin_version': self.plugin_version,
         }
-        if sample.name == _CONTEXT_METRIC and (projected := local_context.project(context)) is not None:
-            row['context'] = projected
+        if sample.name == _CONTEXT_METRIC and context is not None:
+            row['context'] = context
         return _retained_row(row, self.schema)
 
     def _persist(self, target: Path, payload: bytes) -> None:

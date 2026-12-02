@@ -17,6 +17,7 @@ from .adapters import register_builtin_adapters
 from .adapters.sink_jsonl import JsonlFileSinkAdapter
 from .config import config_fingerprint, load_effective_config
 from .journal import LocalJournalSink, owns_path
+from . import local_context as context_projection
 from .ports import MetricRecorder, PushSinkAdapter
 from .registry import AdapterRegistry, PrivacyFilter, load_schema
 from .secrets import SecretResolver, redact_value
@@ -447,6 +448,8 @@ class MetricsHub(MetricRecorder):
         if adapter is None:
             return 0
         samples, events = adapter.normalize(payload)
+        if local_context is not None:
+            local_context = context_projection.project(local_context)
         stored_count = 0
         with self._lock:
             if not self._source_enabled_unlocked(source_id):

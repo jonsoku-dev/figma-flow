@@ -36,13 +36,15 @@ class _Projection:
     def __init__(self, known: tuple[str, ...]):
         self.known = known
         self.truncated = False
+        self.remaining = MAX_SOURCE_TEXT_CHARS
 
     def text(self, value: Any, limit: int) -> str | None:
         if not isinstance(value, str):
             return None
-        if len(value) > MAX_SOURCE_TEXT_CHARS:
+        if len(value) > self.remaining:
             self.truncated = True
             return None
+        self.remaining -= len(value)
         try:
             clean = scrub_secrets(value, self.known)
             if len(clean) > limit:
