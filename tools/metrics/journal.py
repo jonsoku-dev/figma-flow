@@ -19,6 +19,7 @@ from .types import MetricSample, now_iso
 
 MAX_BYTES = 1024 * 1024
 MAX_BACKUPS = 3
+_MAX_UTC_TIMESTAMP = 253402300799
 _DIRECTORY = 'metrics-local'
 _FILENAME = 'events.jsonl'
 _VERSION = re.compile(r'[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}')
@@ -83,7 +84,7 @@ def _retained_row(row: Any, schema: dict[str, Any]) -> dict[str, Any] | None:
     value, timestamp, version = row.get('value'), row.get('timestamp_unix'), row.get('plugin_version')
     if (type(value) not in (int, float) or not 0 <= value <= 10 ** 9
             or (spec['type'] == 'counter' and (value < 1 or value != int(value)))
-            or type(timestamp) not in (int, float) or not 0 < timestamp < 253402300799
+            or type(timestamp) not in (int, float) or not 0 < timestamp < _MAX_UTC_TIMESTAMP
             or not isinstance(version, str) or not _VERSION.fullmatch(version)):
         return None
     return {

@@ -21,6 +21,7 @@ _CONFIG_NAME = 'metrics-destinations.json'
 _CONFIG_SCHEMA = 'figma-flow-metrics-destinations-v1'
 _MAX_DESTINATIONS = 32
 _MAX_CONFIG_BYTES = 262144
+_MAX_BEARER_LENGTH = 8192
 _NAME = re.compile(r'[a-z0-9][a-z0-9_-]{0,63}')
 _ENV_REF = re.compile(r'\$\{[A-Za-z_][A-Za-z0-9_]*\}')
 _BEARER = re.compile(r'[A-Za-z0-9._~+/-]+=*')
@@ -182,7 +183,7 @@ def _send_report(args: argparse.Namespace, row: dict) -> dict:
     headers = {'Content-Type': 'application/json'}
     if 'bearer_ref' in row:
         token = _resolve(row['bearer_ref'], resolver)
-        if len(token) > 8192 or not _BEARER.fullmatch(token):
+        if len(token) > _MAX_BEARER_LENGTH or not _BEARER.fullmatch(token):
             raise _DestinationError('The REST bearer reference did not resolve to a valid token')
         headers['Authorization'] = f'Bearer {token}'
     if row['type'] == 'slack':

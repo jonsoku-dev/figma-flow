@@ -109,7 +109,7 @@ def register_metrics_subparser(subparsers: argparse._SubParsersAction) -> None:
     add_target_flags(p_init)
     p_init.add_argument('--force', action='store_true')
 
-    p_en = actions.add_parser('enable', help='Enable metrics collection in target config')
+    p_en = actions.add_parser('enable', help='Enable metrics and opt in to separately configured exporters')
     add_target_flags(p_en)
 
     p_dis = actions.add_parser('disable', help='Disable metrics collection in target config')
