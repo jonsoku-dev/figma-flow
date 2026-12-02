@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "d3fce5f1ea8954a1096bc65b9141501ce9d1d431063cde75ef4ac9ec42b17162",
+  "surfaceFingerprint": "529c6b75852c281f8e9b5c7d36e6ef61a0efd43de7be0a025805249d8a869a9d",
   "checks": [
     {
       "test": "tests/test_major_review_guides.py",

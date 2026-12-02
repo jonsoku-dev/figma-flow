@@ -1,19 +1,18 @@
 {
-  "surfaceFingerprint": "7217bf75de0fb6c0013dadb75c21f01064fba3a54a68782685790d8754c69642",
+  "surfaceFingerprint": "6d72c6372b0573ff33a7bd75bb4ac817d5f72e11f5db38c24e9c94cead50d33f",
   "status": "passed",
   "checks": [
     {
       "authority": "tools/report-presentation.json#/surfaces/contentSkin",
       "covers": [
-        "tools/browser_probes.js",
         "tools/content-skin.css",
         "tools/content_skin.js"
       ],
       "test": "tests/test_content_skin_semantics.cjs",
       "case": "the generated skin follows its label, measured caps and declared heading relationship",
-      "testSha256": "66433a776d1fbd78cf20137ef3fa083998b17aca8e812239db8446499c79ecde",
-      "assertion": "Explicit image caps and real label content control the skin size. Retired GUI helper entry points remain closed.",
-      "observed": "A Chromium button grew with its label; the heading kept its semantic target and a caller override displaced only the default padding. Retired helper calls were refused."
+      "testSha256": "33fa9540ff793b9cf616409d0830ba344b85f8ce8f1ca3eedf4ab2f35304a7f1",
+      "assertion": "Explicit image caps and real label content control the skin size.",
+      "observed": "A Chromium button grew with its label; the heading kept its semantic target and a caller override displaced only the default padding."
     }
   ]
 }

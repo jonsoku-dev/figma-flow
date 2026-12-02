@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "20c05fd2dbadcd7227decfdb396c8f32af5cd5dfd3e6a30ee11c4bba76e39d4e",
+  "surfaceFingerprint": "bd876218257cd4da8bcd98ca955bbc002f6c25acccc7d8bcf573bcb94e8e63ab",
   "checks": [
     {
       "test": "tests/test_route_design.py",

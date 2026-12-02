@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "panel",
-  "fingerprint": "e176ad26f5e6ec28cdbe4c8cf66a203e77761d1f9365556a901e6f0c4b45f435",
+  "fingerprint": "45800aca3550ef24d2dcbd2feebfc235e44a4d800d52a0bd02011b3396fcfb03",
   "status": "complete",
   "openFindings": [],
   "bindings": [
@@ -24,7 +24,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/01-css.json",
-          "sha256": "af5b33435d205fdb15f0738ec192ebdd83dd1c1ea77ce821bce0fbfdd19509e0"
+          "sha256": "08210e6754ee756b8e271329e6018d6e98732dcf234bf06a2e7a3a75ae7291e6"
         }
       ]
     },
@@ -38,7 +38,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/02-mutation.json",
-          "sha256": "2e07a60a562deadff26167a915af12d23be2e28407542b887215fdf1e10b97e2"
+          "sha256": "0c32db8800781261656fbf212f24e311bd660a892aaa2673ddb9c412b7b136d9"
         }
       ]
     },
@@ -59,11 +59,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/03-metrics.json",
-          "sha256": "5a2bc4f038d1e6b218ba0009bd321457d55e0588c4f984732fbd4605a07158ee"
+          "sha256": "99dd1056d0eaaf2a983c673a1a1ffea0ab89294c83315e4fdf0f66147cabb04b"
         },
         {
           "path": "release/reviews/evidence/panel/03-browser.json",
-          "sha256": "da0deaff3c7c5a985d40801c1e4f62387d489de5e0307b4cf7ef7ae86a2e73da"
+          "sha256": "573ce0c3431a011a4e82c3b9da008e158612b7324375239eda77a5281aa5bd2e"
         }
       ]
     },
@@ -78,11 +78,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/04-metrics.json",
-          "sha256": "3779ae9d936d9208e5be7f7e094f02511560496a72d200af23f45f077d79be3b"
+          "sha256": "b53bedaf3de4131c4b4716f0c8da37f0d9116f2561b9102bf1f262fec2999cd3"
         },
         {
           "path": "release/reviews/evidence/panel/04-domain.json",
-          "sha256": "cd394b26a3e2afd67d9aeaeafb25d6bafff384346f776d34f764d72a5973df47"
+          "sha256": "1d44267a123cc78d1a2c44ca2848ca0f2b53fbd6cdf1aa47819b4386d4ceffb3"
         }
       ]
     },
@@ -97,15 +97,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/05-contracts.json",
-          "sha256": "2a17c27a05a2763f7ec051278269c4f84c43364d482387f3c4b21358b5b904dd"
+          "sha256": "a7c2de7c8ed11844bdbf4755329df0e0ec106c576775d95269ced369e019fb76"
         },
         {
           "path": "release/reviews/evidence/panel/05-domain.json",
-          "sha256": "e7d4a279811de83230c8e14cf69e8e1c24442bb18d23557cc5e783ca55e28589"
+          "sha256": "fcbeb78d071113c730a309163a06a7495c514f26cdce0bc1dbda109b269e2ecc"
         },
         {
           "path": "release/reviews/evidence/panel/05-fresh.json",
-          "sha256": "418d5daf5b738fe188b8b27c38fc78b8251eb201e45faf7e4f2c28112a00e26b"
+          "sha256": "4833aca8868d0555f94f0b176ffcbb965534c9eb643051aa27175c7e44bec19b"
         }
       ]
     },
@@ -120,11 +120,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/06-contracts.json",
-          "sha256": "b37872ec3018e843319a236bee766d4c1ad666dc144178d4cab09687a251a286"
+          "sha256": "006ea0351a083730e7fcacb231d6e3efeb555d37beef1f1bc235949801291891"
         },
         {
           "path": "release/reviews/evidence/panel/06-browser.json",
-          "sha256": "a0c48d025cbe33114a9c1c2af95f184ff891cdf51a0a4302263639501f1e9b71"
+          "sha256": "434406c3eb1d6227da7e7f18bdb9fd667366c1f0415855e5c1806eec95bb5e33"
         }
       ]
     },
@@ -139,11 +139,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/07-contracts.json",
-          "sha256": "ce4dabf22579db6f36fd7c8dabb1ddbd843d78e0a179b340881980ae6cf2aec0"
+          "sha256": "c4944a9c291c7bcd351647be9e71e42d32960da907dffd25d033d5a47e242915"
         },
         {
           "path": "release/reviews/evidence/panel/07-domain.json",
-          "sha256": "c249d6dae7970cd499fe65b8dffa2827059ea45a56a336111410505c0528f207"
+          "sha256": "57509cee0c14da20081dbf4b803dc1bd7b21edf995c91573f803817e70c390eb"
         }
       ]
     },
@@ -157,15 +157,15 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/08-contracts.json",
-          "sha256": "3d5bf272262e82f8ea1c5dbff99858c78d40083eb11e30615f74b5682da268ff"
+          "sha256": "c12f11f35ddaca2551bd292c4d00ea789a806418f1937d6a18be5a0d06a29fbe"
         },
         {
           "path": "release/reviews/evidence/panel/08-chat.json",
-          "sha256": "2bbcd3473a5589c43600630a4fbf156cabab5ab51599cc481d13a3ce7a44e231"
+          "sha256": "dc00fca4508e205ce214a5c300e6ce7ebc8cf7e7effab98ce7248f9a9da25da3"
         },
         {
           "path": "release/reviews/evidence/panel/08-browser.json",
-          "sha256": "c4d5acdaa37a989017aa072771e72655e257f4467e429e712b45ef0e91267b5c"
+          "sha256": "f83434d5379a0a4d1a2b245cb3492bcd3e1880a4efc26d320f2daa540df09c76"
         }
       ]
     },
@@ -203,11 +203,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/09-routes.json",
-          "sha256": "bad53025917f376851b6fde1dc2d345cfcd01abf6d2f72cdb801e154e297c0a9"
+          "sha256": "29ce214d92b0a479f78c7ebd99eb448b1814cb25677de8967c5febe1bf8f3827"
         },
         {
           "path": "release/reviews/evidence/panel/09-browser.json",
-          "sha256": "3ce7d4aeabea8841de2b14565c6fe8098c06fb80c0705bcce368974b2dd780ca"
+          "sha256": "17c46d3ac5486fe6912df4a4991760a4661c75f30b7b5b5d5d3351a3a2869e83"
         }
       ]
     },
@@ -222,11 +222,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/10-relay.json",
-          "sha256": "bb84535f482fbc4fc45b6090c6104507dc1063644e0e50012d36bce2826d142a"
+          "sha256": "eda30843bd6ba332da5eb434c3119051a1c251e6b7955c859e174782bf3d0437"
         },
         {
           "path": "release/reviews/evidence/panel/10-browser.json",
-          "sha256": "7ab7be720ad0a48f067450ca47e7152785c10006181fb201ade26f206c9f7463"
+          "sha256": "35d6a5187a9140b9b1bae36fa8bc80f9b24a88701340d3b1a3f844dfb949f814"
         }
       ]
     },
@@ -240,11 +240,11 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/11-relay.json",
-          "sha256": "43a1a85d98a424406eaa923bbb57c916028d2a3003647e3c0232a99bb6a2324f"
+          "sha256": "7f8f6d07360737eb15e80b292d829b63af3ea29462ca9b3fdb8a3229c0845731"
         },
         {
           "path": "release/reviews/evidence/panel/11-browser.json",
-          "sha256": "65879795a5544e81644c940f646da94c9be0371cbed8c14c4b8896a10a835ace"
+          "sha256": "54b48d5702f462960d83932df317b7d88e21a37b2c37c8f72b36c851fe5648b1"
         }
       ]
     },
@@ -258,7 +258,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/chat-input-message.json",
-          "sha256": "c4a3552ae91fcfbae2e28e28d009262d92cfef0fdff49ecbdb7310ea9b86379c"
+          "sha256": "9902572af205935714eb2c593942ff8cec26378dd4765a8adfcbff89e770528d"
         }
       ]
     },
@@ -272,7 +272,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel/chat-input-preview.json",
-          "sha256": "5e1bca29daca9e3584a7efebab255f01a91b4cfc0f8ddee3374a4cac2424d93a"
+          "sha256": "2bd984bb75d61401508f01438ab09f22e3a49f351ac009d714589dff224cf098"
         }
       ]
     },
@@ -288,7 +288,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/panel-1.json",
-          "sha256": "b02f20fbc9f3d4915b0c55cfc4321259abe03b3de183e722c576a287728560f8"
+          "sha256": "a844c59b56a063cb0d5da698873e8d03b5153a2ca9e1458b6fcae3939b167ebb"
         }
       ]
     },
@@ -301,7 +301,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel-quality/biome.json",
-          "sha256": "8b22faa1fca3dff56f48f95d7d26083beea2967b83eaf166a2c6e60906665458"
+          "sha256": "fdee8aae2e0b19d964cf62a24cba0d926bd3c02f93a6c19c6643180887b2b3a8"
         }
       ]
     },
@@ -314,7 +314,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel-quality/oxlint.json",
-          "sha256": "523a8fc5f3d6b9fb4366813929a9bcd54dec337058a06fc63e798f86fd07f0a4"
+          "sha256": "da664f51bb2f94f9cb15cecfdb56a54510c3249927ff8b2b02f459fcd4e45b4c"
         }
       ]
     },
@@ -327,7 +327,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel-quality/knip.json",
-          "sha256": "0fbd542cf79e3430a77c178161aedd01aaa4eff11c276418e8b57a7eed2c4403"
+          "sha256": "3df5f6587afd468d32cfc70c5aafd377c6bd9c107b18e08ce4c32f216b2dd814"
         }
       ]
     },
@@ -340,7 +340,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/panel-quality/observed-graph.json",
-          "sha256": "c590f6bd95f6f4ecc4aaf62da954852bc74ac7461806bd46070bc75c834d88f4"
+          "sha256": "023515bca5a18d0ad8b723fa4a3048b7b6a549ea2e290a24440a9ee0b0741567"
         }
       ]
     },
@@ -354,7 +354,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/current/panel-01.json",
-          "sha256": "1e0728bdeb44f3230eec580123498330b779885d19bfaf005aa9d595e1725373"
+          "sha256": "be7eb77068b5c30f1023e1d09aaa1cd9d51ded331424fd19b0718bfe7f9e062c"
         }
       ]
     },
@@ -368,7 +368,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/current/panel-02.json",
-          "sha256": "48ab75c6081d7034d8fb899bd662b6de90166b61948d2b2a540f30a0c89af3ac"
+          "sha256": "271c9dedcd311006fd13ce54c7aa94875166daac3a48ea3f7e9e058c10bd009e"
         }
       ]
     },
@@ -382,7 +382,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/current/panel-03.json",
-          "sha256": "9a6d0149b09bf7eb3f002af7c89b3aea8cc16de7cedd127fe1f0e4940f6f1a24"
+          "sha256": "76211245e03295711f594c1fe0cc9490585decd6c545ee8f713adb1e0df2b6e7"
         }
       ]
     }

@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "delivery",
-  "fingerprint": "febd36eb7b3e7334224dd880e80999cb0cc7019599403bffc8986a7f27004a5c",
+  "fingerprint": "d7d7161501d7050831195f7efb2155fe36ac1e1d358c7bf93df03a2ae8f89ee0",
   "openFindings": [],
   "bindings": [
     {
@@ -14,7 +14,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/1.json",
-          "sha256": "c4db4df374a0f4cd60b597f0eaab9ee23457e693fc0a15aee5efdbc474e1aa40"
+          "sha256": "699683d7a101fb8c044e9a4b7d7c93f37d5d41be48fa98bedfb73448f46f629d"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/2.json",
-          "sha256": "371500263f31b3909af989a7a0b926ca6053658f345a98f51e80e8ae382a03de"
+          "sha256": "881646f5f2edab8db99758c8c04f98abb1cf818fd18d5f8c3d605f8bda076148"
         }
       ]
     },
@@ -41,7 +41,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/3.json",
-          "sha256": "e446a6e604e26227760f40ca092dbd2aac9a401672c640cb662ef63532b79f3e"
+          "sha256": "e6b12a762f5125269c3caeb16467284174505641dfb2caa5f3bfacdc35c772f0"
         }
       ]
     },
@@ -55,7 +55,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/4.json",
-          "sha256": "d542032e1ab19524741433d174bb69f34ee9c26952f5dfd107740130d36f6eed"
+          "sha256": "0b9733f4a584236a037972627b4c5a548e16f97748c68ee9824edf1358e17bb2"
         }
       ]
     },
@@ -69,7 +69,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/5.json",
-          "sha256": "7062fa145f5ad7aa3fdda55c93801fa1012c27229c1fc3a1d90ac761b1ce3d8d"
+          "sha256": "11c0473fab5981390a224e0b898391f6448e45691b2362b3a64f791f4c5b6670"
         }
       ]
     },
@@ -83,7 +83,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/6.json",
-          "sha256": "33f8b49f84d4eccff3d749bab04344bd5604114353202095e63675a4ff63380f"
+          "sha256": "1ec41860536a2c0f8c5e7f9a3d496e8271bb8481d956b3a36664bd265b478d09"
         }
       ]
     },
@@ -97,7 +97,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/7.json",
-          "sha256": "b5b63a938ec82331230ffb358963feac58953c176c8d81cf178a9eced04367a1"
+          "sha256": "f3349bc42596bc5410bd579e646e991707f2dad4316a9ee575f410e11e39fd2e"
         }
       ]
     },
@@ -112,7 +112,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/8.json",
-          "sha256": "3785badcaf6da70d0f9ae1560a328289e9459fc907911cd98f1d6c4946246ce6"
+          "sha256": "883c4e65fa96a90a0bc6cba7d4819336a4535bac19bfe8368b5f336961eb02ee"
         }
       ]
     },
@@ -127,7 +127,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/9.json",
-          "sha256": "d8a813d36c0c82df22fda0826c4cbf7a70a79791dfc81f7fe64ec555a8fb5c45"
+          "sha256": "d246880f0f586a4cce97727c70eab0399f53f419a6427a8061fa3046816ef669"
         }
       ]
     },
@@ -142,7 +142,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/10.json",
-          "sha256": "31d5f8d9c980164a3130ed5229831098d1269fda1dbce923d693387b0ebf3ac5"
+          "sha256": "873d9c776467c49e352c4014c0f023f13ded8b7995a1ccc55328ba920d40ec1c"
         }
       ]
     },
@@ -157,7 +157,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/11.json",
-          "sha256": "385d7f991237b5885a962509b3116abd5c4013b994cc28499c1572c50bd7479a"
+          "sha256": "ddffc8d7993819b535c084a68d6f7cf1d16a4529206a14b8ba81fd5013c3ce1d"
         }
       ]
     },
@@ -171,7 +171,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/12.json",
-          "sha256": "8ccfc33443df5271ed80115a229f09b625d75c96bc1d62530b21d300f2369778"
+          "sha256": "760e39a7f3cb5f9971521c1bc9a4134284d9a62a4f3030b63e1f54ef96afd763"
         }
       ]
     },
@@ -186,7 +186,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/13.json",
-          "sha256": "5528495a19ee63dfdf78c62a1cb986ae83866888dd84a0b3200e703381c126f8"
+          "sha256": "3041d41c8a76a65624a1ae98c424a8083528afbe9a627ecdfa4e6162d79d58e8"
         }
       ]
     },
@@ -203,7 +203,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance/delivery-1.json",
-          "sha256": "209dbdf51fa294be03362c856f3e2f080612c9f4f4b9998f347bc4c0d066cae2"
+          "sha256": "43fed9597b3a2044bb56da1a54d8ce6a7abb012694ecebad13d23e51e26b5181"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/delivery-1.json",
-          "sha256": "1cc4414a0fc38f86ff7de82e5e154802c6e4e9662e8d37dcd95b607c77e5e917"
+          "sha256": "fca78e15e640b344dc37e8fb29a232945651604465f2c81a5fa48d5e15c02f1e"
         }
       ]
     },
@@ -233,7 +233,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/mysql-example/delivery-1.json",
-          "sha256": "f98a6965396d3d77b0ec8a8f812773e17b935beca77ec17394dba8c561648fcd"
+          "sha256": "51d9e9dee875119d005dabf42166cf6b411b91ccf237f390bda4470816e4baed"
         }
       ]
     },
@@ -246,7 +246,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/current/delivery-01.json",
-          "sha256": "b4c4cbe677431f4f4a22a25dc19e0a22bcf8246428ea90596b4b8e4286a1abe9"
+          "sha256": "c2f9f5dc00de5511fbdfff60f4126fef067562e695d495c31a336a2569ed117a"
         }
       ]
     }

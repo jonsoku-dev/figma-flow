@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "e176ad26f5e6ec28cdbe4c8cf66a203e77761d1f9365556a901e6f0c4b45f435",
+  "surfaceFingerprint": "45800aca3550ef24d2dcbd2feebfc235e44a4d800d52a0bd02011b3396fcfb03",
   "checks": [
     {
       "test": "tests/test_panel_knip.cjs",
