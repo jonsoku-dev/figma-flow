@@ -157,6 +157,20 @@
       "status": "unverified"
     },
     {
+      "id": "AC-FIRST-READ",
+      "type": "acceptance",
+      "source": "spec.md",
+      "title": "First connection issues a signed discover task and verifies a selected-node read on the target Design page",
+      "status": "unverified"
+    },
+    {
+      "id": "TEST-FIRST-READ",
+      "type": "test",
+      "source": "../../tests/test_setup_continuity.py",
+      "title": "First-read checks setup, live session selection, signed revision and authenticated readback in a local fixture",
+      "status": "unverified"
+    },
+    {
       "id": "PC-REGISTRY",
       "type": "code",
       "title": "PC workspace registry",
@@ -578,6 +592,21 @@
       "from": "AC-PC-REGISTRY",
       "type": "checked by",
       "to": "TEST-NAMED-CONTRACT-CONFIG"
+    },
+    {
+      "from": "REQ-CODEX",
+      "type": "accepted by",
+      "to": "AC-FIRST-READ"
+    },
+    {
+      "from": "AC-FIRST-READ",
+      "type": "exercised through",
+      "to": "CODEX"
+    },
+    {
+      "from": "AC-FIRST-READ",
+      "type": "checked by",
+      "to": "TEST-FIRST-READ"
     },
     {
       "from": "REQ-CODEX",

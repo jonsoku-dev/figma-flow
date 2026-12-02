@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 from socketserver import TCPServer
 import sys
 import threading
@@ -2281,7 +2282,7 @@ def next_setup_step(result):
     facts = {**result, 'no_uncertain_operations': not result.get('uncertain_operations'),
              'workspace_available': result.get('workspace_initialized') or needs_choice,
              'workspace_choice_resolved': not needs_choice}
-    values = {'workspace': result.get('workspace') or '<WORKSPACE>',
+    values = {'workspace': shlex.quote(result['workspace']) if result.get('workspace') else '<WORKSPACE>',
               'control_port': result.get('control_port') or local_endpoint.DEFAULT_PORTS['control'],
               'context_fingerprint': result.get('context_fingerprint') or '<CONTEXT_FINGERPRINT>'}
     step = next(step for step in SETUP_STEPS if step['blocked_by'] is None or not facts.get(step['blocked_by']))
@@ -2391,6 +2392,100 @@ def setup_status(root=None):
     return result
 
 
+def run_control_operation(root, key, operation, file_key, page_id, revision, timeout, *,
+                          focus_page=False, no_wait=False, viewer_options=None, **admission):
+    require_ready(root, key, operation, file_key, page_id, revision,
+                  focus_page=focus_page, viewer_options=viewer_options)
+    value = enqueue(root, key, operation, file_key, page_id, revision, timeout,
+                    focus_page=focus_page, viewer_options=viewer_options, **admission)
+    if not no_wait:
+        while value['state'] not in TERMINAL:
+            time.sleep(min(.2, max(.01, value['deadline'] - time.time())))
+            value = status(root, value['id'])
+    return value
+
+
+def first_read(root=None, *, file_key=None, page_id=None, timeout=30):
+    if (file_key is None) != (page_id is None):
+        raise ControlDiagnostic('Pass --file-key and --page-id together.')
+    if file_key is not None:
+        scope(file_key, page_id, '0' * 64)
+    if not 1 <= timeout <= runtime_limits.LIMITS['control']['maxWaitSeconds']:
+        raise ControlDiagnostic('Choose a valid first-read timeout in seconds.')
+
+    setup = setup_status(root)
+    base = {'schema': 'figma-flow-first-read-v1', 'workspace': setup['workspace']}
+    if not setup['already_configured'] or not setup['server_running']:
+        return {**base, 'state': 'action-required', 'next_action': setup['next_action'],
+                'next_command': setup['next_command'], 'guidance': setup['guidance'],
+                'registered_workspaces': setup['registered_workspaces']}
+
+    root = Path(setup['workspace'])
+    live = [row for row in relay_request(root, 'sessions').get('sessions', [])
+            if row['native_status'] == 'current-self-reported']
+    matches = [row for row in live if file_key is None or (row['file_key'], row['page_id']) == (file_key, page_id)]
+    available = [{key: row[key] for key in ('file_key', 'page_id', 'session_id')} for row in live]
+    if not matches:
+        return {**base, 'state': 'action-required', 'next_action': 'open-target-page', 'sessions': available,
+                'guidance': 'Open the same registered Figma Flow on the target Figma Design page. Reopen it if already running.'}
+    if len(matches) > 1:
+        return {**base, 'state': 'action-required', 'next_action': 'choose-target-page', 'sessions': available,
+                'guidance': 'Pass the target --file-key and --page-id. If several sessions share that page, close the extra Figma Flow panels.'}
+
+    target = matches[0]
+    file_key, page_id = target['file_key'], target['page_id']
+    resume = shlex.join([sys.executable, '-B', str(Path(__file__).resolve()), 'first-read',
+                         '--workspace', str(root), '--file-key', file_key, '--page-id', page_id,
+                         '--timeout', str(timeout)])
+    base.update(file_key=file_key, page_id=page_id, next_command=resume)
+    if target['selection_total'] != 1 or len(target['selection']) != 1:
+        return {**base, 'state': 'action-required', 'next_action': 'select-one-node',
+                'guidance': 'Select one node on the target Figma Design page, then rerun first-read.'}
+
+    node_id = target['selection'][0]['id']
+    options = operation_options('selection-info', {'geometry_node_ids': [node_id]})
+    key = 'first-read-' + workspace.digest(f'{file_key}/{page_id}'.encode())[:40]
+    task_args = ['--file-key', file_key, '--page-id', page_id]
+    catalogue = workspace.current(root, repair=False)
+    row = next((item for item in catalogue['tasks'] if item['key'] == key), None)
+    if row is None:
+        prepared = workspace.prepare(root, key, 'First selected-node read', 'discover', task_args, infer_thread=False)
+        return {**base, 'state': 'action-required', 'next_action': 'reopen-same-plugin',
+                'guidance': 'Close and reopen the same registered Figma Flow on the target page, then rerun first-read.',
+                'task_key': key, 'revision': prepared['revision']}
+    if (row['kind'], row.get('fileKey'), row.get('pageId'), row.get('generator_args')) != (
+            'discover', file_key, page_id, task_args):
+        raise ControlDiagnostic('The first-read task key is already in use by a different task. Inspect the workspace task list.')
+
+    revision = row['revision']
+    operation = run_control_operation(root, key, 'selection-info', file_key, page_id, revision, timeout,
+                                      viewer_options=options)
+    base.update(task_key=key, revision=revision, operation_id=operation['id'])
+    if operation['state'] != 'ok':
+        return {**base, 'state': operation['state'],
+                'guidance': 'Check the operation status and reselect a node on the target page before retrying.'}
+
+    result = workspace.read(operation['readback'], private=True, limit=MAX_READBACK)
+    geometry = result.get('geometry', {})
+    nodes = geometry.get('nodes') if isinstance(geometry, dict) else None
+    node = nodes[0] if isinstance(nodes, list) and len(nodes) == 1 and isinstance(nodes[0], dict) else {}
+    box = node.get('absoluteBoundingBox')
+    limit = runtime_limits.LIMITS['geometry']['maxAbsCoordinate']
+    if ((operation['session_id'], result.get('schema'), result.get('operation'), result.get('fileKey'), result.get('pageId')) !=
+            (target['session_id'], schema_ids.ID['viewerResult'], 'selection-info', file_key, page_id)
+            or not any(event['phase'] == 'native-started' for event in operation['journal']['phases'])
+            or result.get('selection_included') is not False
+            or not isinstance(geometry, dict) or geometry.get('coordinate_space') != 'page-absolute-axis-aligned'
+            or (node.get('id'), node.get('status')) != (node_id, 'observed')
+            or not isinstance(box, dict) or set(box) != {'x', 'y', 'width', 'height'}
+            or any(type(value) not in (int, float) or not -limit <= value <= limit for value in box.values())
+            or box['width'] < 0 or box['height'] < 0):
+        return {**base, 'state': 'unverified',
+                'guidance': 'The reply did not confirm the chosen session, page, and node bounds. Check the selected node and rerun first-read.'}
+    return {**base, 'state': 'ok', 'next_command': None, 'session_id': operation['session_id'], 'runtime': catalogue['runtime'],
+            'node_id': node_id, 'absolute_bounding_box': box, 'readback': operation['readback']}
+
+
 class LoopbackControlServer(ThreadingHTTPServer):
     """Bind the local control socket without the HTTP server's reverse DNS lookup."""
 
@@ -2428,6 +2523,11 @@ def main(argv=None):
     metrics_cli.register_metrics_subparser(commands)
     setup_cmd = commands.add_parser('setup-status', help='Check existing PC workspace and connection status without re-configuring')
     setup_cmd.add_argument('--workspace', type=Path)
+    first_cmd = commands.add_parser('first-read', help='Prepare and verify the first selected-node read in the registered Figma plugin')
+    first_cmd.add_argument('--workspace', type=Path)
+    first_cmd.add_argument('--file-key', help='Exact Figma file key when more than one page is connected')
+    first_cmd.add_argument('--page-id', help='Exact Figma page ID to use with --file-key')
+    first_cmd.add_argument('--timeout', type=float, default=30, help='Seconds to wait for the live read (default: 30)')
     for name in ('enable', 'serve', 'run', 'status', 'sessions', 'context', 'profile', 'changes'):
         command = commands.add_parser(name)
         command.add_argument('--workspace', type=Path, required=True)
@@ -2482,6 +2582,10 @@ def main(argv=None):
             value = setup_status(args.workspace)
             print(json.dumps(value, ensure_ascii=True, allow_nan=False))
             return 0
+        if args.command == 'first-read':
+            value = first_read(args.workspace, file_key=args.file_key, page_id=args.page_id, timeout=args.timeout)
+            print(json.dumps(value, ensure_ascii=True, allow_nan=False))
+            return 0 if value['state'] == 'ok' else 2
         if args.command == 'enable':
             value = enable(args.workspace, args.port, refresh=args.refresh)
         elif args.command == 'serve':
@@ -2546,15 +2650,11 @@ def main(argv=None):
                 viewer_options = {'execution_id': args.execution_id, 'state_id': args.state_id}
             elif args.node_id is not None or args.language is not None or args.include_text or args.geometry_node_ids:
                 raise ValueError('Viewer flags do not match the selected operation')
-            require_ready(args.workspace, args.key, args.operation, args.file_key, args.page_id, args.expected_revision,
-                          focus_page=args.focus_page, viewer_options=viewer_options)
-            value = enqueue(args.workspace, args.key, args.operation, args.file_key, args.page_id, args.expected_revision, args.timeout,
-                            focus_page=args.focus_page, fresh=args.fresh, selected_ids=args.selected_ids, plan_sha256=args.plan_sha256,
-                            viewer_options=viewer_options if args.operation in relay_view.OPERATIONS | CAROUSEL_OPERATIONS else None)
-            if not args.no_wait:
-                while value['state'] not in TERMINAL:
-                    time.sleep(min(.2, max(.01, value['deadline'] - time.time())))
-                    value = status(args.workspace, value['id'])
+            value = run_control_operation(
+                args.workspace, args.key, args.operation, args.file_key, args.page_id, args.expected_revision, args.timeout,
+                focus_page=args.focus_page, fresh=args.fresh, selected_ids=args.selected_ids, plan_sha256=args.plan_sha256,
+                no_wait=args.no_wait,
+                viewer_options=viewer_options if args.operation in relay_view.OPERATIONS | CAROUSEL_OPERATIONS else None)
         print(json.dumps(value, ensure_ascii=True, allow_nan=False))
         return 2 if value.get('state') in {'error', 'uncertain', 'expired', 'scope-changed', 'unconfirmed', 'offline', 'stale-native', 'busy'} else 0
     except ControlDiagnostic as error:

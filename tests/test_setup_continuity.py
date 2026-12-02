@@ -1,16 +1,19 @@
 """Tests for PC-local workspace registry, setup-status continuity, and live startup checks."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 from http.server import ThreadingHTTPServer
 import io
 import json
 import os
 from pathlib import Path
+import shlex
 import socket
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
@@ -237,6 +240,119 @@ class SetupContinuityTests(unittest.TestCase):
         self.assertTrue(s6['ready_for_work'])
         self.assertEqual(s6['next_action'], 'ready')
         self.assertIsNone(s6['next_command'])
+
+    def test_first_read_prepares_once_and_confirms_the_scoped_native_reply(self):
+        self.root = self.dir / 'first workspace'
+        args = ['first-read', '--workspace', str(self.root), '--timeout', '5']
+        target = ['--file-key', 'fixturefile', '--page-id', '12:1']
+
+        def first_read(*flags):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                code = control.main([*args, *flags])
+            return code, json.loads(out.getvalue())
+
+        code, report = first_read()
+        self.assertEqual((code, report['next_action']), (2, 'init-workspace'))
+        workspace.init(self.root, self.assigned)
+        code, report = first_read()
+        self.assertEqual((code, report['next_action']), (2, 'enable-control'))
+        self.assertIn(str(self.root.resolve()), shlex.split(report['next_command']))
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            port = sock.getsockname()[1]
+        control.enable(self.root, port, refresh=True)
+        code, report = first_read()
+        self.assertEqual((code, report['next_action']), (2, 'start-serve'))
+        _, settings = self.start_server(bind_configured_port=True)
+        code, report = first_read()
+        self.assertEqual((code, report['next_action']), (2, 'open-target-page'))
+
+        def post(route, payload):
+            reply = control.local_endpoint.request(
+                port, settings['token'], 'POST', route, workspace.encode(payload), limit=control.MAX_BODY)
+            self.assertEqual(reply.status, 200)
+            return json.loads(reply.body)
+
+        def poll(runtime, *, file_key='fixturefile', session='first-tab', selected=()):
+            scope = {'session_id': session, 'file_key': file_key, 'page_id': '12:1'}
+            context = {**scope, 'user_id': None, 'selection': [
+                {'id': node, 'name': 'Private name', 'type': 'FRAME'} for node in selected]}
+            return post('/control/poll', {**scope, 'runtime': runtime, 'relay': {'context': context}})
+
+        old_runtime = workspace.current(self.root)['runtime']
+        poll(old_runtime)
+        code, report = first_read()
+        self.assertEqual((code, report['next_action']), (2, 'select-one-node'))
+        poll(old_runtime, selected=['12:2', '12:3'])
+        self.assertEqual(first_read()[1]['next_action'], 'select-one-node')
+        poll(old_runtime, selected=['12:2'])
+        poll(old_runtime, file_key='otherfixture', session='other-tab', selected=['12:3'])
+        self.assertEqual(first_read()[1]['next_action'], 'choose-target-page')
+        self.assertEqual(first_read('--file-key', 'missingfixture', '--page-id', '12:1')[1]['next_action'], 'open-target-page')
+        self.assertFalse(workspace.current(self.root)['tasks'])
+
+        code, report = first_read(*target)
+        self.assertEqual((code, report['next_action']), (2, 'reopen-same-plugin'))
+        self.assertEqual(shlex.split(report['next_command'])[-6:-2], target)
+        catalogue = workspace.current(self.root)
+        runtime = catalogue['runtime']
+        self.assertNotEqual(runtime, old_runtime)
+        rows = catalogue['tasks']
+        self.assertEqual([(row['kind'], row['fileKey'], row['pageId'], row['revision']) for row in rows],
+                         [('discover', 'fixturefile', '12:1', report['revision'])])
+        self.assertEqual(first_read(*target)[1]['next_action'], 'open-target-page')
+        self.assertEqual(workspace.current(self.root)['runtime'], runtime)
+
+        poll(runtime, session='reopened-tab', selected=['12:2'])
+
+        box = {'x': 10, 'y': 20, 'width': 120, 'height': 48}
+
+        def native_reply(node_id, *, session='reopened-tab'):
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                active = control._peek_active_operations(self.root)
+                if active:
+                    claim = poll(runtime, session=session, selected=['12:2'])['operation']
+                    self.assertIsNotNone(claim)
+                    break
+                time.sleep(.03)
+            else:
+                self.fail('First read did not reach the selected Figma page')
+            self.assertEqual(claim['operation'], 'selection-info')
+            self.assertEqual(claim['revision'], report['revision'])
+            self.assertEqual(claim['viewer_options'], {'include_text': False, 'geometry_node_ids': ['12:2']})
+            receipt = {key: claim[key] for key in ('id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision')}
+            self.assertTrue(post('/control/native-started', {**receipt, 'runtime': runtime})['accepted'])
+            readback = {'schema': control.schema_ids.ID['viewerResult'], 'operation': 'selection-info',
+                        'fileKey': 'fixturefile', 'pageId': '12:1', 'selection_included': False,
+                        'geometry': {'coordinate_space': 'page-absolute-axis-aligned',
+                                     'nodes': [{'id': node_id, 'status': 'observed', 'absoluteBoundingBox': box}]}}
+            reply = post('/control/result', {**receipt, 'status': 'ok', 'readback_json': json.dumps(readback)})
+            self.assertTrue(reply['accepted'])
+            return claim['id']
+
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            accepted = executor.submit(native_reply, '12:2')
+            code, result = first_read(*target)
+            self.assertEqual((code, result['state']), (0, 'ok'))
+            self.assertEqual(result['operation_id'], accepted.result())
+            self.assertEqual((result['session_id'], result['node_id'], result['absolute_bounding_box']),
+                             ('reopened-tab', '12:2', box))
+            self.assertEqual(result['runtime'], runtime)
+            self.assertNotIn('Private name', json.dumps(result))
+            self.assertEqual(Path(result['readback']).stat().st_mode & 0o777, 0o600)
+
+            different_node = executor.submit(native_reply, '12:3')
+            code, result = first_read(*target)
+            self.assertEqual((code, result['state']), (2, 'unverified'))
+            self.assertEqual(result['operation_id'], different_node.result())
+            self.assertNotIn('readback', result)
+
+            different_session = executor.submit(native_reply, '12:2', session='different-tab')
+            code, result = first_read(*target)
+            self.assertEqual((code, result['state']), (2, 'unverified'))
+            self.assertEqual(result['operation_id'], different_session.result())
+            self.assertEqual(workspace.current(self.root)['runtime'], runtime)
 
 
 if __name__ == '__main__':

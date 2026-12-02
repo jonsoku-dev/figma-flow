@@ -24,20 +24,20 @@
 | **작업 세션마다** | Codex (`serve`) + 사용자 (`Figma Flow` 열기) | Codex가 `setup-status`로 기존 PC 작업공간을 찾고 `serve`를 유지 → 사용자는 작업할 Figma Design 탭에서 등록된 `Figma Flow`를 한 번 엶(자동으로 로컬 연결 및 파일별 프로필 복원) |
 | **새 작업을 `prepare`·`refresh` 했을 때만** | Codex + 사용자 | 패널에 **작업공간 갱신 후 재실행 필요** 안내가 뜨면 열린 플러그인 창만 닫고 같은 `Figma Flow`를 한 번 다시 엶 |
 
-### 최소 연결 확인 경로 (워크숍 예제 생략 가능)
+### 처음 연결하고 선택 노드 읽기
 
-예제 시안(`demo.py`)을 먼저 만들지 않고도, 이미 고정 `WORKSPACE`가 있거나 방금 `init`만 마쳤다면 아래 순서로 곧바로 연결·동시작업을 확인할 수 있습니다.
+설치된 Codex 플러그인에서 `first-read`를 실행하면 현재 연결에 필요한 단계와 다음 명령을 확인할 수 있습니다. 새 작업공간은 Figma에서 먼저 발급한 ID로 만들고 `WORKSPACE/manifest.json`을 한 번 등록합니다. 기존 작업공간은 등록한 manifest를 계속 사용합니다. [고정 작업공간 등록](#5-고정-작업공간-등록과-검토-작업-준비)
 
 ```sh
-# 1. 이 PC에 이미 등록된 작업공간·서버·플러그인 상태 한 번에 확인
-"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" setup-status
-
-# 2. 제어 설정이 아직 없거나 갱신이 필요할 때만 실행 (기본 포트 43180)
-"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" enable --workspace "$WORKSPACE" --port 43180 --refresh
-"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" serve --workspace "$WORKSPACE"
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" first-read --workspace "$WORKSPACE"
 ```
 
-이후 Figma Design 파일에서 등록한 **Figma Flow**를 열면 패널의 **연결 정보** 아래에서 `플러그인 ID · 제어 포트 · 세대`를 즉시 확인할 수 있습니다. 여러 Figma 파일 탭을 동시에 열어 두었다면 각 탭이 독립 세션(`session_id`)과 파일별 작업 슬롯·불확실 잠금을 가지므로 Codex에서 `sessions`·`--file-key`로 탭을 구분해 동시에 작업할 수 있습니다.
+1. `next_action`과 `guidance`에 따라 제어 설정을 마치고 Figma Desktop과 같은 컴퓨터에서 로컬 서버를 유지합니다. `next_command`가 설치 경로를 생략하면 실제 설치본 루트에서 실행합니다.
+2. 대상 Figma Design 페이지에서 **Figma Flow**를 열고 측정할 레이어 하나를 선택합니다. 여러 페이지에서 열린 경우 `sessions` 결과를 보고 `--file-key`와 `--page-id`를 함께 전달합니다.
+3. `first-read`를 다시 실행합니다. 첫 실행에서 해당 파일과 페이지에 서명된 `discover` 작업을 발행하면, 같은 페이지에서 **Figma Flow**를 닫았다가 다시 엽니다. 레이어가 선택되어 있는지 확인하고 반환된 `next_command`를 실행합니다.
+4. `state: "ok"`와 종료 코드 `0`으로 읽기 성공을 확인합니다. 결과의 `node_id`와 `absolute_bounding_box`가 실제로 읽은 노드와 영역이며, `readback`은 로컬 결과 파일입니다. 설정이나 다시 열기가 필요하거나 검증에 실패하면 종료 코드는 `2`입니다.
+
+`first-read`는 선택한 노드의 위치와 크기를 읽습니다. 텍스트 내용은 요청하지 않으며, 캔버스 수정에는 별도로 준비한 작업이 필요합니다.
 
 <a id="local-figma-features"></a>
 
