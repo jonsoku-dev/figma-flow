@@ -105,6 +105,7 @@
   font-size: var(--relay-small-text-size);
 }
 .relay-footer details { min-width: var(--relay-zero); width: var(--relay-full-width); }
+.relay-footer .workspace-toolbar { flex-shrink: var(--relay-zero); }
 .relay-footer summary {
   min-height: var(--relay-summary-height);
   padding: var(--relay-summary-padding);

@@ -1013,14 +1013,21 @@ async function workspaceOnMessage(message) {
   await workspaceLoaded;
   if (workspaceActive !== activeBeforeLoad || (!workspaceActive && workspaceHomeSession !== homeBeforeLoad)) return;
   if (workspaceRelayViewer) {
-    const allowed = ['workspace-home-ready','workspace-control-tick'];
+    const allowed = ['workspace-home-ready','workspace-control-tick','workspace-locale'];
     if (!allowed.includes(message.type)) return;
   }
   if (message.type === 'workspace-locale') {
     const expected = !workspaceActive || workspaceActive.view === 'remote' ? workspaceHomeSession : workspaceActive.session;
-    if (message.workspaceSession === expected && workspaceLocales.has(message.locale) &&
-        (!workspaceActive?.task.fileKey || workspaceActive.task.fileKey === figma.fileKey)) {
-      workspaceState.locale = message.locale; workspacePersist();
+    const automatic = workspaceRelayViewer && message.locale === 'auto';
+    const currentRelay = workspaceRelayRequestId && message.requestId === workspaceRelayRequestId &&
+      workspaceScope.session === expected && message.fileKey === workspaceScope.fileKey &&
+      message.fileKey === (figma.fileKey || null);
+    if (message.workspaceSession === expected && (automatic || workspaceLocales.has(message.locale)) &&
+        (workspaceRelayViewer ? currentRelay : !workspaceActive?.task.fileKey || workspaceActive.task.fileKey === figma.fileKey)) {
+      workspaceState.locale = automatic ? null : message.locale;
+      const saved = workspacePersist();
+      if (workspaceRelayViewer) workspaceRelayViewerState();
+      return saved;
     }
     return;
   }

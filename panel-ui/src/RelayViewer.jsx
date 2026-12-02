@@ -1,6 +1,7 @@
 import React from 'react';
 import { useRelaySnapshot } from './useRelaySnapshot.js';
 import RelaySelection from './RelaySelection.jsx';
+import { LanguageSelect } from './components.jsx';
 import { Circle, FileText, Layers3, Radio } from 'lucide-react';
 import './styles/relay.css';
 import { panelDesignMetrics } from './panelContracts.mjs';
@@ -11,7 +12,7 @@ const diagReasons = new Set(['missing-control-config', 'server-unreachable', 'st
 const attentionResults = new Set(['partial', 'error', 'uncertain']);
 
 export default function RelayViewer({ locale, t, send }) {
-  const state = useRelaySnapshot(send);
+  const { state, selectLocale, canSelectLocale } = useRelaySnapshot(send);
 
   const stale = Boolean(state.staleSince);
   // A silent host may still be running or may have applied the change, so never present it as running or retryable.
@@ -83,6 +84,8 @@ export default function RelayViewer({ locale, t, send }) {
               {!selected.length && !state.profile && !state.lastOkAt && state.lastResult !== 'ok' && !detailError && !hasDiagMeta && <p>{t('relay.noDetails')}</p>}
             </div>
           </details>
+          <LanguageSelect id="relay-locale" value={state.localePreference ?? 'auto'}
+            onChange={selectLocale} automatic disabled={!canSelectLocale} />
         </footer>
       </section>
     </main>

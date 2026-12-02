@@ -13,6 +13,23 @@ import { panelDesignMetrics } from './panelContracts.mjs';
 
 export const PanelContext = createContext(null);
 const localeNames = { ko: '한국어', en: 'English', ja: '日本語' };
+
+export function LanguageSelect({ id, value, onChange, automatic = false, disabled = false }) {
+  const { t } = useContext(PanelContext);
+  return (
+    <label className="workspace-toolbar">
+      <span>{t('workspace.language')}</span>
+      <select id={id} value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+        {automatic && <option value="auto">{t('relay.language.auto')}</option>}
+        {__FLOW_LOCALES__.map((code) => (
+          <option key={code} value={code} lang={code}>
+            {localeNames[code] || code}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 const destinations = [
   ['tasks', ListTodo],
   ['history', History],
@@ -60,16 +77,7 @@ export function Shell({
     <>
       {/* Figma's window chrome already shows the product name; keep it for assistive tech only. */}
       <header className="masthead panel-shell" aria-label={__FLOW_DISPLAY_NAME__}>
-        <label className="workspace-toolbar">
-          <span>{t('workspace.language')}</span>
-          <select id="workspace-locale" value={locale} onChange={(e) => language(e.target.value)}>
-            {__FLOW_LOCALES__.map((code) => (
-              <option key={code} value={code}>
-                {localeNames[code] || code}
-              </option>
-            ))}
-          </select>
-        </label>
+        <LanguageSelect id="workspace-locale" value={locale} onChange={language} />
       </header>
       {showNav && (
         <nav

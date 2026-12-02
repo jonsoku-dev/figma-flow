@@ -4,8 +4,10 @@
   const normalize = value => String(value || '').toLowerCase().split(/[-_]/)[0];
   const localeCodes = () => Object.keys(Object.values(messages).find(entry => entry && typeof entry === 'object') || {});
   const supported = value => localeCodes().includes(normalize(value));
-  const preferences = [root?.dataset?.flowLocale, ...(globalThis.navigator?.languages || []), globalThis.navigator?.language];
-  let locale = normalize(preferences.find(supported) || localeCodes()[0]);
+  const automaticLocale = () => normalize([
+    ...(globalThis.navigator?.languages || []), globalThis.navigator?.language, 'en',
+  ].find(supported) || localeCodes()[0]);
+  let locale = supported(root?.dataset?.flowLocale) ? normalize(root.dataset.flowLocale) : automaticLocale();
   function t(key, params = {}) {
     const entry = messages[key];
     if (!entry) return key;
@@ -25,7 +27,8 @@
     }
   }
   globalThis.FlowUI = Object.freeze({
-    get locale() { return locale; }, get locales() { return localeCodes(); }, t, apply,
+    get locale() { return locale; }, get locales() { return localeCodes(); },
+    get automaticLocale() { return automaticLocale(); }, t, apply,
     setLocale(value) {
       if (!supported(value)) return false;
       const next = normalize(value), changed = next !== locale;

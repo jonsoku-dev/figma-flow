@@ -158,68 +158,72 @@
     return record;
   }
 
-  function show(value) {
-    return value == null || value === '' ? '없음' : String(value);
-  }
-
-  function renderMarkdown(record, json) {
+  function renderMarkdown(record, json, translate) {
+    const copy = (key, fallback) => {
+      const message = 'graph.auditReport.' + key;
+      const text = translate?.(message);
+      return text && text !== message ? text : fallback;
+    };
+    const none = copy('none', '없음');
+    const show = value => value == null || value === '' ? none : String(value);
+    const yesNo = value => value ? copy('yes', '예') : copy('no', '아니오');
     const lines = [
-      '# Figma Flow 진단 기록',
+      '# ' + copy('title', 'Figma Flow 진단 기록'),
       '',
-      '이 기록은 문서를 바꾸지 않는 읽기 전용 내보내기입니다. 같은 사실은 아래 JSON에 있습니다.',
+      copy('intro', '이 기록은 문서를 바꾸지 않는 읽기 전용 내보내기입니다. 같은 사실은 아래 JSON에 있습니다.'),
       '',
-      '- 스키마: ' + record.schema,
-      '- 플러그인 버전: ' + show(record.plugin_version),
-      '- 파일 키: ' + show(record.file_key),
-      '- 페이지 ID: ' + show(record.page.id),
-      '- 페이지 이름: ' + show(record.page.name),
-      '- 작업 키: ' + show(record.task_key),
-      '- 리비전: ' + show(record.revision),
-      '- 작업 식별자: ' + show(record.operation_id),
+      '- ' + copy('schema', '스키마') + ': ' + record.schema,
+      '- ' + copy('version', '플러그인 버전') + ': ' + show(record.plugin_version),
+      '- ' + copy('file', '파일 키') + ': ' + show(record.file_key),
+      '- ' + copy('page', '페이지 ID') + ': ' + show(record.page.id),
+      '- ' + copy('pageName', '페이지 이름') + ': ' + show(record.page.name),
+      '- ' + copy('task', '작업 키') + ': ' + show(record.task_key),
+      '- ' + copy('revision', '리비전') + ': ' + show(record.revision),
+      '- ' + copy('operation', '작업 식별자') + ': ' + show(record.operation_id),
       '',
-      '## 페어링과 신선도',
+      '## ' + copy('pairingHeading', '페어링과 신선도'),
       '',
-      '- 페어링: ' + show(record.pairing.state),
-      '- 페어링 신선도: ' + show(record.pairing.freshness),
-      '- 런타임 신선도: ' + show(record.runtime_freshness),
+      '- ' + copy('pairing', '페어링') + ': ' + show(record.pairing.state),
+      '- ' + copy('pairingFreshness', '페어링 신선도') + ': ' + show(record.pairing.freshness),
+      '- ' + copy('runtimeFreshness', '런타임 신선도') + ': ' + show(record.runtime_freshness),
       '',
-      '## 실행 단계',
+      '## ' + copy('lifecycle', '실행 단계'),
       '',
     ];
-    if (!record.lifecycle.length) lines.push('기록된 단계가 없습니다.');
+    if (!record.lifecycle.length) lines.push(copy('noLifecycle', '기록된 단계가 없습니다.'));
     for (const event of record.lifecycle) {
       lines.push('- ' + event.phase + ' · ' + event.status + ' · ' + show(event.time));
-      lines.push('  오류: ' + (event.error == null ? '없음' : event.error));
+      lines.push('  ' + copy('error', '오류') + ': ' + show(event.error));
     }
-    lines.push('', '## 불확실 쓰기', '', '- 쓰기 차단: ' + (record.uncertainty.blocked_write == null ? '알 수 없음' : record.uncertainty.blocked_write ? '예' : '아니오'));
-    if (!record.uncertainty.reasons.length) lines.push('- 이유: 없음');
-    for (const reason of record.uncertainty.reasons) lines.push('- 이유: ' + reason);
-    lines.push('', '## 입력 요약', '');
-    if (!record.input_summary.length) lines.push('요약 행이 없습니다.');
+    lines.push('', '## ' + copy('uncertain', '불확실 쓰기'), '', '- ' + copy('blockedWrite', '쓰기 차단') + ': ' + (record.uncertainty.blocked_write == null ? copy('unknown', '알 수 없음') : yesNo(record.uncertainty.blocked_write)));
+    if (!record.uncertainty.reasons.length) lines.push('- ' + copy('reason', '이유') + ': ' + none);
+    for (const reason of record.uncertainty.reasons) lines.push('- ' + copy('reason', '이유') + ': ' + reason);
+    lines.push('', '## ' + copy('input', '입력 요약'), '');
+    if (!record.input_summary.length) lines.push(copy('noInput', '요약 행이 없습니다.'));
     for (const row of record.input_summary) lines.push('- ' + row.ref + ' · ' + row.kind + ' · ' + row.status + ' · ' + row.source);
-    lines.push('', '## 의존성 신선도', '');
-    if (!record.dependency_freshness.length) lines.push('표시할 의존성이 없습니다.');
+    lines.push('', '## ' + copy('dependency', '의존성 신선도'), '');
+    if (!record.dependency_freshness.length) lines.push(copy('noDependency', '표시할 의존성이 없습니다.'));
     for (const row of record.dependency_freshness) lines.push('- ' + row.label + ': ' + row.freshness);
-    lines.push('', '## 네이티브 읽기 범위', '');
-    if (!record.native_read) lines.push('요약 또는 전체 읽기가 이 내보내기에 없습니다.');
+    lines.push('', '## ' + copy('native', '네이티브 읽기 범위'), '');
+    if (!record.native_read) lines.push(copy('noNative', '요약 또는 전체 읽기가 이 내보내기에 없습니다.'));
     else {
       const read = record.native_read;
-      lines.push('- 프로파일: ' + read.profile);
-      lines.push('- 완료: ' + (read.complete ? '예' : '아니오'));
-      lines.push('- 노드: ' + (read.node_ids.join(', ') || '없음'));
-      lines.push('- 필드: ' + (read.fields.join(', ') || '없음'));
-      lines.push('- 빠뜨린 닫힘: ' + (read.omitted.join(', ') || '없음'));
+      lines.push('- ' + copy('profile', '프로파일') + ': ' + read.profile);
+      lines.push('- ' + copy('complete', '완료') + ': ' + yesNo(read.complete));
+      lines.push('- ' + copy('nodes', '노드') + ': ' + (read.node_ids.join(', ') || none));
+      lines.push('- ' + copy('fields', '필드') + ': ' + (read.fields.join(', ') || none));
+      lines.push('- ' + copy('omitted', '빠뜨린 닫힘') + ': ' + (read.omitted.join(', ') || none));
     }
-    lines.push('', '## 관찰하지 않은 검사', '');
-    for (const item of record.unobserved) lines.push('- ' + item.check + ': ' + item.reason);
-    lines.push('', '## 같은 사실의 JSON', '', '```json', json, '```', '');
+    lines.push('', '## ' + copy('unobserved', '관찰하지 않은 검사'), '');
+    for (const item of record.unobserved) lines.push('- ' + item.check + ': ' + copy('gap.' + item.check, item.reason));
+    lines.push('', '## ' + copy('json', '같은 사실의 JSON'), '', '```json', json, '```', '');
     return lines.join('\n');
   }
 
-  function renderAuditExport(input) {
+  function renderAuditExport(input, translate) {
     const record = buildAuditRecord(input);
     const json = JSON.stringify(record, null, 2);
-    const markdown = renderMarkdown(record, json);
+    const markdown = renderMarkdown(record, json, translate);
     return {schema: SCHEMA, record: record, json: json, markdown: markdown, text: markdown};
   }
 

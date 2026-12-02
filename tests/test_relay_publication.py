@@ -12,6 +12,13 @@ from plugin_panel import render_app
 
 
 class RelayPublicationTests(unittest.TestCase):
+    def test_language_switches_without_a_control_server(self):
+        result = subprocess.run(['node', str(ROOT / 'tests/relay_locale_oracle.mjs')],
+                                cwd=ROOT, capture_output=True, text=True, timeout=45)
+        if result.returncode == 77:
+            self.skipTest('Chromium executable unavailable')
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_registered_home_is_passive_and_example_is_a_file_scoped_replayable_task(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

@@ -53,7 +53,8 @@ try {
       - document.querySelector('main').getBoundingClientRect().top < 40`),
       'the heading must start near the top of the compact relay');
     assert.match(await evaluate('document.body.innerText'), /Design source[\s\S]*Booking[\s\S]*Reserve/);
-    assert.equal(await evaluate("document.querySelectorAll('button,input,textarea,select').length"), 0);
+    assert.equal(await evaluate("document.querySelectorAll('button,input,textarea,select').length"), 1);
+    assert.equal(await evaluate("document.querySelector('#relay-locale').tagName"), 'SELECT');
     const tick = await until(() => evaluateHost('window.tick'), Date.now() + 8000, 'iframe did not poll the host');
     assert.deepEqual(tick,{type:'workspace-control-tick',workspaceSession:'test-session',fileKey:'testfile'});
     await evaluate("document.querySelector('details').open = true");

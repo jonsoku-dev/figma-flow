@@ -123,6 +123,38 @@ test('home lists registered metadata, exact-key and file guards prevent executio
   assert.deepEqual(h.probe.commands, []);
 });
 
+test('relay changes and restores display language only for the current iframe and file', async () => {
+  const storageKey = 'figma-flow-workspace-v1:file-a';
+  const saved = new Map([[storageKey, {locale:'ko', history:[]}]]);
+  const storage = {async getAsync(key) {return saved.get(key);}, async setAsync(key, value) {saved.set(key, value);}};
+  const requestId = 'locale-request';
+  async function openHome() {
+    const h = harness(false, {relayViewer:true, storage});
+    await h.send({type:'workspace-home-ready', requestId});
+    return h;
+  }
+  const h = await openHome();
+  const last = () => h.probe.messages.at(-1);
+  const change = {type:'workspace-locale', workspaceSession:last().workspaceSession, requestId, fileKey:'file-a', locale:'ja'};
+  const posted = h.probe.messages.length;
+  for (const invalid of [{workspaceSession:'expired'}, {requestId:'foreign'}, {fileKey:'another-file'}, {locale:'fr'}]) {
+    await h.send({...change, ...invalid});
+  }
+  assert.equal(h.probe.messages.length, posted);
+  assert.equal(saved.get(storageKey).locale, 'ko');
+  await h.send(change);
+  assert.equal(last().locale, 'ja');
+  assert.equal(saved.get(storageKey).locale, 'ja');
+  const reopened = await openHome();
+  const current = reopened.probe.messages.at(-1);
+  assert.equal(current.locale, 'ja');
+  await reopened.send({...change, workspaceSession:current.workspaceSession, locale:'auto'});
+  assert.equal(reopened.probe.messages.at(-1).locale, null);
+  assert.equal(saved.get(storageKey).locale, null);
+  assert.deepEqual(h.probe.commands, []);
+  assert.deepEqual(h.probe.writes, []);
+});
+
 test('relay viewer exposes only bounded native selection context and rejects manual task/chat entry', async () => {
   const selected = Array.from({length:105}, (_, index) => ({id:`node-${index}`,name:'Visible label',type:'RECTANGLE',characters:'PRIVATE TEXT'}));
   Object.defineProperty(selected[0],'name',{get(){throw Error('removed while reading selection');}});

@@ -176,6 +176,33 @@ for(const locale of ['ko','en','ja'])test('localized visual confirmation '+local
   p.locale(locale==='en'?'ja':'en');
   assert.equal(p.elements.get('download').disabled,false);assert.equal(p.posted.length,1);
 });
+test('graph diagnostics refresh with the locale and keep the same JSON download', async () => {
+  const p = panel('discovery');
+  const audit = p.elements.get('audit-text');
+  const markdown = p.elements.get('audit-download-md');
+  const json = p.elements.get('audit-download-json');
+  assert.match(audit.value, /^# Figma Flow 진단 기록$/m);
+  json.click();
+  const initial = await p.downloads.at(-1).blob.text();
+
+  for (const [locale, title, readHeading, missingRead] of [
+    ['en', 'Figma Flow diagnostic record', 'Native read coverage', 'This export contains neither a summary nor a full read.'],
+    ['ja', 'Figma Flow 診断記録', 'ネイティブ読み取りの範囲', 'この書き出しには要約読み取りも全体読み取りも含まれていません。'],
+  ]) {
+    p.locale(locale);
+    assert.ok(audit.value.startsWith('# ' + title + '\n'));
+    assert.ok(audit.value.includes('## ' + readHeading + '\n'));
+    assert.ok(audit.value.includes(missingRead));
+    assert.ok(audit.value.includes('```json\n' + initial + '\n```'));
+    markdown.click();
+    assert.equal(p.downloads.at(-1).name, 'figma-flow-audit.md');
+    assert.equal(await p.downloads.at(-1).blob.text(), audit.value);
+    json.click();
+    assert.equal(p.downloads.at(-1).name, 'figma-flow-audit.json');
+    assert.equal(await p.downloads.at(-1).blob.text(), initial);
+  }
+});
+
 test('graph catalogue has all three locales and static labels',()=>{
   for(const [key,values]of Object.entries(translations))for(const locale of ['ko','en','ja'])assert.ok(values[locale],key+' '+locale);
   for(const match of template.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g))assert.ok(translations[match[1]],match[1]);

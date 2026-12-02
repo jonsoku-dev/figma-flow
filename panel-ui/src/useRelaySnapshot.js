@@ -35,6 +35,7 @@ export function useRelaySnapshot(send) {
       const rawDetail = msg.resultDetail && typeof msg.resultDetail === 'object' ? msg.resultDetail : null;
       const counted = Number.isInteger(rawDetail?.failed) && Number.isInteger(rawDetail?.total) &&
         rawDetail.failed > 0 && rawDetail.failed <= rawDetail.total;
+      const preference = msg.locale === null ? 'auto' : window.FlowUI.locales.includes(msg.locale) ? msg.locale : null;
       const snapshot = {
         status:msg.status, file:msg.file, page:msg.page, selection,
         selectionTotal:Number.isInteger(msg.selectionTotal) ? Math.max(selection.length,msg.selectionTotal) : selection.length,
@@ -42,16 +43,14 @@ export function useRelaySnapshot(send) {
         lastOkAt:nonempty(msg.lastOkAt), lastResult:['ok','partial','error','uncertain'].includes(msg.lastResult) ? msg.lastResult : null,
         profile:msg.profile && typeof msg.profile === 'object' ? msg.profile : null,
         diagnostics,
+        localePreference:preference ?? client.getQueryData(channel.key)?.localePreference ?? 'auto',
         error:nonempty(msg.error),
         // Absent only from hosts that still put the result detail in error.
         ...(Object.hasOwn(msg, 'resultDetail') ? {resultDetail:counted ? {failed:rawDetail.failed, total:rawDetail.total}
           : nonempty(rawDetail?.message) ? {message:rawDetail.message.slice(0, 240)} : null} : {}),
       };
-      if (Object.hasOwn(msg, 'locale')) {
-        const languages = navigator.languages.map(tag => tag.toLowerCase().split('-')[0]);
-        const locale = msg.locale ?? languages.find(code => window.FlowUI.locales.includes(code)) ?? window.FlowUI.locales[0];
-        if (locale !== window.FlowUI.locale) window.FlowUI.setLocale(locale);
-      }
+      const locale = preference === 'auto' ? window.FlowUI.automaticLocale : preference;
+      if (locale && locale !== window.FlowUI.locale) window.FlowUI.setLocale(locale);
       // Selection changes can arrive between polls. Publish them immediately.
       client.setQueryData(channel.key, snapshot);
       channel.complete?.();
@@ -81,6 +80,10 @@ export function useRelaySnapshot(send) {
     refetchOnReconnect:false, networkMode:'always', gcTime:0,
   }, client);
   // A silent host keeps its last snapshot, marked stale with the time it was last confirmed.
-  if (!query.data) return empty;
-  return query.isError ? {...query.data, staleSince:query.dataUpdatedAt} : query.data;
+  const state = !query.data ? empty : query.isError ? {...query.data, staleSince:query.dataUpdatedAt} : query.data;
+  function selectLocale(locale) {
+    if (channel.session) send({type:'workspace-locale', workspaceSession:channel.session,
+      requestId:channel.nonce, fileKey:channel.fileKey || null, locale});
+  }
+  return {state, selectLocale, canSelectLocale:Boolean(channel.session)};
 }

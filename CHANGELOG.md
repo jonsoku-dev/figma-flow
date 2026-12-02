@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 미출시
+
+- Figma Flow 패널에서 한국어, 일본어, 영어와 자동을 바로 선택할 수 있습니다. 같은 파일을 다시 열면 선택이 유지되고 그래프 진단 화면과 Markdown에도 해당 언어가 적용됩니다. [사용 안내](docs/guide.md#plugin-display-language)
+
 ## 1.3.0 · 2026-12-03
 
 - 선택형 이미지·글꼴 검수 의존성의 최소 버전을 Pillow 13.0, FontTools 4.66.1, CPython용 Brotli 1.2.1로 올렸습니다. 화면 텍스트에서 인증값을 가리는 동안에도 작업 상태를 조회할 수 있습니다. [검증 기록](docs/llm-wiki/releases.md#v1.3.0)

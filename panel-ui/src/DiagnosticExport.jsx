@@ -22,7 +22,7 @@ export default function DiagnosticExport({ model = {}, evidence, operation, t })
     dependency_freshness: model.dependency_freshness,
     native_read: evidence,
     operation,
-  });
+  }, t);
   function download() {
     const url = URL.createObjectURL(new Blob([view.json], { type: 'application/json' }));
     const link = document.createElement('a');

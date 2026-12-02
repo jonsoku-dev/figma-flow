@@ -409,6 +409,281 @@
     "en": "Save diagnostic JSON",
     "ja": "診断 JSON を保存"
   },
+  "graph.auditHelp": {
+    "ko": "개발자가 문제를 이어서 고칠 수 있도록 진단 기록을 복사하거나 저장합니다. 문서를 바꾸지 않습니다. 네이티브 쓰기를 보내지 않습니다. 페어링을 바꾸지 않습니다.",
+    "en": "Copy or save diagnostics to share with a developer. The document and pairing stay as they are. No write requests are sent to Figma.",
+    "ja": "開発者に共有するために、診断記録をコピーまたは保存できます。ドキュメントとペアリングはそのままで、Figma への書き込みリクエストも送信しません。"
+  },
+  "graph.auditCopy": {
+    "ko": "진단 기록 복사",
+    "en": "Copy diagnostics",
+    "ja": "診断記録をコピー"
+  },
+  "graph.auditMarkdown": {
+    "ko": "마크다운 저장",
+    "en": "Save Markdown",
+    "ja": "Markdown を保存"
+  },
+  "graph.auditReport.title": {
+    "ko": "Figma Flow 진단 기록",
+    "en": "Figma Flow diagnostic record",
+    "ja": "Figma Flow 診断記録"
+  },
+  "graph.auditReport.intro": {
+    "ko": "이 기록은 문서를 바꾸지 않는 읽기 전용 내보내기입니다. 같은 사실은 아래 JSON에 있습니다.",
+    "en": "This read-only export leaves the document unchanged. The same data appears in the JSON below.",
+    "ja": "この読み取り専用の書き出しでは、ドキュメントを変更しません。同じデータを以下の JSON に掲載しています。"
+  },
+  "graph.auditReport.schema": {
+    "ko": "스키마",
+    "en": "Schema",
+    "ja": "スキーマ"
+  },
+  "graph.auditReport.version": {
+    "ko": "플러그인 버전",
+    "en": "Plugin version",
+    "ja": "プラグインのバージョン"
+  },
+  "graph.auditReport.file": {
+    "ko": "파일 키",
+    "en": "File key",
+    "ja": "ファイルキー"
+  },
+  "graph.auditReport.page": {
+    "ko": "페이지 ID",
+    "en": "Page ID",
+    "ja": "ページ ID"
+  },
+  "graph.auditReport.pageName": {
+    "ko": "페이지 이름",
+    "en": "Page name",
+    "ja": "ページ名"
+  },
+  "graph.auditReport.task": {
+    "ko": "작업 키",
+    "en": "Task key",
+    "ja": "タスクキー"
+  },
+  "graph.auditReport.revision": {
+    "ko": "리비전",
+    "en": "Revision",
+    "ja": "リビジョン"
+  },
+  "graph.auditReport.operation": {
+    "ko": "작업 식별자",
+    "en": "Operation ID",
+    "ja": "処理 ID"
+  },
+  "graph.auditReport.pairingHeading": {
+    "ko": "페어링과 신선도",
+    "en": "Pairing and freshness",
+    "ja": "ペアリングと鮮度"
+  },
+  "graph.auditReport.pairing": {
+    "ko": "페어링",
+    "en": "Pairing",
+    "ja": "ペアリング"
+  },
+  "graph.auditReport.pairingFreshness": {
+    "ko": "페어링 신선도",
+    "en": "Pairing freshness",
+    "ja": "ペアリングの鮮度"
+  },
+  "graph.auditReport.runtimeFreshness": {
+    "ko": "런타임 신선도",
+    "en": "Runtime freshness",
+    "ja": "ランタイムの鮮度"
+  },
+  "graph.auditReport.lifecycle": {
+    "ko": "실행 단계",
+    "en": "Execution steps",
+    "ja": "実行ステップ"
+  },
+  "graph.auditReport.noLifecycle": {
+    "ko": "기록된 단계가 없습니다.",
+    "en": "No steps recorded.",
+    "ja": "記録されたステップはありません。"
+  },
+  "graph.auditReport.error": {
+    "ko": "오류",
+    "en": "Error",
+    "ja": "エラー"
+  },
+  "graph.auditReport.uncertain": {
+    "ko": "불확실 쓰기",
+    "en": "Uncertain writes",
+    "ja": "結果が不明な書き込み"
+  },
+  "graph.auditReport.blockedWrite": {
+    "ko": "쓰기 차단",
+    "en": "Writes blocked",
+    "ja": "書き込みのブロック"
+  },
+  "graph.auditReport.reason": {
+    "ko": "이유",
+    "en": "Reason",
+    "ja": "理由"
+  },
+  "graph.auditReport.input": {
+    "ko": "입력 요약",
+    "en": "Input summary",
+    "ja": "入力の概要"
+  },
+  "graph.auditReport.noInput": {
+    "ko": "요약 행이 없습니다.",
+    "en": "No input rows to summarize.",
+    "ja": "概要に表示する入力はありません。"
+  },
+  "graph.auditReport.dependency": {
+    "ko": "의존성 신선도",
+    "en": "Dependency freshness",
+    "ja": "依存関係の鮮度"
+  },
+  "graph.auditReport.noDependency": {
+    "ko": "표시할 의존성이 없습니다.",
+    "en": "No dependencies to show.",
+    "ja": "表示する依存関係はありません。"
+  },
+  "graph.auditReport.native": {
+    "ko": "네이티브 읽기 범위",
+    "en": "Native read coverage",
+    "ja": "ネイティブ読み取りの範囲"
+  },
+  "graph.auditReport.noNative": {
+    "ko": "요약 또는 전체 읽기가 이 내보내기에 없습니다.",
+    "en": "This export contains neither a summary nor a full read.",
+    "ja": "この書き出しには要約読み取りも全体読み取りも含まれていません。"
+  },
+  "graph.auditReport.profile": {
+    "ko": "프로파일",
+    "en": "Profile",
+    "ja": "プロファイル"
+  },
+  "graph.auditReport.complete": {
+    "ko": "완료",
+    "en": "Complete",
+    "ja": "完了"
+  },
+  "graph.auditReport.nodes": {
+    "ko": "노드",
+    "en": "Nodes",
+    "ja": "ノード"
+  },
+  "graph.auditReport.fields": {
+    "ko": "필드",
+    "en": "Fields",
+    "ja": "フィールド"
+  },
+  "graph.auditReport.omitted": {
+    "ko": "빠뜨린 닫힘",
+    "en": "Excluded from coverage",
+    "ja": "読み取り対象外"
+  },
+  "graph.auditReport.unobserved": {
+    "ko": "관찰하지 않은 검사",
+    "en": "Unobserved checks",
+    "ja": "未観測の確認項目"
+  },
+  "graph.auditReport.json": {
+    "ko": "같은 사실의 JSON",
+    "en": "Same data in JSON",
+    "ja": "同じデータの JSON"
+  },
+  "graph.auditReport.none": {
+    "ko": "없음",
+    "en": "None",
+    "ja": "なし"
+  },
+  "graph.auditReport.unknown": {
+    "ko": "알 수 없음",
+    "en": "Unknown",
+    "ja": "不明"
+  },
+  "graph.auditReport.yes": {
+    "ko": "예",
+    "en": "Yes",
+    "ja": "はい"
+  },
+  "graph.auditReport.no": {
+    "ko": "아니오",
+    "en": "No",
+    "ja": "いいえ"
+  },
+  "graph.auditReport.gap.plugin-version": {
+    "ko": "플러그인 버전이 이 내보내기에 없다.",
+    "en": "The plugin version is missing from this export.",
+    "ja": "この書き出しにプラグインのバージョンがありません。"
+  },
+  "graph.auditReport.gap.file-key": {
+    "ko": "파일 키가 이 내보내기에 없다.",
+    "en": "The file key is missing from this export.",
+    "ja": "この書き出しにファイルキーがありません。"
+  },
+  "graph.auditReport.gap.page-id": {
+    "ko": "페이지 ID가 이 내보내기에 없다.",
+    "en": "The page ID is missing from this export.",
+    "ja": "この書き出しにページ ID がありません。"
+  },
+  "graph.auditReport.gap.page-name": {
+    "ko": "페이지 이름이 이 내보내기에 없다.",
+    "en": "The page name is missing from this export.",
+    "ja": "この書き出しにページ名がありません。"
+  },
+  "graph.auditReport.gap.task-key": {
+    "ko": "작업 키가 이 내보내기에 없다.",
+    "en": "The task key is missing from this export.",
+    "ja": "この書き出しにタスクキーがありません。"
+  },
+  "graph.auditReport.gap.revision": {
+    "ko": "리비전이 이 내보내기에 없다.",
+    "en": "The revision is missing from this export.",
+    "ja": "この書き出しにリビジョンがありません。"
+  },
+  "graph.auditReport.gap.operation-id": {
+    "ko": "작업 식별자가 이 내보내기에 없다.",
+    "en": "The operation ID is missing from this export.",
+    "ja": "この書き出しに処理 ID がありません。"
+  },
+  "graph.auditReport.gap.pairing": {
+    "ko": "페어링 상태가 이 내보내기에 없다.",
+    "en": "The pairing status is missing from this export.",
+    "ja": "この書き出しにペアリング状態がありません。"
+  },
+  "graph.auditReport.gap.runtime-freshness": {
+    "ko": "런타임 신선도가 이 내보내기에 없다.",
+    "en": "Runtime freshness is missing from this export.",
+    "ja": "この書き出しにランタイムの鮮度がありません。"
+  },
+  "graph.auditReport.gap.lifecycle": {
+    "ko": "실행 단계가 이 내보내기에 없다.",
+    "en": "Execution steps are missing from this export.",
+    "ja": "この書き出しに実行ステップがありません。"
+  },
+  "graph.auditReport.gap.blocked-write": {
+    "ko": "불확실 쓰기 차단 이유가 이 내보내기에 없다.",
+    "en": "The reason for blocking uncertain writes is missing from this export.",
+    "ja": "この書き出しに、結果が不明な書き込みをブロックした理由がありません。"
+  },
+  "graph.auditReport.gap.input-summary": {
+    "ko": "입력 요약 행이 이 내보내기에 없다.",
+    "en": "Input summary rows are missing from this export.",
+    "ja": "この書き出しに入力の概要がありません。"
+  },
+  "graph.auditReport.gap.dependency-freshness": {
+    "ko": "의존성 신선도 표시가 이 내보내기에 없다.",
+    "en": "Dependency freshness is missing from this export.",
+    "ja": "この書き出しに依存関係の鮮度がありません。"
+  },
+  "graph.auditReport.gap.native-read": {
+    "ko": "요약 또는 전체 네이티브 읽기가 이 내보내기에 없다.",
+    "en": "This export contains neither a native summary nor a full native read.",
+    "ja": "この書き出しにはネイティブの要約読み取りも全体読み取りも含まれていません。"
+  },
+  "graph.auditReport.gap.live-figma-panel": {
+    "ko": "이 내보내기를 만드는 동안 실제 Figma 패널은 관찰하지 않았다.",
+    "en": "The live Figma panel was not observed while preparing this export.",
+    "ja": "この書き出しの作成中に実際の Figma パネルは観測されませんでした。"
+  },
   "graph.summaryRead": {
     "ko": "너비·높이 요약 읽기",
     "en": "Read width/height summary",
