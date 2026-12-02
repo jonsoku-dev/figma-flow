@@ -2,6 +2,8 @@
 
 [미리보기 HTML](index.html)은 Ridge walk와 Quiet inlet 카드를 표시합니다. [cards.json](cards.json)은 소비자 ID `ridge`와 `inlet`을 각각의 SVG 파일, 기준 SHA-256, 화면과 참조 노드에 연결합니다. [graph.json](graph.json)은 매핑에 SHA-256으로 고정됩니다. [checker.png](assets/checker.png)는 래스터 배치를 연습할 때 사용합니다.
 
+카드 제목·색·글자 크기는 `graph.json`에서 편집합니다. 변경한 그래프를 검토한 뒤 `shasum -a 256 graph.json`의 결과로 `cards.json`의 `graph.sha256`을 갱신합니다. 예제 폴더에서 `python3 -B render.py --write`를 실행하면 `index.html`을 파일로 다시 열 수 있습니다. `python3 -B render.py`는 현재 미리보기와 정본이 일치하는지 확인합니다.
+
 ## 사본 준비
 
 저장소 루트에서 실행합니다. `PROJECT`는 이번 작업에서만 쓰는 예제 사본입니다.
