@@ -27,7 +27,7 @@ python3 -B tools/test_env.py python3 -B -m unittest \
 | 준비·발행 직전의 오래된 입력 | [실제 회귀](../../../tests/test_graph_recovery_missing.py) | 중간에 다시 읽은 그래프가 처음과 다르면 복구 저널을 만들기 전에 거절한다. 발행 직전에 사라진 웹 파일은 복구 대신 새 입력 확인을 안내한다. |
 | 세 방향 비교 | [`merge_roots`](../../../tools/graph_sync.py), [조합 검사](../../../tests/test_graph_sync.py) | 기준·로컬·Figma 값 27개 조합에서 독립 변경, 수렴, 충돌을 판정한다. |
 
-`legacy-recovery.cfg`는 이전 웹 상태 검사를 제거한다. `unguarded-swap.cfg`는 이전 웹 상태를 확인한 뒤에도 교환으로 밀려난 파일을 보관하지 않는다. 두 설정은 같은 `NoRecoveryOverwrite`를 깨는 실행 순서를 출력한다. `recovery.cfg`는 같은 규칙으로 유한 상태를 검사한다. 상태와 실행 순서를 그림으로 검토할 때는 pstack의 `/statechart`를 사용할 수 있다.
+`legacy-recovery.cfg`는 이전 웹 상태 검사를 제거하고 `NoStaleRecoveryStart` 위반을 재현한다. `unguarded-swap.cfg`는 이전 웹 상태를 확인한 뒤에도 교환으로 밀려난 파일을 보관하지 않아 `NoRecoveryOverwrite` 위반을 재현한다. `recovery.cfg`는 두 규칙을 함께 확인한다. 상태와 실행 순서를 그림으로 검토할 때는 pstack의 `/statechart`를 사용할 수 있다.
 
 `RecoveryRule.lean`은 임의의 동등성 판정이 가능한 해시 타입에서 세 규칙을 검사한다. 그래프가 달라졌거나 알 수 없는 웹 값이면 현재 값을 보존하고, 같은 입력의 재시도는 같은 결과를 낸다. 세 정리의 공리 의존성을 검사한다. Lean의 입력은 파일에서 관측한 값이라는 가정을 둔다. TLC 모델의 유한 범위와 Lean의 순수 함수는 실제 파일 입출력, 모든 종료 방식, 진행성의 증거가 아니다. 원자적으로 경로를 바꾸는 편집기 저장을 실제 회귀로 재현한다. 기존 파일 디스크립터로 계속 쓰는 편집기, 전원 단절 내구성, Figma 네이티브 런타임은 별도 관측이 필요하다.
 

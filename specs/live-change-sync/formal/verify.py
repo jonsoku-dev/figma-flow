@@ -32,7 +32,7 @@ def main():
         scratch = Path(directory)
         shutil.copyfile(source / MODEL, scratch / MODEL)
         for config, exit_code, outcome in (
-            ('legacy-recovery.cfg', 12, 'Invariant NoRecoveryOverwrite is violated.'),
+            ('legacy-recovery.cfg', 12, 'Invariant NoStaleRecoveryStart is violated.'),
             ('unguarded-swap.cfg', 12, 'Invariant NoRecoveryOverwrite is violated.'),
             ('recovery.cfg', 0, 'Model checking completed. No error has been found.'),
         ):

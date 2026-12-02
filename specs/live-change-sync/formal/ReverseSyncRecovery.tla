@@ -3,9 +3,9 @@ EXTENDS FiniteSets
 
 CONSTANTS Tokens, Writers, Unlocked, CheckWebPreimage, RetainDisplaced
 
-VARIABLES graph, web, lockOwner, jobs, recovering, retained, overwritten
+VARIABLES graph, web, lockOwner, jobs, recovering, retained, staleStarted, overwritten
 
-vars == <<graph, web, lockOwner, jobs, recovering, retained, overwritten>>
+vars == <<graph, web, lockOwner, jobs, recovering, retained, staleStarted, overwritten>>
 Projection(g) == [kind |-> "generated", tokens |-> g]
 Empty == [kind |-> "empty", tokens |-> {}]
 Foreign == [kind |-> "foreign", tokens |-> {}]
@@ -20,13 +20,14 @@ Init ==
     /\ jobs = [w \in Writers |-> [phase |-> "idle", before |-> {}, after |-> {}, beforeWeb |-> Empty]]
     /\ recovering = FALSE
     /\ retained = {}
+    /\ staleStarted = FALSE
     /\ overwritten = FALSE
 
 Prepare(w, t) ==
     /\ jobs[w].phase = "idle"
     /\ jobs' = [jobs EXCEPT ![w] = [phase |-> "prepared", before |-> graph,
                                      after |-> graph \cup {t}, beforeWeb |-> web]]
-    /\ UNCHANGED <<graph, web, lockOwner, recovering, retained, overwritten>>
+    /\ UNCHANGED <<graph, web, lockOwner, recovering, retained, staleStarted, overwritten>>
 
 WriteGraph(w) ==
     /\ lockOwner = Unlocked
@@ -36,7 +37,7 @@ WriteGraph(w) ==
     /\ lockOwner' = w
     /\ graph' = jobs[w].after
     /\ jobs' = [jobs EXCEPT ![w].phase = "graph-written"]
-    /\ UNCHANGED <<web, recovering, retained, overwritten>>
+    /\ UNCHANGED <<web, recovering, retained, staleStarted, overwritten>>
 
 WriteWeb(w) ==
     /\ lockOwner = w
@@ -45,24 +46,24 @@ WriteWeb(w) ==
     /\ web' = Projection(graph)
     /\ jobs' = [jobs EXCEPT ![w].phase = "web-written"]
     /\ lockOwner' = Unlocked
-    /\ UNCHANGED <<graph, recovering, retained, overwritten>>
+    /\ UNCHANGED <<graph, recovering, retained, staleStarted, overwritten>>
 
 MarkComplete(w) ==
     /\ jobs[w].phase = "web-written"
     /\ jobs' = [jobs EXCEPT ![w].phase = "complete"]
-    /\ UNCHANGED <<graph, web, lockOwner, recovering, retained, overwritten>>
+    /\ UNCHANGED <<graph, web, lockOwner, recovering, retained, staleStarted, overwritten>>
 
 Interrupt(w) ==
     /\ ~recovering
     /\ jobs[w].phase \in {"graph-written", "web-written"}
     /\ jobs' = [jobs EXCEPT ![w].phase = "interrupted"]
     /\ lockOwner' = IF lockOwner = w THEN Unlocked ELSE lockOwner
-    /\ UNCHANGED <<graph, web, recovering, retained, overwritten>>
+    /\ UNCHANGED <<graph, web, recovering, retained, staleStarted, overwritten>>
 
 ReplaceWeb(replacement) ==
     /\ (lockOwner = Unlocked \/ recovering)
     /\ web' = replacement
-    /\ UNCHANGED <<graph, lockOwner, jobs, recovering, retained, overwritten>>
+    /\ UNCHANGED <<graph, lockOwner, jobs, recovering, retained, staleStarted, overwritten>>
 
 KnownWeb(w) == web \in {jobs[w].beforeWeb, Projection(jobs[w].after)}
 
@@ -73,6 +74,7 @@ StartRecovery(w) ==
     /\ (~CheckWebPreimage \/ KnownWeb(w))
     /\ lockOwner' = w
     /\ recovering' = TRUE
+    /\ staleStarted' = (staleStarted \/ ~KnownWeb(w))
     /\ UNCHANGED <<graph, web, jobs, retained, overwritten>>
 
 FinishRecovery(w) ==
@@ -85,7 +87,7 @@ FinishRecovery(w) ==
           /\ jobs' = IF RetainDisplaced /\ conflict THEN jobs ELSE [jobs EXCEPT ![w].phase = "complete"]
     /\ lockOwner' = Unlocked
     /\ recovering' = FALSE
-    /\ UNCHANGED graph
+    /\ UNCHANGED <<graph, staleStarted>>
 
 Next ==
     \/ \E w \in Writers, t \in Tokens : Prepare(w, t)
@@ -103,7 +105,9 @@ TypeOK ==
     /\ recovering \in BOOLEAN
     /\ recovering => lockOwner \in Writers
     /\ retained \subseteq WebFiles
+    /\ staleStarted \in BOOLEAN
     /\ overwritten \in BOOLEAN
 
+NoStaleRecoveryStart == ~staleStarted
 NoRecoveryOverwrite == ~overwritten
 ====
