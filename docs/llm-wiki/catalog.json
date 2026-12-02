@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.5.1",
     "1.5.0",
     "1.4.0",
     "1.3.0",
@@ -23453,6 +23454,487 @@
           "version": "1.5.1"
         }
       ]
+    },
+    {
+      "commit": "9d370ab2a1375880282413f2aae23c74abbc3b9b",
+      "diff_sha256": "c826bc8d314935fc09e837a6a05766b01408ce59eaf37c0a75b681bb262a8f1c",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/2fcd15682062372a3e4cb2ef806f4ebaa7d8398f.md",
+        "docs/llm-wiki/patches/30d036e9cd7b992546c1f9d50bccf5c22463b50f.md",
+        "docs/llm-wiki/patches/5626dd93bba188dff5ef84423113a1b622169a6c.md",
+        "docs/llm-wiki/patches/699c49f2dbb787d1da37f7b9a4f3a2168b2c67d2.md",
+        "docs/llm-wiki/patches/83ecfe281d702c23a32c0d90fad3b21e8a042b83.md",
+        "docs/llm-wiki/patches/909e90c43147dea85d16d199945255ef59774d3e.md",
+        "docs/llm-wiki/patches/f03f41c1e4a9993b5dceca96811aedd551138e9f.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "699c49f2dbb787d1da37f7b9a4f3a2168b2c67d2"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.5.1 release verification",
+      "tree": "714e996a470489a9d994823379a95d43e7ac8067",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.1"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.1"
+        }
+      ]
+    },
+    {
+      "commit": "a0b8977a95faf4c80c776816e4774a9da2fdc11b",
+      "diff_sha256": "19376046b9a337dfe6e8596b0ef13eddee406fb8430dce90fa5d0e0b3baeef63",
+      "files": [
+        ".codex-plugin/plugin.json",
+        "plugin.json"
+      ],
+      "parents": [
+        "9d370ab2a1375880282413f2aae23c74abbc3b9b"
+      ],
+      "subject": "chore(release): prepare Figma Flow 1.5.2",
+      "tree": "50e408a1ac7a7fa357844806fd824c76ac0ca2eb",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "f612cb679681a9f2648d8dbc550ad8f5d16626ae",
+      "diff_sha256": "d8449561ac8fea09c2cf9b358824dd8907f6b94ef77b6f3761f1eccedf8f8cc1",
+      "files": [
+        "tests/reproduce_panel_knip_diagnostic.mjs"
+      ],
+      "parents": [
+        "a0b8977a95faf4c80c776816e4774a9da2fdc11b"
+      ],
+      "subject": "test(panel): pin Knip missing-report diagnostic regression",
+      "tree": "e3ae0a056cad2b9aa178191eb882743a9c63e308",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "d91c9975187ada2a21a743a7bf6126be4dfba473",
+      "diff_sha256": "609311b80b5ad87efe4127c582b75d7e29dc1324afbddeac52058b23dab540aa",
+      "files": [
+        "panel-ui/knip.config.mjs"
+      ],
+      "parents": [
+        "f612cb679681a9f2648d8dbc550ad8f5d16626ae"
+      ],
+      "subject": "fix(panel): preserve Knip diagnostics before reading its report",
+      "tree": "b2399433de0e1f7d8da8ddb684c8b04ce7ad73d8",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "b9784543967b81a57288e99dccfa5b5af1a2ed92",
+      "diff_sha256": "026163d0413da05233caf161a17dc4a5ce228bf42011f22d99667ce01f669de1",
+      "files": [
+        "tests/test_panel_install.py"
+      ],
+      "parents": [
+        "d91c9975187ada2a21a743a7bf6126be4dfba473"
+      ],
+      "subject": "test(ci): pin the panel install binding witness",
+      "tree": "7d0223ca8c7efa5a866973947010e328482a9b05",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "9c987ca93d3e5edc779322388688f6001f8c48d4",
+      "diff_sha256": "75112bdfc049d945bf260ca1c88d94c1291953fd818ea11eb9bca3f940374743",
+      "files": [
+        ".github/workflows/reference-guard.yml",
+        ".github/workflows/test.yml",
+        "library/delivery/graph.json"
+      ],
+      "parents": [
+        "b9784543967b81a57288e99dccfa5b5af1a2ed92"
+      ],
+      "subject": "fix(ci): preflight Knip bindings during panel install",
+      "tree": "5c9d6fb2ff6baa06d6c06a8f4819805943972b6b",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "4bfbbe969d51307939fdd9fce063f6e4a1223e09",
+      "diff_sha256": "b624706296239f67ab417f01f72ea730e1a511e9a91b9a70dd09230f780ea34b",
+      "files": [
+        "tests/test_panel_knip.cjs"
+      ],
+      "parents": [
+        "9c987ca93d3e5edc779322388688f6001f8c48d4"
+      ],
+      "subject": "test(panel): run the Knip diagnostic witness in CI",
+      "tree": "2efd79fbab662f113188f0b34c61bc667a1568f7",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "14b32c5001479086455ed8126adfbd9a4ac14fd3",
+      "diff_sha256": "bb54e11f3230c4410e809cff56084a7581084e06efdefa62ed9456526c2f5647",
+      "files": [
+        "release/reviews/delivery.json",
+        "release/reviews/evidence/current/delivery-01.json",
+        "release/reviews/evidence/current/guides-01.json",
+        "release/reviews/evidence/current/guides-02.json",
+        "release/reviews/evidence/current/guides-03.json",
+        "release/reviews/evidence/current/guides-04.json",
+        "release/reviews/evidence/current/guides-05.json",
+        "release/reviews/evidence/current/guides-06.json",
+        "release/reviews/evidence/current/guides-07.json",
+        "release/reviews/evidence/current/guides-08.json",
+        "release/reviews/evidence/current/panel-01.json",
+        "release/reviews/evidence/current/panel-02.json",
+        "release/reviews/evidence/current/panel-03.json",
+        "release/reviews/evidence/current/tooling-01.json",
+        "release/reviews/evidence/current/tooling-02.json",
+        "release/reviews/evidence/current/tooling-03.json",
+        "release/reviews/evidence/current/tooling-04.json",
+        "release/reviews/evidence/current/tooling-05.json",
+        "release/reviews/evidence/current/tooling-06.json",
+        "release/reviews/evidence/current/tooling-07.json",
+        "release/reviews/evidence/current/tooling-08.json",
+        "release/reviews/evidence/current/tooling-09.json",
+        "release/reviews/evidence/current/tooling-10.json",
+        "release/reviews/evidence/current/tooling-11.json",
+        "release/reviews/evidence/current/tooling-12.json",
+        "release/reviews/evidence/current/tooling-13.json",
+        "release/reviews/evidence/current/tooling-14.json",
+        "release/reviews/evidence/current/tooling-15.json",
+        "release/reviews/evidence/current/tooling-16.json",
+        "release/reviews/evidence/current/tooling-17.json",
+        "release/reviews/evidence/current/tooling-18.json",
+        "release/reviews/evidence/current/tooling-19.json",
+        "release/reviews/evidence/current/tooling-20.json",
+        "release/reviews/evidence/current/tooling-21.json",
+        "release/reviews/evidence/current/tooling-22.json",
+        "release/reviews/evidence/current/tooling-23.json",
+        "release/reviews/evidence/current/tooling-24.json",
+        "release/reviews/evidence/current/tooling-25.json",
+        "release/reviews/evidence/current/tooling-26.json",
+        "release/reviews/evidence/current/tooling-27.json",
+        "release/reviews/evidence/current/tooling-28.json",
+        "release/reviews/evidence/current/tooling-29.json",
+        "release/reviews/evidence/current/tooling-30.json",
+        "release/reviews/evidence/current/tooling-31.json",
+        "release/reviews/evidence/current/tooling-32.json",
+        "release/reviews/evidence/current/tooling-33.json",
+        "release/reviews/evidence/current/tooling-34.json",
+        "release/reviews/evidence/current/tooling-35.json",
+        "release/reviews/evidence/current/tooling-36.json",
+        "release/reviews/evidence/current/tooling-spec-command.json",
+        "release/reviews/evidence/delivery/1.json",
+        "release/reviews/evidence/delivery/10.json",
+        "release/reviews/evidence/delivery/11.json",
+        "release/reviews/evidence/delivery/12.json",
+        "release/reviews/evidence/delivery/13.json",
+        "release/reviews/evidence/delivery/2.json",
+        "release/reviews/evidence/delivery/3.json",
+        "release/reviews/evidence/delivery/4.json",
+        "release/reviews/evidence/delivery/5.json",
+        "release/reviews/evidence/delivery/6.json",
+        "release/reviews/evidence/delivery/7.json",
+        "release/reviews/evidence/delivery/8.json",
+        "release/reviews/evidence/delivery/9.json",
+        "release/reviews/evidence/delivery/panel-install-bindings.json",
+        "release/reviews/evidence/guides/001.json",
+        "release/reviews/evidence/guides/002.json",
+        "release/reviews/evidence/guides/003.json",
+        "release/reviews/evidence/guides/004.json",
+        "release/reviews/evidence/guides/005.json",
+        "release/reviews/evidence/guides/006.json",
+        "release/reviews/evidence/guides/007.json",
+        "release/reviews/evidence/guides/008.json",
+        "release/reviews/evidence/guides/009.json",
+        "release/reviews/evidence/guides/010.json",
+        "release/reviews/evidence/guides/011.json",
+        "release/reviews/evidence/guides/012.json",
+        "release/reviews/evidence/guides/013.json",
+        "release/reviews/evidence/guides/014.json",
+        "release/reviews/evidence/guides/015.json",
+        "release/reviews/evidence/guides/016.json",
+        "release/reviews/evidence/guides/017.json",
+        "release/reviews/evidence/guides/018.json",
+        "release/reviews/evidence/guides/019.json",
+        "release/reviews/evidence/guides/020.json",
+        "release/reviews/evidence/guides/021.json",
+        "release/reviews/evidence/guides/022.json",
+        "release/reviews/evidence/guides/023.json",
+        "release/reviews/evidence/guides/024.json",
+        "release/reviews/evidence/guides/025.json",
+        "release/reviews/evidence/guides/026.json",
+        "release/reviews/evidence/guides/027.json",
+        "release/reviews/evidence/guides/028.json",
+        "release/reviews/evidence/guides/029.json",
+        "release/reviews/evidence/guides/030.json",
+        "release/reviews/evidence/guides/031.json",
+        "release/reviews/evidence/guides/032.json",
+        "release/reviews/evidence/guides/033.json",
+        "release/reviews/evidence/guides/034.json",
+        "release/reviews/evidence/guides/035.json",
+        "release/reviews/evidence/guides/036.json",
+        "release/reviews/evidence/guides/037.json",
+        "release/reviews/evidence/guides/038.json",
+        "release/reviews/evidence/guides/039.json",
+        "release/reviews/evidence/guides/040.json",
+        "release/reviews/evidence/guides/041.json",
+        "release/reviews/evidence/guides/042.json",
+        "release/reviews/evidence/guides/043.json",
+        "release/reviews/evidence/guides/044.json",
+        "release/reviews/evidence/guides/045.json",
+        "release/reviews/evidence/guides/046.json",
+        "release/reviews/evidence/guides/047.json",
+        "release/reviews/evidence/guides/048.json",
+        "release/reviews/evidence/guides/049.json",
+        "release/reviews/evidence/guides/050.json",
+        "release/reviews/evidence/guides/051.json",
+        "release/reviews/evidence/guides/052.json",
+        "release/reviews/evidence/guides/053.json",
+        "release/reviews/evidence/guides/054.json",
+        "release/reviews/evidence/guides/055.json",
+        "release/reviews/evidence/guides/056.json",
+        "release/reviews/evidence/guides/057.json",
+        "release/reviews/evidence/guides/058.json",
+        "release/reviews/evidence/guides/059.json",
+        "release/reviews/evidence/guides/060.json",
+        "release/reviews/evidence/guides/061.json",
+        "release/reviews/evidence/guides/062.json",
+        "release/reviews/evidence/guides/063.json",
+        "release/reviews/evidence/guides/064.json",
+        "release/reviews/evidence/guides/065.json",
+        "release/reviews/evidence/guides/066.json",
+        "release/reviews/evidence/guides/067.json",
+        "release/reviews/evidence/guides/068.json",
+        "release/reviews/evidence/guides/069.json",
+        "release/reviews/evidence/guides/070.json",
+        "release/reviews/evidence/guides/071.json",
+        "release/reviews/evidence/guides/072.json",
+        "release/reviews/evidence/guides/073.json",
+        "release/reviews/evidence/guides/074.json",
+        "release/reviews/evidence/guides/075.json",
+        "release/reviews/evidence/guides/076.json",
+        "release/reviews/evidence/guides/077.json",
+        "release/reviews/evidence/guides/078.json",
+        "release/reviews/evidence/guides/079.json",
+        "release/reviews/evidence/guides/080.json",
+        "release/reviews/evidence/guides/081.json",
+        "release/reviews/evidence/guides/082.json",
+        "release/reviews/evidence/guides/083.json",
+        "release/reviews/evidence/guides/084.json",
+        "release/reviews/evidence/guides/085.json",
+        "release/reviews/evidence/guides/086.json",
+        "release/reviews/evidence/guides/087.json",
+        "release/reviews/evidence/guides/088.json",
+        "release/reviews/evidence/guides/089.json",
+        "release/reviews/evidence/guides/090.json",
+        "release/reviews/evidence/guides/091.json",
+        "release/reviews/evidence/guides/092.json",
+        "release/reviews/evidence/guides/093.json",
+        "release/reviews/evidence/guides/094.json",
+        "release/reviews/evidence/guides/095.json",
+        "release/reviews/evidence/guides/096.json",
+        "release/reviews/evidence/guides/097.json",
+        "release/reviews/evidence/guides/098.json",
+        "release/reviews/evidence/guides/099.json",
+        "release/reviews/evidence/guides/100.json",
+        "release/reviews/evidence/guides/101.json",
+        "release/reviews/evidence/guides/102.json",
+        "release/reviews/evidence/guides/103.json",
+        "release/reviews/evidence/guides/104.json",
+        "release/reviews/evidence/guides/105.json",
+        "release/reviews/evidence/guides/106.json",
+        "release/reviews/evidence/guides/107.json",
+        "release/reviews/evidence/guides/108.json",
+        "release/reviews/evidence/guides/109.json",
+        "release/reviews/evidence/guides/110.json",
+        "release/reviews/evidence/guides/111.json",
+        "release/reviews/evidence/guides/112.json",
+        "release/reviews/evidence/guides/113.json",
+        "release/reviews/evidence/guides/114.json",
+        "release/reviews/evidence/guides/115.json",
+        "release/reviews/evidence/guides/116.json",
+        "release/reviews/evidence/guides/117.json",
+        "release/reviews/evidence/guides/118.json",
+        "release/reviews/evidence/guides/119.json",
+        "release/reviews/evidence/guides/120.json",
+        "release/reviews/evidence/guides/121.json",
+        "release/reviews/evidence/guides/122.json",
+        "release/reviews/evidence/guides/123.json",
+        "release/reviews/evidence/guides/124.json",
+        "release/reviews/evidence/guides/125.json",
+        "release/reviews/evidence/guides/126.json",
+        "release/reviews/evidence/guides/127.json",
+        "release/reviews/evidence/guides/128.json",
+        "release/reviews/evidence/guides/129.json",
+        "release/reviews/evidence/guides/130.json",
+        "release/reviews/evidence/guides/131.json",
+        "release/reviews/evidence/guides/132.json",
+        "release/reviews/evidence/guides/133.json",
+        "release/reviews/evidence/guides/134.json",
+        "release/reviews/evidence/guides/135.json",
+        "release/reviews/evidence/guides/136.json",
+        "release/reviews/evidence/guides/137.json",
+        "release/reviews/evidence/guides/138.json",
+        "release/reviews/evidence/guides/139.json",
+        "release/reviews/evidence/guides/140.json",
+        "release/reviews/evidence/guides/141.json",
+        "release/reviews/evidence/guides/142.json",
+        "release/reviews/evidence/guides/143.json",
+        "release/reviews/evidence/maintenance-retention/delivery-1.json",
+        "release/reviews/evidence/maintenance-retention/guides-1.json",
+        "release/reviews/evidence/maintenance-retention/guides-2.json",
+        "release/reviews/evidence/maintenance-retention/panel-1.json",
+        "release/reviews/evidence/maintenance-retention/tooling-1.json",
+        "release/reviews/evidence/maintenance-retention/tooling-2.json",
+        "release/reviews/evidence/maintenance/delivery-1.json",
+        "release/reviews/evidence/maintenance/guides-1.json",
+        "release/reviews/evidence/maintenance/tooling-1.json",
+        "release/reviews/evidence/maintenance/tooling-2.json",
+        "release/reviews/evidence/mysql-example/delivery-1.json",
+        "release/reviews/evidence/mysql-example/tooling-1.json",
+        "release/reviews/evidence/panel-quality/biome.json",
+        "release/reviews/evidence/panel-quality/knip.json",
+        "release/reviews/evidence/panel-quality/observed-graph.json",
+        "release/reviews/evidence/panel-quality/oxlint.json",
+        "release/reviews/evidence/panel/01-css.json",
+        "release/reviews/evidence/panel/02-mutation.json",
+        "release/reviews/evidence/panel/03-browser.json",
+        "release/reviews/evidence/panel/03-metrics.json",
+        "release/reviews/evidence/panel/04-domain.json",
+        "release/reviews/evidence/panel/04-metrics.json",
+        "release/reviews/evidence/panel/05-contracts.json",
+        "release/reviews/evidence/panel/05-domain.json",
+        "release/reviews/evidence/panel/05-fresh.json",
+        "release/reviews/evidence/panel/06-browser.json",
+        "release/reviews/evidence/panel/06-contracts.json",
+        "release/reviews/evidence/panel/07-contracts.json",
+        "release/reviews/evidence/panel/07-domain.json",
+        "release/reviews/evidence/panel/08-browser.json",
+        "release/reviews/evidence/panel/08-chat.json",
+        "release/reviews/evidence/panel/08-contracts.json",
+        "release/reviews/evidence/panel/09-browser.json",
+        "release/reviews/evidence/panel/09-routes.json",
+        "release/reviews/evidence/panel/10-browser.json",
+        "release/reviews/evidence/panel/10-relay.json",
+        "release/reviews/evidence/panel/11-browser.json",
+        "release/reviews/evidence/panel/11-relay.json",
+        "release/reviews/evidence/panel/chat-input-message.json",
+        "release/reviews/evidence/panel/chat-input-preview.json",
+        "release/reviews/evidence/tooling/1.json",
+        "release/reviews/evidence/tooling/10.json",
+        "release/reviews/evidence/tooling/11.json",
+        "release/reviews/evidence/tooling/12.json",
+        "release/reviews/evidence/tooling/13.json",
+        "release/reviews/evidence/tooling/14.json",
+        "release/reviews/evidence/tooling/15.json",
+        "release/reviews/evidence/tooling/16.json",
+        "release/reviews/evidence/tooling/17.json",
+        "release/reviews/evidence/tooling/18.json",
+        "release/reviews/evidence/tooling/19.json",
+        "release/reviews/evidence/tooling/2.json",
+        "release/reviews/evidence/tooling/20.json",
+        "release/reviews/evidence/tooling/21.json",
+        "release/reviews/evidence/tooling/22.json",
+        "release/reviews/evidence/tooling/23.json",
+        "release/reviews/evidence/tooling/24.json",
+        "release/reviews/evidence/tooling/25.json",
+        "release/reviews/evidence/tooling/26.json",
+        "release/reviews/evidence/tooling/27.json",
+        "release/reviews/evidence/tooling/28.json",
+        "release/reviews/evidence/tooling/29.json",
+        "release/reviews/evidence/tooling/3.json",
+        "release/reviews/evidence/tooling/30.json",
+        "release/reviews/evidence/tooling/31.json",
+        "release/reviews/evidence/tooling/32.json",
+        "release/reviews/evidence/tooling/33.json",
+        "release/reviews/evidence/tooling/34.json",
+        "release/reviews/evidence/tooling/35.json",
+        "release/reviews/evidence/tooling/36.json",
+        "release/reviews/evidence/tooling/37.json",
+        "release/reviews/evidence/tooling/38.json",
+        "release/reviews/evidence/tooling/39.json",
+        "release/reviews/evidence/tooling/4.json",
+        "release/reviews/evidence/tooling/40.json",
+        "release/reviews/evidence/tooling/41.json",
+        "release/reviews/evidence/tooling/42.json",
+        "release/reviews/evidence/tooling/43.json",
+        "release/reviews/evidence/tooling/44.json",
+        "release/reviews/evidence/tooling/5.json",
+        "release/reviews/evidence/tooling/6.json",
+        "release/reviews/evidence/tooling/7.json",
+        "release/reviews/evidence/tooling/8.json",
+        "release/reviews/evidence/tooling/9.json",
+        "release/reviews/guides.json",
+        "release/reviews/panel.json",
+        "release/reviews/tooling.json"
+      ],
+      "parents": [
+        "4bfbbe969d51307939fdd9fce063f6e4a1223e09"
+      ],
+      "subject": "verify(release): bind Knip failures to release witnesses",
+      "tree": "f49de3d0a0752c661e7553e110c4be80d8348165",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
     }
   ],
   "pages": {
@@ -23517,6 +23999,7 @@
     "13ebd029c7d197cb7a0c6fbfbcd6cac7063a527b": "7d82331242eb5d70c0dda5ee11eaa07b672e9b2410a9ba879a18810400b8ab51",
     "142dfd97ed5bba73e787d99924a2693a3a86b61a": "ae48f7155217b25723041dbb94a637420e942ecb927b253dc65a16aebbee5c00",
     "1430fdfbed0cc7862ff2bbf9648c2faf468cf3de": "5f2b7a311e12c35569029d1556b3dd2842d65940a30d79ce1aeca5046864c300",
+    "14b32c5001479086455ed8126adfbd9a4ac14fd3": "0bb5ee6ab8caf26e8cb49ee44fe341d9dc56662da9fbd17703ddef50fd363857",
     "15051541950b339c5f23dd246f4910e794a597c9": "b63931105a4d263c0d5734bdbfe53cd25cf1a3fc7405081194b9a9a29d614518",
     "150aeeb1fc28b14fec5af09af0b6351f1b709f74": "efa387a7ee7934052ab67a630bdc0b33f7f5a59a55cd34cad5e4d7be877d2e68",
     "1542608b504d30d3146b77f244292f7bdad82001": "c370782b58ada339dc2412a75e7411577f162cbe35b88a599094489d0304cbc1",
@@ -23668,6 +24151,7 @@
     "4aadf135a82d1bd4a0dde2fbdd525cfffcd93a6a": "2bfa8003fb557d7d884bba577c3bb1e99ebf97b817b3a251ae4d57ced8589d1a",
     "4ab971e76e18e1b31c55f5857b3d1b197c65376b": "07128255025757ae89f1bea151f0db0b08c9cb34bcb9d6f5ba628c2d6b0df4e4",
     "4b7bf91af6bc29e60459c4ab65ef902a76742ae9": "b48f694703020f9a362e5720ff9f34d8f1d512cb527807123506f1c67f5e25ec",
+    "4bfbbe969d51307939fdd9fce063f6e4a1223e09": "1177fdebaf641c0fc52a92c2386cbf0c7d8aa8e511052498ae5b669922a22de3",
     "4c0666548a46169680f08ab6e93073d872d61e9e": "60eb4b1cdd6030afef24118265d6a50ced11f37a0b13641d65df08523a8eb02f",
     "4c3b39218e5b214e0e21b762678a23dc55a3cd1f": "d51b1d7b1c8c10cc870b3792f6ea9db33aecba738ec9dc93ce03ebd2b6793b88",
     "4c49dc395ec0f6f8a3bfbc1137da714f1f2b92f8": "735d532e57d6d25be49eb1f77a22c06d8c5d040702971962265d3fce003c7d24",
@@ -23876,12 +24360,14 @@
     "9c183e7eec9d6be732529a86a061fd70a378e98a": "fd1d657af347fa9fd5bcea25e3a602578448c95dc99f08e4f933f7c89aab7d24",
     "9c2cec203451ff81f6a0e3f83787d28c2154efca": "8dcefed36e978a21bd7209fac1979413a7e108af195fe248c3746320ceb4aed4",
     "9c4e7872c29fd70716b8f87da30f9f09aef8cd3f": "348a371ece015ae01f982c085182435ad8401122dddcc0c96abfb01dd1eaa714",
+    "9c987ca93d3e5edc779322388688f6001f8c48d4": "cfd29777ee024eceea6cd92d2cbd15e12dde184bac648394e593d7b989aeb64f",
     "9c9d5575eea6d883620407e591972c7e92cc244f": "b707929ad2d5c3aa87de7114e5e2b16f41fce5f17c11804acaf109b13f95f1b7",
     "9cc41a0c7ca53a233113fd45b86dc330907094fa": "0564b8353cdc3474fc21e05819915c2b89b9165e71a05c746cf4a3b5e9695353",
     "9cc80b26063a49324650aaa8c978079a173cd9b3": "4eb42885a6c1482493897ebeba0e495c230ad2344441da67bc19f4d48abe8208",
     "9cd119198eb7761fbb60fc23fa83b18b93ec0511": "67c7ea8e16ecfb38d8e50bc7ca534b197167589600bef65d34a64bab90cbf0ba",
     "9d0a6350d382e3a3e0e4b947f9196c33accb9d05": "6e322030f990c9efb4318b1938eb3f3249b921bfa3ef2ddb9a4b729903f47b73",
     "9d10cff7bc1b7287e8eb24e8ad56ff915302cf89": "cdfa799a1587a2132f53925c18b671d95b4277e90488ce0282ce80e451717138",
+    "9d370ab2a1375880282413f2aae23c74abbc3b9b": "be8f00538a434ec0ba58471c22149574854a034d4587b3fe77bbbb72740c445d",
     "9d7eb0288d3a60097bf958d8d77692e3e2df3979": "7295453001f7dbb037024ec63534f711904aa620263ff03b552ce4aa04d3da6d",
     "9dff24f7522cdb66804ccf3bf6aa2421752e1b72": "ea6ce7de55cf9bf81248c6aa33a4849520af679f798f2e37c826c3a39252b016",
     "9e3968dfcdfa3bc01e887e64619b6a40094d498e": "a1eaf17821139af9f1d18b74567a3b700bc23e95c932c54e23fe6f4b9e0308f1",
@@ -23893,6 +24379,7 @@
     "9efb50c3e8106e47f2608202b681929512a507ff": "79ec343cdc945ea3da9fc036e4e6fee212722cbeff2face7dd1e9051cd1e8e9a",
     "9f67a2b638697a6a6ccc5a75353b83325bb2c38e": "3a5218c3a31d89fa2ab06fdb695fc6aef3f9bb048de04e4874ce1a0126df4032",
     "a069898acd764f726494c713c2b742cb834fcd0b": "db4ab871a10f73355adb1128293d70cfd30fd1ee4b46556677489292fea2e14e",
+    "a0b8977a95faf4c80c776816e4774a9da2fdc11b": "3b988749c3cbb892d3040922804f3a1abb1306be5d9bb305655d765ed2da88cf",
     "a0f29043828a479f6d0accc439bf6b27ea033934": "4689083b8725cccc29dd310bbc9a2ae22dab7054a876cddf7b085e0976c7b926",
     "a0f790602dc1a2b6b6efaaf4623b14dc7461faa8": "890ca77056c5172e56054e28e8471fc9c0cb68c2c808e37ae497f86d5bc53373",
     "a13e89c27c16108e4fb75a446154636124312c4d": "f12e95d0da042f4f9a9a3904b769cd32486c82c2c5f3eacd64c9ab936c3717d6",
@@ -23963,6 +24450,7 @@
     "b89ee860423de1716456931197d1adffac0dba89": "bb0d5493febe7552de1d29dd9a52e222da2b7637898e328097e796579728c283",
     "b91d26553b3343a61f8094a1ac041e3043506787": "1961375a350b6519167bf425c5123b0aa2532d8dd42e975ef9118f79387abb2c",
     "b9495234cdbc4547f083f5ee21cbd623c67a381f": "75028b56cfb85ace6ecd2576189d8cc27fb19b62522f6dfb181818c4670470e7",
+    "b9784543967b81a57288e99dccfa5b5af1a2ed92": "0b06fd6d5a9c0d55c3e93bc97dec0387b6027cf91ae6e2238c2fa67ef6692c68",
     "b9f440fb0fd4d16dce800cd10813e16d39ce4c07": "846f7b9fe4defbfd90cf5a95feccb9a512b903b9b4a99663e19f3370eb87718b",
     "ba390f93a7da8d74a4cd5cd1993c8a9244c91467": "1c088036c784d10dcc779037d6d5aecf9401e6efc9555002e0a127e2eaaecf2f",
     "ba489a8114650d77ae505ff1589d78df666ba4f6": "a30d14e597296433509212a5d089a7fd2dcaa2249cf5321068abaf0713fdfa39",
@@ -24046,6 +24534,7 @@
     "d7b345b57af0ae0ed73b50db0740696fe2bd46b2": "02507fa7a2d48264c260d43b982a205a13e3c7490511faa642eb5f715eb836b4",
     "d85d6388ae1c50a853278af33ca790a411b1e59e": "bd097342130b482c55505a0541bea97bd013bdddd5446538f808cc527558975a",
     "d8a540b84376f39997583204aa6801aece6e31f0": "e53685cc204c8b55f9c1e737b0e3f88ddf89665739e5ae3d2f5f00b4372b62d0",
+    "d91c9975187ada2a21a743a7bf6126be4dfba473": "b2ada15ac86073c2e1fcff6a21a9454c8f7ba874817b15d00e2807afd4aa8020",
     "d934a20173aaad840e477fc4aefd252b93bbc769": "990b433f0883f6279a35619dbcde7e98bacde20848c5b1ef8379349522219b76",
     "d93b801dad2cfd6fdb853cb8d8a01f01c26538ba": "50631091c707315abe98de13323d7f44722622c85c19c334fefae1fe55fcb34c",
     "d98860037b4082b744a3ecd9fd7aae9ae2d729bf": "6e33461beda69e5d4e1ad7bad970745ad6bb41e5d4e1a0cac338e186c76248ab",
@@ -24140,6 +24629,7 @@
     "f4e138702df5ae8e517d347a215de032416109b9": "c48ed142c67209aa0ea9e02ecbb63b9e80b1b89a55e2b998436ae4a2fbbe0830",
     "f546e73d29e1ff1be52f92abb2ab3d78a2f3de1d": "c5857ce732bf1c435ae4b9554c4299a1c1acaaaba352e1962819a846142920aa",
     "f5e853a2056798c94b5cf5419484255998f6bd85": "37b7291658a8e7725b27a8ee6d0683cebc9f1c9514ddc4cf3567d0fdfa693475",
+    "f612cb679681a9f2648d8dbc550ad8f5d16626ae": "0d7f75cd3c3a54abd6486b4d0936b3531384726e76fa6686637b7cb04d7e7bf2",
     "f64d9a9e592343a0910cec236d358cd841b8e207": "e6555760478a5aa671d3d761103d5f24bad9e09eb4a0defacd24bdb640561d02",
     "f6af842f0420301ee533ac0994f3f9b0fbe21109": "6459a5553865aca20a3da70366ec37673fe4adb07b41c9232ad9a0bcda7949f6",
     "f798d57e5690501a542c130bebaa52f3a59485e2": "a487b5e8f752772e7b0c76b778f0f47e18429804b4747384d9a2d6b1524ad16c",
@@ -24211,6 +24701,10 @@
     },
     {
       "observed_at_commit": "142dfd97ed5bba73e787d99924a2693a3a86b61a",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "14b32c5001479086455ed8126adfbd9a4ac14fd3",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -25288,13 +25782,23 @@
         "v1.5.0"
       ],
       "version": "1.5.0"
+    },
+    {
+      "source_commits": [
+        "9d370ab2a1375880282413f2aae23c74abbc3b9b"
+      ],
+      "tagged": true,
+      "tags": [
+        "v1.5.1"
+      ],
+      "version": "1.5.1"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "699c49f2dbb787d1da37f7b9a4f3a2168b2c67d2",
+  "source_commit": "14b32c5001479086455ed8126adfbd9a4ac14fd3",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -25475,6 +25979,11 @@
       "commit": "5626dd93bba188dff5ef84423113a1b622169a6c",
       "tag": "v1.5.0",
       "version": "1.5.0"
+    },
+    {
+      "commit": "9d370ab2a1375880282413f2aae23c74abbc3b9b",
+      "tag": "v1.5.1",
+      "version": "1.5.1"
     }
   ]
 }
