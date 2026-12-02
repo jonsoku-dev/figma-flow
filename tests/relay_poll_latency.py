@@ -294,8 +294,7 @@ def main():
         args.out.write_text(text + '\n')
     print(text)
     if value.get('failed_checks'):
-        print('relay check failed: ' + '; '.join(value['failed_checks']), file=sys.stderr)
-        raise SystemExit(1)
+        raise AssertionError('relay check failed: ' + '; '.join(value['failed_checks']))
 
 
 if __name__ == '__main__':
