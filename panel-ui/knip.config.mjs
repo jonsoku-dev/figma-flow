@@ -107,6 +107,8 @@ async function runKnip(panel, cli, mode, issueTypes, entry, stagePaths = new Map
   if (![0, 1].includes(result.status) || result.signal) {
     throw new Error('Knip ' + mode + ' execution failed: ' + (result.stderr || result.stdout).trim());
   }
+  const stderr = result.stderr.trim();
+  if (stderr) throw new Error('Knip ' + mode + ' reported an incomplete analysis: ' + stderr);
   const report = await parseJson(join(panel, reportName));
   if (!Array.isArray(report.issues)) throw new Error('Knip omitted its findings');
   const issues = report.issues.flatMap(({ file, ...groups }) => {
@@ -118,8 +120,8 @@ async function runKnip(panel, cli, mode, issueTypes, entry, stagePaths = new Map
         : { ...item, type, path, line, col, pos }
     )));
   });
-  if (Boolean(issues.length) !== (result.status === 1) || result.stderr.trim()) {
-    throw new Error('Knip ' + mode + ' reported an incomplete analysis: ' + (result.stderr || result.stdout).trim());
+  if (Boolean(issues.length) !== (result.status === 1)) {
+    throw new Error('Knip ' + mode + ' reported an incomplete analysis: ' + result.stdout.trim());
   }
   return { mode, entry, issueTypes: issueTypes.split(','), exitStatus: result.status, issues };
 }
