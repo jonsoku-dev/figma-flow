@@ -101,6 +101,7 @@ class AssetExchangeCLI(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name).resolve()
         self.workspace = self.directory / 'workspace'
+        self.addCleanup(self.close_metrics_hub)
         assigned = self.directory / 'assigned.json'
         assigned.write_text('{"id":"12345"}')
         workspace.init(self.workspace, assigned)
@@ -130,6 +131,15 @@ class AssetExchangeCLI(unittest.TestCase):
              'baseline_sha256': workspace.digest(OTHER), 'reference': 'card-b'},
         ]}
         self.write_mapping()
+
+    def close_metrics_hub(self):
+        with control.METRICS_HUBS_LOCK:
+            hub = control.METRICS_HUBS.pop(str(self.workspace.resolve()), None)
+        if hub is not None:
+            try:
+                hub.flush_all()
+            finally:
+                hub.close()
 
     def write_mapping(self):
         (self.project / 'cards.json').write_bytes(workspace.encode(self.mapping))
