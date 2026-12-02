@@ -21478,6 +21478,149 @@
           "version": "1.3.0"
         }
       ]
+    },
+    {
+      "commit": "01da068547ce8bb440bf93b4faa3e0de68696f30",
+      "diff_sha256": "6a32589be83ac993d231321ea869282c59966bf10f3c91c497c7bff799dac7a8",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/4ab971e76e18e1b31c55f5857b3d1b197c65376b.md",
+        "docs/llm-wiki/patches/758fcc69b3557b8c54563abbfe737305be9ee222.md",
+        "docs/llm-wiki/patches/f82583c514b6ca6ff03c47a88bfde4f2fdd76588.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "758fcc69b3557b8c54563abbfe737305be9ee222"
+      ],
+      "subject": "docs(wiki): record native panel localization acceptance",
+      "tree": "81fd47908b6d486130f5d6dbbbceb3485f525c81",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "9316383a6db5e580d09b5ab7d9230decafea74d9",
+      "diff_sha256": "7a34838ff9db3c4b935449177ea3814ce095f9717c5f048ce5d00b8f517b96e6",
+      "files": [
+        "tests/locale_completion_oracle.cjs"
+      ],
+      "parents": [
+        "01da068547ce8bb440bf93b4faa3e0de68696f30"
+      ],
+      "subject": "test(i18n): pin chat preview language and duplicate results",
+      "tree": "419fc0624b83d42fe463dcbce73ac74e5219340c",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "69876ca0ac06da012629fe334db4e4f6f3bc24da",
+      "diff_sha256": "92949120bb3c833b2ca1fa2ad74af7843be2b84929d58f42d2c52be83fd9a4eb",
+      "files": [
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "figma-bridge/assets/panels.js",
+        "figma-bridge/audit_log.js",
+        "figma-bridge/code.js",
+        "figma-bridge/design_note_board.js",
+        "figma-bridge/direction_review.js",
+        "figma-bridge/foundation_palette.js",
+        "figma-bridge/graph-panel.html",
+        "figma-bridge/locales/chat.json",
+        "figma-bridge/locales/graph.json",
+        "figma-bridge/locales/import.json",
+        "figma-bridge/locales/relay.json",
+        "figma-bridge/locales/review.json",
+        "figma-bridge/locales/workspace.json",
+        "figma-bridge/ui.html",
+        "figma-bridge/workspace_chat.html",
+        "figma-bridge/workspace_chat.js",
+        "figma-bridge/workspace_control.js",
+        "figma-bridge/workspace_home.html",
+        "figma-bridge/workspace_host.js",
+        "library/figma-api/coverage-baseline.json",
+        "panel-ui/src/ChatPanel.jsx",
+        "panel-ui/src/ImportPanel.jsx",
+        "panel-ui/src/RelayViewer.jsx",
+        "panel-ui/src/ReviewPanel.jsx",
+        "panel-ui/src/Workspace.jsx",
+        "panel-ui/src/useRelaySnapshot.js",
+        "specs/codex-relay/graph.json",
+        "specs/codex-relay/spec.md",
+        "tests/helpers/relay_viewer.mjs",
+        "tests/test_bridge_ui.py",
+        "tests/test_connected_spec_board.cjs",
+        "tests/test_design_note_board.py",
+        "tests/test_direction_review_localization.cjs",
+        "tests/test_direction_review_localization.py",
+        "tests/test_figma_bridge.py",
+        "tests/test_graph_panel.cjs",
+        "tests/test_panel_browser_witness.cjs",
+        "tests/test_workspace_chat.cjs",
+        "tests/test_workspace_host.cjs",
+        "tools/design_directions.py",
+        "tools/direction_review_surface.py",
+        "tools/figma_bridge.py",
+        "tools/figma_draft.py",
+        "tools/figma_workspace.py",
+        "tools/plugin_panel.py",
+        "tools/replay_optional_tests.py"
+      ],
+      "parents": [
+        "9316383a6db5e580d09b5ab7d9230decafea74d9"
+      ],
+      "subject": "fix(i18n): localize native notices and authored review surfaces",
+      "tree": "09cb4cd52b2478b422fec8b48d92497cb45d473d",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "commit": "3d44fde714f8b795b6c88f78fa96054b6297d70d",
+      "diff_sha256": "81397a688ffe20a3b505da5ca1a571d9d6305f16b193af59caca717a19e36526",
+      "files": [
+        "figma-bridge/assets/panels.js",
+        "figma-bridge/locales/relay.json",
+        "panel-ui/src/RelayViewer.jsx",
+        "tests/helpers/relay_viewer.mjs",
+        "tools/plugin_panel.py"
+      ],
+      "parents": [
+        "69876ca0ac06da012629fe334db4e4f6f3bc24da"
+      ],
+      "subject": "fix(i18n): render relay profile choices in the display language",
+      "tree": "56e694dbbf1e2b4fb48200fc95109b738fee8182",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.3.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.3.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -21487,6 +21630,7 @@
     "015f440ee635d817f033dddabb504acaea69895f": "f93c2b26a34b0ef631052e746b4779ecbaed228c48b0ad2e0e374c18fe3bb2d8",
     "016a777e0bc582414c2062a122dfae553851eefc": "92b634f5f68391e92944c1dbfb2ebd8b155c94a3397d56fb8a08fc6443c0f4f9",
     "01735351c2d82f1372442192b9bf14fa6f049a74": "3a796b6575b6bcc2362d0e718d5eca878fd332076ca79daaef4e215ae03cb281",
+    "01da068547ce8bb440bf93b4faa3e0de68696f30": "2c45ce1465e3ada1db6f6476983616d875e19b6b5a1ce10eecf55b483874ebb3",
     "03358d54b306cc5bf31bcfb00c4b2fa8003ed80f": "d243f5d136f8084dcd41e7047e85b4372ae82c10597c64604ef539d7a6140589",
     "03c4c8b73bd2fa7be32d5e019cb69f61aba1ad67": "61949053f9384be3835130722102530cc224e5fee3080ef3ae0ebc7530dabafb",
     "03ea89ed384360d3a6f7e70e4d3fa249bdc1ed93": "6ecb0e7e0d75c91fbb4d1b61dccc5a42c9eba50534e54272d24b6032b1859911",
@@ -21642,6 +21786,7 @@
     "3cf6e44e92d59c34f1bd1963bac7f5618f80654c": "d7fdf73420077daf890e8f2f0a389500eb62669e6a8ece0655102250818cb1bc",
     "3cfe367783a7715917562c11d1a0c27d1701cd4f": "fa9715dc04b18c8beace9aaa605c62d530ddc6ee287495f045d9e5f25a09c30b",
     "3d44aa2aae27fc8032c7e0d88ecfa02d124cbc19": "93c49b9ecacf7d84fa730bbe6051d94aee3ece32beddc7e06062ffe38106dc9c",
+    "3d44fde714f8b795b6c88f78fa96054b6297d70d": "b945b28ce0c168d59512f476650d6083f0278d38334e29a76a60b0552354f20f",
     "3d72453c628224f3e4d3b1a4a291802e7e759278": "9b035e18525c7fe899c6d23a66e485f0674c81d0032cc4cba084e2d8b1b6bea9",
     "3e003a5152d6a6cb3b236c3eef2cb644beeef179": "c01df4d57fd570c1127f909c6fcad8be4dae5b326ba833fa34d82cadb0082aa7",
     "3e51f8ab5e458371b91832d728eb9c4400232965": "f75100c751dba9ccc6f931fecade43e78f0cd48cbc92243627eb5f4f9784fa6c",
@@ -21760,6 +21905,7 @@
     "68ddd16ec9c5fe7d8655641f4761327c4e5bb664": "a6384255dcf71a45123e5476d367cc4a82e9254b3e416333144d7b45d9461326",
     "691080a3b319b9719dadc912c14022a93e2a13a6": "de392fe9563936d5a6f54cf037808ca27a8c1b530d17bd2e3c3abb11e12cc0c4",
     "6969e5dafccef185256c6f02f42b66b9f3636074": "d8dfbb991cd7e871d4c1080af6030e8bf2d65edef42953217912e8b5b433c0eb",
+    "69876ca0ac06da012629fe334db4e4f6f3bc24da": "c6ec3e0d80e9068834a173afec83209fe2f63903b14677483dc0883518fe3ac3",
     "6a369fd95b67ef72f5674aeebde33b9366d26e54": "a3fe01b35a1c58a0c348016b25a6a28f81003fb6ee8bfb3afac1d74645d7420c",
     "6a50f5c0aea3e8a131e0698151875cd83102ed69": "94339278bcfc64e612b75c71c422551cb3ec074ea7659eec48fe26a09814c43d",
     "6a70efa4bb53b82aa25cc7bc8a4628d175b5a45a": "2f2a9f81f2c86716046abcd41b4714e5ea156c815c62e71a1ea562d04416a6d0",
@@ -21840,6 +21986,7 @@
     "91eb4ce74dc14d3160669bf1e96e329fbae5356c": "dca7c34810ada2e732a3fe8daa3ada53aff22ba7ad768969aa8af29b58612593",
     "91f7dd2d32b4d750795c7fd631cacd5cb64560fd": "03ff0ba22e19d6070a88f4699ef29c85c120314e212e889a517195bdc3345e7c",
     "925aa87a8b7b16d7f7a7b64671bc3699933b091b": "8ae80f9623c8bbd254de75e1a9b635f1dd3f599f15bb992a68a9002540160079",
+    "9316383a6db5e580d09b5ab7d9230decafea74d9": "39b6c6c6628f46790ac4d74257f67f00dd4da188a21743b5e6e209a802822336",
     "939f1b997d8cff3bd6efca5c28a9c2a23cd41785": "b9c2ed153924c89dcb8e7bad839fc2716a3bb1db49787092c20c5a372c80cf1b",
     "93ec9aae6ed9e16508b8a9b600ec6a1bedc8e779": "3d85af6e38597e8797057bbb553caf9cb1c630fb673af2143a83b5cf6df77092",
     "9408fdabedc720a7dd266f7a819953dd1abef969": "61b0dbf5ddf56891eda23a57922d7ae34264ba0ccc49b60430390bf947d0e690",
@@ -22334,6 +22481,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "3d44fde714f8b795b6c88f78fa96054b6297d70d",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "3e581266d47877719fd1d32b1caa7a4594c0cb11",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -22479,6 +22630,10 @@
     },
     {
       "observed_at_commit": "691080a3b319b9719dadc912c14022a93e2a13a6",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "69876ca0ac06da012629fe334db4e4f6f3bc24da",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -23230,7 +23385,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "758fcc69b3557b8c54563abbfe737305be9ee222",
+  "source_commit": "3d44fde714f8b795b6c88f78fa96054b6297d70d",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
