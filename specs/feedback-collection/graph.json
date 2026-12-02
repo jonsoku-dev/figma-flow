@@ -9,7 +9,8 @@
     {"id":"AC-FEEDBACK-03","type":"acceptance","title":"Show overlaps, mismatched buckets and deterministic aggregation","status":"unverified","source":"spec.md"},
     {"id":"CODE-FEEDBACK-COLLECTOR","type":"code","title":"Scoped HTTP intake, durable report store and weekly review","status":"unverified","source":"../../tools/metrics/collector.py"},
     {"id":"CODE-FEEDBACK-CLI","type":"code","title":"Private loopback collector launcher","status":"unverified","source":"../../tools/feedback_collector.py"},
-    {"id":"TEST-FEEDBACK-COLLECTOR","type":"test","title":"Loopback intake, restart and weekly summary acceptance","status":"unverified","source":"../../tests/test_feedback_collector.py"}
+    {"id":"TEST-FEEDBACK-COLLECTOR","type":"test","title":"Loopback intake, restart and weekly summary acceptance","status":"unverified","source":"../../tests/test_feedback_collector.py"},
+    {"id":"TEST-FEEDBACK-INTERVALS","type":"test","title":"Exact interval boundaries, decimal histograms and expiry","status":"unverified","source":"../../tests/test_feedback_collector_intervals.py"}
   ],
   "edges": [
     {"from":"REQ-FEEDBACK-01","type":"implemented by","to":"CODE-FEEDBACK-COLLECTOR"},
@@ -22,6 +23,7 @@
     {"from":"CODE-FEEDBACK-COLLECTOR","type":"verified by","to":"TEST-FEEDBACK-COLLECTOR"},
     {"from":"AC-FEEDBACK-01","type":"checked by","to":"TEST-FEEDBACK-COLLECTOR"},
     {"from":"AC-FEEDBACK-02","type":"checked by","to":"TEST-FEEDBACK-COLLECTOR"},
-    {"from":"AC-FEEDBACK-03","type":"checked by","to":"TEST-FEEDBACK-COLLECTOR"}
+    {"from":"AC-FEEDBACK-03","type":"checked by","to":"TEST-FEEDBACK-COLLECTOR"},
+    {"from":"AC-FEEDBACK-03","type":"checked by","to":"TEST-FEEDBACK-INTERVALS"}
   ]
 }

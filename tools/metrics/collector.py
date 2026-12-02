@@ -104,6 +104,15 @@ def count_intake(db, scope, day, status):
         ON CONFLICT (project, plugin, day, status) DO UPDATE SET count=count+1''', (*scope, day, status))
 
 
+def instant_key(value):
+    instant = datetime.fromisoformat(value)
+    full = instant.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+    seconds = instant.strftime('%Y-%m-%dT%H:%M:%SZ')
+    if instant.tzinfo != timezone.utc or value not in (seconds, full):
+        raise ValueError('Expected a canonical UTC timestamp')
+    return full
+
+
 def report_identity(value):
     if not isinstance(value, dict) or not all(isinstance(value.get(k), str) for k in IDENTITY if k != 'period'):
         raise ValueError('Missing report identity')
@@ -117,11 +126,8 @@ def report_identity(value):
     period = value['period']
     if not isinstance(period, dict) or set(period) != {'start', 'end_exclusive'}:
         raise ValueError('Invalid report period')
-    start, end = (datetime.fromisoformat(period[k]) for k in ('start', 'end_exclusive'))
-    if (start.tzinfo != timezone.utc or end.tzinfo != timezone.utc
-            or start.strftime('%Y-%m-%dT%H:%M:%SZ') != period['start']
-            or end.strftime('%Y-%m-%dT%H:%M:%SZ') != period['end_exclusive']
-            or not timedelta(0) < end - start <= timedelta(days=31)):
+    start, end = (datetime.fromisoformat(instant_key(period[k])) for k in ('start', 'end_exclusive'))
+    if not timedelta(0) < end - start <= timedelta(days=31):
         raise ValueError('Invalid report period')
     return canonical({k: value[k] for k in IDENTITY})
 
@@ -130,6 +136,7 @@ def store(path, project, report, retention_days):
     now = datetime.now(timezone.utc)
     scope = (project, report['plugin_id'], report['report_id'])
     payload = canonical(report)
+    start, end = (instant_key(report['period'][key]) for key in ('start', 'end_exclusive'))
     with connect(path) as db:
         db.execute('BEGIN IMMEDIATE')
         purge(db, now, retention_days)
@@ -139,8 +146,7 @@ def store(path, project, report, retention_days):
             count_intake(db, scope[:2], now.date().isoformat(), 'duplicate' if duplicate else 'conflict')
             return HTTPStatus.OK if duplicate else HTTPStatus.CONFLICT
         db.execute('INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?, ?)',
-                   (*scope, payload, report['period']['start'], report['period']['end_exclusive'],
-                    (now + timedelta(days=retention_days)).isoformat()))
+                   (*scope, payload, start, end, (now + timedelta(days=retention_days)).isoformat()))
         count_intake(db, scope[:2], now.date().isoformat(), 'stored')
     return HTTPStatus.CREATED
 
@@ -151,7 +157,7 @@ def ambiguous_intervals(reports):
     ambiguous = set()
     for index, report in enumerate(reports):
         version = (report['schema'], report['plugin_version'])
-        period = report['period']
+        period = {key: instant_key(instant) for key, instant in report['period'].items()}
         prior = previous.get(version)
         if prior and period['start'] < prior[0]:
             ambiguous.update((index, prior[1]))
@@ -240,12 +246,13 @@ def review_candidates(groups, signals):
 def weekly(path, project, plugin, start, retention_days):
     end = start + timedelta(days=7)
     start_at, end_at = (day.isoformat() + 'T00:00:00Z' for day in (start, end))
+    start_key, end_key = instant_key(start_at), instant_key(end_at)
     with connect(path) as db:
         db.execute('BEGIN IMMEDIATE')
         purge(db, datetime.now(timezone.utc), retention_days)
         rows = db.execute('''SELECT payload FROM reports
             WHERE project=? AND plugin=? AND start < ? AND end > ?
-            ORDER BY start, end, id LIMIT ?''', (project, plugin, end_at, start_at, MAX_WEEKLY_ROWS + 1)).fetchall()
+            ORDER BY start, end, id LIMIT ?''', (project, plugin, end_key, start_key, MAX_WEEKLY_ROWS + 1)).fetchall()
         intake = dict(db.execute('''SELECT status, SUM(count) FROM intake
             WHERE project=? AND plugin=? AND day>=? AND day<? GROUP BY status''',
                                  (project, plugin, start.isoformat(), end.isoformat())))
@@ -254,13 +261,17 @@ def weekly(path, project, plugin, start, retention_days):
     reports = [json.loads(row[0]) for row in rows]
     complete = [report for report in reports if report['interval'] == 'complete']
     ambiguous = ambiguous_intervals(complete)
-    eligible = [report for i, report in enumerate(complete) if i not in ambiguous
-                and start_at <= report['period']['start'] and report['period']['end_exclusive'] <= end_at]
+
+    def contained(report):
+        period = report['period']
+        return start_key <= instant_key(period['start']) and instant_key(period['end_exclusive']) <= end_key
+
+    eligible = [report for i, report in enumerate(complete) if i not in ambiguous and contained(report)]
     groups, signals = summarize_operations(eligible), summarize_signals(eligible)
     return {'plugin_id': plugin, 'period': {'start': start_at, 'end_exclusive': end_at},
             'reports_received': len(reports), 'intervals': Counter(report['interval'] for report in reports),
-            'ambiguous_overlap_reports': len(ambiguous), 'boundary_crossing_reports':
-                sum(report['period']['start'] < start_at or report['period']['end_exclusive'] > end_at for report in reports),
+            'ambiguous_overlap_reports': len(ambiguous),
+            'boundary_crossing_reports': sum(not contained(report) for report in reports),
             'included_reports': len(eligible), 'groups': groups, 'signals': signals,
             'review_candidates': review_candidates(groups, signals), 'intake_received_in_week': intake,
             'sample': 'opt-in-reports'}

@@ -5,10 +5,19 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from metrics.collector import chart, connect, prepare_db, purge
+from metrics.collector import ambiguous_intervals, chart, connect, prepare_db, purge
 
 
 class FeedbackCollectorIntervalTests(unittest.TestCase):
+    def test_adjacent_periods_do_not_overlap_with_mixed_timestamp_precision(self):
+        rows = [{'schema': 'test', 'plugin_version': '1.0.0',
+                 'period': {'start': a, 'end_exclusive': b}} for a, b in (
+            ('2026-12-01T00:00:00Z', '2026-12-01T00:00:00.000001Z'),
+            ('2026-12-01T00:00:00.000001Z', '2026-12-01T00:00:01.000000Z'),
+            ('2026-12-01T00:00:01Z', '2026-12-01T00:00:01.000001Z'),
+        )]
+        self.assertEqual(ambiguous_intervals(rows), set())
+
     def test_fractional_bounds_are_accepted_and_ordered_numerically(self):
         result = chart([{'count': 20, 'sum': 125.0,
                          'cumulative_buckets': {'10.5': 20, '2.5': 10, '+Inf': 20}}])[0]
