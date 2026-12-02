@@ -126,14 +126,14 @@ _SEPARATOR = r'["\']?\s*[:=]\s*'
 _QUOTED_VALUE = r'"(?:\\.|[^"\\\r\n])*"|\'(?:\\.|[^\'\\\r\n])*\''
 _VALUE = r'(?:' + _QUOTED_VALUE + r'|[^\s"\',;&<>]{6,})'
 _SHORT_CREDENTIAL_ASSIGNMENT = re.compile(
-    r'\b((?:password|passwd|pwd|passphrase|api[_-]?key|access[_-]?key|token|비밀\s*번호)'
-    r'["\']?\s*(?:=\s*|:\s*(?=[0-9])))[^\s"\',;&<>]+',
+    r'\b((?:(?:password|passwd|pwd|passphrase|api[_-]?key|access[_-]?key|비밀\s*번호)'
+    r'["\']?\s*(?:=\s*|:\s*(?=[0-9]))|token\s*=\s*))[^\s"\',;&<>]+',
     re.IGNORECASE)
 _CREDENTIAL_ASSIGNMENT = re.compile(
     r'\b([A-Za-z0-9_.-]{0,80}?(?:password|passwd|pwd|pass|passphrase|비밀\s*번호|secret|api[_-]?key|access[_-]?key|private[_-]?key'
     r'|credentials?|set-cookie|cookie|session[_-]?id)' + _SEPARATOR + r')' + _VALUE
     + r'|\b([A-Za-z0-9]{1,80}[_-]?token' + _SEPARATOR + r')' + _VALUE
-    + r'|\b(token\s*=\s*)' + _VALUE,  # A bare "token:" is ordinary design-token prose.
+    + r'|\b(token\s*=\s*|token["\']\s*:\s*)' + _VALUE,  # A bare "token:" is ordinary design-token prose.
     re.IGNORECASE)
 _TOKEN_FORMATS = re.compile('|'.join((
     r'\bxox[abposr]-[A-Za-z0-9-]{10,}', r'\bxapp-[A-Za-z0-9-]{10,}', r'\bgh[pousr]_[A-Za-z0-9]{20,}',
