@@ -181,8 +181,14 @@ async function verifyHandoff(page, {preserveInstanceOverrides = false} = {}) {
 function post(message) {
   figma.ui.postMessage({ ...message, session_nonce: sessionNonce });
 }
-function status(message, extra = {}) {
-  post({ type: "status", message, ...extra });
+function status(event, extra = {}) {
+  post({ type: "status", event, ...extra });
+}
+class ImportActionError extends Error {
+  constructor(reason, message) {
+    super(message);
+    this.reason = reason;
+  }
 }
 function layout(node, width, padding = 16) {
   // Figma resize fixes both axes, so enable height auto-sizing after the initial size.
@@ -1007,8 +1013,8 @@ async function reapplyDeclaredComponents(page, nextPayload = PAYLOAD, options = 
 }
 
 async function importDesign(fresh) {
-  if (PAYLOAD.technical_existing_only) throw new Error("Existing technical sync cannot author new UI. Select a direction for a production build.");
-  if (!PAYLOAD.foundations || !PAYLOAD.selected_direction) throw new Error("Selected canonical design foundations required before native authoring");
+  if (PAYLOAD.technical_existing_only) throw new ImportActionError("import.reason.selectDirection", "Existing technical sync cannot author new UI. Select a direction for a production build.");
+  if (!PAYLOAD.foundations || !PAYLOAD.selected_direction) throw new ImportActionError("import.reason.selectDirection", "Selected canonical design foundations required before native authoring");
   validateProductionColors(PAYLOAD);
   validateDeclaredComponentProperties(PAYLOAD);
   const existing = await imports();
@@ -1017,10 +1023,10 @@ async function importDesign(fresh) {
   if (same && !fresh) {
     await verifyHandoff(same, {preserveInstanceOverrides:true});
     await focus(same);
-    status(FLOW_IMPORT_COPY.reused, {event: "reused", page_id:same.id, source_sha256:PAYLOAD.source_sha256});
+    status("reused", { page_id:same.id, source_sha256:PAYLOAD.source_sha256});
     return;
   }
-  if (existing.length && !fresh) throw new Error("A different or incomplete import exists. Use the explicit fresh-page checkbox to add this reviewed design without changing existing work.");
+  if (existing.length && !fresh) throw new ImportActionError("import.reason.useFreshPage", "A different or incomplete import exists. Use the explicit fresh-page checkbox to add this reviewed design without changing existing work.");
   await figma.loadFontAsync(font);
   await figma.loadFontAsync(bold);
   const warnings = new Set();
@@ -1273,7 +1279,7 @@ async function importDesign(fresh) {
     metadata(page, "design-import", { bridge: 1, source_sha256: PAYLOAD.source_sha256, complete: true,
       collection_id: collection.id, warnings: [...warnings], annotation_policy: "required native annotations, component instances and variable bindings verified" });
     await focus(page);
-    status(`화면 ${screens.size}개, 컴포넌트 ${components.size}개, 변수 ${variables.size}개를 가져왔습니다.`, { event: "imported", page_id:page.id, source_sha256:PAYLOAD.source_sha256, counts: {screens: screens.size, components: components.size, variables: variables.size}, warnings: [...warnings] });
+    status("imported", { page_id:page.id, source_sha256:PAYLOAD.source_sha256, counts: {screens: screens.size, components: components.size, variables: variables.size}, warnings: [...warnings] });
   } catch (error) {
     // Only objects created by this attempt are removed; existing imports and user edits are never touched.
     await figma.setCurrentPageAsync(previousPage);
@@ -1357,36 +1363,39 @@ async function readback(pages, scope) {
     variables: variables.map(variable => ({ id: variable.id, name: variable.name, resolvedType: variable.resolvedType,
       variableCollectionId: variable.variableCollectionId, valuesByMode: variable.valuesByMode, ...info(variable) })) };
 }
+function pairedPage() {
+  if (typeof LOCAL_SYNC === "undefined") throw new ImportActionError("import.reason.unpairedApp", "This build is not paired with a local app.");
+  if (!LOCAL_SYNC.file_key || figma.fileKey !== LOCAL_SYNC.file_key) throw new ImportActionError("import.reason.openPairedFile", "The current Figma file does not match the pairing.");
+  const page = figma.currentPage;
+  if (page.id !== LOCAL_SYNC.page_id) throw new ImportActionError("import.reason.openPairedPage", "The current Figma page does not match the pairing.");
+  return page;
+}
 async function exportReadback() {
-  const pages = [figma.currentPage];
-  if (!PAYLOAD.technical_existing_only && !info(figma.currentPage).complete) throw new Error("Open the generated page to export its actual native evidence");
-  if (PAYLOAD.technical_existing_only && (figma.fileKey !== LOCAL_SYNC.file_key || figma.currentPage.id !== LOCAL_SYNC.page_id)) throw new Error("Existing technical export requires paired native file/page");
-  const output = await readback(pages, "active-generated-import-page");
+  const page = PAYLOAD.technical_existing_only ? pairedPage() : figma.currentPage;
+  if (!PAYLOAD.technical_existing_only && !info(page).complete) throw new ImportActionError("import.reason.openImportedPage", "Open the generated page to export its actual native evidence");
+  const output = await readback([page], "active-generated-import-page");
   post({ type: "readback", data: output });
-  status(`페이지 ${output.pages.length}개 · 변수 ${output.variables.length}개`, {event: "read", counts: {pages: output.pages.length, variables: output.variables.length}});
+  status("read", { counts: {pages: output.pages.length, variables: output.variables.length}});
 }
 async function syncToApp() {
-  if (typeof LOCAL_SYNC === "undefined") throw new Error("This build is not paired with a local app.");
-  if (!LOCAL_SYNC.file_key || figma.fileKey !== LOCAL_SYNC.file_key) throw new Error("페어링된 Figma 파일에서 다시 시도하세요.");
-  const page = figma.currentPage;
+  const page = pairedPage();
   const declared = info(page);
-  if (page.id !== LOCAL_SYNC.page_id) throw new Error("페어링된 페이지를 열고 다시 시도하세요.");
   if (declared.bridge !== 1 || declared.complete !== true || declared.source_sha256 !== PAYLOAD.source_sha256 || !declared.collection_id)
-    throw new Error("현재 페이지의 가져오기 지문이 일치하지 않습니다.");
+    throw new ImportActionError("import.reason.sourceMismatch", "The current page's import fingerprint does not match.");
   if (figma.root.children.some(other => other.id !== page.id && info(other).collection_id === declared.collection_id))
-    throw new Error("다른 페이지와 공유하는 변수 컬렉션은 반영할 수 없습니다.");
+    throw new ImportActionError("import.reason.sharedCollection", "The variable collection is shared with another page.");
   const collections = await figma.variables.getLocalVariableCollectionsAsync();
   const owned = collections.find(collection => collection.id === declared.collection_id);
   if (!owned || info(owned).bridge !== 1 || info(owned).source_sha256 !== PAYLOAD.source_sha256)
-    throw new Error("페이지가 소유한 변수 컬렉션을 확인할 수 없습니다.");
+    throw new ImportActionError("import.reason.missingCollection", "Could not verify the page-owned variable collection.");
   const data = await readback([page], "paired-active-import-page");
-  status(FLOW_IMPORT_COPY.syncWait, {event: "sync-wait"});
+  status("sync-wait");
   const response = await fetch(LOCAL_SYNC.url, { method: "POST", headers: {
     Authorization: `Bearer ${LOCAL_SYNC.token}`, "Content-Type": "application/json"
   }, body: JSON.stringify({ file_key: LOCAL_SYNC.file_key, page_id: LOCAL_SYNC.page_id, readback: data }) });
   const result = await response.json();
-  if (!response.ok || result.error) throw new Error(result.error || `HTTP ${response.status}`);
-  if (!["baseline", "applied", "unchanged"].includes(result.status)) throw new Error("앱에서 올바른 반영 결과를 받지 못했습니다.");
+  if (!response.ok || result?.error) throw new Error(result?.error || `HTTP ${response.status}`);
+  if (!["baseline", "applied", "unchanged"].includes(result?.status)) throw new ImportActionError("import.invalidResultBody", "The app returned an invalid sync result.");
   post({ type: "sync-result", result });
   if (!result.preview_error && result.preview_url === LOCAL_SYNC.preview_url && /^http:\/\/localhost:\d+\/$/.test(LOCAL_SYNC.preview_url)) {
     post({ type: "preview", url: LOCAL_SYNC.preview_url });
@@ -1401,8 +1410,7 @@ figma.ui.onmessage = async message => {
     const paired = typeof LOCAL_SYNC !== "undefined";
     const targetPage = paired ? figma.root.children.find(page => page.id === LOCAL_SYNC.page_id) : figma.currentPage;
     const titles = PAYLOAD.screens.slice(0, 2).map(screen => screen.title || screen.id);
-    const sourceLabel = titles.length ? titles.join(" · ") + (PAYLOAD.screens.length > 2 ? ` 외 ${PAYLOAD.screens.length - 2}개 화면` : "") : `화면 ${PAYLOAD.screens.length}개`;
-    status(`화면 ${PAYLOAD.screens.length}개`, { ready: true, paired, existing_only: PAYLOAD.technical_existing_only === true, source_label: sourceLabel, source_names: titles, source_count: PAYLOAD.screens.length, event: "ready", target_page_name: targetPage?.name || null });
+    status("ready", { ready: true, paired, existing_only: PAYLOAD.technical_existing_only === true, source_names: titles, source_count: PAYLOAD.screens.length, target_page_name: targetPage?.name || null });
     post({ type: "busy", value: busy });
     return;
   }
@@ -1422,7 +1430,15 @@ figma.ui.onmessage = async message => {
     if (message.type === "import") await importDesign(message.fresh === true);
     else if (message.type === "export") await exportReadback();
     else await syncToApp();
-  } catch (error) { status(`Error: ${error.message || String(error)}`, {event: "error", operation: message.type, details: String(error.message || error) + (error.stack ? "\n" + error.stack : "")}); }
+  } catch (error) {
+    const detail = error?.message || String(error);
+    status("error", {
+      operation: message.type,
+      message: `Error: ${detail}`,
+      ...(error instanceof ImportActionError ? { reason: error.reason } : {}),
+      details: detail + (error?.stack ? "\n" + error.stack : ""),
+    });
+  }
   finally { busy = false; post({ type: "busy", value: false }); }
 };
 figma.showUI(__html__, /* flow-window import */ {width: 480, height: 720, themeColors: true});

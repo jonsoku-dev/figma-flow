@@ -9,8 +9,9 @@ let controlRelayProfileResult = null;
 let controlRelayProfileBinding = null;
 let controlRelayIdentity;
 let workspaceRelayDiagReason = null;
+let workspaceRelayDiagnosticCode = null;
 let workspaceRelayRuntimeStatus = null;
-// Detail of workspaceRelayLastResult: {failed, total} asset items or {message}; polls and connection faults leave it alone.
+// Result detail is either asset counts or a display code with optional raw diagnostic text.
 let workspaceRelayResultDetail = null;
 const controlRunSession = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2, 8);
 // Registered workspaces load their task vocabulary from the same policy as Codex.
@@ -305,6 +306,7 @@ async function workspaceControlTick() {
   }
   const home = workspaceHomeSession;
   const relayMode = typeof workspaceRelayViewer !== 'undefined' && workspaceRelayViewer;
+  workspaceRelayDiagnosticCode = null;
   if (typeof WORKSPACE_CONTROL_CONFIG === 'undefined' || !WORKSPACE_CONTROL_CONFIG) {
     if (relayMode && typeof workspaceRelayViewerState === 'function') {
       workspaceRelayStatus = 'offline';
@@ -385,6 +387,7 @@ async function workspaceControlTick() {
         workspaceRelayError = null;
       } else if (!context) {
         workspaceRelayDiagReason = null;
+        workspaceRelayDiagnosticCode = 'relay-context-unavailable';
         workspaceRelayStatus = 'offline';
         workspaceRelayError = 'Relay context is unavailable';
       }
@@ -403,14 +406,14 @@ async function workspaceControlTick() {
               profile:workspaceRelayProfile(), ...(!persisted ? {error_code:'profile-storage-unavailable'} : {})};
             controlRelayProfileBinding = {session_id:request.session_id,file_key:request.file_key,page_id:request.page_id,user_id:request.user_id};
             workspaceRelayLastResult = persisted ? 'ok' : 'uncertain';
-            workspaceRelayResultDetail = persisted ? null : {message:'Profile is available for this session only'};
+            workspaceRelayResultDetail = persisted ? null : {code:'profile-storage-unavailable'};
             workspaceRelayError = null;
           }
         } catch (_) {
           if (matches(request)) {
             controlRelayProfileResult = {request_id:request.request_id,status:'error',error_code:'profile-save-failed'};
             controlRelayProfileBinding = {session_id:request.session_id,file_key:request.file_key,page_id:request.page_id,user_id:request.user_id};
-            workspaceRelayLastResult = 'error'; workspaceRelayResultDetail = {message:'Profile could not be saved'}; workspaceRelayError = null;
+            workspaceRelayLastResult = 'error'; workspaceRelayResultDetail = {code:'profile-save-failed'}; workspaceRelayError = null;
           }
         }
         workspaceRelayStatus = 'live';
@@ -451,10 +454,10 @@ async function workspaceControlTick() {
     if (relayMode) {
       workspaceRelayStatus = 'live';
       workspaceRelayLastResult = receipt.status !== 'ok' || (totalItems && failedItems === totalItems) ? 'error' : failedItems ? 'partial' : 'ok';
-      workspaceRelayResultDetail = receipt.status !== 'ok' ? {message:receipt.error || 'Native task failed'}
+      workspaceRelayResultDetail = receipt.status !== 'ok' ? {code:'native-task-failed', message:receipt.error}
         : failedItems ? {failed:failedItems, total:totalItems} : null;
       // Only this post repeats the detail as error text; the next live poll clears it.
-      workspaceRelayError = receipt.status !== 'ok' ? workspaceRelayResultDetail.message
+      workspaceRelayError = receipt.status !== 'ok' ? workspaceRelayResultDetail.message || 'Native task failed'
         : failedItems ? 'Asset items failed: ' + failedItems + ' of ' + totalItems : null;
       if (receipt.status === 'ok') workspaceRelayLastOkAt = new Date().toISOString();
       workspaceRelayViewerState(workspaceRelayStatus, workspaceRelayError);
@@ -471,6 +474,7 @@ async function workspaceControlTick() {
       const auth = error?.status === 401 || error?.status === 403;
       const oversize = error?.code === 'payload-limit-exceeded';
       const rejected = Number.isInteger(error?.status) || oversize;
+      workspaceRelayDiagnosticCode = oversize ? 'payload-limit-exceeded' : null;
       workspaceRelayStatus = cmd ? 'uncertain' : 'offline';
       workspaceRelayDiagReason = auth ? 'control-auth-rejected' : rejected ? 'control-request-rejected' : 'server-unreachable';
       if (cmd) {workspaceRelayLastResult = 'uncertain'; workspaceRelayResultDetail = null;}

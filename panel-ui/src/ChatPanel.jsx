@@ -32,25 +32,7 @@ function selectedTypes(text) {
     return [];
   }
 }
-function errorKey(raw, code) {
-  const coded = chatErrorMessageKeys[code];
-  if (coded) return coded;
-  // Older native chat frames send only Korean diagnostic text and have no code field.
-  return /불확실|접수 여부/.test(raw)
-    ? 'uncertain'
-    : /20개/.test(raw)
-      ? 'limitError'
-      : /이전 작업|만료/.test(raw)
-        ? 'expired'
-        : /이미 처리|중복/.test(raw)
-          ? 'duplicate'
-          : /파일|페이지/.test(raw)
-            ? 'scopeError'
-            : /요청을 적거나/.test(raw)
-              ? 'inputError'
-              : 'errorHelp';
-}
-export default function ChatPanel({ model = {}, t, send, Shell }) {
+export default function ChatPanel({ model = {}, locale, t, send, Shell }) {
   const [message, setMessage] = useState(''),
     [includeSelection, setIncludeSelection] = useState(true),
     [includeText, setIncludeText] = useState(false);
@@ -99,7 +81,8 @@ export default function ChatPanel({ model = {}, t, send, Shell }) {
         setDiagnostic(raw);
         setToolsOpen(true);
         setShowFallback(true);
-        setNotice({ title: 'error', body: errorKey(raw, reply.code) });
+        const key = Object.hasOwn(chatErrorMessageKeys, reply.code) ? chatErrorMessageKeys[reply.code] : 'errorHelp';
+        setNotice({ title: 'error', body: key });
       }
     };
     window.addEventListener('message', receive);
@@ -121,6 +104,7 @@ export default function ChatPanel({ model = {}, t, send, Shell }) {
       send({
         type: 'chat:prepare',
         requestId: id,
+        locale,
         message,
         includeSelection,
         includeText: includeSelection && includeText,

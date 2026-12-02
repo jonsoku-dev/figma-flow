@@ -42,6 +42,8 @@ function reducer(state, action) {
       const next = { ...state, nativeBusy: !!action.message.busy };
       if (state.resultKind === 'failure' || state.deliveryFailed) return next;
       const details = String(action.message.message || '');
+      const detailsKey = typeof action.message.messageKey === 'string' &&
+        action.message.messageKey.startsWith('review.native.') ? action.message.messageKey : '';
       if (state.resultKind === 'readback' && ['accepted', 'rejected'].includes(state.receipt))
         return next;
       if (action.message.state === 'error') {
@@ -50,6 +52,7 @@ function reducer(state, action) {
           title: state.resultKind === 'readback' ? 'rejectedTitle' : 'generationFailed',
           body: 'errorBody',
           details,
+          detailsKey,
         };
       } else if (state.resultKind === 'readback') {
         next.notice = readbackNotice(state.receipt, action.paired);
@@ -59,6 +62,7 @@ function reducer(state, action) {
           title: action.message.busy ? 'creatingTitle' : 'createdTitle',
           body: action.message.busy ? 'creatingBody' : 'readyBody',
           details,
+          detailsKey,
         };
       }
       return next;
@@ -127,19 +131,24 @@ export function reviewMessageKey(selectedProduction, key) {
   return 'review.' + (selectedProduction && productionCopy.has(key) ? 'production.' : '') + key;
 }
 
-export default function ReviewPanel({ model, t, send, Shell }) {
+export default function ReviewPanel({ model, locale, t, send, Shell }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const run = useRef({ id: 0, nativeBusy: false, pending: false, received: false, controller: null });
   const download = useRef({ busy: false, timer: null, url: null });
   const sendRef = useRef(send);
+  const localeRef = useRef(locale);
   useEffect(() => {
     sendRef.current = send;
-  }, [send]);
+    localeRef.current = locale;
+  }, [send, locale]);
   const paired = !!model.pair;
   const candidates = model.candidates || [];
   const selectedProduction = model.selectedProduction === true && model.scope === 'selected-production' && candidates.length === 1;
   const busy = state.nativeBusy || state.receipt === 'pending';
   const text = (key, params) => t(reviewMessageKey(selectedProduction, key), params);
+  const detailKey = state.notice.detailsKey;
+  const localizedDetails = detailKey ? t(detailKey) : '';
+  const noticeDetails = localizedDetails && localizedDetails !== detailKey ? localizedDetails : state.notice.details;
 
   useEffect(() => {
     let mounted = true;
@@ -184,7 +193,7 @@ export default function ReviewPanel({ model, t, send, Shell }) {
         if (!mounted || current.id !== id) return;
         current.pending = false;
         dispatch({ type: 'receipt', passed, details: passed ? '' : JSON.stringify(receipt, null, 2) });
-        sendRef.current({ type: 'receipt', passed });
+        sendRef.current({ type: 'receipt', passed, locale: localeRef.current });
       } catch (error) {
         if (!mounted || current.id !== id || controller.signal.aborted) return;
         current.pending = false;
@@ -220,7 +229,7 @@ export default function ReviewPanel({ model, t, send, Shell }) {
     current.received = false;
     dispatch({ type: 'create' });
     try {
-      send({ type: 'draft-review' });
+      send({ type: 'draft-review', locale });
     } catch (error) {
       current.nativeBusy = false;
       dispatch({ type: 'send-failure', details: String(error) });
@@ -312,9 +321,9 @@ export default function ReviewPanel({ model, t, send, Shell }) {
           aria-atomic="true"
           aria-busy={busy}
         >
-          {state.notice.details && (
+          {noticeDetails && (
             <Disclosure id="status-details" title={text('details')}>
-              <pre id="status">{state.notice.details}</pre>
+              <pre id="status">{noticeDetails}</pre>
             </Disclosure>
           )}
         </Notice>

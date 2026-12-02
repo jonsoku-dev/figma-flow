@@ -609,6 +609,121 @@
     "en": "No",
     "ja": "いいえ"
   },
+  "graph.auditReport.pairingState.paired": {
+    "ko": "페어링됨",
+    "en": "Paired",
+    "ja": "ペアリング済み"
+  },
+  "graph.auditReport.pairingState.unpaired": {
+    "ko": "페어링 안 됨",
+    "en": "Unpaired",
+    "ja": "未ペアリング"
+  },
+  "graph.auditReport.freshness.fresh": {
+    "ko": "최신",
+    "en": "Fresh",
+    "ja": "最新"
+  },
+  "graph.auditReport.freshness.current": {
+    "ko": "현재",
+    "en": "Current",
+    "ja": "現在"
+  },
+  "graph.auditReport.freshness.stale": {
+    "ko": "오래됨",
+    "en": "Stale",
+    "ja": "古い"
+  },
+  "graph.auditReport.freshness.not-observed": {
+    "ko": "관찰 안 됨",
+    "en": "Not observed",
+    "ja": "未観測"
+  },
+  "graph.auditReport.freshness.unverified": {
+    "ko": "미확인",
+    "en": "Unverified",
+    "ja": "未確認"
+  },
+  "graph.auditReport.status.observed": {
+    "ko": "관찰됨",
+    "en": "Observed",
+    "ja": "観測済み"
+  },
+  "graph.auditReport.status.error": {
+    "ko": "오류",
+    "en": "Error",
+    "ja": "エラー"
+  },
+  "graph.auditReport.status.ok": {
+    "ko": "정상",
+    "en": "OK",
+    "ja": "正常"
+  },
+  "graph.auditReport.status.blocked": {
+    "ko": "차단됨",
+    "en": "Blocked",
+    "ja": "ブロック済み"
+  },
+  "graph.auditReport.status.failed": {
+    "ko": "실패",
+    "en": "Failed",
+    "ja": "失敗"
+  },
+  "graph.auditReport.status.rolled-back": {
+    "ko": "이전 값으로 복구됨",
+    "en": "Rolled back",
+    "ja": "ロールバック済み"
+  },
+  "graph.auditReport.status.rollback-conflict": {
+    "ko": "복구 충돌",
+    "en": "Rollback conflict",
+    "ja": "ロールバックの競合"
+  },
+  "graph.auditReport.status.unknown": {
+    "ko": "알 수 없음",
+    "en": "Unknown",
+    "ja": "不明"
+  },
+  "graph.auditReport.reason.unresolved-native-operation": {
+    "ko": "이전 네이티브 작업의 결과가 확정되지 않았습니다.",
+    "en": "An earlier native operation is unresolved.",
+    "ja": "以前のネイティブ操作の結果が確定していません。"
+  },
+  "graph.auditReport.profile.summary": {
+    "ko": "요약",
+    "en": "Summary",
+    "ja": "要約"
+  },
+  "graph.auditReport.profile.full": {
+    "ko": "전체",
+    "en": "Full",
+    "ja": "全体"
+  },
+  "graph.auditReport.omitted.styles": {
+    "ko": "스타일",
+    "en": "Styles",
+    "ja": "スタイル"
+  },
+  "graph.auditReport.omitted.variables": {
+    "ko": "변수",
+    "en": "Variables",
+    "ja": "変数"
+  },
+  "graph.auditReport.omitted.collections": {
+    "ko": "컬렉션",
+    "en": "Collections",
+    "ja": "コレクション"
+  },
+  "graph.auditReport.omitted.rasterImages": {
+    "ko": "래스터 이미지",
+    "en": "Raster images",
+    "ja": "ラスター画像"
+  },
+  "graph.auditReport.omitted.textSegments": {
+    "ko": "텍스트 구간",
+    "en": "Text segments",
+    "ja": "テキスト区間"
+  },
   "graph.auditReport.gap.plugin-version": {
     "ko": "플러그인 버전이 이 내보내기에 없다.",
     "en": "The plugin version is missing from this export.",

@@ -604,7 +604,9 @@ def compile_plugin(source, reviewed_sha256, out, plugin_id=None, *, local_sync=N
                    technical_existing_only=technical_existing, selected_direction=selected, native_admission=admission)
     if specifications is not None:
         payload['specifications'] = specifications
-    manifest = {'name': 'Figma Flow — Reviewed local design', 'api': '1.0.0', 'editorType': ['figma'],
+    imported = panel_messages('import')
+    locale = next((spec['locale'] for spec in (specifications or {}).values()), None)
+    manifest = {'name': imported['import.bundleName'].get(locale, imported['import.bundleName']['en']), 'api': '1.0.0', 'editorType': ['figma'],
                 'main': 'code.js', 'ui': 'ui.html', 'documentAccess': 'dynamic-page',
                 'networkAccess': {'allowedDomains': ['none']}, 'enablePrivatePluginApi': True}
     if plugin_id:
@@ -614,14 +616,12 @@ def compile_plugin(source, reviewed_sha256, out, plugin_id=None, *, local_sync=N
         if (not plugin_id or not local_endpoint.origin_pattern('/sync').fullmatch(local_sync['url'])
                 or not local_endpoint.origin_pattern('/').fullmatch(local_sync['preview_url'])):
             raise ValueError('Paired development plugin requires fixed loopback endpoints and an assigned plugin ID.')
-        manifest['name'] = 'Figma Flow · 앱에 반영 0.9'
+        manifest['name'] = imported['import.pairedBundleName'].get(locale, imported['import.pairedBundleName']['ko'])
         manifest['enablePrivatePluginApi'] = True
         manifest['networkAccess']['devAllowedDomains'] = [local_sync['url'].removesuffix('/sync'), local_sync['preview_url'].rstrip('/')]
         prefix = 'const LOCAL_SYNC = ' + json.dumps(local_sync, ensure_ascii=True) + ';\n'
     payload_json = json.dumps(payload, ensure_ascii=True, allow_nan=False)
-    imported = panel_messages('import')
     runtime = spec_label_prelude() + f'var PX_PER_REM = {PX_PER_REM};\n'
-    runtime += 'var FLOW_IMPORT_COPY = ' + json.dumps({'reused': imported['import.reused']['ko'], 'syncWait': imported['import.syncWait']['ko']}, ensure_ascii=False) + ';\n'
     files = {'manifest.json': json.dumps(manifest, indent=2) + '\n',
              'reviewed-payload.json': json.dumps(payload, ensure_ascii=True, indent=2) + '\n',
              'expected-native-handoff.json': json.dumps(payload['expected_native_handoff'], ensure_ascii=True, indent=2) + '\n',

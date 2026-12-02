@@ -114,8 +114,14 @@ window.onmessage = event => {
       const failed = message.event === "error" || message.message?.startsWith("Error:");
       const raw = [message.details, ...(message.warnings || [])].filter(Boolean).join("\n") || (failed ? message.message : "");
       diagnostics(raw);
-      if (failed) { clearPreview(); setStatus("error", () => [t("errorTitle"), t("errorBody")]); }
-      else if (message.event === "sync-wait" || activeOperation === "sync" && busy) setStatus("busy", () => [t("progressSyncTitle"), t("syncWait")]);
+      if (failed) {
+        clearPreview();
+        setStatus("error", () => {
+          if (message.reason === "import.invalidResultBody") return [t("invalidResultTitle"), t("invalidResultBody")];
+          const reason = typeof message.reason === "string" && message.reason.startsWith("import.reason.") ? FlowUI.t(message.reason) : "";
+          return [t("errorTitle"), reason && reason !== message.reason ? reason : t("errorBody")];
+        });
+      } else if (message.event === "sync-wait" || activeOperation === "sync" && busy) setStatus("busy", () => [t("progressSyncTitle"), t("syncWait")]);
       else {
         const title = activeOperation === "export" ? "readComplete" : "importComplete";
         setStatus("success", () => {
@@ -136,7 +142,7 @@ window.onmessage = event => {
     const result = message.result;
     const items = value => Array.isArray(value) ? value.join(", ") || t("none") : String(value ?? t("none"));
     const count = value => Array.isArray(value) ? value.length : value ?? 0;
-    if (!["baseline", "applied", "unchanged"].includes(result.status)) { setStatus("error", () => [t("invalidResultTitle"), t("invalidResultBody")]); diagnostics(JSON.stringify(result, null, 2)); clearPreview(); return; }
+    if (!["baseline", "applied", "unchanged"].includes(result?.status)) { setStatus("error", () => [t("invalidResultTitle"), t("invalidResultBody")]); diagnostics(JSON.stringify(result ?? null, null, 2)); clearPreview(); return; }
     if (result.preview_error) {clearPreview(); diagnostics(result.preview_error);}
     setStatus(result.preview_error ? "error" : "success", () => {
       const detail = [t("resultSummary", {tokens: count(result.changed_tokens), screens: count(result.screens), codes: count(result.code_ids)}), t("resultScreens", {value: items(result.screens)}), t("resultCode", {value: items(result.code_ids)}), t("resultFiles", {value: items(result.files)}), t("resultReport", {value: items(result.report)})];

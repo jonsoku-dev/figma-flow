@@ -41,6 +41,29 @@ async function ownedScene(presentation) {
 }
 
 (async()=>{
+  for (const [locale, title] of [['en', 'Screen specifications'], ['ja', '画面仕様'], ['ko', '화면 설명'], [undefined, '화면 설명']]) {
+    const e = setup();
+    const expectedBody = 'Authored title\nAuthored description';
+    Object.assign(e.contract.notes[0].specification, {locale, title: 'Authored title', display_text: 'Authored description'});
+    const first = await ensureDesignNoteBoard(e.figma, e.page, e.contract);
+    const board = e.page.children.find(node => node.id === first.boardId);
+    assert.equal(board.name, title);
+    assert.equal(board.children[0].characters, title);
+    assert.equal(board.children[1].characters, expectedBody);
+    assert.deepEqual(board.children[1].getRangeHyperlink(), {type: 'NODE', value: e.target.id});
+  }
+  {
+    const e = setup();
+    e.contract.title = 'Authored board heading';
+    e.contract.notes[0].specification.locale = 'ja';
+    const first = await ensureDesignNoteBoard(e.figma, e.page, e.contract);
+    const board = e.page.children.find(node => node.id === first.boardId);
+    assert.equal(board.name, 'Authored board heading');
+    assert.equal(board.children[0].characters, 'Authored board heading');
+    delete e.contract.title;
+    assert.equal((await ensureDesignNoteBoard(e.figma, e.page, e.contract)).changed, 0);
+    assert.equal(board.children[0].characters, 'Authored board heading');
+  }
   {
     const e=await ownedScene('connected-spec-v2'), entry=e.board.children[1];
     const originalTarget={x:e.target.x,y:e.target.y};

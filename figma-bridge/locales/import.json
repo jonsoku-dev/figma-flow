@@ -1,4 +1,6 @@
 {
+  "import.bundleName": {"ko":"Figma Flow · 검토한 로컬 디자인","en":"Figma Flow — Reviewed local design","ja":"Figma Flow · レビュー済みのローカルデザイン"},
+  "import.pairedBundleName": {"ko":"Figma Flow · 앱에 반영 0.9","en":"Figma Flow · Apply to app 0.9","ja":"Figma Flow · アプリへ反映 0.9"},
   "import.documentTitle": {
     "ko": "Figma Flow · 디자인 가져오기",
     "en": "Figma Flow · Import design",
@@ -378,5 +380,60 @@
     "ko": "Figma Flow · 앱 동기화",
     "en": "Figma Flow · App sync",
     "ja": "Figma Flow · アプリ同期"
+  },
+  "import.width": {
+    "ko": "너비",
+    "en": "Width",
+    "ja": "幅"
+  },
+  "import.height": {
+    "ko": "높이",
+    "en": "Height",
+    "ja": "高さ"
+  },
+  "import.reason.selectDirection": {
+    "ko": "디자인 방향을 선택한 뒤 다시 가져오세요.",
+    "en": "Select a design direction, then try importing again.",
+    "ja": "デザインの方向性を選んでから、もう一度読み込んでください。"
+  },
+  "import.reason.useFreshPage": {
+    "ko": "다른 가져오기 결과나 완료되지 않은 가져오기가 있습니다. 별도 페이지로 새로 가져오기를 선택하세요.",
+    "en": "A different or incomplete import already exists. Select Import a separate copy.",
+    "ja": "別の読み込み結果か、未完了の読み込みがあります。「別のページに新しく読み込む」を選択してください。"
+  },
+  "import.reason.openImportedPage": {
+    "ko": "가져온 페이지를 열고 다시 읽으세요.",
+    "en": "Open the imported page and try reading it again.",
+    "ja": "読み込んだページを開き、もう一度読み取ってください。"
+  },
+  "import.reason.unpairedApp": {
+    "ko": "이 플러그인은 로컬 앱에 연결되어 있지 않습니다.",
+    "en": "This plugin is not paired with a local app.",
+    "ja": "このプラグインはローカルアプリに接続されていません。"
+  },
+  "import.reason.openPairedFile": {
+    "ko": "연결된 Figma 파일을 열고 다시 시도하세요.",
+    "en": "Open the paired Figma file and try again.",
+    "ja": "接続した Figma ファイルを開いて再試行してください。"
+  },
+  "import.reason.openPairedPage": {
+    "ko": "연결된 Figma 페이지를 열고 다시 시도하세요.",
+    "en": "Open the paired Figma page and try again.",
+    "ja": "接続した Figma ページを開いて再試行してください。"
+  },
+  "import.reason.sourceMismatch": {
+    "ko": "현재 페이지의 가져오기 지문이 일치하지 않습니다.",
+    "en": "The current page’s import fingerprint does not match.",
+    "ja": "現在のページの読み込み時のフィンガープリントが一致しません。"
+  },
+  "import.reason.sharedCollection": {
+    "ko": "이 변수 컬렉션은 다른 페이지와 공유되어 앱에 반영할 수 없습니다.",
+    "en": "This variable collection is shared with another page and cannot be synced.",
+    "ja": "この変数コレクションは別のページと共有されているため、アプリに反映できません。"
+  },
+  "import.reason.missingCollection": {
+    "ko": "이 페이지가 소유한 변수 컬렉션을 확인할 수 없습니다.",
+    "en": "Could not verify the variable collection owned by this page.",
+    "ja": "このページが所有する変数コレクションを確認できませんでした。"
   }
 }

@@ -10,6 +10,8 @@ const text = (value) => typeof value === 'string' && value.trim() ? value : '';
 const diagReasons = new Set(['missing-control-config', 'server-unreachable', 'stale-runtime', 'file-key-unavailable',
   'control-auth-rejected', 'control-request-rejected', 'context-mismatch']);
 const attentionResults = new Set(['partial', 'error', 'uncertain']);
+const resultCodes = new Set(['profile-save-failed', 'profile-storage-unavailable', 'native-task-failed']);
+const connectionCodes = new Set(['payload-limit-exceeded', 'relay-context-unavailable']);
 
 export default function RelayViewer({ locale, t, send }) {
   const { state, selectLocale, canSelectLocale } = useRelaySnapshot(send);
@@ -26,11 +28,16 @@ export default function RelayViewer({ locale, t, send }) {
     : t(`relay.caption.${unconfirmed ? 'unconfirmed' : statusKey}`);
   const result = attentionResults.has(state.lastResult) ? state.lastResult : null;
   const detail = state.resultDetail;
+  const resultKey = resultCodes.has(detail?.code) ? `relay.detail.${detail.code}` : '';
   const legacyDetail = detail === undefined && result && result !== 'uncertain' ? state.error : '';
   const resultDetail = !result ? '' : detail === undefined ? legacyDetail
-    : detail?.total ? t('relay.result.items', { failed: detail.failed, total: detail.total }) : text(detail?.message);
+    : detail?.total ? t('relay.result.items', { failed: detail.failed, total: detail.total })
+    : resultKey ? t(resultKey) : text(detail?.message);
   // With a result detail, error is the connection fault; a live post repeats the result there only once.
   const detailError = detail === undefined ? (legacyDetail ? '' : state.error) : state.status === 'live' ? '' : state.error;
+  const connectionDetail = connectionCodes.has(diag?.code) ? t(`relay.detail.${diag.code}`) : diagReason ? '' : detailError;
+  const resultDiagnostic = resultKey && text(detail?.message);
+  const observedAt = Date.parse(state.lastOkAt);
   const hasDiagMeta = Boolean(diag && (text(diag.pluginId) || text(diag.port) || text(diag.generation)));
   const selected = state.selection;
   const selectionLabel = selected.length
@@ -77,11 +84,13 @@ export default function RelayViewer({ locale, t, send }) {
               {state.profile && <p>{t('relay.profile', { plan: text(state.profile.declared?.plan) || t('relay.unknown'), seat: text(state.profile.declared?.seat) || t('relay.unknown') })}</p>}
               {state.profile?.needsSetup && <p>{t('relay.profileNeedsSetup')}</p>}
               {state.profile && <p>{t(`relay.storage.${state.profile.storage === 'local' ? 'local' : 'session'}`)}</p>}
-              {state.lastOkAt && <p>{t('relay.lastResult', { time: state.lastOkAt })}</p>}
+              {Number.isFinite(observedAt) && <p>{t('relay.lastResult', { time: new Date(observedAt).toLocaleString(locale) })}</p>}
               {state.lastResult === 'ok' && <p>{t('relay.result.ok')}</p>}
-              {detailError && <p>{detailError}</p>}
+              {connectionDetail && <p>{connectionDetail}</p>}
+              {resultDiagnostic && <details><summary>{t('relay.detail.technical')}</summary><p>{resultDiagnostic}</p></details>}
               {hasDiagMeta && <p>{t('relay.diag.meta', { pluginId: text(diag.pluginId) || t('relay.unknown'), port: text(diag.port) || t('relay.unknown'), generation: text(diag.generation) || t('relay.unknown') })}</p>}
-              {!selected.length && !state.profile && !state.lastOkAt && state.lastResult !== 'ok' && !detailError && !hasDiagMeta && <p>{t('relay.noDetails')}</p>}
+              {!selected.length && !state.profile && !Number.isFinite(observedAt) && state.lastResult !== 'ok' &&
+                !connectionDetail && !resultDiagnostic && !hasDiagMeta && <p>{t('relay.noDetails')}</p>}
             </div>
           </details>
           <LanguageSelect id="relay-locale" value={state.localePreference ?? 'auto'}

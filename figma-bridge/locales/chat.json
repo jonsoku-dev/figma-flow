@@ -1,4 +1,14 @@
 {
+  "chat.defaultPrompt": {
+    "ko": "선택한 Figma 노드를 확인해 주세요.",
+    "en": "Please check the selected Figma nodes.",
+    "ja": "選択した Figma ノードを確認してください。"
+  },
+  "chat.redactedEmail": {
+    "ko": "[이메일 생략]",
+    "en": "[email omitted]",
+    "ja": "[メールアドレス省略]"
+  },
   "chat.context": {
     "ko": "Codex 연결",
     "en": "Codex connection",

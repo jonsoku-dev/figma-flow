@@ -51,7 +51,16 @@ function reduce(state, action) {
       [message.details, ...(message.warnings || [])].filter(Boolean).join('\n') ||
       (failed ? message.message || '' : '');
     if (failed)
-      return { ...state, diagnostics, preview: null, status: { kind: 'error', state: 'error' } };
+      return {
+        ...state,
+        diagnostics,
+        preview: null,
+        status: {
+          kind: message.reason === 'import.invalidResultBody' ? 'invalid-result' : 'error',
+          state: 'error',
+          reason: message.reason,
+        },
+      };
     if (message.event === 'sync-wait' || (state.operation === 'sync' && state.busy))
       return {
         ...state,
@@ -117,13 +126,14 @@ function reduce(state, action) {
 function NativeSummary({ summary, t }) {
   const view = nativeSummaryView(summary);
   if (!view.ready) return null;
+  const label = (field) => (field === 'width' || field === 'height' ? t(`import.${field}`) : field);
   return (
     <div className="native-summary">
-      <p>{t('import.partialReadSummary', { fields: view.coverage.fields.join(', ') })}</p>
+      <p>{t('import.partialReadSummary', { fields: view.coverage.fields.map(label).join(', ') })}</p>
       <ul>
         {view.rows.map((row) => (
           <li key={row.id}>
-            {row.id} · {row.values.map((item) => `${item.field} ${item.value}`).join(' · ')}
+            {row.id} · {row.values.map((item) => `${label(item.field)} ${item.value}`).join(' · ')}
           </li>
         ))}
       </ul>
@@ -135,7 +145,13 @@ function statusCopy(status, t) {
   if (status.kind === 'connecting') return [t('import.connectingTitle'), t('import.connectingBody')];
   if (status.kind === 'timeout') return [t('import.timeoutTitle'), t('import.invalidConnection')];
   if (status.kind === 'ready') return [t('import.ready'), ''];
-  if (status.kind === 'error') return [t('import.errorTitle'), t('import.errorBody')];
+  if (status.kind === 'error') {
+    const reason =
+      typeof status.reason === 'string' && status.reason.startsWith('import.reason.')
+        ? t(status.reason)
+        : '';
+    return [t('import.errorTitle'), reason && reason !== status.reason ? reason : t('import.errorBody')];
+  }
   if (status.kind === 'invalid-result')
     return [t('import.invalidResultTitle'), t('import.invalidResultBody')];
   if (status.kind === 'readback') return [t('import.readComplete'), t('import.readSavedBody')];

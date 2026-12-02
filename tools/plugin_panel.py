@@ -118,11 +118,15 @@ def supported_locales():
 def panel_messages(view):
     messages = {}
     required = set(supported_locales())
+    workspace_prefixes = ('workspace.nav.',)
+    if view == 'graph':
+        workspace_prefixes += ('workspace.journalPhase.', 'workspace.op.', 'workspace.assetKind.',
+                               'workspace.assetStatus.', 'workspace.dependencyState.')
     for group in dict.fromkeys(('common', 'workspace', view)):
         source = BRIDGE / 'locales' / (group + '.json')
         catalog = json.loads(source.read_text(encoding='utf-8'))
         for key, values in catalog.items():
-            if group == 'workspace' and group != view and not (key.startswith('workspace.nav.') or key == 'workspace.language'):
+            if group == 'workspace' and group != view and not (key.startswith(workspace_prefixes) or key == 'workspace.language'):
                 continue
             if set(values) != required or not all(isinstance(v, str) and v.strip() for v in values.values()):
                 raise ValueError(f'Incomplete panel translation: {key}')

@@ -133,12 +133,24 @@ test('compiled panel runs localized partial read and dependency evidence in inst
     } catch (error) {
       throw Error(`${error.message}; panel=${JSON.stringify(await evaluate(`({rootLength:document.querySelector('#flow-root').innerHTML.length,summary:document.querySelector('.native-summary')?.outerHTML,errors:window.__errors})`))}; messages=${JSON.stringify(await evaluate('window.__hostMessages'))}`);
     }
-    await evaluate(`window.FlowUI.setLocale('en')`);
-    assert.equal(await evaluate(`document.querySelector('.native-summary-request').textContent.trim()`), catalog['import.readDimensionsOnly'].en);
-    assert.match(await evaluate(`document.querySelector('.native-summary').textContent`), /^Partial read/);
-    await evaluate(`window.FlowUI.setLocale('ja')`);
-    assert.equal(await evaluate(`document.querySelector('.native-summary-request').textContent.trim()`), catalog['import.readDimensionsOnly'].ja);
-    assert.match(await evaluate(`document.querySelector('.native-summary').textContent`), /^部分読み取り/);
+    const rawImportDiagnostic = 'Raw Figma diagnostic: 변경된 파일';
+    await evaluate(`window.postMessage({pluginMessage:${scriptJson({
+      type: 'status', event: 'error', reason: 'import.reason.openPairedFile',
+      details: rawImportDiagnostic, session_nonce: ready.session_nonce,
+    })}},'*')`);
+    for (const locale of ['ko', 'en', 'ja']) {
+      await evaluate(`window.FlowUI.setLocale(${scriptJson(locale)})`);
+      await until(async () => {
+        const body = await evaluate(`document.querySelector('#status-region .status-body')?.textContent`);
+        return body === catalog['import.reason.openPairedFile'][locale] ? body : null;
+      }, Date.now() + 3000, `Import error did not display its ${locale} explanation`);
+      assert.equal(await evaluate(`document.querySelector('#diagnostic-text').textContent`), rawImportDiagnostic);
+      assert.equal(await evaluate(`document.querySelector('.native-summary-request').textContent.trim()`), catalog['import.readDimensionsOnly'][locale]);
+      const width = catalog['import.width'][locale], height = catalog['import.height'][locale];
+      assert.equal(await evaluate(`document.querySelector('.native-summary p').textContent`),
+        catalog['import.partialReadSummary'][locale].replace('{fields}', `${width}, ${height}`));
+      assert.equal(await evaluate(`document.querySelector('.native-summary li').textContent`), `0:1 · ${width} 320 · ${height} 640`);
+    }
 
     const revA = 'a'.repeat(64), revB = 'b'.repeat(64), digest = 'c'.repeat(64);
     const model = { fileKey: 'file-a', pageId: '0:1', project: 'demo', view: 'tasks', tasks: [

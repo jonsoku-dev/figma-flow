@@ -77,6 +77,20 @@ try {
     await waitFor("document.querySelector('.relay-caption')?.innerText.includes('43180')");
     assert.equal(await evaluate("document.querySelector('[role=status]').innerText"), '연결 끊김');
     assert.match(await evaluate("document.querySelector('details').innerText"), /554433[\s\S]*43180[\s\S]*abcdef12/);
+    const raw = 'Fixture runtime diagnostic';
+    await post(requestId, 'test-session', 'live', {
+      locale: 'ja', lastResult: 'error', resultDetail: {code:'native-task-failed', message:raw},
+    });
+    await waitFor("document.querySelector('.relay-result').innerText.includes('接続情報でエラーを確認してください。')");
+    assert.doesNotMatch(await evaluate("document.querySelector('.relay-content').innerText"), /Fixture runtime diagnostic/);
+    await evaluate("document.querySelector('.relay-details details').open = true");
+    assert.match(await evaluate("document.querySelector('.relay-details details').innerText"), /Fixture runtime diagnostic/);
+    await post(requestId, 'test-session', 'offline', {
+      locale: 'ja', error: 'Local relay message exceeded its size limit',
+      diagnostics: {reason:'control-request-rejected', code:'payload-limit-exceeded'},
+    });
+    await waitFor("document.querySelector('.relay-details')?.innerText.includes('メッセージがサイズ上限')");
+    assert.doesNotMatch(await evaluate("document.querySelector('.relay-details').innerText"), /Local relay message exceeded/);
   });
 } finally {
   await new Promise(resolve => server.close(resolve));

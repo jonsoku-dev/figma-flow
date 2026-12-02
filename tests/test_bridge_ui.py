@@ -124,6 +124,17 @@ for(const locale of ['ko','en','ja']) {
   assert.equal(ids.heading.textContent,tr('syncTitle'));assert.equal(ids['import-preview'].hidden,true);assert.equal(ids.sync.className,'primary');
   ids.sync.onclick();receive({type:'sync-result',result:{status:'applied',changed_tokens:['이름 유지'],screens:['SCR-1'],code_ids:['CODE-1'],files:['원본.css'],report:'실제.md'}});
   assert.equal(ids['status-title'].textContent,tr('applied'));assert.match(ids.status.textContent,/원본\.css/);assert.match(ids.status.textContent,/실제\.md/);
+  receive({type:'status',event:'error',reason:'import.reason.openPairedFile',details:'Raw Figma: 파일이 다릅니다'});
+  assert.equal(ids['status-title'].textContent,tr('errorTitle'));
+  assert.equal(ids.status.textContent,tr('reason.openPairedFile'));
+  assert(context.FlowUI.setLocale(locale));
+  assert.equal(ids.status.textContent,tr('reason.openPairedFile'));
+  assert.equal(ids['diagnostic-text'].textContent,'Raw Figma: 파일이 다릅니다');
+  receive({type:'status',event:'error',reason:'import.reason.unknown',details:'Unsupported diagnostic code'});
+  assert.equal(ids.status.textContent,tr('errorBody'));
+  receive({type:'status',event:'error',reason:'import.invalidResultBody',details:'Invalid status'});
+  assert.equal(ids['status-title'].textContent,tr('invalidResultTitle'));
+  assert.equal(ids.status.textContent,tr('invalidResultBody'));
 }
 """)
 
@@ -157,11 +168,13 @@ vm.createContext(context);vm.runInContext(fs.readFileSync(process.argv[1]+'/figm
 (async()=>{
 await figma.ui.onmessage({type:'export'});await figma.ui.onmessage({type:'export',session_nonce:nonce});assert.equal(messages.length,0);
 await figma.ui.onmessage({type:'ready',session_nonce:nonce});
-const ready=messages.find(x=>x.type==='status' && x.ready===true);assert.ok(ready);assert.equal(ready.target_page_name,'Import');assert.equal(ready.source_label,'화면 0개');assert.deepEqual(Array.from(ready.source_names),[]);assert.equal(ready.source_count,0);assert.equal(ready.event,'ready');assert.equal(ready.file_key,undefined);assert.equal(ready.token,undefined);assert.ok(messages.every(x=>x.session_nonce===nonce));
+const ready=messages.find(x=>x.type==='status' && x.ready===true);assert.ok(ready);assert.equal(ready.target_page_name,'Import');assert.equal(ready.source_label,undefined);assert.equal(ready.message,undefined);assert.deepEqual(Array.from(ready.source_names),[]);assert.equal(ready.source_count,0);assert.equal(ready.event,'ready');assert.equal(ready.file_key,undefined);assert.equal(ready.token,undefined);assert.ok(messages.every(x=>x.session_nonce===nonce));
 const before=messages.length;await figma.ui.onmessage({type:'export',session_nonce:'f'.repeat(32)});assert.equal(messages.length,before);
 await figma.ui.onmessage({type:'ready',session_nonce:'f'.repeat(32)});assert.equal(messages.length,before);
 await figma.ui.onmessage({type:'export',session_nonce:nonce});
 const readback=messages.find(x=>x.type==='readback');assert.ok(readback);assert.equal(readback.session_nonce,nonce);
+const read=messages.find(x=>x.type==='status' && x.event==='read');
+assert.equal(read.message,undefined);assert.equal(read.counts.pages,1);assert.equal(read.counts.variables,0);
 const saved=readback.data.pages[0].children[0];assert.equal(saved.children[0].characters,'Kept text');
 assert.equal(saved.componentProperties,undefined);assert.match(saved.unavailable_fields.componentProperties,/not a variant/);
 assert.match(saved.unavailable_fields.variantProperties,/unavailable/);assert.match(saved.unavailable_fields.main_component_id,/unavailable/);
@@ -225,7 +238,6 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), vm = requ
 const source=fs.readFileSync(process.argv[1]+'/figma-bridge/native_semantic_read.js','utf8')+'\n'+fs.readFileSync(process.argv[1]+'/figma-bridge/code.js','utf8');
 const nonce='1234567890abcdef1234567890abcdef', digest='a'.repeat(64);
 const config={url:'http://localhost:43123/sync',preview_url:'http://localhost:43123/',token:'test-pairing-token',page_id:'2:77',file_key:'paired-file'};
-const copy=JSON.parse(fs.readFileSync(process.argv[1]+'/figma-bridge/locales/import.json','utf8'));
 function setup(paired=true,pair=config) {
   const messages=[], requests=[];
   const meta={bridge:1,complete:true,source_sha256:digest,collection_id:'collection'};
@@ -237,7 +249,7 @@ function setup(paired=true,pair=config) {
   const sizes=[];
   const figma={fileKey:'paired-file',currentPage:page,root:{children:[page,unrelated]},ui:{postMessage(message){messages.push(message);},resize(width,height){sizes.push([width,height]);}},showUI(){},variables:{async getLocalVariableCollectionsAsync(){return [collection];},async getLocalVariablesAsync(){return [variable,otherVariable];}}};
   let reply={status:'baseline',changed_tokens:[],screens:[],code_ids:[],files:[],report:'baseline.json'}, ok=true, pending=null;
-  const context={figma,__html__:'',FLOW_IMPORT_COPY:{reused:copy['import.reused'].ko,syncWait:copy['import.syncWait'].ko},PAYLOAD:{source_sha256:digest,screens:[],technical_existing_only:paired},async fetch(url,options){requests.push({url,options});if(pending)await pending;if(reply instanceof Error)throw reply;return {ok,status:ok?200:409,async json(){return reply;}};}};
+  const context={figma,__html__:'',PAYLOAD:{source_sha256:digest,screens:[],technical_existing_only:paired},async fetch(url,options){requests.push({url,options});if(pending)await pending;if(reply instanceof Error)throw reply;return {ok,status:ok?200:409,async json(){return reply;}};}};
   vm.createContext(context);
   vm.runInContext((paired?'const LOCAL_SYNC='+JSON.stringify(pair)+';\n':'')+source,context);
   return {figma,meta,page,collection,unrelated,messages,requests,sizes,send:type=>figma.ui.onmessage({type,session_nonce:nonce}),setReply(value,success=true){reply=value;ok=success;},hold(promise){pending=promise;}};
@@ -252,10 +264,18 @@ function setup(paired=true,pair=config) {
   assert.equal(body.readback.scope,'paired-active-import-page');assert.deepEqual(body.readback.pages.map(x=>x.id),['2:77']);
   assert.deepEqual(body.readback.collections.map(x=>x.id),['collection']);assert.deepEqual(body.readback.variables.map(x=>x.id),['owned-variable']);
   assert.equal(h.messages.find(x=>x.type==='sync-result').result.status,'baseline');
+  assert.equal(h.messages.find(x=>x.type==='status' && x.event==='sync-wait').message,undefined);
   for(const status of ['applied','unchanged']) {h.setReply({status,changed_tokens:['color.brand'],screens:['SCR-1'],code_ids:['CODE-1'],files:['style.css'],report:'report.md'});await h.send('sync');assert.equal(h.messages.findLast(x=>x.type==='sync-result').result.status,status);}
   h.setReply({error:'Token edit rejected'},false);await h.send('sync');assert.match(h.messages.findLast(x=>x.type==='status').message,/Token edit rejected/);assert.equal(h.messages.at(-1).value,false);
-  h.setReply(new Error('Network unavailable'));await h.send('sync');assert.match(h.messages.findLast(x=>x.type==='status').message,/Network unavailable/);assert.equal(h.messages.at(-1).value,false);
-  h.setReply({status:'unknown'});await h.send('sync');assert.match(h.messages.findLast(x=>x.type==='status').message,/올바른 반영 결과/);
+  h.setReply(new Error('Network unavailable'));await h.send('sync');
+  const networkError=h.messages.findLast(x=>x.type==='status');
+  assert.match(networkError.message,/Network unavailable/);assert.equal(networkError.reason,undefined);
+  assert.match(networkError.details,/Network unavailable/);assert.equal(h.messages.at(-1).value,false);
+  for (const result of [null, {status:'unknown'}]) {
+    h.setReply(result);await h.send('sync');
+    const failed=h.messages.findLast(x=>x.type==='status');
+    assert.equal(failed.event,'error');assert.equal(failed.reason,'import.invalidResultBody');assert.match(failed.message,/Error: .*invalid sync result/);
+  }
   h.setReply({status:'unchanged'});let release;h.hold(new Promise(resolve=>{release=resolve;}));
   const first=h.send('sync');await new Promise(resolve=>setImmediate(resolve));const calls=h.requests.length;
   assert.equal(h.messages.findLast(m=>m.type==='busy').value,true);await h.send('sync');assert.equal(h.requests.length,calls);release();await first;assert.equal(h.messages.at(-1).value,false);
@@ -267,14 +287,30 @@ function setup(paired=true,pair=config) {
   h.setReply({status:'applied',preview_url:config.preview_url,preview_error:'Capture unavailable'});await h.send('sync');assert.equal(h.messages.filter(x=>x.type==='preview').length,1);assert.equal(h.messages.findLast(x=>x.type==='sync-result').result.preview_error,'Capture unavailable');
   const numeric=setup(true,{...config,preview_url:'http://127.0.0.1:43123/'});await numeric.send('ready');numeric.setReply({status:'applied',preview_url:'http://127.0.0.1:43123/'});await numeric.send('sync');assert.equal(numeric.messages.filter(x=>x.type==='preview').length,0);
   const denied = [
-    x=>{x.figma.currentPage={...x.page,id:'wrong'};},
-    x=>{delete x.figma.fileKey;}, x=>{x.figma.fileKey='wrong-file';},
-    x=>{x.meta.bridge=0;},x=>{x.meta.complete=false;},x=>{x.meta.source_sha256='b'.repeat(64);},
-    x=>{delete x.meta.collection_id;},x=>{x.meta.collection_id='missing';},
-    x=>{x.collection.getPluginData=()=>JSON.stringify({bridge:1,source_sha256:'b'.repeat(64)});},
-    x=>{x.unrelated.getPluginData=()=>JSON.stringify({collection_id:'collection'});}
+    ['openPairedPage',x=>{x.figma.currentPage={...x.page,id:'wrong'};}],
+    ['openPairedFile',x=>{delete x.figma.fileKey;}],
+    ['openPairedFile',x=>{x.figma.fileKey='wrong-file';}],
+    ['sourceMismatch',x=>{x.meta.bridge=0;}],
+    ['sourceMismatch',x=>{x.meta.complete=false;}],
+    ['sourceMismatch',x=>{x.meta.source_sha256='b'.repeat(64);}],
+    ['sourceMismatch',x=>{delete x.meta.collection_id;}],
+    ['missingCollection',x=>{x.meta.collection_id='missing';}],
+    ['missingCollection',x=>{x.collection.getPluginData=()=>JSON.stringify({bridge:1,source_sha256:'b'.repeat(64)});}],
+    ['sharedCollection',x=>{x.unrelated.getPluginData=()=>JSON.stringify({collection_id:'collection'});}],
   ];
-  for(const alter of denied) {const x=setup();await x.send('ready');alter(x);await x.send('sync');assert.equal(x.requests.length,0);assert.match(x.messages.findLast(m=>m.type==='status').message,/Error:/);assert.equal(x.messages.at(-1).value,false);}
+  for(const [reason,alter] of denied) {
+    const x=setup();await x.send('ready');alter(x);await x.send('sync');assert.equal(x.requests.length,0);
+    const failed=x.messages.findLast(m=>m.type==='status');
+    assert.equal(failed.reason,'import.reason.'+reason);assert.match(failed.message,/Error:/);
+    assert.equal(x.messages.at(-1).value,false);
+  }
+  const pairedExport=setup();await pairedExport.send('ready');
+  pairedExport.figma.fileKey='wrong-file';await pairedExport.send('export');
+  assert.equal(pairedExport.messages.findLast(m=>m.type==='status').reason,'import.reason.openPairedFile');
+  pairedExport.figma.fileKey=config.file_key;pairedExport.figma.currentPage={...pairedExport.page,id:'wrong-page'};
+  await pairedExport.send('export');
+  assert.equal(pairedExport.messages.findLast(m=>m.type==='status').reason,'import.reason.openPairedPage');
+  assert.ok(pairedExport.messages.every(m=>m.type!=='readback'));
   const offline=setup(false);await offline.send('ready');assert.equal(offline.messages.find(x=>x.ready).paired,false);await offline.send('sync');assert.equal(offline.requests.length,0);
   const missingFile=setup(true,{...config,file_key:null});await missingFile.send('ready');await missingFile.send('sync');assert.equal(missingFile.requests.length,0);
 })().catch(error=>{console.error(error);process.exitCode=1;});

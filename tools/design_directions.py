@@ -728,13 +728,14 @@ def create_draft(project, brief, research, spec, out, *, judgement=None, review_
                          previews=[dict(viewport=p['viewport'], width=p['width'], height=p['height'], file=pin(located(p['path']))) for p in item['previews']])
         candidate['sha256'] = digest(candidate)
         candidates.append(candidate)
+    from direction_review_surface import REVIEW_SURFACE_VERSION
     from review_destination import resolve
     graph_requires = any(read(c['product_graph']).get('requires_figma') or any(n.get('type') == 'figma' for n in read(c['product_graph']).get('nodes', [])) for c in candidates)
     destination = resolve(current(brief_pin).read_text(), explicit=review_destination or source.get('review_destination'), graph_requires=bool(graph_requires))
     data = {'schema': 'figma-flow-design-directions-v1', 'revision': 1, 'review_id': str(uuid.uuid4()),
             'workflow_graph_sha256': workflow.graph_hash(), 'workflow_state': stage.value, 'workflow_symbol': stage.name,
             'project_root': str(project), 'brief': brief_pin, 'research': research_pin, 'content': content, 'candidates': candidates,
-            'review_destination': destination,
+            'review_destination': destination, 'review_surface_version': REVIEW_SURFACE_VERSION,
             'native_target': source.get('native_target', {'mode': 'current-design-file'} if destination == 'figma' else None),
             'scope': 'exploratory-only', 'native_annotations': 'planned-not-applied',
             'boundary': 'Static supplied artifacts and local managed-event recognition are not cryptographic proof of human identity or GUI execution. Host must show these real artifacts and wait for the actual user turn.'}

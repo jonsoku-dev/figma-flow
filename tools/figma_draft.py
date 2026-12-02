@@ -25,7 +25,7 @@ from report_appearance import report_css
 from embedded_assets import embedded_asset_warnings
 from plugin_panel import render_panel
 import annotation_contract
-from specification_contract import spec_label_prelude
+from specification_contract import SECTION_TITLES, spec_label_prelude
 from draft_foundation_audit import audit_draft_foundations
 from draft_token_plan import foundation_bindings
 import design_directions
@@ -34,15 +34,61 @@ import local_endpoint
 
 PLUGIN=TOOLS.parent
 HELPERS=('semantic_tokens.js','native_annotations.js','native_semantic_read.js','foundation_palette.js','design_note_board.js')
+REVIEW_CATALOG='locales/review.json'
 PRIVATE=Path.home()/'Library/Application Support/Figma Flow/night-editions'
 
 
+def review_renderer_sources(review_source):
+    sources = (*HELPERS, 'direction_review.js')
+    return (*sources, REVIEW_CATALOG) if 'FLOW_REVIEW_NATIVE_MESSAGES' in review_source else sources
+
+
+def read_review_renderer_sources():
+    bridge = PLUGIN / 'figma-bridge'
+    renderer = (bridge / 'direction_review.js').read_bytes()
+    return {name: renderer if name == 'direction_review.js' else (bridge / name).read_bytes()
+            for name in review_renderer_sources(renderer.decode())}
+
+
+def review_renderer_hash(sources):
+    return canonical_sha({name: sha(value) for name, value in sources.items()})
+
+
+def review_locale(packet):
+    locales = set()
+    for candidate in packet.get('candidates', []):
+        locale = candidate.get('graph', {}).get('specification_locale')
+        locales.add(locale if isinstance(locale, str) and locale in SECTION_TITLES else 'ko')
+    return next(iter(locales)) if len(locales) == 1 else 'ko'
+
+
+def review_text(catalog, key, locale, **params):
+    return re.sub(r'\{(\w+)\}', lambda match: str(params.get(match[1], match[0])), catalog[key][locale])
+
+
+def review_page_name(packet, catalog=None, *, localized=True):
+    if catalog is None:
+        catalog = json.loads((PLUGIN / 'figma-bridge' / REVIEW_CATALOG).read_bytes())
+    locale = review_locale(packet) if localized else 'ko'
+    mode = 'pageProduction' if packet.get('scope') == 'selected-production' else 'pageDraft'
+    prefix = review_text(catalog, 'review.native.' + mode, locale)
+    candidates = packet['candidates']
+    title = candidates[0]['title'] if len(candidates) == 1 else review_text(catalog, 'review.native.pageCompare', locale)
+    return ' · '.join((prefix, title, packet['packet_sha256'][:8]))
+
+
 def sha(raw): return hashlib.sha256(raw).hexdigest()
-def review_plugin_code(packet_json, helpers, review_source):
+def review_plugin_code(packet_json, helpers, review_source, *, catalog=None):
     """Keep const DRAFT first so workspace review parsing can raw-decode the packet."""
     production = ('var FLOW_PRODUCTION_SCHEMA = ' + json.dumps(PRODUCTION_SCHEMA) + ';\n'
                   'var FLOW_PRODUCTION_READBACK = ' + json.dumps(PRODUCTION_READBACK) + ';\n')
-    return 'const DRAFT=' + packet_json + ';\n' + spec_label_prelude() + production + helpers + '\n' + review_source
+    localization = ''
+    if REVIEW_CATALOG in review_renderer_sources(review_source):
+        if catalog is None:
+            catalog = json.loads((PLUGIN / 'figma-bridge' / REVIEW_CATALOG).read_bytes())
+        native = {key: values for key, values in catalog.items() if key.startswith('review.native.')}
+        localization = 'var FLOW_REVIEW_NATIVE_MESSAGES = ' + json.dumps(native, ensure_ascii=True, separators=(',', ':')) + ';\n'
+    return 'const DRAFT=' + packet_json + ';\n' + spec_label_prelude() + production + localization + helpers + '\n' + review_source
 
 def canonical_sha(value): return sha(json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode())
 def now(): return datetime.now(timezone.utc).isoformat()
@@ -646,7 +692,7 @@ def make_packet(manifest,layout_path=None,file_key=None,*,selection_path=None,pr
         if sha(raw)!=record['sha256']:raise ValueError('Pinned owned draft asset required')
         _check_native_raster(raw, name)
         assets[name]=base64.b64encode(raw).decode();pins.append({'path':str(path),'sha256':record['sha256']})
-    importer_hash=canonical_sha({name:sha((PLUGIN/'figma-bridge'/name).read_bytes())for name in (*HELPERS,'direction_review.js')})
+    importer_hash = review_renderer_hash(read_review_renderer_sources())
     instance_hash=canonical_sha({'packet':packet_hash,'layout':layout_hash,'fileKey':file_key,'importer':importer_hash})
     packet = {'schema':schema_ids.ID['nativeDirectionReview'],'scope':'exploratory-only','production_admitted':False,'fileKey':file_key,'prepared_target':prepared_target,'instance_sha256':instance_hash,'importer_sha256':importer_hash,'layout_sha256':layout_hash,'layout_pin':{'path':str(layout_path),'sha256':layout_hash},'packet_sha256':packet_hash,'manifest':str(Path(manifest).resolve()),'candidate_pins':{c['id']:c['sha256']for c in candidates},'content':content,'candidates':candidates,'assets':assets,'input_pins':pins,'prepared_at':now(),'execution_status':'prepared-not-executed','boundary':'Reference images are raster; authored titles/body/controls/role palette are native editable nodes. No approval, final asset batch or reservation.'}
     if selected:
@@ -1348,16 +1394,22 @@ def _attested_review_packet(manifest_path, raw):
     if not sidecar.exists():
         return packet
     snapshot = json.loads(design_directions.current(design_directions.pin(sidecar)).read_text())
-    names = (*HELPERS, 'direction_review.js')
-    if snapshot.get('schema') != schema_ids.ID['nativeRendererSnapshot'] or set(snapshot.get('sources', {})) != set(names):
+    source_records = snapshot.get('sources', {})
+    if (snapshot.get('schema') != schema_ids.ID['nativeRendererSnapshot']
+            or not isinstance(source_records, dict) or 'direction_review.js' not in source_records):
         raise ValueError('Exact historical renderer source set required')
-    sources = {name:design_directions.current(snapshot['sources'][name]).read_bytes() for name in names}
+    renderer = design_directions.current(source_records['direction_review.js']).read_bytes()
+    names = review_renderer_sources(renderer.decode())
+    if set(source_records) != set(names):
+        raise ValueError('Exact historical renderer source set required')
+    sources = {name: design_directions.current(source_records[name]).read_bytes() for name in names}
     original = json.loads(design_directions.current(snapshot['packet']).read_text())
     if original.get('schema') != schema_ids.ID['nativeDirectionReview'] or original.get('scope') != 'exploratory-only' or original.get('production_admitted') is not False:
         raise ValueError('Historical snapshot must be an original exploratory review packet')
-    if original['importer_sha256'] != canonical_sha({name:sha(value) for name,value in sources.items()}):
+    if original['importer_sha256'] != review_renderer_hash(sources):
         raise ValueError('Historical renderer implementation digest differs from exact archived sources')
-    code = review_plugin_code(json.dumps(original, ensure_ascii=False), '\n'.join(sources[name].decode() for name in HELPERS), sources['direction_review.js'].decode())
+    catalog = json.loads(sources[REVIEW_CATALOG]) if REVIEW_CATALOG in sources else None
+    code = review_plugin_code(json.dumps(original, ensure_ascii=False), '\n'.join(sources[name].decode() for name in HELPERS), renderer.decode(), catalog=catalog)
     if design_directions.current(snapshot['code']).read_bytes() != code.encode():
         raise ValueError('Historical generated code does not exactly contain its attested packet and sources')
     instance = canonical_sha({'packet':original['packet_sha256'],'layout':original['layout_sha256'],'fileKey':original['fileKey'],'importer':original['importer_sha256']})
@@ -1619,18 +1671,25 @@ def prepare(manifest,out,register=False,port=local_endpoint.DEFAULT_PORTS['draft
         file_key, plugin_id = allowed_file, assigned_id
     if selection_path and register: raise ValueError('Selected production cannot use exploratory demo registration')
     packet=make_packet(manifest,layout_path,file_key,selection_path=selection_path,product_graph=product_graph,change_request=change_request)
+    sources = read_review_renderer_sources()
+    if packet['importer_sha256'] != review_renderer_hash(sources):
+        raise ValueError('Review renderer sources changed during preparation')
     if not selection_path:
         admission=design_directions.admit_native_draft(Path(manifest))
         if admission['packet_sha256']!=packet['packet_sha256']:raise ValueError('Draft admission packet mismatch')
     if not isinstance(plugin_id,str) or not re.fullmatch(r'[0-9]+',plugin_id):raise ValueError('Supply the numeric local plugin ID assigned by Figma; a demo plugin identity cannot be used implicitly')
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=True)
     write_json(out/'packet.json',packet)
-    helpers='\n'.join((PLUGIN/'figma-bridge'/name).read_text()for name in HELPERS)
+    helpers = '\n'.join(sources[name].decode() for name in HELPERS)
     payload_json = json.dumps(packet, ensure_ascii=False)
     warnings = embedded_asset_warnings(payload_json, packet['assets'].values())
-    code=review_plugin_code(payload_json, helpers, (PLUGIN/'figma-bridge/direction_review.js').read_text())
+    catalog = json.loads(sources[REVIEW_CATALOG])
+    code = review_plugin_code(payload_json, helpers, sources['direction_review.js'].decode(), catalog=catalog)
     portable=out/'plugin';portable.mkdir(exist_ok=True)
-    manifest_data={'name':'Figma Flow · Selected production'if selection_path else'NIGHT · A/B/C Figma 방향 검토'if register else'Figma Flow · 디자인 방향 검토','id':plugin_id,'api':'1.0.0','editorType':['figma'],'main':'code.js','ui':'ui.html','documentAccess':'dynamic-page','enablePrivatePluginApi':True,'networkAccess':{'allowedDomains':['none']}}
+    locale = review_locale(packet)
+    plugin_label = 'review.native.pluginProduction' if selection_path else 'review.native.pluginReview'
+    plugin_name = ('NIGHT' if register else 'Figma Flow') + ' · ' + review_text(catalog, plugin_label, locale)
+    manifest_data={'name':plugin_name,'id':plugin_id,'api':'1.0.0','editorType':['figma'],'main':'code.js','ui':'ui.html','documentAccess':'dynamic-page','enablePrivatePluginApi':True,'networkAccess':{'allowedDomains':['none']}}
     for name,value in{'code.js':code,'ui.html':ui_html(night_demo=night_demo,review=packet),'manifest.json':json.dumps(manifest_data,ensure_ascii=False,indent=2)}.items():(portable/name).write_text(value)
     zip_name='Figma-Selected-Production.zip'if selection_path else'NIGHT-Figma-Draft-Review.zip'if night_demo else'Figma-Direction-Review.zip'
     with zipfile.ZipFile(out/zip_name,'w',zipfile.ZIP_DEFLATED)as z:
@@ -1642,9 +1701,12 @@ def prepare(manifest,out,register=False,port=local_endpoint.DEFAULT_PORTS['draft
         for path in portable.iterdir():shutil.copyfile(path,private/path.name);(private/path.name).chmod(0o600)
         manifest_data['networkAccess']['devAllowedDomains']=[local_endpoint.origin(port)]
         (private/'manifest.json').write_text(json.dumps(manifest_data,ensure_ascii=False,indent=2));(private/'ui.html').write_text(ui_html({'url':local_endpoint.origin(port)+'/draft-readback','capability':token_path.read_text().strip()},night_demo=True,review=packet));(private/'ui.html').chmod(0o600)
-    (out/'사용방법.txt').write_text(('지정한 Figma 파일에서 로컬 검토 플러그인을 열고')+' 「검토 시안 만들기」를 한 번 누르세요.\n이 도구는 검토용 화면·주석·팔레트·클릭 이동만 만듭니다. 방향 선택·승인·본 제작은 하지 않습니다.\nDev Mode나 유료 업그레이드 없이 일반 Design 모드의 「주석 읽기」 프레임에서 설명을 읽고 링크로 해당 화면·조작으로 이동하세요.\n원화와 브라우저 참조는 래스터이고 제목·본문·행동 제어·팔레트는 편집 가능한 실제 Figma 노드입니다. 「결과 JSON 저장」으로 원본 읽기 결과를 내보내세요. 로컬 수신기를 연결한 경우에는 결과가 그 수신기에도 전달됩니다.\n')
-    if selection_path:
-        (out/'사용방법.txt').write_text('Selected production authoring from the validated user choice and pinned contrast changes. Run the prepared workspace create operation, preserve its actual readback, then verify-production --packet packet.json --readback ACTUAL.json. This does not approve a new direction or final delivery.\n')
+    instructions = out / review_text(catalog, 'review.native.guideFile', locale)
+    guide_key = 'review.native.guideProduction' if selection_path else 'review.native.guideReview'
+    instructions.write_text(review_text(catalog, guide_key, locale,
+        make=review_text(catalog, 'review.make', locale),
+        notes=review_text(catalog, 'review.native.noteTitle', locale),
+        save=review_text(catalog, 'review.save', locale)) + '\n', encoding='utf-8')
     write_json(out/'prepared.json',{'status':'prepared-not-executed','packet_sha256':packet['packet_sha256'],'fileKey':packet['fileKey'],'production_admitted':packet['production_admitted'],'scope':packet['scope'],'manifest':str(portable/'manifest.json'),'registered':register,'warnings':warnings})
     return {'manifest':str((PRIVATE/'plugin/manifest.json')if register else portable/'manifest.json'),'packet':str(out/'packet.json'),'zip':str(out/zip_name),'status':'prepared-not-executed','warnings':warnings}
 
@@ -1686,16 +1748,13 @@ def ui_html(pair=None, night_demo=False, review=None):
         candidate = review['candidates'][0]
         previews = [{'viewport':viewport,'src':'data:image/png;base64,'+data} for viewport,data in review_thumbnails(review,candidate)]
         model = {'candidates':[{'title':candidate['title'],'previews':previews}], 'pair':None,
-                 'filePinned':bool(review.get('fileKey')), 'pageName':'PRODUCTION · '+candidate['title']+' · '+review['packet_sha256'][:8],
+                 'filePinned':bool(review.get('fileKey')), 'pageName':review_page_name(review),
                  'selectedProduction':True,'scope':review['scope'],'sourceSelection':review['sourceSelection']}
         return render_app('review',model).replace('</head>','<script>\nconst PAIR = null;\n</script></head>',1)
-    messages = json.loads((PLUGIN / 'figma-bridge/locales/review.json').read_text())
+    messages = json.loads((PLUGIN / 'figma-bridge' / REVIEW_CATALOG).read_bytes())
 
     def text(key, **params):
-        value = messages['review.' + key]['ko']
-        for name, replacement in params.items():
-            value = value.replace('{' + name + '}', str(replacement))
-        return escape(value)
+        return escape(review_text(messages, 'review.' + key, 'ko', **params))
 
     def localized(tag, key, **params):
         attributes = ' data-i18n="review.' + key + '"'
@@ -1709,7 +1768,7 @@ def ui_html(pair=None, night_demo=False, review=None):
     target = localized('span', 'exactFile' if review and review.get('fileKey') else 'currentFile')
     page = localized('span', 'reviewPage')
     if review and review.get('packet_sha256'):
-        native_page = 'DRAFT · A/B/C 방향 검토 · ' + review['packet_sha256'][:8]
+        native_page = review_page_name(review, messages)
         page = localized('span', 'pageLabel') + ': <span>' + escape(native_page) + '</span>'
     references = []
     for candidate in candidates:
@@ -1752,8 +1811,9 @@ const localeSelect = document.getElementById('workspace-locale');
 function showStatus(state, title, body, details = '') {
   currentStatus = [state, title, body, details];
   FlowPanel.status({region:'status-panel',title:'status-title',body:'status-body',state,titleText:t(title),bodyText:t(body)});
-  status.textContent = details;
-  statusDetails.hidden = !details;
+  const detailText = typeof details === 'string' ? details : FlowUI.t(details.key);
+  status.textContent = detailText;
+  statusDetails.hidden = !detailText;
 }
 function setBusy(busy) {
   if (typeof busy === 'boolean') nativeBusy = busy;
@@ -1803,7 +1863,7 @@ makeButton.onclick = () => {
   saveButton.textContent = t('save');
   saveButton.setAttribute('aria-label', saveButton.textContent);
   showStatus('busy', 'creatingTitle', 'creatingBody');
-  parent.postMessage({pluginMessage: {type: 'draft-review'}}, '*');
+  parent.postMessage({pluginMessage: {type: 'draft-review', locale: FlowUI.locale}}, '*');
 };
 saveButton.onclick = () => {
   if (!result) return;
@@ -1819,17 +1879,18 @@ window.onmessage = async event => {
   if (!message) return;
   if (message.type === 'status') {
     setBusy(!!message.busy);
+    const details = message.messageKey ? {key: message.messageKey} : message.message;
     if (resultKind === 'failure' || persistenceFailed) return;
     if (resultKind === 'readback' && receiptOutcome !== null) {
       showReadbackStatus();
     } else if (message.state === 'error') {
-      showStatus('error', resultKind === 'readback' ? 'rejectedTitle' : 'generationFailed', 'errorBody', message.message);
+      showStatus('error', resultKind === 'readback' ? 'rejectedTitle' : 'generationFailed', 'errorBody', details);
     } else if (resultKind === 'readback') {
       showReadbackStatus();
     } else if (message.busy) {
-      showStatus('busy', 'creatingTitle', 'creatingBody', message.message);
+      showStatus('busy', 'creatingTitle', 'creatingBody', details);
     } else {
-      showStatus('ready', 'createdTitle', 'readyBody', message.message);
+      showStatus('ready', 'createdTitle', 'readyBody', details);
     }
     return;
   }
@@ -1869,7 +1930,7 @@ window.onmessage = async event => {
     receiptDetails = receiptOutcome ? '' : JSON.stringify(receipt, null, 2);
     setBusy();
     showReadbackStatus();
-    parent.postMessage({pluginMessage: {type: 'receipt', passed: receipt.passed}}, '*');
+    parent.postMessage({pluginMessage: {type: 'receipt', passed: receipt.passed, locale: FlowUI.locale}}, '*');
   } catch (error) {
     persistenceFailed = true;
     setBusy();

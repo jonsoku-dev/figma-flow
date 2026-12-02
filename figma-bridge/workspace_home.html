@@ -5,12 +5,13 @@
 <main class="workspace">
 <section class="project-context"><div><h1 id="workspace-title">준비된 작업</h1><p id="project-subtitle" class="project-meta"></p></div><div class="scope-filter" id="project-scope"><label for="project-filter" data-i18n="workspace.project">프로젝트</label><select id="project-filter" data-i18n-aria="workspace.project"></select><span class="scope-label" aria-hidden="true" data-i18n="workspace.switchProject">프로젝트 변경</span></div></section>
 <!-- FLOW_STATUS -->
+<details id="workspace-diagnostic" class="details" hidden><summary data-i18n="workspace.notice.technical"></summary><pre id="workspace-diagnostic-text"></pre></details>
 <!-- FLOW_CONTROL_STATUS -->
 <p id="automatic-notice" class="metadata" hidden></p>
 <section id="recent-receipt" class="recent-receipt" hidden aria-live="polite"></section>
 <div class="type-filter" id="type-filter" hidden><label for="stage-filter" data-i18n="workspace.typeFilter">작업 종류</label><select id="stage-filter"></select></div>
 <div id="project-preview" class="preview-strip" hidden></div><section id="next-action" class="next-action" hidden></section>
-<section id="task-list" aria-label="프로젝트별 작업"></section><section id="history-list" hidden></section>
+<section id="task-list" data-i18n-aria="workspace.taskList"></section><section id="history-list" hidden></section>
 <p class="metadata" id="history-boundary" hidden data-i18n="workspace.historyBoundary">최근 80건을 이 기기에 보관합니다.</p>
 </main><script>
 const byId=id=>document.getElementById(id);
@@ -70,10 +71,15 @@ function render() {
   automatic.hidden = !model.controlEnabled;
   automatic.textContent = window.FlowUI ? window.FlowUI.t('common.modeAutomatic') : '';
   const status = byId('home-status');
-  status.hidden = !model.error && !model.storageError && model.tasks.length > 0;
+  const hasError = Boolean(model.error || model.errorCode);
+  const codes = ['wrong-file', 'chat-not-paired', 'profile-required', 'example-unavailable'];
+  const errorCode = codes.includes(model.errorCode) ? model.errorCode : 'open-failed';
+  byId('workspace-diagnostic').hidden = !model.error;
+  byId('workspace-diagnostic-text').textContent = model.error || '';
+  status.hidden = !hasError && !model.storageError && model.tasks.length > 0;
   if (!status.hidden && window.FlowPanel) window.FlowPanel.status({region: 'home-status', title: 'home-status-title', body: 'home-status-body',
-    state: model.error ? 'error' : 'ready', titleText: t(model.error ? 'error' : model.storageError ? 'nav.history' : 'empty'),
-    bodyText: model.error || t(model.storageError ? 'storageError' : 'emptyBody')});
+    state: hasError ? 'error' : 'ready', titleText: t(hasError ? 'error' : model.storageError ? 'nav.history' : 'empty'),
+    bodyText: t(hasError ? 'notice.' + errorCode : model.storageError ? 'storageError' : 'emptyBody')});
   const kinds = [...new Set(projectTasks.map(task => task.kind))];
   const stageSelect = byId('stage-filter'); stageSelect.replaceChildren();
   for (const kind of ['', ...kinds]) {const option = append(stageSelect, 'option', t(kind ? 'kind.' + kind : 'allStages')); option.value = kind;}
@@ -191,6 +197,7 @@ window.onmessage = event => {
   if (message.type === 'workspace-error') {
     if (session && message.workspaceSession !== session) return;
     model.error = message.message;
+    model.errorCode = message.code;
     render();
     return;
   }
@@ -202,7 +209,7 @@ window.onmessage = event => {
   project = message.project || previous?.project || message.tasks.find(task => !task.fileKey || task.fileKey === message.fileKey)?.project || message.tasks[0]?.project || '';
   focusKey = message.focusKey;
   if (window.FlowUI && message.locale) window.FlowUI.setLocale(message.locale);
-  byId('workspace-locale').value = message.locale || 'ko';
+  byId('workspace-locale').value = window.FlowUI?.locale || 'en';
   render();
 };
 function changeLocale(code) {
@@ -219,5 +226,5 @@ window.addEventListener('flow:locale',()=>render());
 function keys(container,names){container.addEventListener('keydown',event=>{if(!names.includes(event.key))return;const buttons=[...container.querySelectorAll('button:not(:disabled)')];const index=buttons.indexOf(document.activeElement);if(!buttons.length||index<0)return;const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(['ArrowDown','ArrowRight'].includes(event.key)?1:-1)+buttons.length)%buttons.length;event.preventDefault();buttons[next].focus();});}
 keys(taskList,['ArrowDown','ArrowUp','Home','End']);
 if(typeof setInterval==='function')setInterval(()=>{if(session)send('workspace-control-tick',{fileKey:model.fileKey});},1000);
-parent.postMessage({pluginMessage:{type:'workspace-home-ready',locale:typeof navigator==='undefined'?'ko':navigator.language}},'*');
+parent.postMessage({pluginMessage:{type:'workspace-home-ready',locale:window.FlowUI?.locale}},'*');
 </script></body></html>

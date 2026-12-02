@@ -25,7 +25,7 @@ from relay_limits import control_transport, read_limits
 import local_endpoint
 import private_io
 import runtime_limits
-from plugin_panel import display_name, registered_home_view, render_app, supported_locales
+from plugin_panel import display_name, panel_messages, registered_home_view, render_app, supported_locales
 from panel_artifacts import read_panel_artifact
 import input_effect
 import metrics
@@ -170,6 +170,9 @@ def assemble_shared_runtime(bridge):
     activity = json.dumps(WORKSPACE_ACTIVITY_CONTRACT, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
     prefix = 'globalThis.WORKSPACE_PANEL_CONTRACTS = ' + contract + ';\n'
     prefix += 'globalThis.WORKSPACE_ACTIVITY_CONTRACT = ' + activity + ';\n'
+    chat_messages = panel_messages('chat')
+    copy = {key: chat_messages['chat.' + key] for key in ('defaultPrompt', 'redactedEmail')}
+    prefix += 'const FLOW_CHAT_COPY = ' + json.dumps(copy, ensure_ascii=True) + ';\n'
     return prefix + '\n'.join((Path(bridge) / name).read_text(encoding='utf-8') for name in runtime_module_names())
 
 
@@ -548,7 +551,7 @@ def task_surface(kind, code, original_html, *, shared=False):
     """Rebuild presentation from admitted data without replacing its pinned native handler."""
     bridge = ROOT / 'figma-bridge'
     if kind == 'review':
-        from figma_draft import review_thumbnails
+        from figma_draft import review_page_name, review_thumbnails
         if not code.startswith('const DRAFT='):
             raise ValueError('Unknown prepared review entry')
         packet, _ = json.JSONDecoder().raw_decode(code[len('const DRAFT='):])
@@ -564,7 +567,7 @@ def task_surface(kind, code, original_html, *, shared=False):
         cover = [{'title': entry['title'], 'src': entry['previews'][0]['src']}
                  for entry in candidates[:2] if entry['previews']]
         model = {'candidates': candidates, 'pair': pair, 'filePinned': bool(packet.get('fileKey')),
-                 'pageName': ('PRODUCTION · ' + packet['candidates'][0]['title'] if packet.get('scope') == 'selected-production' else 'DRAFT · A/B/C 방향 검토') + ' · ' + packet['packet_sha256'][:8],
+                 'pageName': review_page_name(packet, localized='\nvar FLOW_REVIEW_NATIVE_MESSAGES = ' in code),
                  'selectedProduction': packet.get('scope') == 'selected-production', 'scope': packet['scope'], 'sourceSelection': packet.get('sourceSelection')}
         return {'preview': cover}, render_app('review', model, shared=shared)
     if kind == 'import':

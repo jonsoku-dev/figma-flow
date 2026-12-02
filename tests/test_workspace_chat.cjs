@@ -15,7 +15,8 @@ const chatErrorKeys=JSON.stringify(Object.fromEntries(chatErrors.map(({code,mess
 const makeFlowUI=(locale='ko')=>({locale,t:(key,params={})=>(translations[key]?.[locale]||key).replace(/\{(\w+)\}/g,(_,name)=>params[name]??'{'+name+'}'),apply(){}});
 const ctx = vm.createContext({setTimeout, clearTimeout, URL, WORKSPACE_PANEL_CONTRACTS:panelContracts});
 ctx.WORKSPACE_READ_LIMITS = require('../library/figma-profile/read-limits.json');
-vm.runInContext('const FLOW_CHAT_DUPLICATE = ' + JSON.stringify(translations['chat.duplicate'].ko) + ';\n' + source + '\nthis.Chat = WorkspaceChat;', ctx);
+ctx.FLOW_CHAT_COPY = {defaultPrompt:translations['chat.defaultPrompt'], redactedEmail:translations['chat.redactedEmail']};
+vm.runInContext(source + '\nthis.Chat = WorkspaceChat;', ctx);
 const Chat = ctx.Chat;
 const id = '12345678-1234-4234-8234-123456789abc';
 const secondId = '22345678-1234-4234-8234-123456789abc';
@@ -51,6 +52,8 @@ async function main() {
   assert.equal(Chat.threadUrl(id),'codex://threads/'+id);
   assert.throws(()=>Chat.preview(task,'',{nodes:[]}));
   assert.ok(Chat.preview(task,'',selection).includes('선택한 Figma'));
+  const japanese = Chat.collect(f,{...task},true,true,'ja');
+  assert.ok(Chat.preview(task,'',japanese,'ja').startsWith(translations['chat.defaultPrompt'].ja));
   assert.throws(()=>Chat.preview(task,'x'.repeat(4001),selection));
 
   f.currentPage.selection = [node()];
@@ -79,6 +82,8 @@ async function main() {
   assert.ok(posts.some(p=>p.status==='queued'));
   await controller.handle({type:'chat:queue',requestId:id});
   assert.equal(requests.length,1,'Repeated click must not resend');
+  assert.equal(posts.at(-1).code, 'duplicate');
+  assert.equal(posts.at(-1).message, undefined);
   active = false;
   await controller.handle({type:'chat:open',requestId:secondId});
   assert.equal(requests.length,1,'Old task session must not send');
@@ -102,8 +107,7 @@ async function main() {
   const unpaired = Chat.open(f,{...task,threadId:null},{...options,relay:null});
   await unpaired.handle({type:'chat:open',requestId:secondId});
   assert.equal(requests.length,1);
-  assert.ok(posts.some(p=>p.type==='chat:error' && p.code==='not-paired' && p.message.includes('복사')));
-  assert.ok(posts.some(p=>p.type==='chat:error' && p.message.includes('복사')));
+  assert.ok(posts.some(p=>p.type==='chat:error' && p.code==='not-paired' && p.message === undefined));
   assert.ok(html.includes('document.execCommand(\'copy\')'));
   assert.ok(html.includes("el('preview').select()"));
   assert.ok(html.includes('textContent'));
@@ -173,7 +177,7 @@ async function main() {
     listeners.get('flow:locale')();assert.equal(element('preview').value,handoff);
     assert.equal(uiMessages.filter(m=>m.type==='chat:queue').length,1,'Locale changes never queue');
     listeners.get('message')({data:{pluginMessage:{type:'chat:error',message:'지정된 파일과 페이지에서 다시 열어 주세요.'}}});
-    assert.equal(element('status-body').textContent,makeFlowUI(locale).t('chat.scopeError'));
+    assert.equal(element('status-body').textContent,makeFlowUI(locale).t('chat.errorHelp'));
     assert.equal(element('diagnostic').textContent,'지정된 파일과 페이지에서 다시 열어 주세요.');
     listeners.get('message')({data:{pluginMessage:{type:'chat:error',code:'scope',message:'Native diagnostic without locale text.'}}});
     assert.equal(element('status-body').textContent,makeFlowUI(locale).t('chat.scopeError'));

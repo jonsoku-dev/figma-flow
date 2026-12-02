@@ -89,8 +89,8 @@ const FLOW_TASKS = [
 ];
 ` + host, context);
   const send = message => figma.ui.onmessage(message);
-  async function listing() {
-    await send({type: 'workspace-home-ready'});
+  async function listing(locale = 'ko') {
+    await send({type: 'workspace-home-ready', locale});
     return messages.filter(message => message.type === 'workspace-tasks').at(-1);
   }
   async function open(key, type = 'workspace-open') {
@@ -116,7 +116,8 @@ test('home lists registered metadata, exact-key and file guards prevent executio
   await h.send({type:'workspace-open',key:'foreign',workspaceSession:list.workspaceSession});
   assert.equal(h.probe.shown.length, 1);
   assert.equal(h.probe.proxies.length, 0);
-  assert.match(h.probe.messages.at(-1).message, /지정된 Design 파일/);
+  assert.equal(h.probe.messages.at(-1).code, 'wrong-file');
+  assert.equal(h.probe.messages.at(-1).message, undefined);
   await h.open('a');
   assert.equal(h.probe.proxies.length, 1);
   assert.deepEqual(h.probe.writes, []);
@@ -321,7 +322,7 @@ class Element {
 function homeHarness() {
   const posts=[], document={activeElement:null};
   const ids=['task-list','history-list','home-status','home-status-title','home-status-body','workspace-title',
-    'workspace-locale','workspace-tablist','project-filter','stage-filter','next-action','project-scope','project-subtitle','type-filter','recent-receipt','project-preview','automatic-notice','history-boundary','tab-tasks','tab-history','tab-codex'];
+    'workspace-locale','workspace-tablist','project-filter','stage-filter','next-action','project-scope','project-subtitle','type-filter','recent-receipt','project-preview','automatic-notice','workspace-diagnostic','workspace-diagnostic-text','history-boundary','tab-tasks','tab-history','tab-codex'];
   const elements=Object.fromEntries(ids.map(id=>[id,new Element('div',document)]));
   document.getElementById=id=>elements[id]; document.createElement=tag=>new Element(tag,document);
   const dictionary=JSON.parse(fs.readFileSync(path.join(__dirname,'../figma-bridge/locales/workspace.json'),'utf8'));

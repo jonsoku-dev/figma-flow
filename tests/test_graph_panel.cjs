@@ -10,9 +10,8 @@ const root = path.resolve(__dirname, '..');
 const graphSyncSchema = JSON.parse(execFileSync('python3.13', ['-B', '-c',
   'import json,sys; sys.path.insert(0, sys.argv[1]); import graph_sync; sys.stdout.write(json.dumps(graph_sync.SCHEMA))',
   path.join(root, 'tools')], {encoding: 'utf8'}));
-const template = execFileSync(process.env.PYTHON || 'python3', ['-B', '-c', 'import sys;from pathlib import Path;sys.path.insert(0,str(Path(sys.argv[1])/"tools"));from panel_components import render_components;print(render_components((Path(sys.argv[1])/"figma-bridge/graph-panel.html").read_text(),"graph"))', root], {encoding: 'utf8'});
+const {template, translations} = JSON.parse(execFileSync(process.env.PYTHON || 'python3', ['-B', '-c', 'import json,sys;from pathlib import Path;sys.path.insert(0,str(Path(sys.argv[1])/"tools"));from panel_components import render_components;from plugin_panel import panel_messages;print(json.dumps(dict(template=render_components((Path(sys.argv[1])/"figma-bridge/graph-panel.html").read_text(),"graph"), translations=panel_messages("graph"))))', root], {encoding: 'utf8'}));
 const components = fs.readFileSync(path.join(root, 'figma-bridge/panel_components.js'), 'utf8');
-const translations={...JSON.parse(fs.readFileSync(path.join(root,'figma-bridge/locales/workspace.json'))),...JSON.parse(fs.readFileSync(path.join(root,'figma-bridge/locales/graph.json')))};
 const translate=(locale,key,params={})=>(translations[key]?.[locale]||key).replace(/\{(\w+)\}/g,(_,name)=>params[name]??'{'+name+'}');
 const scripts = [...template.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
   .filter(([, attributes]) => !/\btype=["']application\/json["']/.test(attributes))
@@ -47,7 +46,11 @@ function panel(mode = 'sync', extra = {}, locale='ko') {
   context.window = context;
   vm.runInNewContext(components, context);
   for (const script of scripts) vm.runInNewContext(script, context);
-  return {elements, posted, downloads, locale(code){locale=code;listeners.get('flow:locale')();},key(key){listeners.get('keydown')({key,preventDefault(){}});},receive(message, source = parent) {context.onmessage({source, data: {pluginMessage: {session: config.session, ...message}}});}};
+  return {elements, posted, downloads, locale(code){locale=code;listeners.get('flow:locale')();},key(key){listeners.get('keydown')({key,preventDefault(){}});},receive(message, source = parent) {
+    const event = {source, data: {pluginMessage: {session: config.session, ...message}}};
+    context.onmessage(event);
+    listeners.get('message')(event);
+  }};
 }
 
 test('sync asks for explicit scope confirmation, then sends one apply and blocks duplicate work', () => {
@@ -200,6 +203,35 @@ test('graph diagnostics refresh with the locale and keep the same JSON download'
     json.click();
     assert.equal(p.downloads.at(-1).name, 'figma-flow-audit.json');
     assert.equal(await p.downloads.at(-1).blob.text(), initial);
+  }
+});
+
+test('live diagnostic outcomes and coverage switch language without changing evidence', async () => {
+  const p = panel('discovery', {
+    pairing: {state: 'paired', freshness: 'fresh'}, runtime_freshness: 'not-observed',
+    input_summary: [{ref: '표지.png', kind: 'image', status: '404'}],
+    dependency_freshness: [{label: '원본', freshness: 'stale'}],
+    uncertainty: {blocked_write: true, reasons: ['unresolved-native-operation', '직접 입력한 사유']},
+  });
+  p.receive({operation: 'native-summary', readback: {schema: 'figma-flow-native-read-summary-v1', pageId: 'page',
+    coverage: {profile: 'summary', nodeIds: ['1:2'], fields: ['width', 'custom-field'], omitted: ['styles', 'textSegments'], complete: false}}});
+  p.receive({operation: 'read', error: '직접 입력한 오류'});
+  const markdown = () => p.elements.get('audit-text').value.split('```json\n')[0];
+  const download = async id => {p.elements.get(id).click();return p.downloads.at(-1).blob.text();};
+  const canonical = await download('audit-download-json');
+  const record = JSON.parse(canonical);
+  assert.equal(record.lifecycle[0].phase, 'native-summary');
+  assert.equal(record.lifecycle[1].status, 'error');
+  assert.deepEqual(record.native_read.omitted, ['styles', 'textSegments']);
+  assert.deepEqual(record.uncertainty.reasons, ['unresolved-native-operation', '직접 입력한 사유']);
+  for (const [locale, expected] of [
+    ['en', ['Read width/height summary · Observed', 'Read native values · Error', 'Profile: Summary', 'Width, custom-field', 'Styles, Text segments', 'Image · Missing', '원본: Stale revision', 'An earlier native operation is unresolved.', 'Pairing: Paired']],
+    ['ja', ['幅・高さの要約を読み取る · 観測済み', 'ネイティブ値を読み取り · エラー', 'プロファイル: 要約', '幅, custom-field', 'スタイル, テキスト区間', '画像 · 欠落', '원본: 古いリビジョン', '以前のネイティブ操作の結果が確定していません。', 'ペアリング: ペアリング済み']],
+  ]) {
+    p.locale(locale);
+    for (const text of [...expected, '표지.png', '직접 입력한 사유', '직접 입력한 오류']) assert.ok(markdown().includes(text), text);
+    assert.equal(await download('audit-download-md'), p.elements.get('audit-text').value);
+    assert.equal(await download('audit-download-json'), canonical);
   }
 });
 

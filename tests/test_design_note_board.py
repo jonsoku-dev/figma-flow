@@ -55,6 +55,18 @@ assert.deepEqual(page.children,[target]);
 await assert.rejects(ensureDesignNoteBoard(figma,page,{...contract,font:null}),/explicit font/);
 """)
 
+    def test_review_copy_localizes_board_guidance_and_preserves_authored_content(self):
+        self.run_js("""
+contract.title = 'Review notes · Authored candidate';
+contract.legacyCopy = {headingHint:'Follow a link to go to its target.', targetLink:'Go to screen or control'};
+const result = await ensureDesignNoteBoard(figma,page,contract);
+const board = page.children.find(node => node.id === result.boardId), [heading, note] = board.children;
+assert.equal(heading.characters, 'Review notes · Authored candidate\\nFollow a link to go to its target.');
+assert.equal(note.characters, `${target.name} · ACT-START\\n${contract.notes[0].label}\\nGo to screen or control`);
+assert.deepEqual(note.hyperlink,{type:'NODE',value:target.id});
+assert.equal((await ensureDesignNoteBoard(figma,page,contract)).boardId,result.boardId);
+""")
+
     def test_existing_board_is_verified_without_overwriting_unrelated_work(self):
         self.run_js("""
 const result=await ensureDesignNoteBoard(figma,page,contract),board=page.children.find(n=>n.id===result.boardId);

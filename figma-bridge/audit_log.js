@@ -159,14 +159,21 @@
   }
 
   function renderMarkdown(record, json, translate) {
-    const copy = (key, fallback) => {
-      const message = 'graph.auditReport.' + key;
-      const text = translate?.(message);
-      return text && text !== message ? text : fallback;
+    const localized = (key, fallback) => {
+      const text = translate?.(key);
+      return text && text !== key ? text : fallback;
     };
+    const copy = (key, fallback) => localized('graph.auditReport.' + key, fallback);
     const none = copy('none', '없음');
     const show = value => value == null || value === '' ? none : String(value);
     const yesNo = value => value ? copy('yes', '예') : copy('no', '아니오');
+    const code = (prefix, value) => value ? localized(prefix + value, value) : value;
+    const freshness = value => show(code('graph.auditReport.freshness.', value));
+    function phase(value) {
+      if (value === 'native-summary') return localized('graph.summaryRead', value);
+      if (value === 'result') return localized('workspace.journalPhase.result-received', value);
+      return localized('workspace.journalPhase.' + value, code('workspace.op.', value));
+    }
     const lines = [
       '# ' + copy('title', 'Figma Flow 진단 기록'),
       '',
@@ -183,36 +190,36 @@
       '',
       '## ' + copy('pairingHeading', '페어링과 신선도'),
       '',
-      '- ' + copy('pairing', '페어링') + ': ' + show(record.pairing.state),
-      '- ' + copy('pairingFreshness', '페어링 신선도') + ': ' + show(record.pairing.freshness),
-      '- ' + copy('runtimeFreshness', '런타임 신선도') + ': ' + show(record.runtime_freshness),
+      '- ' + copy('pairing', '페어링') + ': ' + show(code('graph.auditReport.pairingState.', record.pairing.state)),
+      '- ' + copy('pairingFreshness', '페어링 신선도') + ': ' + freshness(record.pairing.freshness),
+      '- ' + copy('runtimeFreshness', '런타임 신선도') + ': ' + freshness(record.runtime_freshness),
       '',
       '## ' + copy('lifecycle', '실행 단계'),
       '',
     ];
     if (!record.lifecycle.length) lines.push(copy('noLifecycle', '기록된 단계가 없습니다.'));
     for (const event of record.lifecycle) {
-      lines.push('- ' + event.phase + ' · ' + event.status + ' · ' + show(event.time));
+      lines.push('- ' + phase(event.phase) + ' · ' + code('graph.auditReport.status.', event.status) + ' · ' + show(event.time));
       lines.push('  ' + copy('error', '오류') + ': ' + show(event.error));
     }
     lines.push('', '## ' + copy('uncertain', '불확실 쓰기'), '', '- ' + copy('blockedWrite', '쓰기 차단') + ': ' + (record.uncertainty.blocked_write == null ? copy('unknown', '알 수 없음') : yesNo(record.uncertainty.blocked_write)));
     if (!record.uncertainty.reasons.length) lines.push('- ' + copy('reason', '이유') + ': ' + none);
-    for (const reason of record.uncertainty.reasons) lines.push('- ' + copy('reason', '이유') + ': ' + reason);
+    for (const reason of record.uncertainty.reasons) lines.push('- ' + copy('reason', '이유') + ': ' + code('graph.auditReport.reason.', reason));
     lines.push('', '## ' + copy('input', '입력 요약'), '');
     if (!record.input_summary.length) lines.push(copy('noInput', '요약 행이 없습니다.'));
-    for (const row of record.input_summary) lines.push('- ' + row.ref + ' · ' + row.kind + ' · ' + row.status + ' · ' + row.source);
+    for (const row of record.input_summary) lines.push('- ' + row.ref + ' · ' + code('workspace.assetKind.', row.kind) + ' · ' + code('workspace.assetStatus.', row.status) + ' · ' + row.source);
     lines.push('', '## ' + copy('dependency', '의존성 신선도'), '');
     if (!record.dependency_freshness.length) lines.push(copy('noDependency', '표시할 의존성이 없습니다.'));
-    for (const row of record.dependency_freshness) lines.push('- ' + row.label + ': ' + row.freshness);
+    for (const row of record.dependency_freshness) lines.push('- ' + row.label + ': ' + code('workspace.dependencyState.', row.freshness));
     lines.push('', '## ' + copy('native', '네이티브 읽기 범위'), '');
     if (!record.native_read) lines.push(copy('noNative', '요약 또는 전체 읽기가 이 내보내기에 없습니다.'));
     else {
       const read = record.native_read;
-      lines.push('- ' + copy('profile', '프로파일') + ': ' + read.profile);
+      lines.push('- ' + copy('profile', '프로파일') + ': ' + code('graph.auditReport.profile.', read.profile));
       lines.push('- ' + copy('complete', '완료') + ': ' + yesNo(read.complete));
       lines.push('- ' + copy('nodes', '노드') + ': ' + (read.node_ids.join(', ') || none));
-      lines.push('- ' + copy('fields', '필드') + ': ' + (read.fields.join(', ') || none));
-      lines.push('- ' + copy('omitted', '빠뜨린 닫힘') + ': ' + (read.omitted.join(', ') || none));
+      lines.push('- ' + copy('fields', '필드') + ': ' + (read.fields.map(field => code('graph.field.', field)).join(', ') || none));
+      lines.push('- ' + copy('omitted', '빠뜨린 닫힘') + ': ' + (read.omitted.map(field => code('graph.auditReport.omitted.', field)).join(', ') || none));
     }
     lines.push('', '## ' + copy('unobserved', '관찰하지 않은 검사'), '');
     for (const item of record.unobserved) lines.push('- ' + item.check + ': ' + copy('gap.' + item.check, item.reason));

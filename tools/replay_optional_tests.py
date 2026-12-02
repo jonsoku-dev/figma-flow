@@ -22,8 +22,6 @@ SHADOW_ID = 'tests.test_design_quality.RealLayoutCalibrationTests.test_shadow_tr
 NATIVE_ID = 'tests.test_figma_draft.OptionalLiveReadbackTests.test_supplied_native_evidence_and_tampering'
 MOSS_NAME = 'actual saved initial Moss tint packet is rejected without writes'
 MOSS_ID = f'tests/test_direction_color_admission.cjs::{MOSS_NAME}'
-HELPERS = ('semantic_tokens.js', 'native_annotations.js', 'native_semantic_read.js',
-           'foundation_palette.js', 'design_note_board.js', 'direction_review.js')
 
 
 def file_input(path, label):
@@ -136,7 +134,9 @@ def native_inputs(args):
     packet_path = file_input(args.packet, 'Renderer packet')
     original_code = file_input(args.code, 'Generated plugin code')
     source_dir = directory_input(args.source_dir, 'Renderer source directory')
-    sources = {name: file_input(source_dir / name, f'Renderer source {name}') for name in HELPERS}
+    renderer = file_input(source_dir / 'direction_review.js', 'Direction review renderer')
+    names = figma_draft.review_renderer_sources(renderer.read_text(encoding='utf-8'))
+    sources = {name: file_input(source_dir / name, f'Renderer source {name}') for name in names}
 
     manifest_data = json.loads(manifest.read_text(encoding='utf-8'))
     pinned = manifest_data.get('native_review', {}).get('readback', {})
@@ -149,8 +149,9 @@ def native_inputs(args):
     source_text = {name: path.read_text(encoding='utf-8') for name, path in sources.items()}
     expected_code = figma_draft.review_plugin_code(
         json.dumps(packet, ensure_ascii=False),
-        '\n'.join(source_text[name] for name in HELPERS[:-1]),
+        '\n'.join(source_text[name] for name in figma_draft.HELPERS),
         source_text['direction_review.js'],
+        catalog=json.loads(source_text[figma_draft.REVIEW_CATALOG]) if figma_draft.REVIEW_CATALOG in sources else None,
     ).encode()
     if original_code.read_bytes() != expected_code:
         raise ValueError('Generated plugin code does not reproduce from the supplied packet and renderer sources')
@@ -172,9 +173,11 @@ def run_native(project, temp, inputs):
     packet['manifest'] = str(manifest.resolve())
     packet_path = evidence / 'packet.json'
     packet_path.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    helper_text = '\n'.join(inputs['sources'][name].read_text(encoding='utf-8') for name in HELPERS[:-1])
-    review_source = inputs['sources']['direction_review.js'].read_text(encoding='utf-8')
-    code = figma_draft.review_plugin_code(json.dumps(packet, ensure_ascii=False), helper_text, review_source)
+    sources = inputs['sources']
+    helper_text = '\n'.join(sources[name].read_text(encoding='utf-8') for name in figma_draft.HELPERS)
+    review_source = sources['direction_review.js'].read_text(encoding='utf-8')
+    catalog = json.loads(sources[figma_draft.REVIEW_CATALOG].read_bytes()) if figma_draft.REVIEW_CATALOG in sources else None
+    code = figma_draft.review_plugin_code(json.dumps(packet, ensure_ascii=False), helper_text, review_source, catalog=catalog)
     code_path = evidence / 'code.js'
     code_path.write_text(code, encoding='utf-8')
     snapshot = {

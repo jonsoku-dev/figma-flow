@@ -11,7 +11,7 @@ for (const task of FLOW_TASKS) {
 }
 let workspaceActive = null;
 let workspaceHomeSession = '';
-let workspaceNotice = '';
+let workspaceNotice = null;
 const workspaceLocales = new Set(FLOW_LOCALES);
 const workspaceOperations = new Set();
 const workspaceStatuses = new Set();
@@ -677,7 +677,7 @@ function workspaceHome(notice = '', view = 'tasks', project = null, focus = null
   if (workspaceActive && workspaceBusy(workspaceActive)) return false;
   if (workspaceActive?.controller) workspaceActive.controller.close();
   workspaceActive = null;
-  workspaceNotice = notice;
+  workspaceNotice = typeof notice === 'string' ? (notice ? {message: notice} : null) : notice;
   workspaceHomeView = view; workspaceProject = project; workspaceFocus = focus;
   workspaceHomeSession = workspaceSession();
   workspaceScope = {session: '', fileKey: null, pageId: null};
@@ -730,7 +730,8 @@ function workspaceRelayDiagnostics() {
     ? WORKSPACE_RUNTIME.generation.slice(0, 8) : null;
   const reason = typeof workspaceRelayDiagReason === 'string' && workspaceRelayDiagReason ? workspaceRelayDiagReason : null;
   const runtimeStatus = typeof workspaceRelayRuntimeStatus === 'string' && workspaceRelayRuntimeStatus ? workspaceRelayRuntimeStatus : null;
-  return {reason, port, pluginId, generation, runtimeStatus};
+  const code = typeof workspaceRelayDiagnosticCode === 'string' ? workspaceRelayDiagnosticCode : null;
+  return {reason, port, pluginId, generation, runtimeStatus, ...(code ? {code} : {})};
 }
 function workspaceRelayViewerState(status = workspaceRelayStatus, error = workspaceRelayError) {
   if (!workspaceRelayViewer || !workspaceHomeSession) return;
@@ -959,12 +960,15 @@ window.addEventListener('DOMContentLoaded', () => {
 async function workspaceOpen(task, view = 'task') {
   if (workspaceActive && workspaceBusy(workspaceActive)) return;
   if (task.fileKey && task.fileKey !== figma.fileKey) return;
+  if (view === 'chat' && (typeof WorkspaceChat === 'undefined' || !task.threadId)) {
+    workspaceHome({code:'chat-not-paired'});
+    return;
+  }
   if (workspaceActive?.controller) workspaceActive.controller.close();
   const current = {task, view, session: workspaceSession(), handler: null, inFlight: 1, busy: false, controller: null};
   workspaceActive = current;
   try {
     if (view === 'chat') {
-      if (typeof WorkspaceChat === 'undefined' || !task.threadId) throw Error('이 작업에는 Codex 대화가 연결되지 않았습니다.');
       const proxy = workspaceTaskFigma();
       current.controller = WorkspaceChat.open(proxy, task, {
         session: current.session, isCurrent: () => workspaceCurrent(current),
@@ -980,7 +984,7 @@ async function workspaceOpen(task, view = 'task') {
   } catch (error) {
     current.inFlight = 0; current.busy = false;
     if (view === 'remote') {workspaceActive = null; throw error;}
-    workspaceHome(String(error.message || error));
+    workspaceHome({code:'open-failed', message:String(error?.message || error)});
   } finally {
     current.inFlight = 0;
     workspaceControl(current);
@@ -1058,7 +1062,7 @@ async function workspaceOnMessage(message) {
     if (message.type === 'workspace-home-ready') {
       if (!workspaceRelayViewer && !workspaceState.locale) {
         const code = String(message.locale || '').toLowerCase().split('-')[0];
-        workspaceState.locale = workspaceLocales.has(code) ? code : 'ko'; workspacePersist();
+        if (workspaceLocales.has(code)) {workspaceState.locale = code; workspacePersist();}
       }
       const readyFile = figma.fileKey || null, readyPage = (figma.currentPage && figma.currentPage.id) || null;
       if (!workspaceRelayViewer) await workspaceRefreshJournal();
@@ -1096,7 +1100,7 @@ async function workspaceOnMessage(message) {
         controlEnabled: typeof WORKSPACE_CONTROL_CONFIG !== 'undefined' && !!WORKSPACE_CONTROL_CONFIG, locale: workspaceState.locale, history: workspaceState.history,
         journalHistory:workspaceServerHistory, journalUnavailable:workspaceJournalUnavailable, inputFreshness:workspaceInputFreshness, retired,
         view: workspaceHomeView, project: workspaceProject, focusKey: workspaceFocus, storageError: workspaceStorageError,
-        error: workspaceNotice || null, tasks: workspaceTaskProjection()});
+        error: workspaceNotice?.message || null, errorCode: workspaceNotice?.code || null, tasks: workspaceTaskProjection()});
       return;
     }
     if (message.type === 'workspace-profile-save') {
@@ -1107,8 +1111,8 @@ async function workspaceOnMessage(message) {
     const task = workspaceTasks.get(message.key);
     if (!task) return;
     if (task.fileKey && task.fileKey !== figma.fileKey) {
-      workspaceNotice = '이 작업은 지정된 Design 파일에서만 열 수 있습니다.';
-      figma.ui.postMessage({type: 'workspace-error', workspaceSession: workspaceHomeSession, message: workspaceNotice});
+      workspaceNotice = {code:'wrong-file'};
+      figma.ui.postMessage({type: 'workspace-error', workspaceSession: workspaceHomeSession, code: workspaceNotice.code});
       return;
     }
     await workspaceOpen(task, message.type === 'workspace-chat-open' ? 'chat' : 'task');
@@ -1209,9 +1213,7 @@ if (!workspaceRelayViewer && workspaceProfileManager && workspaceRecipeCommand) 
     const canRun = !!workspaceProfile && !workspaceProfile.needsSetup && await workspaceProfileAdmit('workspace-recipe-run');
     if (!canRun) {
       workspaceInstallHomeListener();
-      workspaceHome(workspaceProfile?.needsSetup
-        ? 'Complete your local profile before running this Design example.'
-        : 'This example is unavailable in the current Figma context.');
+      workspaceHome({code:workspaceProfile?.needsSetup ? 'profile-required' : 'example-unavailable'});
       return;
     }
     workspaceRecipeDispatch();

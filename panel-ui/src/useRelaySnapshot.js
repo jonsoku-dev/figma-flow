@@ -27,6 +27,7 @@ export function useRelaySnapshot(send) {
       const rawDiag = msg.diagnostics && typeof msg.diagnostics === 'object' ? msg.diagnostics : null;
       const diagnostics = rawDiag ? {
         reason: nonempty(rawDiag.reason),
+        code: nonempty(rawDiag.code),
         port: typeof rawDiag.port === 'number' && Number.isInteger(rawDiag.port) ? String(rawDiag.port) : nonempty(rawDiag.port),
         pluginId: nonempty(rawDiag.pluginId),
         generation: nonempty(rawDiag.generation),
@@ -47,7 +48,7 @@ export function useRelaySnapshot(send) {
         error:nonempty(msg.error),
         // Absent only from hosts that still put the result detail in error.
         ...(Object.hasOwn(msg, 'resultDetail') ? {resultDetail:counted ? {failed:rawDetail.failed, total:rawDetail.total}
-          : nonempty(rawDetail?.message) ? {message:rawDetail.message.slice(0, 240)} : null} : {}),
+          : rawDetail ? {code:nonempty(rawDetail.code), message:nonempty(rawDetail.message).slice(0, 240)} : null} : {}),
       };
       const locale = preference === 'auto' ? window.FlowUI.automaticLocale : preference;
       if (locale && locale !== window.FlowUI.locale) window.FlowUI.setLocale(locale);

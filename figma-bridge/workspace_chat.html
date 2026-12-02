@@ -59,7 +59,7 @@ el('include-selection').addEventListener('change', () => {el('include-text').dis
 el('prepare').onclick = () => {
   try {
     preparedId = null; pendingPreviewId = requestId(); controls();
-    post({type:'chat:prepare',requestId:pendingPreviewId,message:el('request').value,
+    post({type:'chat:prepare',requestId:pendingPreviewId,message:el('request').value,locale:FlowUI.locale,
       includeSelection:el('include-selection').checked,includeText:el('include-selection').checked && el('include-text').checked});
   } catch (error) {status('prepareFailed','errorHelp');diagnostic(error.message); controls();}
 };
@@ -94,9 +94,7 @@ window.addEventListener('message', event => {
     status(message.status==='queued'?'queued':'opened',message.status==='queued'?'queuedHelp':'openedHelp');
   } else if (message.type === 'chat:error') {
     busy = false; const raw=String(message.message||'');
-    const coded=chatErrorKeys[message.code];
-    // Older native chat frames send only Korean diagnostic text and have no code field.
-    const key=coded||(/불확실|접수 여부/.test(raw)?'uncertain':/20개/.test(raw)?'limitError':/이전 작업|만료/.test(raw)?'expired':/이미 처리|중복/.test(raw)?'duplicate':/파일|페이지/.test(raw)?'scopeError':/요청을 적거나/.test(raw)?'inputError':'errorHelp');
+    const key=Object.hasOwn(chatErrorKeys, message.code) ? chatErrorKeys[message.code] : 'errorHelp';
     status('error',key);diagnostic(raw);el('open-link').hidden=false;el('chat-tools').open=true;
   }
   controls();

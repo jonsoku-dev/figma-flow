@@ -9,7 +9,6 @@ if __package__:
 else:
     from graph_document import decode_json
 
-import json
 import os
 from pathlib import Path
 import tempfile
@@ -18,6 +17,9 @@ from PIL import Image, ImageDraw
 from annotation_contract import derive_notes
 from design_foundations import derive_foundations
 from workflow import State
+
+REVIEW_SURFACE_VERSION = 2
+REVIEW_LOCALES = Path(__file__).resolve().parents[1] / 'figma-bridge/locales/review.json'
 
 
 def _read(record):
@@ -46,12 +48,29 @@ def _render(data, out):
     out = Path(out)
     state = State(data['workflow_state'])
     candidates = data['candidates']
+    graphs = [decode_json(_read(candidate['product_graph'])) for candidate in candidates]
+    version = data.get('review_surface_version', 1)
+    if type(version) is not int or version not in (1, REVIEW_SURFACE_VERSION):
+        raise ValueError('Unknown review surface rendering version')
+    catalog = decode_json(REVIEW_LOCALES.read_bytes())
+    languages = catalog['review.galleryV2.direct']
+    locale = 'ko'
+    if version == REVIEW_SURFACE_VERSION:
+        declared = [graph.get('specification_locale') for graph in graphs]
+        locales = {value if isinstance(value, str) and value in languages else 'ko' for value in declared}
+        if len(locales) == 1:
+            locale = next(iter(locales))
+
+    def text(key):
+        # Preserve the v1 Korean bytes for signed review replay.
+        return escape(catalog['review.galleryV2.' + key][locale])
+
     layout = graphic('directionSheet')
     card_width = layout['cardWidth']
     sheet = Image.new('RGB', (card_width * len(candidates), layout['height']), layout['paper'])
     drawing = ImageDraw.Draw(sheet)
     cards = []
-    for index, card in enumerate(candidates):
+    for index, (card, graph) in enumerate(zip(candidates, graphs)):
         title = escape(card['id'] + ' · ' + card['title'])
         images = []
         for viewport in ('desktop', 'mobile'):
@@ -64,13 +83,12 @@ def _render(data, out):
             buffer = BytesIO()
             thumb.save(buffer, 'JPEG', quality=layout['thumbnailQuality'], optimize=True)
             url = 'data:image/jpeg;base64,' + base64.b64encode(buffer.getvalue()).decode()
-            images.append('<figure><figcaption>' + ('첫 화면' if viewport == 'desktop' else '모바일') +
+            images.append('<figure><figcaption>' + text(viewport) +
                           '</figcaption><img alt="' + title + '" src="' + url + '"></figure>')
             thumb.thumbnail(tuple(layout[viewport]['sheet']), Image.Resampling.LANCZOS)
             x = index * card_width + (card_width - thumb.width) // 2
             sheet.paste(thumb, (x, layout[viewport]['top']))
         drawing.text((index * card_width + layout['labelX'], layout['labelY']), card['id'], fill=layout['ink'], font_size=layout['labelSize'])
-        graph = decode_json(_read(card['product_graph']))
         notes = derive_notes(graph)
         foundations = derive_foundations(graph)
         note_rows = []
@@ -84,18 +102,17 @@ def _render(data, out):
         source = escape(os.path.relpath(card['source']['path'], out), quote=True)
         cards.append('<article><h2>' + title + '</h2><p>' + escape(card['composition']) + '</p>' +
                      '<div class="shots">' + ''.join(images) + '</div><p>' + escape(card['typography']) + '</p><p>' +
-                     escape(card['interaction']) + '</p><details><summary>계획 주석 · 컴포넌트 팔레트 · 토큰</summary><ul>' +
-                     ''.join(note_rows) + '</ul><h3>제안 컴포넌트</h3><ul>' + samples +
-                     '</ul><h3>제안 토큰</h3><table><tbody>' + roles +
-                     '</tbody></table><p>이 내용은 탐색 시안의 제안입니다. Figma 네이티브 관측을 나타내지 않습니다.</p></details>' +
-                     '<a href="' + source + '">프로젝트 원본에서 동작 보기</a></article>')
-    direct = data.get('mode') == 'direct'
-    heading = '디자인 방향 검토' if direct else '디자인 시안 비교'
-    instruction = ('지정한 한 방향의 첫 화면과 모바일 구도를 검토합니다. 후보 선택은 요구하지 않습니다. 현재 산출물 검토와 실제 사용자 지시 근거를 확인한 뒤 진행합니다.' if direct else
-                   '같은 내용의 첫 화면과 모바일 구도를 비교하고, 원하는 후보의 ID를 알려주세요. 이미지는 이 파일에 포함돼 있습니다.')
-    html = '''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>''' + heading + '''</title>
+                     escape(card['interaction']) + '</p><details><summary>' + text('details') + '</summary><ul>' +
+                     ''.join(note_rows) + '</ul><h3>' + text('components') + '</h3><ul>' + samples +
+                     '</ul><h3>' + text('tokens') + '</h3><table><tbody>' + roles +
+                     '</tbody></table><p>' + text('boundary') + '</p></details>' +
+                     '<a href="' + source + '">' + text('source') + '</a></article>')
+    mode = 'direct' if data.get('mode') == 'direct' else 'compare'
+    heading = text(mode)
+    instruction = text(mode + 'Instruction')
+    html = '''<!doctype html><html lang="''' + locale + '''"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>''' + heading + '''</title>
 <style>''' + report_css("directions") + '''</style>
-<h1>''' + heading + '</h1><p>' + instruction + '''</p><p>현재 단계 <code>''' + escape(state.name) + '</code></p><main class="cards">' + ''.join(cards) + '</main></html>'
+<h1>''' + heading + '</h1><p>' + instruction + '''</p><p>''' + text('stage') + ''' <code>''' + escape(state.name) + '</code></p><main class="cards">' + ''.join(cards) + '</main></html>'
     comparison = BytesIO()
     sheet.save(comparison, 'JPEG', quality=layout['sheetQuality'], optimize=True)
     return html, comparison.getvalue()

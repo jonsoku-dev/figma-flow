@@ -20,6 +20,11 @@ const NOTE_BOARD = {
   }
 };
 /* native appearance: end notes */
+const READABLE_BOARD_TITLES = new Map([
+  ["ko", "화면 설명"],
+  ["en", "Screen specifications"],
+  ["ja", "画面仕様"],
+]);
 /* Ordinary Design-mode text and NODE hyperlinks; no Dev Mode APIs. */
 async function ensureDesignNoteBoard(figma, page, contract) {
   if (contract?.presentation === "readable-specs") return ensureReadableSpecificationBoard(figma, page, contract);
@@ -49,7 +54,8 @@ async function ensureDesignNoteBoard(figma, page, contract) {
   let board = existing[0];
   let created = false;
   const rollback = async () => { if (created && board && !board.removed) board.remove(); };
-  const characters = note => `${note.target.name} · ${note.key}\n${note.label}\n화면·조작으로 이동`;
+  const targetLink = contract.legacyCopy?.targetLink ?? "화면·조작으로 이동";
+  const characters = note => `${note.target.name} · ${note.key}\n${note.label}\n${targetLink}`;
   try {
     if (!board) {
       board = figma.createFrame(); created = true; page.appendChild(board);
@@ -71,7 +77,8 @@ async function ensureDesignNoteBoard(figma, page, contract) {
         if (node.fontSize < NOTE_BOARD.minTextSize) fail("styled board text is too small");
         return node;
       };
-      await makeText(`${board.name}\n일반 Design 모드에서 읽고, 각 주석의 링크로 실제 대상으로 이동합니다.`, key + ":title");
+      const headingHint = contract.legacyCopy?.headingHint ?? "일반 Design 모드에서 읽고, 각 주석의 링크로 실제 대상으로 이동합니다.";
+      await makeText(`${board.name}\n${headingHint}`, key + ":title");
       for (const note of notes) {
         const node = await makeText(characters(note), key + ":" + note.key);
         if (typeof node.setRangeHyperlink !== "function") fail("native text hyperlink API unavailable");
@@ -200,7 +207,7 @@ async function ensureReadableSpecificationBoard(figma, page, contract) {
   try {
     if (!board) {
       board = figma.createFrame(); created = true; page.appendChild(board);
-      board.name = contract.title || "화면 설명";
+      board.name = contract.title || (READABLE_BOARD_TITLES.get(notes[0].specification.locale) ?? READABLE_BOARD_TITLES.get("ko"));
       board.setPluginData("semanticKey",key); board.setPluginData("designNoteBoard",owner);
       board.layoutMode = "VERTICAL"; board.resize(width,NOTE_BOARD.minHeight);
       board.primaryAxisSizingMode = "AUTO"; board.counterAxisSizingMode = "FIXED";

@@ -13,7 +13,7 @@ import {
   UserRound,
   TriangleAlert,
 } from 'lucide-react';
-import { Action, Section, Notice, PreviewStrip } from './components.jsx';
+import { Action, Section, Notice, PreviewStrip, Disclosure } from './components.jsx';
 import WorkspaceProfile, { WorkspaceHandoffHelp } from './WorkspaceProfile.jsx';
 import { workspaceActivity } from './WorkspaceActivity.mjs';
 import { latestFor, selectRecommendation } from './workspaceRecommendation.mjs';
@@ -870,7 +870,7 @@ export default function Workspace({
       } else if (message.type === 'workspace-error') {
         if (session.current && message.workspaceSession !== session.current) return;
         setProfileRefreshing(false);
-        setModel((previous) => ({ ...previous, error: message.message }));
+        setModel((previous) => ({ ...previous, error: message.message, errorCode: message.code }));
       } else if (message.type === 'workspace-tasks') {
         const previousModel = modelRef.current;
         const changedProfileScope = (session.current && message.workspaceSession !== session.current) ||
@@ -929,7 +929,7 @@ export default function Workspace({
       }
     }
     window.addEventListener('message', receive);
-    sendRef.current({ type: 'workspace-home-ready', locale: navigator.language });
+    sendRef.current({ type: 'workspace-home-ready', locale: window.FlowUI?.locale });
     const heartbeat = window.setInterval(() => {
       if (session.current)
         sendRef.current({
@@ -974,6 +974,9 @@ export default function Workspace({
   const carouselActions = {presentLink:carouselLink, onSelectCarousel:carouselRequest('workspace-carousel-select'),
     onPresentCarousel:carouselRequest('workspace-carousel-present')};
   const busy = control?.busy === true;
+  const hasError = Boolean(model.error || model.errorCode);
+  const noticeCode = ['wrong-file', 'chat-not-paired', 'profile-required', 'example-unavailable'].includes(model.errorCode)
+    ? model.errorCode : 'open-failed';
   const recent = [...history]
     .reverse()
     .find(
@@ -1259,16 +1262,21 @@ export default function Workspace({
           saving={profileSaving} busy={busy} refreshing={profileRefreshing} error={profileError}
         />
       )}
-      {(!ready || !tasks.length || model.error || model.storageError) && (
+      {(!ready || !tasks.length || hasError || model.storageError) && (
         <Notice
-          state={!ready ? 'busy' : model.error ? 'error' : 'ready'}
+          state={!ready ? 'busy' : hasError ? 'error' : 'ready'}
           title={tr(
-            !ready ? 'loading' : model.error ? 'error' : model.storageError ? 'nav.history' : 'empty',
+            !ready ? 'loading' : hasError ? 'error' : model.storageError ? 'nav.history' : 'empty',
           )}
-          body={
-            model.error || tr(!ready ? 'loadingBody' : model.storageError ? 'storageError' : 'emptyBody')
-          }
+          body={tr(!ready ? 'loadingBody' : hasError
+            ? 'notice.' + noticeCode
+            : model.storageError ? 'storageError' : 'emptyBody')}
         />
+      )}
+      {model.error && (
+        <Disclosure title={tr('notice.technical')}>
+          <pre className="panel-code">{model.error}</pre>
+        </Disclosure>
       )}
       {control && (busy || control.outcome !== 'finished' || !recent) && (
         <Notice

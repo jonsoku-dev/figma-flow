@@ -571,7 +571,7 @@ class FigmaBridgeTests(unittest.TestCase):
             'url':'http://localhost:43123/sync','preview_url':'http://localhost:43123/',
             'file_key':'fixturefile','page_id':'8:16','token':'fixture-token'})
         smoke = MOCK.split('(async()=>{', 1)[0] + r"""
-(async()=>{load(process.argv[2]);await send({type:'ready'});await send({type:'import'});assert.equal(imported().length,0);assert.match(messages.findLast(m=>m.type==='status').message,/cannot author new UI/);await send({type:'export'});assert(!messages.some(m=>m.type==='readback'));assert.match(messages.findLast(m=>m.type==='status').message,/paired native file\/page/);assert.equal(root.children.length,1);})().catch(e=>{console.error(e);process.exitCode=1;});
+(async()=>{load(process.argv[2]);await send({type:'ready'});await send({type:'import'});assert.equal(imported().length,0);assert.match(messages.findLast(m=>m.type==='status').message,/cannot author new UI/);await send({type:'export'});assert(!messages.some(m=>m.type==='readback'));const refused=messages.findLast(m=>m.type==='status');assert.equal(refused.reason,'import.reason.openPairedPage');assert.match(refused.message,/current Figma page does not match the pairing/);assert.equal(root.children.length,1);})().catch(e=>{console.error(e);process.exitCode=1;});
 """
         mock = self.root / 'sync-smoke.cjs'; mock.write_text(smoke)
         result = subprocess.run(['node', str(mock), str(out / 'code.js')], capture_output=True, text=True)

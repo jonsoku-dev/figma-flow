@@ -1,4 +1,11 @@
 {
+  "workspace.taskList": {"ko":"프로젝트별 작업","en":"Tasks by project","ja":"プロジェクト別タスク"},
+  "workspace.notice.wrong-file": {"ko":"이 작업이 준비된 Design 파일에서 다시 열어 주세요.","en":"Reopen this task in the Design file it was prepared for.","ja":"このタスクを準備した Design ファイルで開き直してください。"},
+  "workspace.notice.chat-not-paired": {"ko":"이 작업에는 연결된 Codex 대화가 없습니다.","en":"This task has no linked Codex chat.","ja":"このタスクに接続された Codex チャットはありません。"},
+  "workspace.notice.profile-required": {"ko":"Design 예제를 실행하기 전에 로컬 프로필 설정을 완료해 주세요.","en":"Complete the local profile before running this Design example.","ja":"Design のサンプルを実行する前にローカルプロフィールの設定を完了してください。"},
+  "workspace.notice.example-unavailable": {"ko":"현재 Figma 문맥에서 이 예제를 사용할 수 없습니다.","en":"This example is unavailable in the current Figma context.","ja":"現在の Figma のコンテキストではこのサンプルを実行できません。"},
+  "workspace.notice.open-failed": {"ko":"연결된 파일과 작업을 확인한 뒤 다시 열어 주세요.","en":"Check the linked file and task, then reopen the plugin.","ja":"接続先のファイルとタスクを確認してから、プラグインを開き直してください。"},
+  "workspace.notice.technical": {"ko":"기술 진단","en":"Technical details","ja":"技術的な詳細"},
   "workspace.nav.label": {
     "ko": "작업 이동",
     "en": "Workspace navigation",

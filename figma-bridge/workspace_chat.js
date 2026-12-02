@@ -10,11 +10,14 @@ const WorkspaceChat = (() => {
   const NODE_ID = /^(?:I?[0-9]+:[0-9]+)(?:;[0-9]+:[0-9]+)*$/;
   const chatErrorContract = WORKSPACE_PANEL_CONTRACTS.nodes.find(node => node.id === 'chat-error-codes');
   const errorCodes = new Set(chatErrorContract.codes.map(({code}) => code));
-  const failure = (code, message) => Object.assign(new Error(message), {
+  const ownedFailure = Symbol('workspace-chat-error');
+  const failure = (code, message = code) => Object.assign(new Error(message), {
     code: errorCodes.has(code) ? code : chatErrorContract.fallbackCode,
+    [ownedFailure]: true,
   });
-  const clean = (value, length) => String(value || '').slice(0, length + 512).replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[이메일 생략]').slice(0, length);
+  const chatCopy = (key, locale) => Object.hasOwn(FLOW_CHAT_COPY[key], locale) ? FLOW_CHAT_COPY[key][locale] : FLOW_CHAT_COPY[key].ko;
+  const clean = (value, length, locale) => String(value || '').slice(0, length + 512).replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, chatCopy('redactedEmail', locale)).slice(0, length);
   function threadUrl(threadId) {
     if (!UUID.test(threadId || '')) throw failure('not-paired', '연결된 Codex 채팅이 없습니다. 내용을 복사해 사용할 수 있습니다.');
     return 'codex://threads/' + threadId;
@@ -26,7 +29,7 @@ const WorkspaceChat = (() => {
     }
     return page;
   }
-  function collect(figma, task, includeText = false, includeSelection = true) {
+  function collect(figma, task, includeText = false, includeSelection = true, locale) {
     const page = scope(figma, task);
     const selected = includeSelection ? page.selection : [];
     if (!Array.isArray(selected) || selected.length > WORKSPACE_READ_LIMITS.maxNodes) throw failure('limit', `선택은 최대 ${WORKSPACE_READ_LIMITS.maxNodes}개까지 포함할 수 있습니다. 선택을 줄여 주세요.`);
@@ -35,7 +38,7 @@ const WorkspaceChat = (() => {
       if (!node || typeof node.id !== 'string' || node.id.length > 120 || !NODE_ID.test(node.id) ||
           typeof node.type !== 'string' || node.type.length > 64 || !/^[A-Z_]+$/.test(node.type) ||
           ['DOCUMENT', 'PAGE'].includes(node.type)) throw failure('invalid-selection', '지원하지 않는 선택이 섞여 있습니다.');
-      const result = {id: node.id, name: clean(node.name, 120), type: node.type};
+      const result = {id: node.id, name: clean(node.name, 120, locale), type: node.type};
       for (const key of ['x', 'y', 'width', 'height']) {
         const value = node[key];
         if (!Number.isFinite(value) || Math.abs(value) > 10000000 || (['width', 'height'].includes(key) && value < 0)) {
@@ -44,7 +47,7 @@ const WorkspaceChat = (() => {
         result[key] = Math.round(value * 100) / 100;
       }
       if (includeText && node.type === 'TEXT' && remainingText > 0) {
-        result.textExcerpt = clean(node.characters, Math.min(200, remainingText));
+        result.textExcerpt = clean(node.characters, Math.min(200, remainingText), locale);
         remainingText -= result.textExcerpt.length;
       }
       return result;
@@ -52,13 +55,13 @@ const WorkspaceChat = (() => {
     if (figma.currentPage !== page) throw failure('scope-changed', '페이지가 바뀌었습니다. 내용을 다시 확인해 주세요.');
     const fileKey = typeof figma.fileKey === 'string' && figma.fileKey.length <= 128 && /^[A-Za-z0-9_-]+$/.test(figma.fileKey) ? figma.fileKey : null;
     const target = nodes[0]?.id || page.id;
-    return {fileKey, page: {id: page.id, name: clean(page.name, 120)}, nodes,
+    return {fileKey, page: {id: page.id, name: clean(page.name, 120, locale)}, nodes,
       link: fileKey && NODE_ID.test(target) ? 'https://www.figma.com/design/' + fileKey + '?node-id=' + encodeURIComponent(target.replace(/:/g, '-')) : null};
   }
-  function preview(task, message, selection) {
+  function preview(task, message, selection, locale) {
     if (typeof message !== 'string' || message.length > WORKSPACE_CHAT_INPUT.maxCharacters || (!message.trim() && !selection.nodes.length)) throw failure('input', `요청을 적거나 포함할 노드를 선택해 주세요. 요청은 ${WORKSPACE_CHAT_INPUT.maxCharacters}자까지 가능합니다.`);
-    return (message.trim() || '선택한 Figma 노드를 확인해 주세요.') + '\n\n' + JSON.stringify({schema: 'figma-flow-chat-handoff-v1', task: task.key,
-      title: clean(task.title, 160), selection}, null, 2);
+    return (message.trim() || chatCopy('defaultPrompt', locale)) + '\n\n' + JSON.stringify({schema: 'figma-flow-chat-handoff-v1', task: task.key,
+      title: clean(task.title, 160, locale), selection}, null, 2);
   }
   function open(figma, task, options) {
     if (!task || typeof task.key !== 'string' || typeof task.revision !== 'string') throw failure('scope', '현재 작업 연결 정보가 없습니다.');
@@ -81,7 +84,7 @@ const WorkspaceChat = (() => {
     async function relayAction(action, requestId, text) {
       check();
       if (!paired) throw failure('not-paired', '로컬 채팅 연결이 없습니다. 내용을 복사하고 채팅에서 붙여 넣어 주세요.');
-      if (!UUID.test(requestId || '') || used.has(requestId)) throw failure('duplicate', FLOW_CHAT_DUPLICATE);
+      if (!UUID.test(requestId || '') || used.has(requestId)) throw failure('duplicate');
       used.add(requestId);
       const body = {key: task.key, threadId: task.threadId, revision: task.revision, requestId};
       if (action === 'queue') body.text = text;
@@ -108,8 +111,9 @@ const WorkspaceChat = (() => {
           check();
           if (message.type === 'chat:prepare') {
             if (!UUID.test(message.requestId || '')) throw failure('input', '요청을 다시 확인해 주세요.');
-            const selection = collect(figma, task, message.includeText === true, message.includeSelection === true);
-            prepared = {requestId: message.requestId, text: preview(task, message.message, selection)};
+            const locale = typeof message.locale === 'string' ? message.locale : undefined;
+            const selection = collect(figma, task, message.includeText === true, message.includeSelection === true, locale);
+            prepared = {requestId: message.requestId, text: preview(task, message.message, selection, locale)};
             post({type: 'chat:preview', requestId: prepared.requestId, text: prepared.text, count: selection.nodes.length});
           } else if (message.type === 'chat:queue' || message.type === 'chat:open') {
             const action = message.type === 'chat:queue' ? 'queue' : 'open';
@@ -120,7 +124,10 @@ const WorkspaceChat = (() => {
             figma.openExternal(threadUrl(task.threadId));
             post({type: 'chat:result', action: 'open', status: 'link-requested'});
           }
-        } catch (error) {post({type: 'chat:error', code: error.code || chatErrorContract.fallbackCode, message: String(error.message || error)});}
+        } catch (error) {
+          post({type: 'chat:error', code: error?.[ownedFailure] ? error.code : chatErrorContract.fallbackCode,
+            ...(error?.[ownedFailure] ? {} : {message: String(error?.message || error)})});
+        }
         finally {busy = false;}
       }
     };
