@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "6d72c6372b0573ff33a7bd75bb4ac817d5f72e11f5db38c24e9c94cead50d33f",
+  "surfaceFingerprint": "7108f0b8510b7d3a19d7a47427c5a3bb6bb9409d1ba8e76f9161bc7840e70fbc",
   "checks": [
     {
       "test": "tests/test_graph_impact_migration.py",

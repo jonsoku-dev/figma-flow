@@ -1,6 +1,6 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "529c6b75852c281f8e9b5c7d36e6ef61a0efd43de7be0a025805249d8a869a9d",
+  "surfaceFingerprint": "175192f2cc9d64d97645a7b9bf94e619290eadd7af48c41297cde72f5e959652",
   "checks": [
     {
       "test": "tests/test_verification_retention.py",

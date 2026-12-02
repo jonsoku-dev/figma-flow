@@ -1,0 +1,19 @@
+{
+  "surfaceFingerprint": "2286b44333b7ff34c01af6dc82f49add20a6052ad482fdec82bf8224a6325074",
+  "status": "passed",
+  "checks": [
+    {
+      "authority": "library/delivery/graph.json#/inputs/panelInstall",
+      "covers": [
+        ".github/workflows/reference-guard.yml",
+        ".github/workflows/test.yml",
+        "library/delivery/graph.json"
+      ],
+      "test": "tests/test_panel_install.py",
+      "testSha256": "7826a14ef576f2d810e9483c8871fed178e1f5b1561e0a8ab1ec167ba7f56d30",
+      "case": "PanelInstallTests.test_workflow_install_requires_each_knip_binding",
+      "assertion": "A successful npm exit requires the native dependencies to load before the next workflow command.",
+      "observed": "The shared generated install recipe rejected each missing nested native package and allowed the intact fixture."
+    }
+  ]
+}

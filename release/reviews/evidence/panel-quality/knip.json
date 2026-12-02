@@ -1,17 +1,28 @@
 {
   "status": "passed",
-  "surfaceFingerprint": "45800aca3550ef24d2dcbd2feebfc235e44a4d800d52a0bd02011b3396fcfb03",
+  "surfaceFingerprint": "c195e041652ff07eb570ac3a62bd171a7c52968c96a566e95e058e500bc6de56",
   "checks": [
     {
       "test": "tests/test_panel_knip.cjs",
       "case": "Knip resolves the real registry and blocks new or stale production usage findings",
-      "testSha256": "86d6c96679f46be109e880e96c471b0420bf9611cdf399503432ccdd1ca68dda",
+      "testSha256": "7b62402660ff2a8ea1799e39f100e83c0d4996c70bd9ce251bbd136857639b46",
       "covers": [
         "panel-ui/knip.config.mjs"
       ],
       "authority": "library/panel-design/governance.json#/contractTests",
       "assertion": "The Knip projection uses runtime and declared development test entry points and checks unused code.",
       "observed": "The generated view registry and real test imports were recognized. Orphans, missing imports, unused dependencies, comment-only test references and stale dispositions were rejected."
+    },
+    {
+      "test": "tests/test_panel_knip.cjs",
+      "case": "Knip preserves its diagnostic when the JSON report is missing",
+      "testSha256": "7b62402660ff2a8ea1799e39f100e83c0d4996c70bd9ce251bbd136857639b46",
+      "covers": [
+        "panel-ui/knip.config.mjs"
+      ],
+      "authority": "library/panel-design/governance.json#/contractTests",
+      "assertion": "A child diagnostic takes precedence over report reading.",
+      "observed": "The portable regression preserved the child stderr for exit 1 before touching the missing report."
     }
   ]
 }

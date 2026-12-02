@@ -1,7 +1,7 @@
 {
   "schema": "figma-flow-major-review-v1",
   "surface": "delivery",
-  "fingerprint": "d7d7161501d7050831195f7efb2155fe36ac1e1d358c7bf93df03a2ae8f89ee0",
+  "fingerprint": "2286b44333b7ff34c01af6dc82f49add20a6052ad482fdec82bf8224a6325074",
   "openFindings": [],
   "bindings": [
     {
@@ -14,7 +14,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/1.json",
-          "sha256": "699683d7a101fb8c044e9a4b7d7c93f37d5d41be48fa98bedfb73448f46f629d"
+          "sha256": "16d742a9252496449f6ed98ce16acbbbae5334e8b78609988166c217107f0196"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/2.json",
-          "sha256": "881646f5f2edab8db99758c8c04f98abb1cf818fd18d5f8c3d605f8bda076148"
+          "sha256": "c3833e6f573c97210c318a8a9ea2bf80b66961e95127a3cd04df629a7d61ecf6"
         }
       ]
     },
@@ -41,7 +41,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/3.json",
-          "sha256": "e6b12a762f5125269c3caeb16467284174505641dfb2caa5f3bfacdc35c772f0"
+          "sha256": "ff2bc19acac7bf9475873402c2521fceba54199ab74c93905a2a00da9e9486f1"
         }
       ]
     },
@@ -55,7 +55,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/4.json",
-          "sha256": "0b9733f4a584236a037972627b4c5a548e16f97748c68ee9824edf1358e17bb2"
+          "sha256": "49583d0f7136c1556be4d555e71d24a54d539fc8aafd29f4fac9b8ebd6245dd6"
         }
       ]
     },
@@ -69,7 +69,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/5.json",
-          "sha256": "11c0473fab5981390a224e0b898391f6448e45691b2362b3a64f791f4c5b6670"
+          "sha256": "4fc1e35d9f1c899e3ddce962380de15cf6d62ae8be8022821e73e237950a9212"
         }
       ]
     },
@@ -83,7 +83,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/6.json",
-          "sha256": "1ec41860536a2c0f8c5e7f9a3d496e8271bb8481d956b3a36664bd265b478d09"
+          "sha256": "e1e5165358eadc7d1ae1646c11333b3b12c871f61f54e3737f2d17058206392d"
         }
       ]
     },
@@ -97,7 +97,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/7.json",
-          "sha256": "f3349bc42596bc5410bd579e646e991707f2dad4316a9ee575f410e11e39fd2e"
+          "sha256": "db72276e2f43d3c211adf794a580d401f5bd0c238ecdcde261a8218cc581d1a3"
         }
       ]
     },
@@ -112,7 +112,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/8.json",
-          "sha256": "883c4e65fa96a90a0bc6cba7d4819336a4535bac19bfe8368b5f336961eb02ee"
+          "sha256": "5937db78264e51293fd4f90bd6c46c50acf603c3d02973cdecd8cad8ab166bd9"
         }
       ]
     },
@@ -127,7 +127,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/9.json",
-          "sha256": "d246880f0f586a4cce97727c70eab0399f53f419a6427a8061fa3046816ef669"
+          "sha256": "2b622176b7a8fa9b3c36502a8da821c00bd86e6b842643030626679ca0c24088"
         }
       ]
     },
@@ -142,7 +142,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/10.json",
-          "sha256": "873d9c776467c49e352c4014c0f023f13ded8b7995a1ccc55328ba920d40ec1c"
+          "sha256": "a7b24a460c66c1a815126de8461c31bf59034bfd1894784c856470af55737dde"
         }
       ]
     },
@@ -157,7 +157,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/11.json",
-          "sha256": "ddffc8d7993819b535c084a68d6f7cf1d16a4529206a14b8ba81fd5013c3ce1d"
+          "sha256": "59953618d032b48cf06d618205bf47b107f51ef5e770f0e995c17748b8e0f221"
         }
       ]
     },
@@ -171,7 +171,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/12.json",
-          "sha256": "760e39a7f3cb5f9971521c1bc9a4134284d9a62a4f3030b63e1f54ef96afd763"
+          "sha256": "8c4c6896472ce9e3cf1955038cfc875acfabe5a1bf21d61c72badf0c39403886"
         }
       ]
     },
@@ -186,7 +186,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/delivery/13.json",
-          "sha256": "3041d41c8a76a65624a1ae98c424a8083528afbe9a627ecdfa4e6162d79d58e8"
+          "sha256": "28272877cab13599c06afef442b6607bb9342ee1c240f9e427fbc34003732a95"
         }
       ]
     },
@@ -203,7 +203,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance/delivery-1.json",
-          "sha256": "43fed9597b3a2044bb56da1a54d8ce6a7abb012694ecebad13d23e51e26b5181"
+          "sha256": "dd5b67a8f16a49ebc69d62edba45a8a45c9368604657830486ac31546ea581b8"
         }
       ]
     },
@@ -218,7 +218,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/maintenance-retention/delivery-1.json",
-          "sha256": "fca78e15e640b344dc37e8fb29a232945651604465f2c81a5fa48d5e15c02f1e"
+          "sha256": "bb208928665e5f68aa90032b4320cf54ddd544bbba5b64c173450f30f2613c04"
         }
       ]
     },
@@ -233,7 +233,7 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/mysql-example/delivery-1.json",
-          "sha256": "51d9e9dee875119d005dabf42166cf6b411b91ccf237f390bda4470816e4baed"
+          "sha256": "e15a7a95a53f319f8c4bfbbdc5b9e3439f09ac996592f1fde896fe1b82f8a9ff"
         }
       ]
     },
@@ -246,7 +246,22 @@
       "witnesses": [
         {
           "path": "release/reviews/evidence/current/delivery-01.json",
-          "sha256": "c2f9f5dc00de5511fbdfff60f4126fef067562e695d495c31a336a2569ed117a"
+          "sha256": "e047f9777ad00c787730142c0a8e1f21bb57836faed986e5a1407c68f276af3d"
+        }
+      ]
+    },
+    {
+      "files": [
+        ".github/workflows/reference-guard.yml",
+        ".github/workflows/test.yml",
+        "library/delivery/graph.json"
+      ],
+      "authority": "library/delivery/graph.json#/inputs/panelInstall",
+      "reason": "Both generated workflows use the shared panel install preflight.",
+      "witnesses": [
+        {
+          "path": "release/reviews/evidence/delivery/panel-install-bindings.json",
+          "sha256": "d6843dc70f33599e35dd4661a5120fc4b867d78b33d9d5f9ac207ab46eb11122"
         }
       ]
     }
