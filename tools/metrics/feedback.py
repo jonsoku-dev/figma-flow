@@ -446,6 +446,29 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
+def _post_json(opener: urllib.request.OpenerDirector, url: str, raw: bytes, headers: dict[str, str],
+               timeout: float) -> tuple[int | None, str | None, str | None]:
+    request = urllib.request.Request(url, data=raw, headers=headers, method='POST')
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            status = int(response.status)
+            response.read(runtime_limits.NETWORK['maxErrorResponseBytes'])
+            return status, None, None
+    except urllib.error.HTTPError as exc:
+        try:
+            return int(exc.code), None, exc.headers.get('Retry-After') if exc.headers else None
+        finally:
+            exc.close()
+    # Categories only: exception text can carry hosts, paths or response fragments.
+    except TimeoutError:
+        return None, 'timeout', None
+    except http.client.HTTPException:
+        return None, 'bad_http_response', None
+    except (urllib.error.URLError, OSError) as exc:
+        reason = getattr(exc, 'reason', None)
+        return None, 'timeout' if isinstance(reason, TimeoutError) else 'connection_failed', None
+
+
 def submit(path: Path, url: str, *, headers: dict[str, str] | None = None, allow_insecure_http: bool = False,
            max_retries: int = 2, timeout: float | None = None, sleep=time.sleep,
            secret_resolver: SecretResolver | None = None) -> dict:
@@ -456,28 +479,19 @@ def submit(path: Path, url: str, *, headers: dict[str, str] | None = None, allow
     url = validate_http_url(url, allow_insecure_http=allow_insecure_http)
     resolved = (secret_resolver or SecretResolver()).resolve_headers(headers)
     resolved['Content-Type'] = 'application/json'
+    return _submit_bytes(_OPENER, url, raw, report['report_id'], resolved,
+                         max_retries=max_retries, timeout=timeout, sleep=sleep)
+
+
+def _submit_bytes(opener: urllib.request.OpenerDirector, url: str, raw: bytes, report_id: str,
+                  headers: dict[str, str], *,
+                  max_retries: int = 2, timeout: float | None = None, sleep=time.sleep) -> dict:
     timeout = float(load_schema()['defaults']['sinkTimeoutSec']) if timeout is None else timeout
-    result = {'report_id': report['report_id'], 'bytes': len(raw), 'attempts': 0, 'status': 'failed',
+    result = {'report_id': report_id, 'bytes': len(raw), 'attempts': 0, 'status': 'failed',
               'http_status': None, 'failed_attempts': 0}
     for attempt in range(max_retries + 1):
         result['attempts'] = attempt + 1
-        request = urllib.request.Request(url, data=raw, headers=resolved, method='POST')
-        status, error = None, None
-        try:
-            with _OPENER.open(request, timeout=timeout) as response:
-                status = int(response.status)
-                response.read(runtime_limits.NETWORK['maxErrorResponseBytes'])
-        except urllib.error.HTTPError as exc:
-            status = int(exc.code)
-            exc.close()
-        # Categories only: exception text can carry hosts, paths or response fragments.
-        except TimeoutError:
-            status, error = None, 'timeout'
-        except http.client.HTTPException:
-            status, error = None, 'bad_http_response'
-        except (urllib.error.URLError, OSError) as exc:
-            reason = getattr(exc, 'reason', None)
-            status, error = None, 'timeout' if isinstance(reason, TimeoutError) else 'connection_failed'
+        status, error, _retry_after = _post_json(opener, url, raw, headers, timeout)
         result['http_status'] = status
         result.pop('error', None)
         if error:
