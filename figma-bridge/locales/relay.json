@@ -40,6 +40,7 @@
   "relay.unknown": {"ko":"확인할 수 없음","en":"Unavailable","ja":"取得できません"},
   "relay.disclosure": {"ko":"연결 정보","en":"Connection details","ja":"接続情報"},
   "relay.profile": {"ko":"플랜 {plan} · 좌석 {seat}","en":"Plan {plan} · Seat {seat}","ja":"プラン {plan} · シート {seat}"},
+  "relay.profile.unknown": {"ko":"미설정","en":"Not set","ja":"未設定"},
   "relay.profileNeedsSetup": {"ko":"Codex 대화에서 플랜과 좌석(모르면 unknown)을 알려 주세요.","en":"Confirm your plan and seat (or unknown) in your Codex conversation.","ja":"Codex の会話でプランとシート（不明な場合は unknown）をお知らせください。"},
   "relay.storage.local": {"ko":"프로필 저장: 이 기기","en":"Profile storage: this device","ja":"プロフィールの保存先: この端末"},
   "relay.storage.session": {"ko":"프로필 저장: 현재 세션","en":"Profile storage: this session","ja":"プロフィールの保存先: 現在のセッション"},

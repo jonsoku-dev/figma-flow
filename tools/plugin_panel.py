@@ -122,6 +122,8 @@ def panel_messages(view):
     if view == 'graph':
         workspace_prefixes += ('workspace.journalPhase.', 'workspace.op.', 'workspace.assetKind.',
                                'workspace.assetStatus.', 'workspace.dependencyState.')
+    if view == 'relay':
+        workspace_prefixes += ('workspace.profile.plan.', 'workspace.profile.seat.')
     for group in dict.fromkeys(('common', 'workspace', view)):
         source = BRIDGE / 'locales' / (group + '.json')
         catalog = json.loads(source.read_text(encoding='utf-8'))

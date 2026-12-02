@@ -38,6 +38,13 @@ export default function RelayViewer({ locale, t, send }) {
   const connectionDetail = connectionCodes.has(diag?.code) ? t(`relay.detail.${diag.code}`) : diagReason ? '' : detailError;
   const resultDiagnostic = resultKey && text(detail?.message);
   const observedAt = Date.parse(state.lastOkAt);
+  const profileLabel = (field) => {
+    const choice = text(state.profile.declared?.[field]);
+    if (!choice || choice === 'unknown') return t('relay.profile.unknown');
+    const key = `workspace.profile.${field}.${choice}`;
+    const label = t(key);
+    return label === key ? choice : label;
+  };
   const hasDiagMeta = Boolean(diag && (text(diag.pluginId) || text(diag.port) || text(diag.generation)));
   const selected = state.selection;
   const selectionLabel = selected.length
@@ -81,7 +88,7 @@ export default function RelayViewer({ locale, t, send }) {
             <summary>{t('relay.disclosure')}</summary>
             <div className="relay-details">
               {selected.length > 0 && <RelaySelection selection={selected} t={t} />}
-              {state.profile && <p>{t('relay.profile', { plan: text(state.profile.declared?.plan) || t('relay.unknown'), seat: text(state.profile.declared?.seat) || t('relay.unknown') })}</p>}
+              {state.profile && <p>{t('relay.profile', { plan: profileLabel('plan'), seat: profileLabel('seat') })}</p>}
               {state.profile?.needsSetup && <p>{t('relay.profileNeedsSetup')}</p>}
               {state.profile && <p>{t(`relay.storage.${state.profile.storage === 'local' ? 'local' : 'session'}`)}</p>}
               {Number.isFinite(observedAt) && <p>{t('relay.lastResult', { time: new Date(observedAt).toLocaleString(locale) })}</p>}

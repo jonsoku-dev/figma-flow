@@ -88,8 +88,10 @@ try {
     await post(requestId, 'test-session', 'offline', {
       locale: 'ja', error: 'Local relay message exceeded its size limit',
       diagnostics: {reason:'control-request-rejected', code:'payload-limit-exceeded'},
+      profile: {declared:{plan:'unknown', seat:'unknown'}, storage:'local'},
     });
     await waitFor("document.querySelector('.relay-details')?.innerText.includes('メッセージがサイズ上限')");
+    assert.match(await evaluate("document.querySelector('.relay-details').innerText"), /プラン 未設定 · シート 未設定/);
     assert.doesNotMatch(await evaluate("document.querySelector('.relay-details').innerText"), /Local relay message exceeded/);
   });
 } finally {
