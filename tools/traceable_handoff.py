@@ -14,12 +14,14 @@ import figma_workspace as workspace
 import graph
 from graph_document import decode_json
 import relay_limits
+import runtime_limits
 import schema_ids
 
 
 NODE_ID = re.compile(r'I?[0-9]+:[0-9]+(?:;[0-9]+:[0-9]+)*')
 OPERATION_ID = re.compile(r'[a-f0-9]{32}')
 CODE_LIMIT = 4_000_000
+MAX_COORDINATE = runtime_limits.LIMITS['geometry']['maxAbsCoordinate']
 ACORN = Path(__file__).resolve().parents[1] / 'vendor/acorn/acorn.js'
 JS_SYMBOL = """
 const fs = require('node:fs');
@@ -102,7 +104,7 @@ def getter(root, catalogue, operation):
         if (not isinstance(node_id, str) or not NODE_ID.fullmatch(node_id) or node_id in nodes
                 or not isinstance(row.get('type'), str) or not re.fullmatch(r'[A-Z_]{1,64}', row['type'])
                 or row['type'] in ('DOCUMENT', 'PAGE')
-                or any(type(row.get(key)) not in (int, float) or not -10_000_000 <= row[key] <= 10_000_000
+                or any(type(row.get(key)) not in (int, float) or not -MAX_COORDINATE <= row[key] <= MAX_COORDINATE
                        for key in ('x', 'y', 'width', 'height'))
                 or row['width'] < 0 or row['height'] < 0 or 'textExcerpt' in row):
             raise ValueError('Native selection has a malformed or duplicate node')
