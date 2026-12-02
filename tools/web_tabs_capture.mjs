@@ -9,9 +9,10 @@ import { setTimeout as pause } from 'node:timers/promises';
 import { chromiumBinary, until, withChromiumPage } from './chromium_pipe.mjs';
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url));
-const help = `node tools/web_tabs_capture.mjs --url URL --tabs SELECTOR --panel SELECTOR --click LABEL [--click LABEL ...] --out NEW_DIRECTORY [--id GRAPH_ID] [--frame-key KEY] [--chrome EXECUTABLE] [--width 1440 --height 900] [--settle-ms 1500]
+const help = `node tools/web_tabs_capture.mjs --url URL --tabs SELECTOR --panel SELECTOR --click LABEL [--click LABEL ...] --out NEW_DIRECTORY [--id GRAPH_ID] [--frame-key KEY] [--chrome EXECUTABLE] [--width 1440 --height 900] [--extent document|viewport] [--settle-ms 1500]
 Click the named tabs in order, for example A→B→A as --click B --click A.
 The direct children of --tabs are the tab controls. The visible text of --panel identifies each state.
+Each state is measured over its whole document by default; --extent viewport keeps only the first screen.
 Writes screenshots, measured WEB screens, click receipts and tabs-graph.json. Requires Chromium, Node and Python on PATH.`;
 
 // Evaluated in the page. Labels come from the first heading or first text line of each control.
@@ -29,7 +30,7 @@ function readTabs(tabsSelector, panelSelector, probe) {
     return { label: (el.querySelector('h1,h2,h3,h4,h5,h6')?.innerText || el.innerText || '').trim().split('\n')[0],
       rect: { x, y, width, height } };
   });
-  return { tabs, content: panels[0].innerText, scrollY, title: document.title, url: location.href, dpr: devicePixelRatio,
+  return { tabs, content: panels[0].innerText, scrollX, scrollY, title: document.title, url: location.href, dpr: devicePixelRatio,
     viewport: { width: innerWidth, height: innerHeight } };
 }
 
@@ -76,7 +77,7 @@ async function capture(options, out, width, height) {
     const states = [], screens = new Map(), transitions = [], trace = [];
     const record = async observed => {
       const id = 'WEB-' + options.id + '-' + (states.length + 1);
-      const data = await evaluate('(() => {' + fixed + ';return captureWebDesign(' + JSON.stringify({ screenId: id, extent: 'viewport' }) + ');})()');
+      const data = await evaluate('(() => {' + fixed + ';return captureWebDesign(' + JSON.stringify({ screenId: id, extent: options.extent }) + ');})()');
       const capture = await screenshot('state-' + (states.length + 1) + '.png');
       const after = await read();
       if (after.content !== observed.content || after.scrollY !== observed.scrollY) throw Error('State changed while recording ' + id);
@@ -94,8 +95,10 @@ async function capture(options, out, width, height) {
       const x = tab.rect.x + tab.rect.width / 2, y = tab.rect.y + tab.rect.height / 2;
       const hit = await read({ x, y, index: before.tabs.indexOf(tab) });
       if (!hit) throw Error('The center of tab ' + JSON.stringify(label) + ' is covered by another element');
+      // Document captures store page coordinates; the tab rectangle is read in the viewport.
+      const offset = options.extent === 'document' ? { x: before.scrollX, y: before.scrollY, width: 0, height: 0 } : { x: 0, y: 0, width: 0, height: 0 };
       const controls = screens.get(current.id).elements.filter(element => (targets.elementKinds.includes(element.kind) || (element.kind === 'component' && targets.componentKeys.includes(element.componentKey)))
-        && ['x', 'y', 'width', 'height'].every(key => Math.abs(element.box[key] - tab.rect[key]) <= 1));
+        && ['x', 'y', 'width', 'height'].every(key => Math.abs(element.box[key] - tab.rect[key] - offset[key]) <= 1));
       if (controls.length !== 1) throw Error('Tab ' + JSON.stringify(label) + ' is not one captured tab control in ' + current.id);
       for (const type of ['mousePressed', 'mouseReleased']) await command('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
       await moveAway();
@@ -125,14 +128,15 @@ async function capture(options, out, width, height) {
   });
 }
 
-const { values } = parseArgs({ options: { ...Object.fromEntries(['url', 'tabs', 'panel', 'out', 'id', 'frame-key', 'chrome', 'width', 'height', 'settle-ms']
+const { values } = parseArgs({ options: { ...Object.fromEntries(['url', 'tabs', 'panel', 'out', 'id', 'frame-key', 'chrome', 'width', 'height', 'extent', 'settle-ms']
   .map(key => [key, { type: 'string' }])), click: { type: 'string', multiple: true }, help: { type: 'boolean' } } });
 if (values.help) { console.log(help); process.exit(0); }
 const width = Number(values.width || 1440), height = Number(values.height || 900);
 values.id ||= 'captured-tabs';
 values['frame-key'] ||= 'tabs';
 values['settle-ms'] ||= '1500';
-if (!values.tabs || !values.panel || !values.out || !values.click?.length || values.click.length > 32 || !/^https?:\/\//.test(values.url || '')
+values.extent ||= 'document';
+if (!['document', 'viewport'].includes(values.extent) || !values.tabs || !values.panel || !values.out || !values.click?.length || values.click.length > 32 || !/^https?:\/\//.test(values.url || '')
     || !/^[a-z0-9][a-z0-9-]{0,60}$/.test(values.id) || !/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/.test(values['frame-key'])
     || !(Number(values['settle-ms']) >= 0 && Number(values['settle-ms']) <= 30000)
     || ![width, height].every(n => Number.isInteger(n) && n >= 100 && n <= 4096)) throw Error(help);

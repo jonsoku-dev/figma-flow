@@ -108,7 +108,7 @@ def bind_screens(captures, graph_id, title, output, asset_index=None, *, respons
                     with file.open('xb') as asset_file:
                         asset_file.write(content)
                 layer = {k: item[k] for k in ('id', 'box', 'paint', 'path')}
-                layer.update(kind='image', objectFit='contain', sourceRole='canvas',
+                layer.update(kind='image', objectFit=item.get('objectFit', 'contain'), sourceRole=item.get('sourceRole', 'canvas'),
                              sourceDimensions={'width': canvas.get('width'), 'height': canvas.get('height')},
                              sourcePixelRatio={'x': canvas.get('pixelRatioX'), 'y': canvas.get('pixelRatioY')},
                              asset={'path': rel.as_posix(), 'sha256': digest, 'mimeType': 'image/png'})
@@ -273,6 +273,8 @@ def bind_screens(captures, graph_id, title, output, asset_index=None, *, respons
                     pin.update(sourcePath=asset['sourcePath'], sourceSha256=asset['sourceSha256'])
                 bound_media.append(pin)
             screen['elements'].insert(item['position'], layer)
+        if capture.get('coverage') is not None:
+            screen['coverage'] = capture['coverage']
         evidence_id = 'OBS-' + screen_id
         nodes += [
             screen,
@@ -288,6 +290,7 @@ def bind_screens(captures, graph_id, title, output, asset_index=None, *, respons
                 'page_path': capture['pathname'],
                 'extent': capture['extent'],
                 'viewport': capture['viewport'],
+                **({'coverage': capture['coverage']} if capture.get('coverage') is not None else {}),
                 'limitations': limitations,
                 'omitted_images': dict(omissions),
                 'bound_media': bound_media,

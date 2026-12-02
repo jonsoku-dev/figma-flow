@@ -1073,8 +1073,9 @@ test('browser control keys stay short and typography family is added natively', 
     innerHeight: 600, innerWidth: 400, scrollX: 0, scrollY: 0, getComputedStyle: styleFor});
   vm.runInContext(captureSource, context);
   const captured = JSON.parse(JSON.stringify(context.captureWebDesign({screenId: 'WEB-buttons'})));
-  const controls = captured.screen.elements.filter(element => element.kind === 'component');
-  assert.equal(controls.length, 2);
+  // The filtered button forms a stacking context, so it paints (and is listed) after its sibling.
+  const controls = ['Continue', 'Join now'].map(label => captured.screen.elements.find(element => element.kind === 'component' && element.props.label === label));
+  assert.deepEqual(captured.screen.elements.filter(element => element.kind === 'component').map(element => element.props.label), ['Join now', 'Continue']);
   assert.equal(controls[0].componentKey, 'control-button');
   assert.equal(controls[1].componentKey, 'control-button');
   assert.ok(controls.every(element => element.componentKey.length < 160));

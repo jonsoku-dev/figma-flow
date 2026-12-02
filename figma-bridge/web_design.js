@@ -104,6 +104,13 @@ function webValidate(plan) {
       if (element.kind === 'image' && !['cover', 'contain'].includes(element.objectFit || 'cover')) throw Error('Unsupported image object fit');
       const paint = element.paint || {};
       if (paint.borderRadius > 1_000_000_000 || paint.borderWidth > 128 || paint.opacity > 1) throw Error('Paint exceeds native frame limits');
+      if (paint.borderSides !== undefined && (!paint.borderSides || Object.keys(paint.borderSides).sort().join(',') !== 'bottom,left,right,top'
+        || Object.values(paint.borderSides).some(value => !Number.isFinite(value) || value < 0 || value > 128)
+        || paint.borderWidth !== undefined || !/^#[\da-f]{6}(?:[\da-f]{2})?$/i.test(paint.borderColor || ''))) throw Error('Invalid directional borders');
+      if (paint.borderSideColors !== undefined && (!paint.borderSides || !paint.borderSideColors
+        || Object.keys(paint.borderSideColors).sort().join(',') !== 'bottom,left,right,top'
+        || Object.entries(paint.borderSideColors).some(([side, value]) => (value === null) !== (paint.borderSides[side] === 0)
+          || (value !== null && !/^#[\da-f]{6}(?:[\da-f]{2})?$/i.test(value))))) throw Error('Invalid directional border colors');
       if (paint.effects !== undefined && (!Array.isArray(paint.effects) || paint.effects.length > 8 || paint.effects.some(effect =>
         !effect || !['DROP_SHADOW', 'INNER_SHADOW', 'LAYER_BLUR'].includes(effect.type)
         || (effect.type === 'LAYER_BLUR' ? Object.keys(effect).sort().join(',') !== 'radius,type' || !Number.isFinite(effect.radius) || effect.radius < 0 || effect.radius > 100
@@ -549,6 +556,9 @@ function webSceneValue(node, includeTextStyle = true, includeMaskState = true) {
     strokes: paints(node.strokes),
     effects: plain(node.effects),
     strokeWeight: node.strokeWeight,
+    // Per-side weights only when they differ, so uniform strokes keep their earlier fingerprint.
+    ...(typeof node.strokeWeight !== 'number' && typeof node.strokeTopWeight === 'number'
+      ? { strokeSides: [node.strokeTopWeight, node.strokeRightWeight, node.strokeBottomWeight, node.strokeLeftWeight] } : {}),
     strokeAlign: node.strokeAlign,
     cornerRadius: node.cornerRadius,
     corners: ['topLeftRadius','topRightRadius','bottomLeftRadius','bottomRightRadius'].map(key => node[key]),
@@ -650,13 +660,48 @@ function webNodePaint(node, element) {
   }
   else if (paint.background) node.fills = [webSolid(paint.background)];
   else if (node.type === 'RECTANGLE' || node.type === 'FRAME' || node.type === 'COMPONENT') node.fills = [];
-  if (paint.borderColor && paint.borderWidth > 0) {
-    node.strokes = [webSolid(paint.borderColor)];
-    node.strokeWeight = paint.borderWidth;
-  }
+  webStrokes(node, paint);
   if (Number.isFinite(paint.borderRadius)) node.cornerRadius = Math.min(paint.borderRadius, element.box.width / 2, element.box.height / 2);
   if (Number.isFinite(paint.opacity)) node.opacity = paint.opacity;
   if (Array.isArray(paint.effects)) node.effects = webNativeEffects(paint.effects);
+}
+
+function webStrokes(node, paint) {
+  if (paint.borderColor && paint.borderWidth > 0) {
+    node.strokes = [webSolid(paint.borderColor)];
+    node.strokeWeight = paint.borderWidth;
+  } else if (paint.borderColor && paint.borderSides && !(paint.borderSideColors && node.type === 'FRAME')) {
+    // A CSS border sits inside the border box, one side at a time.
+    node.strokes = [webSolid(paint.borderColor)];
+    node.strokeAlign = 'INSIDE';
+    node.strokeTopWeight = paint.borderSides.top;
+    node.strokeRightWeight = paint.borderSides.right;
+    node.strokeBottomWeight = paint.borderSides.bottom;
+    node.strokeLeftWeight = paint.borderSides.left;
+  }
+}
+
+// Unequal solid side colors: one fill per painted edge inside the border box, beneath the frame's content.
+function webBorderEdges(figma, frame, element, created) {
+  const sides = element.paint?.borderSides, colors = element.paint?.borderSideColors;
+  if (!sides || !colors || frame.type !== 'FRAME') return;
+  const { width, height } = element.box;
+  const middle = Math.max(0, height - sides.top - sides.bottom);
+  const edges = { top: [0, 0, width, sides.top], right: [width - sides.right, sides.top, sides.right, middle],
+    bottom: [0, height - sides.bottom, width, sides.bottom], left: [0, sides.top, sides.left, middle] };
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    if (!colors[side] || !(sides[side] > 0)) continue;
+    const [x, y, w, h] = edges[side];
+    const edge = figma.createRectangle();
+    created.add(edge);
+    edge.name = `Border ${side} · ${element.id}`;
+    edge.resize(Math.max(0.01, w), Math.max(0.01, h));
+    edge.x = x; edge.y = y;
+    edge.fills = [webSolid(colors[side])];
+    edge.strokes = [];
+    edge.setPluginData(WEB_ELEMENT_ID, `${element.id}:border:${side}`);
+    frame.appendChild(edge);
+  }
 }
 
 function webNativeEffects(effects) {
@@ -671,10 +716,7 @@ function webImagePaint(node, element) {
   if (Number.isFinite(paint.borderRadius)) node.cornerRadius = Math.min(paint.borderRadius, element.box.width / 2, element.box.height / 2);
   if (Number.isFinite(paint.opacity)) node.opacity = paint.opacity;
   if (Array.isArray(paint.effects)) node.effects = webNativeEffects(paint.effects);
-  if (paint.borderColor && paint.borderWidth > 0) {
-    node.strokes = [webSolid(paint.borderColor)];
-    node.strokeWeight = paint.borderWidth;
-  }
+  webStrokes(node, paint);
 }
 
 function webFontStyle(text) {
@@ -808,6 +850,7 @@ function webComponentFamily(element, fonts) {
       background: paint.background || null,
       borderColor: paint.borderColor || null,
       borderWidth: paint.borderWidth || 0,
+      ...(paint.borderSides ? { borderSides: paint.borderSides, borderSideColors: paint.borderSideColors || null } : {}),
       borderRadius: paint.borderRadius || 0,
       opacity: paint.opacity ?? 1,
       radialGradient: paint.radialGradient || null,
@@ -1140,6 +1183,7 @@ function webCreateScreen(figma, screen, graph, created, baselines, fonts, x, ima
     frame.clipsContent = element.clipsContent === true;
     frame.layoutMode = 'NONE';
     webNodePaint(frame, element);
+    webBorderEdges(figma, frame, element, created);
     let host = frame;
     if (element.paint?.alphaMask || element.paint?.alphaMasks) host = webCreateMaskWrapper(figma, element, created, frame);
     frames.set(element.id, {frame, host, element});
@@ -1168,6 +1212,8 @@ function webCreateScreen(figma, screen, graph, created, baselines, fonts, x, ima
       label.layoutSizingVertical = 'HUG';
     }
     if (element.kind === 'component' && mains.get(family) === node) webNodePaint(node, element);
+    if (element.kind !== 'frame' && element.paint?.borderSideColors) fallbackReport.push({ element_id: element.id, type: 'border-colors',
+      status: 'widest-color-fallback', reason: 'Separate edge colors apply to frames; this layer uses its widest border color.' });
     if (element.kind === 'component' && mains.get(family) !== node && node.type === 'INSTANCE') webCreateTextOverride(node, element, fonts, fallbackReport, layoutDrifts);
     if ((element.kind === 'image' && node.type !== 'INSTANCE') || element.kind === 'video') webImagePaint(node, element);
     else if (element.kind === 'vector' && Number.isFinite(element.paint?.opacity)) node.opacity = element.paint.opacity;
@@ -1199,10 +1245,28 @@ function webCreateScreen(figma, screen, graph, created, baselines, fonts, x, ima
     editable_node_count: root.findAll(node => ['TEXT', 'RECTANGLE', 'FRAME', 'INSTANCE', 'COMPONENT'].includes(node.type)).length,
     fallbacks: fallbackReport,
     layout_drifts: layoutDrifts,
-    unsupported: screen.elements.filter(element => element.kind === 'annotation').map(element => ({ element_id: element.id, label: element.label || element.id })),
+    unsupported: [...screen.elements.filter(element => element.kind === 'annotation').map(element => ({ element_id: element.id, label: element.label || element.id })),
+      ...(screen.coverage?.omissions || []).map(row => ({ element_id: row.elementId, label: row.reason }))],
     gradients: screen.elements.filter(element => element.paint?.radialGradient).map(element => ({ element_id: element.id, stop_count: element.paint.radialGradient.stops.length })),
     viewport: { width: screen.layout.width, height: screen.layout.height },
   };
+}
+
+// The applied range and whether the lowest captured text actually sits inside the native frame.
+function webCoverage(frame, screen) {
+  const coverage = screen?.coverage;
+  if (!coverage) return undefined;
+  const last = coverage.lastText;
+  let status = null;
+  if (last) {
+    const node = frame.findAll(item => item.getPluginData(WEB_ELEMENT_ID) === last.elementId)[0];
+    let y = 0, cursor = node;
+    while (cursor && cursor !== frame) { y += cursor.y; cursor = cursor.parent; }
+    status = node && cursor === frame && node.visible !== false && y + node.height <= frame.height + 1 ? 'verified' : 'missing';
+  }
+  const reasons = status === 'missing' ? [...coverage.reasons, 'last captured text is not inside the Figma frame'] : coverage.reasons;
+  return { requested_extent: coverage.requestedExtent, extent: coverage.extent, height: frame.height,
+    complete: coverage.complete && status !== 'missing', reasons, last_text: last ? { element_id: last.elementId, status } : null };
 }
 
 function webRollback(created, baselines, synchronousFailure) {
@@ -1465,6 +1529,8 @@ async function webApply(figma, plan) {
       screen.editable_node_count = frame.findAll(node => ['TEXT', 'RECTANGLE', 'FRAME', 'INSTANCE', 'COMPONENT'].includes(node.type)).length;
       if (screen.editable_node_count === 0) throw Error(`No editable native descendants in ${screen.screen_id}`);
       screen.component_mains = await webVerifyInstanceMains(figma, plan, frame);
+      const coverage = webCoverage(frame, plan.web_design.screens.find(item => item.id === screen.screen_id));
+      if (coverage) screen.coverage = coverage;
       for (const gradient of screen.gradients) {
         const matches = frame.findAll(node => node.getPluginData(WEB_ELEMENT_ID) === gradient.element_id);
         if (matches.length !== 1 || !matches[0].fills?.some(fill => fill.type === 'GRADIENT_RADIAL' && fill.gradientStops?.length === gradient.stop_count)) {

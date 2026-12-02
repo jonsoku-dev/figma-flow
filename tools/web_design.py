@@ -262,7 +262,7 @@ def validate_graph(graph, require_embedded=False):
         raise ValueError('Source graph requires one to 256 WEB screen nodes')
     ids = set()
     for screen in screens:
-        if set(screen) - {'id', 'type', 'title', 'detail', 'status', 'layout', 'elements'}:
+        if set(screen) - {'id', 'type', 'title', 'detail', 'status', 'layout', 'elements', 'coverage'}:
             raise ValueError('Unsupported WEB screen fields')
         if screen['id'] in ids:
             raise ValueError('Duplicate web screen id')
@@ -427,8 +427,24 @@ def validate_graph(graph, require_embedded=False):
                 'alphaMaskComposite',
                 'cssFilter',
                 'svgSilhouetteColor',
+                'borderSides',
+                'borderSideColors',
             }:
                 raise ValueError('Unsupported paint fields')
+            sides = paint.get('borderSides')
+            if sides is not None and (
+                not isinstance(sides, dict) or set(sides) != {'top', 'right', 'bottom', 'left'}
+                or any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 128 for v in sides.values())
+                or not any(sides.values()) or 'borderWidth' in paint or not paint.get('borderColor')
+            ):
+                raise ValueError('Directional borders need four bounded side widths and one border color')
+            side_colors = paint.get('borderSideColors')
+            if side_colors is not None and (
+                sides is None or not isinstance(side_colors, dict) or set(side_colors) != set(sides)
+                or any((side_colors[k] is None) != (sides[k] == 0) for k in sides)
+                or any(v is not None and (not isinstance(v, str) or not COLORS.fullmatch(v)) for v in side_colors.values())
+            ):
+                raise ValueError('Directional border colors need one literal color per painted side')
             for key in ('background', 'color', 'borderColor'):
                 if paint.get(key) is not None and not COLORS.fullmatch(paint[key]):
                     raise ValueError('Paint must use literal hex colors')
@@ -550,6 +566,8 @@ def validate_graph(graph, require_embedded=False):
                         previous = stop['position']
             elif 'alphaMaskComposite' in paint:
                 raise ValueError('CSS alpha mask composite requires mask layers')
+        if 'coverage' in screen:
+            validate_coverage(screen['coverage'], layout, element_ids)
         frame_ids = {element['id'] for element in elements if element['kind'] == 'frame'}
         for element in elements:
             path = element.get('path', [])
@@ -565,6 +583,32 @@ def validate_graph(graph, require_embedded=False):
         validate_disclosure(graph['disclosure'], screens)
     validate_image_component_families(screens)
     return screens
+
+
+def validate_coverage(coverage, layout, element_ids):
+    """Requested and applied capture range, with the reasons a range is partial."""
+    keys = {'requestedExtent', 'extent', 'width', 'height', 'documentHeight', 'complete', 'reasons', 'lastText'}
+    if (not isinstance(coverage, dict) or not keys <= coverage.keys() or set(coverage) - keys - {'omissions'}
+            or coverage['requestedExtent'] not in ('viewport', 'document') or coverage['extent'] not in ('viewport', 'document')
+            or type(coverage['complete']) is not bool
+            or any(type(coverage[k]) not in (int, float) or not math.isfinite(coverage[k]) or coverage[k] < 0
+                   for k in ('width', 'height', 'documentHeight'))
+            or coverage['height'] != layout['height']
+            or not isinstance(coverage['reasons'], list) or len(coverage['reasons']) > 16
+            or any(not isinstance(r, str) or not r or len(r) > 160 for r in coverage['reasons'])
+            or coverage['complete'] != (not coverage['reasons'])):
+        raise ValueError('Capture coverage needs the applied extent, height and the reasons it is partial')
+    last = coverage['lastText']
+    if last is not None and (not isinstance(last, dict) or set(last) != {'elementId', 'bottom'}
+                             or last['elementId'] not in element_ids
+                             or type(last['bottom']) not in (int, float) or not math.isfinite(last['bottom'])):
+        raise ValueError('Coverage last text must name a captured element')
+    omissions = coverage.get('omissions', [])
+    if (not isinstance(omissions, list) or len(omissions) > 64
+            or any(not isinstance(row, dict) or set(row) != {'elementId', 'reason'}
+                   or not isinstance(row['elementId'], str) or not isinstance(row['reason'], str)
+                   or not 0 < len(row['reason']) <= 160 for row in omissions)):
+        raise ValueError('Coverage omissions need an element ID and a bounded reason')
 
 
 def image_component_signature(screen, element):
@@ -711,9 +755,13 @@ def validate_tabs(tabs, screens):
     if reached != set(state_screens):
         raise ValueError('Every tab state must be the initial state or an observed destination')
     for state in states:
-        layout = by_screen[state['screenId']]['layout']
+        screen = by_screen[state['screenId']]
+        layout = screen['layout']
         viewport = tabs['source']['viewport']
-        if layout['height'] != viewport['height'] or not 0 <= viewport['width'] - layout['width'] <= 24:
+        # A whole-document state keeps its own measured height; a viewport state matches the browser.
+        document = screen.get('coverage', {}).get('extent') == 'document'
+        if ((layout['height'] < viewport['height'] if document else layout['height'] != viewport['height'])
+                or not 0 <= viewport['width'] - layout['width'] <= 24):
             raise ValueError('Captured tab screens must match the browser viewport, allowing only a scrollbar gutter')
     return tabs
 

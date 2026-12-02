@@ -1,17 +1,45 @@
 /**
  * Read a rendered page into web-design graph geometry. Call in the page's
  * browser evaluation context. This function reads the DOM and requests no URLs.
+ * The whole document is measured unless the caller asks for `extent: 'viewport'`.
  */
-function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}) {
+function captureWebDesign({screenId, extent = 'document', maxLayers = 1500} = {}) {
   if (!/^WEB-[a-zA-Z0-9-]+$/.test(screenId) || !['viewport', 'document'].includes(extent)
       || !Number.isInteger(maxLayers) || maxLayers < 1 || maxLayers > 1500) {
     throw Error('Provide a WEB- screen ID, a supported extent and a 1–1500 layer bound.');
   }
+  const MAX_FRAME = 32768;
   const width = document.documentElement.clientWidth;
-  const height = extent === 'document' ? document.documentElement.scrollHeight : innerHeight;
+  const documentHeight = document.documentElement.scrollHeight;
+  const height = extent === 'document' ? Math.min(documentHeight, MAX_FRAME) : innerHeight;
   const dx = extent === 'document' ? scrollX : 0;
   const dy = extent === 'document' ? scrollY : 0;
   const elements = [], unboundImages = [], canvases = [], limitations = new Set();
+  const coverageReasons = new Set(), omissions = [];
+  if (extent === 'viewport' && documentHeight > innerHeight + 1) coverageReasons.add('viewport extent requested');
+  if (extent === 'document' && documentHeight > MAX_FRAME) coverageReasons.add('document exceeds the 32768 px Figma frame height');
+  // Paint order relative to the Figma parent: [bucket, z-index, DOM sequence] (CSS 2.1 Appendix E, simplified).
+  let sequence = 0;
+  const FLOW = {fixed: null, positioned: false};
+  function stackingContext(style, parentStyle) {
+    const zIndex = Number.parseInt(style.zIndex, 10), numeric = Number.isFinite(zIndex);
+    const positioned = !!style.position && style.position !== 'static';
+    const flexItem = /(?:^|-)(?:flex|grid)$/.test(parentStyle?.display || '');
+    if ((positioned || flexItem) && numeric) return zIndex < 0 ? [0, zIndex] : zIndex > 0 ? [3, zIndex] : [2, 0];
+    if (['fixed', 'sticky'].includes(style.position) || numeric1(style.opacity) < 1
+        || (style.transform && style.transform !== 'none') || (style.filter && style.filter !== 'none')
+        || style.isolation === 'isolate' || (style.mixBlendMode && style.mixBlendMode !== 'normal')) return [2, 0];
+    return null;
+  }
+  function numeric1(value) { const n = Number.parseFloat(value); return Number.isFinite(n) ? n : 1; }
+  function stackKey(style, parentStyle, context) {
+    if (context.fixed) return {key: context.fixed, child: context};
+    const own = stackingContext(style, parentStyle);
+    if (own) return {key: own, child: {fixed: own, positioned: true}};
+    const positioned = context.positioned || (!!style.position && style.position !== 'static');
+    const key = positioned ? [2, 0] : [1, 0];
+    return {key, child: {fixed: null, positioned}};
+  }
   const round = v => Math.round(v * 100) / 100;
   const numeric = (value, fallback = 0) => Number.isFinite(Number.parseFloat(value)) ? Number.parseFloat(value) : fallback;
   function color(css, includeTransparent = false) {
@@ -56,13 +84,14 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
   function intersects(b) {
     return b.width>0 && b.height>0 && b.x<width && b.y<height && b.x+b.width>0 && b.y+b.height>0;
   }
+  let currentStack = [1, 0];
   function push(layer) {
     if (elements.length + unboundImages.length + canvases.length >= maxLayers) throw Error('Screen exceeds the approved layer budget. Choose a smaller viewport or section.');
-    elements.push({...layer,path:[...layer.path]});
+    elements.push({...layer,path:[...layer.path],stack:[...currentStack,++sequence]});
   }
   function mediaCandidate(candidate) {
     if(elements.length+unboundImages.length+canvases.length>=maxLayers)throw Error('Screen exceeds the approved layer budget.');
-    unboundImages.push(candidate);
+    unboundImages.push({...candidate,stack:[...currentStack,++sequence]});
   }
   function mediaLoaded(url) {
     try { return typeof performance!=='undefined' && performance.getEntriesByName(url).length>0; }
@@ -113,7 +142,15 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
     if(stops.some((stop,i)=>stop.position<0||stop.position>1||(i>0&&stop.position<stops[i-1].position)))return null;
     return {angle:(Number(match[1])%360+360)%360,stops:stops.map(stop=>({position:stop.position,color:stop.color}))};
   }
+  function textTransform(style, characters) {
+    // shortcut: capitalize treats each run start as a word start, so `<b>Hel</b>lo` reads "Lo"; walk the parent text if that matters.
+    if (style.textTransform === 'uppercase') return characters.toUpperCase();
+    if (style.textTransform === 'lowercase') return characters.toLowerCase();
+    if (style.textTransform === 'capitalize') return characters.replace(/(^|\s)(\p{L})/gu, (_, space, letter) => space + letter.toUpperCase());
+    return characters;
+  }
   function typography(style, characters) {
+    characters = textTransform(style, characters);
     const clipped=style.backgroundClip==='text'||style.webkitBackgroundClip==='text';
     const cssGradient=clipped?firstTextGradient(style.backgroundImage||''):null;
     const gradient=cssGradient?.startsWith('linear-gradient(')?linearGradient(cssGradient):null;
@@ -266,9 +303,25 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
         else {p.alphaMasks=layers;p.alphaMaskComposite='intersect';}
       }else limitations.add('unsupported CSS mask composition or layer');
     }
-    if (border>0 && style.borderTopStyle!=='none') {
-      const stroke=color(style.borderTopColor);
-      if(stroke){p.borderWidth=border;p.borderColor=stroke;}
+    const sides=['Top','Right','Bottom','Left'].map(side=>{
+      const lineStyle=style['border'+side+'Style'];
+      const width=['none','hidden'].includes(lineStyle)?0:numeric(style['border'+side+'Width']);
+      const stroke=width>0?color(style['border'+side+'Color']):null;
+      return stroke?{width,stroke,solid:lineStyle==='solid'}:{width:0,stroke:null,solid:true};
+    });
+    const painted=sides.filter(side=>side.stroke);
+    if(painted.some(side=>!side.solid))limitations.add('non-solid CSS border style drawn as solid');
+    if(painted.length===4&&painted.every(side=>side.width===border&&side.stroke===painted[0].stroke)){p.borderWidth=border;p.borderColor=painted[0].stroke;}
+    else if(painted.length){
+      // Figma strokes carry one paint with per-side weights; unequal solid colors become separate edge fills.
+      const widest=painted.reduce((a,b)=>b.width>a.width?b:a);
+      const names=['top','right','bottom','left'];
+      p.borderColor=widest.stroke;
+      p.borderSides=Object.fromEntries(names.map((name,i)=>[name,sides[i].width]));
+      if(painted.some(side=>side.stroke!==widest.stroke)){
+        if(painted.every(side=>side.solid))p.borderSideColors=Object.fromEntries(names.map((name,i)=>[name,sides[i].stroke]));
+        else limitations.add('mixed-color non-solid borders use the widest side color');
+      }
     }
     const radius=numeric(style.borderTopLeftRadius);
     if(radius>0)p.borderRadius=radius;
@@ -314,7 +367,7 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
     if(effects.length)p.effects=effects;
     return p;
   }
-  function simpleVector(el) {
+  function simpleVector(el, skip = null) {
     const tags={svg:['viewBox','width','height'],g:['transform'],path:['d','transform','fill-rule'],
       rect:['x','y','width','height','rx','ry'],circle:['cx','cy','r'],ellipse:['cx','cy','rx','ry'],
       line:['x1','y1','x2','y2'],polygon:['points'],polyline:['points']};
@@ -323,7 +376,7 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
     function draw(n) {
       if(++count>1200)throw Error('complex SVG');
       const tag=n.tagName.toLowerCase();
-      if(tag==='title'||tag==='desc')return '';
+      if(tag==='title'||tag==='desc'||(skip&&(tag==='defs'||skip.has(n))))return '';
       if(!tags[tag])throw Error('complex SVG');
       const attrs=tags[tag].filter(k=>n.hasAttribute(k)).map(k=>k+'="'+esc(n.getAttribute(k))+'"');
       if(tag==='svg')attrs.push('xmlns="http://www.w3.org/2000/svg"');
@@ -374,13 +427,53 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
     }
     finish();
   }
+  function patternImages(el, id, path, b) {
+    // A shape filled by a pattern whose only content is one embedded PNG keeps those original pixels.
+    const shapes=Array.from(el.querySelectorAll?.('circle,rect,ellipse,path,polygon,polyline')||[])
+      .filter(shape=>/^url\(/.test(getComputedStyle(shape).fill||''));
+    if(!shapes.length)return null;
+    const images=[];
+    for(const [index,shape] of shapes.entries()){
+      const ref=/^url\(["']?#([^"')]+)["']?\)$/.exec(getComputedStyle(shape).fill)?.[1];
+      const pattern=ref&&document.getElementById?.(ref);
+      if(!pattern||pattern.tagName.toLowerCase()!=='pattern'||pattern.children.length!==1)return null;
+      let image=pattern.children[0];
+      const href=node=>node.getAttribute('href')||node.getAttribute('xlink:href')||'';
+      if(image.tagName.toLowerCase()==='use'){const target=href(image);image=target.startsWith('#')?document.getElementById(target.slice(1)):null;}
+      const data=image&&image.tagName.toLowerCase()==='image'?href(image):'';
+      const prefix='data:image/png;base64,';
+      if(!data.startsWith(prefix)||data.length-prefix.length>4*Math.ceil(8_000_000/3))return null;
+      let header;
+      try{header=atob(data.slice(prefix.length,prefix.length+44));}catch(_){return null;}
+      if(!header.startsWith('\x89PNG\r\n\x1a\n')||header.slice(12,16)!=='IHDR')return null;
+      const dimension=offset=>[0,1,2,3].reduce((value,i)=>value*256+header.charCodeAt(offset+i),0);
+      const shapeBox=box(shape.getBoundingClientRect()),tag=shape.tagName.toLowerCase();
+      const square=Math.abs(shapeBox.width-shapeBox.height)<=.5;
+      if(!(tag==='rect'||(tag==='circle'||tag==='ellipse')&&square))return null;
+      const radius=tag==='rect'?numeric(getComputedStyle(shape).rx):shapeBox.width/2;
+      const pixels={width:dimension(16),height:dimension(20)};
+      images.push({shape,candidate:{id:id+'-pattern-'+(index+1),path:[...path],box:shapeBox,objectFit:'cover',sourceRole:'svg-pattern-image',
+        paint:radius>0?{borderRadius:round(Math.min(radius,shapeBox.width/2,shapeBox.height/2))}:{},
+        canvas:{...pixels,devicePixelRatio:typeof devicePixelRatio==='number'?devicePixelRatio:1,
+          pixelRatioX:shapeBox.width?pixels.width/shapeBox.width:null,pixelRatioY:shapeBox.height?pixels.height/shapeBox.height:null,
+          captureMode:'svg-pattern-image',status:'captured',mimeType:'image/png',dataUrl:data}}});
+    }
+    return images;
+  }
+  function omit(id, reason) {
+    if(omissions.length<64)omissions.push({elementId:id,reason});
+  }
   let serial=0;
-  function visit(el, path) {
+  function visit(el, path, context = FLOW, parentStyle = null) {
     const tag=el.tagName.toLowerCase();
     if(['script','style','noscript','template','head','iframe'].includes(tag))return;
     const s=getComputedStyle(el);
     if(s.display==='none'||s.visibility==='hidden'||Number(s.opacity)===0)return;
     const b=box(el.getBoundingClientRect()),id='el-'+(++serial);
+    const {key:stack,child:childContext}=stackKey(s,parentStyle,context);
+    currentStack=stack;
+    if(tag!=='body'&&['auto','scroll'].includes(s.overflowY)&&el.scrollHeight>el.clientHeight+1&&intersects(b))
+      coverageReasons.add('internal scroll container content is clipped');
     if(b.width<=1&&b.height<=1&&/rect\(0(?:px)?,\s*0(?:px)?,\s*0(?:px)?,\s*0(?:px)?\)/.test(s.clip||''))return;
     const visible=intersects(b);
     if(!visible && (['hidden','clip','scroll','auto'].includes(s.overflowY)||tag==='svg'))return;
@@ -390,7 +483,24 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
         if(s.maskImage&&s.maskImage!=='none')limitations.add('unsupported CSS mask on SVG');
         if(s.filter&&s.filter!=='none')limitations.add('unsupported CSS filter on SVG');
         if(s.boxShadow&&s.boxShadow!=='none')limitations.add('unsupported CSS shadow on SVG');
-        try{push({id,path,kind:'vector',box:b,svg:simpleVector(el)});}catch(error){if(String(error).includes('budget'))throw error;limitations.add('complex SVG');}
+        try{push({id,path,kind:'vector',box:b,svg:simpleVector(el)});}
+        catch(error){
+          if(String(error).includes('budget'))throw error;
+          const images=patternImages(el,id,path,b);
+          if(images){
+            let rest=null;
+            try{rest=simpleVector(el,new Set(images.map(image=>image.shape)));}catch(_){}
+            if(rest===null){limitations.add('complex SVG');omit(id,'SVG beside the pattern image is too complex');return;}
+            if(/<\w/.test(rest.replace(/^<svg[^>]*>/,'')))push({id,path,kind:'vector',box:b,svg:rest});
+            for(const {candidate} of images){
+              if(elements.length+unboundImages.length+canvases.length>=maxLayers)throw Error('Screen exceeds the approved layer budget.');
+              canvases.push({...candidate,stack:[...currentStack,++sequence]});
+            }
+            return;
+          }
+          limitations.add('complex SVG');
+          omit(id,String(error).includes('paint server')?'SVG paint server is not an embedded PNG pattern':'complex SVG');
+        }
         return;
       }
       if(s.backgroundImage&&s.backgroundImage!=='none'&&/url\(/.test(s.backgroundImage)){
@@ -410,6 +520,7 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
           const objectFit=s.objectFit==='contain'?'contain':'cover';
           if(loaded&&Math.abs(el.naturalWidth/el.naturalHeight-b.width/b.height)>.02&&!['contain','cover'].includes(s.objectFit))limitations.add('approximated image fit');
           mediaCandidate({id,path:[...path],box:b,requestTarget,status:loaded?'loaded':'unloaded',mediaKind:'image',alt:el.alt||'',objectFit,paint:paint(s,false,b,true),position:elements.length});
+          if(!loaded&&extent==='document')coverageReasons.add('lazy or unloaded media');
         }else limitations.add('image without a request URL');
         return;
       }
@@ -425,7 +536,7 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
       }
       if(tag==='canvas'){
         if(elements.length+unboundImages.length+canvases.length>=maxLayers)throw Error('Screen exceeds the approved layer budget.');
-        const candidate={id,path:[...path],box:b,paint:paint(s,false,b),position:elements.length+unboundImages.length+canvases.length,
+        const candidate={id,path:[...path],box:b,paint:paint(s,false,b),stack:[...currentStack,++sequence],
           canvas:{width:el.width,height:el.height,devicePixelRatio:typeof devicePixelRatio==='number'?devicePixelRatio:1,
             pixelRatioX:b.width?el.width/b.width:null,pixelRatioY:b.height?el.height/b.height:null,
             captureMode:'canvas.toDataURL',status:'unavailable'}};
@@ -464,22 +575,55 @@ function captureWebDesign({screenId, extent = 'viewport', maxLayers = 1500} = {}
         push({id,path,kind:'frame',name:el.getAttribute('aria-label')?.slice(0,100)||tag,clipsContent:clips,box:b,paint:p});childrenPath=[...path,id];
       }
       if(tag==='input'||tag==='textarea'){
-        // Never inspect the value of a form control.
-        if(el.placeholder)push({id:id+'-placeholder',path:childrenPath,kind:'text',box:{...b,x:b.x+numeric(s.paddingLeft)+numeric(s.borderLeftWidth),y:b.y+(b.height-numeric(s.lineHeight,numeric(s.fontSize)*1.2))/2,height:numeric(s.lineHeight,numeric(s.fontSize)*1.2),width:Math.max(1,b.width-numeric(s.paddingLeft)-numeric(s.paddingRight)-numeric(s.borderLeftWidth)-numeric(s.borderRightWidth))},text:typography(s,el.placeholder)});
+        // Never inspect the value of a form control. The placeholder has its own pseudo-element style.
+        let ps=s;
+        try{ps=getComputedStyle(el,'::placeholder')||s;}catch(_){}
+        const lineHeight=numeric(ps.lineHeight,numeric(ps.fontSize)*1.2);
+        if(childrenPath!==path)currentStack=[1,0];
+        if(el.placeholder)push({id:id+'-placeholder',path:childrenPath,kind:'text',box:{...b,x:b.x+numeric(s.paddingLeft)+numeric(s.borderLeftWidth),y:b.y+(b.height-lineHeight)/2,height:lineHeight,width:Math.max(1,b.width-numeric(s.paddingLeft)-numeric(s.paddingRight)-numeric(s.borderLeftWidth)-numeric(s.borderRightWidth))},text:typography(ps,el.placeholder)});
         return;
       }
     }
+    // A new Figma frame starts a fresh paint order for its children.
+    const inner=childrenPath===path?childContext:FLOW;
+    const textStack=childrenPath===path?stack:[1,0];
     let index=0;
     for(const child of el.childNodes){
-      if(child.nodeType===1)visit(child,childrenPath);
-      if(child.nodeType===3)textRuns(child,s,id+'-'+index,childrenPath);
+      if(child.nodeType===1)visit(child,childrenPath,inner,s);
+      if(child.nodeType===3){currentStack=textStack;textRuns(child,s,id+'-'+index,childrenPath);}
       index++;
     }
   }
   visit(document.body,[]);
+  // Emit each Figma parent's children in CSS paint order, keeping every frame before its subtree.
+  const groups=new Map();
+  for(const item of [...elements,...unboundImages,...canvases]){
+    const parent=item.path.at(-1)||'';
+    if(!groups.has(parent))groups.set(parent,[]);
+    groups.get(parent).push(item);
+  }
+  const ordered=[];
+  (function emit(parent){
+    const children=(groups.get(parent)||[]).sort((a,b)=>a.stack[0]-b.stack[0]||a.stack[1]-b.stack[1]||a.stack[2]-b.stack[2]);
+    for(const item of children){ordered.push(item);if(item.kind==='frame')emit(item.id);}
+  })('');
+  const media=new Set([...unboundImages,...canvases]);
+  let placed=0;
+  for(const item of ordered){
+    if(media.has(item))item.position=placed;else placed++;
+    delete item.stack;
+  }
+  const paintOrdered=ordered.filter(item=>!media.has(item));
+  const lastText=paintOrdered.filter(item=>item.kind==='text'||(item.kind==='component'&&item.text))
+    .reduce((last,item)=>!last||item.box.y+item.box.height>last.box.y+last.box.height?item:last,null);
+  if(omissions.length)coverageReasons.add('unsupported content omitted');
+  const reasons=[...coverageReasons].sort();
+  const coverage={requestedExtent:extent,extent,width,height,documentHeight,complete:!reasons.length,reasons,
+    lastText:lastText?{elementId:lastText.id,bottom:round(lastText.box.y+lastText.box.height)}:null,
+    ...(omissions.length?{omissions}:{})};
   return {screen:{id:screenId,type:'screen',title:document.title,status:'observed',
-      layout:{width,height,background:color(getComputedStyle(document.body).backgroundColor)||color(getComputedStyle(document.documentElement).backgroundColor)||'#ffffff'},elements},
+      layout:{width,height,background:color(getComputedStyle(document.body).backgroundColor)||color(getComputedStyle(document.documentElement).backgroundColor)||'#ffffff'},elements:paintOrdered},
     images:unboundImages,canvases,limitations:[...limitations].sort(),origin:location.origin,pathname:location.pathname,
-    extent,viewport:{width:innerWidth,height:innerHeight},scrollPosition:{x:scrollX,y:scrollY},observedAt:new Date().toISOString()};
+    extent,coverage,viewport:{width:innerWidth,height:innerHeight},scrollPosition:{x:scrollX,y:scrollY},observedAt:new Date().toISOString()};
 }
 if(typeof module!=='undefined')module.exports={captureWebDesign};
