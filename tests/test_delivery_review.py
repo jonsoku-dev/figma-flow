@@ -116,31 +116,54 @@ class DeliveryReviewTests(unittest.TestCase):
         requirements = ROOT/'requirements-optional.txt'
         wheels = self.tmp/'wheels'
         wheels.mkdir()
-        versions={}
+        versions = {}
+        declarations = {}
+        old_versions = {'pillow': '12.2.0', 'fonttools': '4.59.1', 'brotli': '1.2.0'}
+
+        def make_wheel(package, version, extra):
+            dist = package.replace('-', '_')
+            meta = f'{dist}-{version}.dist-info'
+            path = wheels/f'{dist}-{version}-py3-none-any.whl'
+            with zipfile.ZipFile(path, 'w') as z:
+                info = f'Metadata-Version: 2.1\nName: {package}\nVersion: {version}\n'
+                z.writestr(meta+'/METADATA', info+(f'Provides-Extra: {extra}\n' if extra else ''))
+                z.writestr(meta+'/WHEEL', 'Wheel-Version: 1.0\nGenerator: delivery-test\nRoot-Is-Purelib: true\nTag: py3-none-any\n')
+                z.writestr(meta+'/RECORD','')
+            return path
+
         for line in requirements.read_text().splitlines():
-            match=re.fullmatch(r'([A-Za-z0-9-]+)(?:\[([a-z]+)\])?>=([0-9.]+),<(\d+)',line)
-            self.assertIsNotNone(match,line)
-            package,extra,low,high=match.groups()
-            versions[package.lower()]=low
-            for version in (low,high+'.0'):
-                dist=package.replace('-','_')
-                meta=f'{dist}-{version}.dist-info'
-                with zipfile.ZipFile(wheels/f'{dist}-{version}-py3-none-any.whl','w') as z:
-                    info=f'Metadata-Version: 2.1\nName: {package}\nVersion: {version}\n'
-                    z.writestr(meta+'/METADATA', info+(f'Provides-Extra: {extra}\n' if extra else ''))
-                    z.writestr(meta+'/WHEEL','Wheel-Version: 1.0\nGenerator: delivery-test\nRoot-Is-Purelib: true\nTag: py3-none-any\n')
-                    z.writestr(meta+'/RECORD','')
-        self.assertEqual(set(versions),{'networkx','pillow','fonttools','tinycss2'})
+            match = re.fullmatch(r'([A-Za-z0-9-]+)(?:\[([a-z]+)\])?>=([0-9.]+),<(\d+)'
+                                 r'(?:; implementation_name == "([a-z]+)")?', line)
+            self.assertIsNotNone(match, line)
+            package, extra, low, high, implementation = match.groups()
+            name = package.lower()
+            declarations[name] = package, extra, low
+            if implementation is None or implementation == sys.implementation.name:
+                versions[name] = low
+            make_wheel(package, low, extra)
+            make_wheel(package, high+'.0', extra)
+            if name in old_versions:
+                make_wheel(package, old_versions[name], extra)
+        self.assertEqual(set(declarations), {'networkx', 'pillow', 'fonttools', 'tinycss2', 'brotli'})
+        self.assertEqual('brotli' in versions, sys.implementation.name == 'cpython')
+
         def resolve(dest):
             return run(self.tmp,sys.executable,'-m','pip','--isolated','--disable-pip-version-check','download',
                        '--no-index','--no-deps','--no-cache-dir','--find-links',str(wheels),
                        '--dest',str(dest),'-r',str(requirements))
-        dest=self.tmp/'allowed'
-        resolved=resolve(dest)
-        self.assertEqual(resolved.returncode,0,resolved.stderr)
-        self.assertEqual({p.name.lower().split('-')[0]:p.name.split('-')[1] for p in dest.iterdir()},versions)
-        next(wheels.glob('networkx-'+versions['networkx']+'-*')).unlink()
-        self.assertNotEqual(resolve(self.tmp/'rejected').returncode,0)
+        dest = self.tmp/'allowed'
+        resolved = resolve(dest)
+        self.assertEqual(resolved.returncode, 0, resolved.stderr)
+        self.assertEqual({p.name.lower().split('-')[0]:p.name.split('-')[1] for p in dest.iterdir()}, versions)
+        for name in ['networkx', *(name for name in old_versions if name in versions)]:
+            with self.subTest(package=name):
+                package, extra, low = declarations[name]
+                wheel = make_wheel(package, low, extra)
+                wheel.unlink()
+                try:
+                    self.assertNotEqual(resolve(self.tmp/f'rejected-{name}').returncode, 0)
+                finally:
+                    make_wheel(package, low, extra)
 
     def test_ci_pins_and_node_selection_follow_their_declared_sources(self):
         self.copy_graph()

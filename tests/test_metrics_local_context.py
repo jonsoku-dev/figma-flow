@@ -246,6 +246,10 @@ class LocalContextJournalTests(unittest.TestCase):
             self.rows()
 
     def test_scrubbing_is_idempotent_and_preserves_design_prose(self):
+        structured = '{"password":"fixture-credential","caption":"Continue booking"}'
+        clean = scrub_secrets(structured)
+        self.assertEqual(json.loads(clean), {'password': '[redacted]', 'caption': 'Continue booking'})
+        self.assertEqual(scrub_secrets(clean), clean)
         for text, value in (('비밀번호: 4321', '4321'), ('pwd=abc12', 'abc12'),
                             ('example.test/?key=from-url', 'from-url'),
                             ('https://example.test/?next=x%26token%3Dnested-key', 'nested-key')):

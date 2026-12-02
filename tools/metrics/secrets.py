@@ -122,10 +122,10 @@ _SCHEME_CREDENTIAL = re.compile(
     r'\b((?i:bearer|basic))\s+(?=[A-Za-z0-9._~-]*[0-9+/=]|[A-Za-z0-9._~+/=-]+[A-Z])[A-Za-z0-9._~+/=-]{8,}')
 _SEPARATOR = r'["\']?[ \t]*+[:=][ \t]*+'
 _QUOTED_VALUE = r'"(?:\\.|[^"\\\r\n])*"|\'(?:\\.|[^\'\\\r\n])*\''
-_VALUE = r'(?:' + _QUOTED_VALUE + r'|[^\s"\',;&<>]{6,})'
+_VALUE = r'(?:' + _QUOTED_VALUE + r'|[^\s"\',;&<>{}]{6,})'
 _SHORT_CREDENTIAL_ASSIGNMENT = re.compile(
     r'\b((?:(?:password|passwd|pwd|passphrase|api[_-]?key|access[_-]?key|비밀\s*번호)'
-    r'["\']?\s*(?:=\s*|:\s*(?=[0-9]))|token\s*=\s*))[^\s"\',;&<>]+',
+    r'["\']?\s*(?:=\s*|:\s*(?=[0-9]))|token\s*=\s*))[^\s"\',;&<>{}]+',
     re.IGNORECASE)
 _CREDENTIAL_ASSIGNMENT = re.compile(
     r'\b([A-Za-z0-9_.-]{0,80}?(?:password|passwd|pwd|pass|passphrase|비밀\s*번호|secret|api[_-]?key|access[_-]?key|private[_-]?key'
@@ -170,6 +170,13 @@ def _scrub_headers(text: str) -> str:
     return '\n'.join(lines)
 
 
+def _scrub_assignment(match: re.Match[str]) -> str:
+    prefix = next(group for group in match.groups() if group is not None)
+    value = match.group(0)[len(prefix):]
+    quote = value[0] if value.startswith(('"', "'")) else ''
+    return prefix + quote + REDACTED + quote
+
+
 def scrub_secrets(text: str, known: tuple[str, ...] = ()) -> str:
     """Replace known credential values and common credential shapes; idempotent on its own output."""
     for secret in sorted({value for value in known if value}, key=len, reverse=True):
@@ -183,6 +190,6 @@ def scrub_secrets(text: str, known: tuple[str, ...] = ()) -> str:
     text = _WEBHOOK.sub(r'\1' + REDACTED, text)
     text = _scrub_headers(text)
     text = _SCHEME_CREDENTIAL.sub(r'\1 ' + REDACTED, text)
-    text = _CREDENTIAL_ASSIGNMENT.sub(lambda m: next(group for group in m.groups() if group is not None) + REDACTED, text)
+    text = _CREDENTIAL_ASSIGNMENT.sub(_scrub_assignment, text)
     text = _SHORT_CREDENTIAL_ASSIGNMENT.sub(r'\1' + REDACTED, text)
     return _TOKEN_FORMATS.sub(REDACTED, text)
