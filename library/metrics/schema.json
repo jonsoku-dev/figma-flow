@@ -72,7 +72,7 @@
       "source": "operations",
       "unit": "ms",
       "help": "Control operation queue wait duration from enqueue to plugin claim in milliseconds.",
-      "labels": ["task_kind", "operation"],
+      "labels": ["task_kind", "operation", "state"],
       "buckets": [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 30000, 60000, 120000]
     },
     "figma_flow_operation_plugin_ms": {
@@ -80,7 +80,7 @@
       "source": "operations",
       "unit": "ms",
       "help": "Plugin execution duration from claim to terminal result in milliseconds.",
-      "labels": ["task_kind", "operation"],
+      "labels": ["task_kind", "operation", "state"],
       "buckets": [5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 30000, 60000, 120000]
     },
     "figma_flow_operation_e2e_ms": {

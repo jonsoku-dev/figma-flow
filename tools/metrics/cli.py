@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.client
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ from typing import Any
 import local_endpoint
 import private_io
 
+from . import feedback
 from .config import (
     default_config,
     load_effective_config,
@@ -177,6 +179,26 @@ def register_metrics_subparser(subparsers: argparse._SubParsersAction) -> None:
     p_watch.add_argument('--interval', type=float, default=2.0)
     p_watch.add_argument('--count', type=int, default=1)
     p_watch.add_argument('--until-ready', action='store_true')
+
+    p_fs = actions.add_parser('feedback-start', help='Record the start of a manual feedback interval from the running serve')
+    p_fs.add_argument('--workspace', type=Path, required=True)
+    p_fs.add_argument('--out', type=Path, required=True)
+
+    p_fe = actions.add_parser('feedback-end', help='Write an allowlisted feedback report for the interval since feedback-start')
+    p_fe.add_argument('--workspace', type=Path, required=True)
+    p_fe.add_argument('--start', type=Path, required=True)
+    p_fe.add_argument('--out', type=Path, required=True)
+    p_fe.add_argument('--include-os', action='store_true', help='Add the OS family (macos, windows, linux, other)')
+
+    p_fp = actions.add_parser('feedback-preview', help='Print the exact bytes that feedback-submit would send')
+    p_fp.add_argument('--report', type=Path, required=True)
+
+    p_fsub = actions.add_parser('feedback-submit', help='Send one feedback report file to a destination you choose')
+    p_fsub.add_argument('--report', type=Path, required=True)
+    p_fsub.add_argument('--url', required=True)
+    p_fsub.add_argument('--header', action='append', dest='headers', type=_parse_kv)
+    p_fsub.add_argument('--max-retries', type=int, default=2)
+    p_fsub.add_argument('--allow-insecure-http', action='store_true')
 
 
 _CONFIG_ACTIONS = {'init', 'enable', 'disable', 'set-source', 'set-pull', 'set-privacy', 'add-sink', 'remove-sink'}
@@ -414,4 +436,42 @@ def run_metrics_cli(args: argparse.Namespace, *, live_state_fn: Any = None) -> t
         exit_code = 0 if (not args.until_ready or ready_reached) else 2
         return exit_code, '\n'.join(lines) + '\n'
 
+    if action in {'feedback-start', 'feedback-end'}:
+        if args.out.exists() or args.out.is_symlink():
+            raise ValueError('Refusing to overwrite an existing feedback file; choose a new --out path')
+        if action == 'feedback-end':
+            start = json.loads(args.start.read_bytes().decode('utf-8'))
+        totals = feedback.totals(_live_snapshot(args.workspace))
+        if action == 'feedback-start':
+            private_io.atomic_write(args.out, (json.dumps(totals, ensure_ascii=True, sort_keys=True) + '\n').encode('ascii'), create_parent=True)
+            return 0, json.dumps({'start': redact_value(args.out), 'generated_at': totals['generated_at']}, ensure_ascii=True) + '\n'
+        raw = feedback.canonical_bytes(feedback.build_report(start, totals, include_os=args.include_os))
+        private_io.atomic_write(args.out, raw, create_parent=True)
+        report = json.loads(raw)
+        return 0, json.dumps({
+            'report': redact_value(args.out), 'report_id': report['report_id'], 'interval': report['interval'],
+            'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest(),
+        }, ensure_ascii=True) + '\n'
+
+    if action == 'feedback-preview':
+        raw, _report = feedback.load_report_file(args.report)
+        return 0, raw.decode('ascii')
+
+    if action == 'feedback-submit':
+        result = feedback.submit(args.report, args.url, headers=dict(args.headers or []),
+                                 allow_insecure_http=args.allow_insecure_http, max_retries=args.max_retries)
+        return (0 if result['status'] == 'accepted' else 2), json.dumps(result, ensure_ascii=True) + '\n'
+
     raise ValueError(f'Unsupported metrics action: {action}')
+
+
+def _live_snapshot(workspace: Path) -> dict[str, Any]:
+    """Read cumulative counters from the running serve; an offline hub would start from zero."""
+    ctrl = _read_control(workspace)
+    resp = None if ctrl is None else _http_get_local(ctrl[0], '/metrics/json', ctrl[1])
+    if resp is None:
+        raise ValueError('Feedback intervals need the running serve; start figma_control.py serve --workspace WORKSPACE')
+    if resp[0] != 200:
+        raise ValueError('Feedback intervals need metrics enabled with JSON pull and control-token auth: '
+                         'metrics enable and metrics set-pull --enabled true --auth control-token --format json')
+    return json.loads(resp[1].decode('utf-8'))

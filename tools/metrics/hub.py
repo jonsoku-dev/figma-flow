@@ -6,6 +6,7 @@ import hashlib
 import socket
 import threading
 import time
+import uuid
 from typing import Any, Callable
 
 from .adapters import register_builtin_adapters
@@ -216,6 +217,7 @@ class MetricsHub(MetricRecorder):
         self._config: dict[str, Any] = {}
         self._provenance: dict[str, Any] = {}
         self._privacy: PrivacyFilter = PrivacyFilter(self.schema)
+        self._instance = uuid.uuid4().hex
         self._salt = hashlib.sha256((self.workspace_root or 'global').encode('utf-8')).hexdigest()[:16]
         self.reload(force=True)
 
@@ -483,6 +485,7 @@ class MetricsHub(MetricRecorder):
             histograms=histograms,
             sink_health=sink_health,
             static_tags=dict(privacy.static_tags),
+            instance=self._instance,
         )
 
     def render_pull(self, format_id: str) -> tuple[str, bytes]:

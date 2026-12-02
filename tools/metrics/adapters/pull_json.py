@@ -19,6 +19,7 @@ class JsonPullAdapter(PullAdapter):
         payload = {
             'schema': snapshot.schema,
             'generated_at': snapshot.generated_at_iso,
+            'instance': snapshot.instance,
             'privacy_mode': snapshot.privacy_mode,
             'sources': dict(snapshot.sources),
             'static_tags': dict(snapshot.static_tags),

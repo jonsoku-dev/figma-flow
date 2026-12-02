@@ -55,16 +55,14 @@ class OperationsSourceAdapter(SourceAdapter):
                 timestamp_ns=ts,
             ))
 
-            for field_name, metric_name, include_state in (
-                ('queue_ms', 'figma_flow_operation_queue_ms', False),
-                ('plugin_ms', 'figma_flow_operation_plugin_ms', False),
-                ('e2e_ms', 'figma_flow_operation_e2e_ms', True),
+            for field_name, metric_name in (
+                ('queue_ms', 'figma_flow_operation_queue_ms'),
+                ('plugin_ms', 'figma_flow_operation_plugin_ms'),
+                ('e2e_ms', 'figma_flow_operation_e2e_ms'),
             ):
                 val = payload.get(field_name)
                 if isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 0:
                     labels = dict(base_labels)
-                    if not include_state:
-                        labels.pop('state', None)
                     samples.append(MetricSample(
                         name=metric_name,
                         kind='histogram',

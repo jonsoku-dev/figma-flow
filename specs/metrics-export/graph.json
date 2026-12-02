@@ -6,18 +6,22 @@
     {"id": "REQ-METRIC-03", "type": "requirement", "title": "Manage PC-local 0600 layered config and secret references", "status": "observed", "source": "spec.md"},
     {"id": "REQ-METRIC-04", "type": "requirement", "title": "Isolate external sink failures and backpressure from Figma operations", "status": "observed", "source": "spec.md"},
     {"id": "REQ-METRIC-05", "type": "requirement", "title": "Expose headless health gauges and non-interactive CLI diagnostics without Computer Use", "status": "observed", "source": "spec.md"},
+    {"id": "REQ-METRIC-06", "type": "requirement", "title": "Export a user-started, allowlisted feedback report for one local interval and submit it only on explicit request", "status": "observed", "source": "spec.md"},
     {"id": "CODE-METRIC-SCHEMA", "type": "code", "title": "Canonical metrics schema, privacy limits, and catalog SSoT", "status": "unverified", "source": "../../library/metrics/schema.json"},
     {"id": "CODE-METRIC-CORE", "type": "code", "title": "Adapter ports, registry, privacy filter, config, secrets, and async hub", "status": "unverified", "source": "../../tools/metrics/hub.py"},
     {"id": "CODE-METRIC-ADAPTERS", "type": "code", "title": "Built-in Prometheus, JSON, HTTP JSON, OTLP HTTP, JSONL, and StatsD adapters", "status": "unverified", "source": "../../tools/metrics/adapters/__init__.py"},
     {"id": "CODE-METRIC-CONTROL", "type": "code", "title": "Authenticated control server pull/ingest/flush/doctor routes and headless CLI", "status": "unverified", "source": "../../tools/figma_control.py"},
     {"id": "CODE-METRIC-FEATURE", "type": "code", "title": "Feature router entry for metrics export and headless diagnostics", "status": "unverified", "source": "../../tools/figma_feature.py"},
+    {"id": "CODE-METRIC-FEEDBACK", "type": "code", "title": "Feedback report interval delta, allowlist validator, canonical bytes, and explicit submit", "status": "unverified", "source": "../../tools/metrics/feedback.py"},
     {"id": "AC-METRIC-01", "type": "acceptance", "title": "Return 404 when disabled and preserve control readiness and workspace state", "status": "unverified", "source": "spec.md"},
     {"id": "AC-METRIC-02", "type": "acceptance", "title": "Enforce strict, hashed, and scoped privacy filtering without leaking secrets", "status": "unverified", "source": "spec.md"},
     {"id": "AC-METRIC-03", "type": "acceptance", "title": "Serve authenticated Prometheus and JSON pull snapshots with live gauges", "status": "unverified", "source": "spec.md"},
     {"id": "AC-METRIC-04", "type": "acceptance", "title": "Deliver filtered batches via http-json, otlp-http, and rotating jsonl-file sinks", "status": "unverified", "source": "spec.md"},
     {"id": "AC-METRIC-05", "type": "acceptance", "title": "Keep control operations fail-open under sink outages and bounded queue drops", "status": "unverified", "source": "spec.md"},
     {"id": "AC-METRIC-06", "type": "acceptance", "title": "Support headless CLI doctor, test, snapshot, and CLI ingest online and offline", "status": "unverified", "source": "spec.md"},
-    {"id": "TEST-METRIC-SUITE", "type": "test", "title": "Unit and local HTTP integration tests for metrics adapters, privacy, fail-open, and CLI", "status": "unverified", "source": "../../tests/test_metrics.py"}
+    {"id": "AC-METRIC-07", "type": "acceptance", "title": "Report only interval deltas of allowlisted fields, mark restart or reset, preview exact bytes, and resend the same report ID", "status": "unverified", "source": "spec.md"},
+    {"id": "TEST-METRIC-SUITE", "type": "test", "title": "Unit and local HTTP integration tests for metrics adapters, privacy, fail-open, and CLI", "status": "unverified", "source": "../../tests/test_metrics.py"},
+    {"id": "TEST-METRIC-FEEDBACK", "type": "test", "title": "Feedback report delta, allowlist, restart/reset, preview, and submit retry tests", "status": "unverified", "source": "../../tests/test_metrics_feedback.py"}
   ],
   "edges": [
     {"from": "REQ-METRIC-01", "type": "implemented by", "to": "CODE-METRIC-CORE"},
@@ -48,6 +52,11 @@
     {"from": "AC-METRIC-03", "type": "checked by", "to": "TEST-METRIC-SUITE"},
     {"from": "AC-METRIC-04", "type": "checked by", "to": "TEST-METRIC-SUITE"},
     {"from": "AC-METRIC-05", "type": "checked by", "to": "TEST-METRIC-SUITE"},
-    {"from": "AC-METRIC-06", "type": "checked by", "to": "TEST-METRIC-SUITE"}
+    {"from": "AC-METRIC-06", "type": "checked by", "to": "TEST-METRIC-SUITE"},
+    {"from": "REQ-METRIC-06", "type": "implemented by", "to": "CODE-METRIC-FEEDBACK"},
+    {"from": "REQ-METRIC-06", "type": "implemented by", "to": "CODE-METRIC-CONTROL"},
+    {"from": "REQ-METRIC-06", "type": "accepted by", "to": "AC-METRIC-07"},
+    {"from": "CODE-METRIC-FEEDBACK", "type": "verified by", "to": "TEST-METRIC-FEEDBACK"},
+    {"from": "AC-METRIC-07", "type": "checked by", "to": "TEST-METRIC-FEEDBACK"}
   ]
 }

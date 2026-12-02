@@ -15,6 +15,7 @@ Figma Flow의 선택적(opt-in) 메트릭과 headless 진단 기능 계약을 �
 - `REQ-METRIC-03` — PC별 로컬 계층 설정(`~/.config/figma-flow/metrics.json` 기본값 + `$WORKSPACE/metrics.json` 우선 덮어쓰기)을 `0600` 소유자 전용 권한과 환경변수/파일 비밀키 참조(`${ENV_VAR}`, `file:/path`)로 관리하고 동적으로 재적용한다.
 - `REQ-METRIC-04` — 장애 격리(Fail-open)된 싱크별 bounded 큐·재시도·서킷브레이커로 외부 API 장애나 타임아웃이 Figma 제어 흐름을 지연·차단하지 않게 한다.
 - `REQ-METRIC-05` — Computer Use 없이 CLI(`init`, `enable`, `disable`, `add-sink`, `test`, `snapshot`, `flush`, `doctor`, `watch`)와 기능 라우터(`figma_feature.py`), 실시간 게이지로 플러그인 연결·런타임 일치·차단 상태를 진단하고 대기한다.
+- `REQ-METRIC-06` — 사용자가 시작·종료한 한 구간의 수동 진단 리포트(`figma-flow-feedback-v1`)를 실행 중인 `serve`의 `/metrics/json` 누적값 차이로 만든다. 공유 필드는 허용 목록으로 제한하고, 내보낼 때마다 새 `report_id`(UUIDv4)를 발급하며, 제출은 사용자가 지정한 목적지로 명시적으로 실행할 때만 한다. 새 기본 전송·백그라운드 공유는 추가하지 않는다.
 
 ## 인수 조건
 
@@ -24,3 +25,17 @@ Figma Flow의 선택적(opt-in) 메트릭과 headless 진단 기능 계약을 �
 - `AC-METRIC-04` — Push 싱크 어댑터(`http-json` 매핑 포함, `otlp-http`, `jsonl-file` 회전, `statsd-udp` DogStatsD 태그 포함)가 `include_sources`/`exclude_metrics` 라우팅 및 HTTPS 강제(localhost 예외)를 준수해 전송한다.
 - `AC-METRIC-05` — 외부 수집기가 다운·느림 상태이거나 큐가 가득 차도 제어 `poll`/`result`는 정상 성공하며 `figma_flow_metrics_queue_dropped_total`·`sink_health`에 상태가 기록된다.
 - `AC-METRIC-06` — `metrics doctor`·`watch --until-ready`·`flush`·`snapshot`·`test`와 `POST /metrics/ingest`·`POST /metrics/flush`가 `serve` 온라인·오프라인 정책에 따라 동작하고, 읽기 전용 게이지 수집이 작업공간 파일을 변경하지 않는다.
+- `AC-METRIC-07` — `metrics feedback-start`·`feedback-end`는 같은 `serve` 프로세스(`instance`)의 시작·종료 차이만 집계하고, 재시작은 `interval: process_restart`, 카운터 감소는 `counter_reset`으로 표시하며 이때 작업·변경·전송 수치를 넣지 않는다. 오프라인 허브의 0값으로 대체하지 않는다. 리포트에는 스키마·플러그인 ID와 버전·`report_id`·`period`(UTC 초 단위 `start`, `end_exclusive`)·`interval`·작업별 결과 건수와 `queue_ms`/`plugin_ms`/`e2e_ms` 누적 히스토그램, 선택형 `os_family`(`--include-os`), 변경 종류·감지 공백, 로컬 전송 상태 집계만 들어가며 파일·페이지·작업 키, 싱크 ID, 경로, 토큰, 자유 문자열은 들어가지 않는다. `metrics.feedback.validate_report`가 수집기와 같은 기준으로 검증하고, `feedback-preview`는 파일의 정확한 바이트를 출력하며, `feedback-submit`은 그 바이트를 그대로 보내고 429·5xx·네트워크 오류에서 같은 `report_id`와 본문으로 재시도하며 409는 재시도하지 않고 리다이렉트를 따르지 않는다. 내보낸 형식과 다른 바이트의 파일은 미리보기·제출을 거절한다.
+
+### 수동 진단 리포트 사용 순서
+
+```sh
+python3 -B tools/figma_control.py metrics set-pull --workspace "$WORKSPACE" --enabled true --auth control-token --format json
+python3 -B tools/figma_control.py metrics feedback-start --workspace "$WORKSPACE" --out "$REPORT_DIR/start.json"
+# Figma에서 재현할 작업을 실행한다.
+python3 -B tools/figma_control.py metrics feedback-end --workspace "$WORKSPACE" --start "$REPORT_DIR/start.json" --out "$REPORT_DIR/report.json"
+python3 -B tools/figma_control.py metrics feedback-preview --report "$REPORT_DIR/report.json"
+python3 -B tools/figma_control.py metrics feedback-submit --report "$REPORT_DIR/report.json" --url "$COLLECTOR_URL" --header 'Authorization=Bearer ${FEEDBACK_TOKEN}'
+```
+
+`start.json`에는 허용 목록으로 접은 누적값과 프로세스 `instance`만 저장하며 공유하지 않는다. `figma_flow_operation_queue_ms`·`figma_flow_operation_plugin_ms`에는 결과별 행을 정확히 나누기 위해 `state` 라벨이 있다.
