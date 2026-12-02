@@ -290,6 +290,7 @@ def check(root: str | Path) -> list[dict[str, Any]]:
 
 if __name__ == "__main__":
     import argparse
+    import json
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", default=".")
     args = parser.parse_args()
