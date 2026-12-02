@@ -46,9 +46,8 @@ export function useRelaySnapshot(send) {
         diagnostics,
         localePreference:preference ?? client.getQueryData(channel.key)?.localePreference ?? 'auto',
         error:nonempty(msg.error),
-        // Absent only from hosts that still put the result detail in error.
-        ...(Object.hasOwn(msg, 'resultDetail') ? {resultDetail:counted ? {failed:rawDetail.failed, total:rawDetail.total}
-          : rawDetail ? {code:nonempty(rawDetail.code), message:nonempty(rawDetail.message).slice(0, 240)} : null} : {}),
+        resultDetail:counted ? {failed:rawDetail.failed, total:rawDetail.total}
+          : rawDetail ? {code:nonempty(rawDetail.code), message:nonempty(rawDetail.message).slice(0, 240)} : null,
       };
       const locale = preference === 'auto' ? window.FlowUI.automaticLocale : preference;
       if (locale && locale !== window.FlowUI.locale) window.FlowUI.setLocale(locale);

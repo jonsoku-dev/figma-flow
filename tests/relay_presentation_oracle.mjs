@@ -50,7 +50,7 @@ async function withRelay(body) {
       const post = (status, extra = {}) => evaluate("window.dispatchEvent(new MessageEvent('message', {data:{pluginMessage:" + JSON.stringify({
         type: 'workspace-relay-viewer-state', requestId, workspaceSession: 'oracle-session', status, locale: 'en',
         file: { key: 'oracle-file', name: 'Design source' }, page: { id: '2:3', name: 'Booking' },
-        selection: [{ id: '4:5', name: 'Reserve', type: 'INSTANCE' }], selectionTotal: 1, selectionTruncated: false, ...extra,
+        selection: [{ id: '4:5', name: 'Reserve', type: 'INSTANCE' }], selectionTotal: 1, selectionTruncated: false, resultDetail: null, ...extra,
       }) + '}}))');
       const waitFor = (expression, message) => until(() => evaluate(expression), Date.now() + 8000, message);
       const visible = () => evaluate("document.querySelector('.relay-view').innerText");
@@ -111,10 +111,10 @@ const checks = {
   // Failed, partial and uncertain results are visible without opening details, separate from the connection.
   async result() {
     await withRelay(async ({ post, waitFor, visible, pill, evaluate }) => {
-      await post('live', { lastResult: 'error', error: 'Asset items failed: 2 of 2' });
+      await post('live', { lastResult: 'error', resultDetail: { failed: 2, total: 2 }, error: 'Asset items failed: 2 of 2' });
       await waitFor("document.querySelector('.relay-heading [role=status]').dataset.state === 'live'", 'relay did not render live');
       assert.equal(await evaluate("document.querySelector('details').open"), false);
-      assert.match(await visible(), /Last operation failed · Asset items failed: 2 of 2/,
+      assert.match(await visible(), /Last operation failed · 2 of 2 items failed/,
         'relay viewer must show the last failed operation without opening details');
       assert.equal(await pill(), 'Connected', 'a failed operation must not change the live connection pill');
       const region = "document.querySelector('.relay-result')";
@@ -122,20 +122,20 @@ const checks = {
       assert.match(await evaluate(`${region}.getAttribute('role')`), /^(status|alert)$/, 'operation result must be a live region');
       await evaluate(`window.__resultNode = ${region}; window.__mutations = 0;
         new MutationObserver(list => { window.__mutations += list.length; }).observe(${region}, {subtree:true, childList:true, characterData:true, attributes:true});`);
-      for (let n = 0; n < 3; n += 1) await post('live', { lastResult: 'error', error: 'Asset items failed: 2 of 2' });
+      for (let n = 0; n < 3; n += 1) await post('live', { lastResult: 'error', resultDetail: { failed: 2, total: 2 }, error: null });
       await pause(300);
       assert.equal(await evaluate(`window.__mutations === 0 && window.__resultNode === ${region}`), true,
         'repeated polls with the same result must not re-announce the live region');
-      await post('live', { lastResult: 'partial', error: 'Asset items failed: 1 of 3' });
+      await post('live', { lastResult: 'partial', resultDetail: { failed: 1, total: 3 }, error: 'Asset items failed: 1 of 3' });
       await waitFor("document.querySelector('.relay-result').innerText.includes('1 of 3')", 'relay did not render a partial result');
-      assert.match(await visible(), /Last operation partly failed · Asset items failed: 1 of 3/, 'partial result must be visible');
+      assert.match(await visible(), /Last operation partly failed · 1 of 3 items failed/, 'partial result must be visible');
       await post('live', { lastResult: 'ok', error: null });
       await waitFor("document.querySelector('.relay-result').innerText === ''", 'a later success must clear the failure notice');
       assert.equal(await evaluate(`${region}.getBoundingClientRect().height`), 0, 'an empty result region must not leave a gap');
-      await post('offline', { lastResult: 'error', error: 'Asset items failed: 2 of 2', locale: 'ko',
+      await post('offline', { lastResult: 'error', resultDetail: { failed: 2, total: 2 }, error: 'Local relay rejected authentication', locale: 'ko',
         diagnostics: { reason: 'control-auth-rejected', port: '43180', pluginId: '554433', generation: 'abcdef12', runtimeStatus: null } });
       await waitFor("document.documentElement.lang === 'ko'", 'relay did not switch to Korean');
-      assert.match(await visible(), /마지막 작업 실패 · Asset items failed: 2 of 2/, 'Korean result notice must be visible');
+      assert.match(await visible(), /마지막 작업 실패 · 2개 중 2개 항목 실패/, 'Korean result notice must be visible');
       assert.doesNotMatch(await evaluate("document.querySelector('.relay-caption').innerText"), /연결할 수 없습니다/,
         'an authentication rejection must not be described as an unreachable server');
     });

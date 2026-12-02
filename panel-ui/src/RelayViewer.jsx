@@ -29,12 +29,11 @@ export default function RelayViewer({ locale, t, send }) {
   const result = attentionResults.has(state.lastResult) ? state.lastResult : null;
   const detail = state.resultDetail;
   const resultKey = resultCodes.has(detail?.code) ? `relay.detail.${detail.code}` : '';
-  const legacyDetail = detail === undefined && result && result !== 'uncertain' ? state.error : '';
-  const resultDetail = !result ? '' : detail === undefined ? legacyDetail
+  const resultDetail = !result ? ''
     : detail?.total ? t('relay.result.items', { failed: detail.failed, total: detail.total })
     : resultKey ? t(resultKey) : text(detail?.message);
-  // With a result detail, error is the connection fault; a live post repeats the result there only once.
-  const detailError = detail === undefined ? (legacyDetail ? '' : state.error) : state.status === 'live' ? '' : state.error;
+  // A live result post can repeat its detail in the error field.
+  const detailError = state.status === 'live' ? '' : state.error;
   const connectionDetail = connectionCodes.has(diag?.code) ? t(`relay.detail.${diag.code}`) : diagReason ? '' : detailError;
   const resultDiagnostic = resultKey && text(detail?.message);
   const observedAt = Date.parse(state.lastOkAt);

@@ -55,9 +55,9 @@ try {
     await post('offline', { ...partial, error: 'Local relay is unavailable', locale: 'ko', diagnostics: { reason: 'server-unreachable', port: '43180' } });
     await settled("document.documentElement.lang === 'ko'", 'relay did not switch to Korean');
     assert.equal(await result(), '마지막 작업 일부 실패 · 2개 중 1개 항목 실패', 'the item count must be localized');
-    await post('live', { lastResult: 'error', resultDetail: { message: 'Profile could not be saved' }, error: null, locale: 'en' });
-    await settled("document.querySelector('.relay-result').innerText.includes('Profile')", 'relay did not render a message detail');
-    assert.equal(await result(), 'Last operation failed · Profile could not be saved', 'a message detail follows the failed result');
+    await post('live', { lastResult: 'error', resultDetail: { code: 'profile-save-failed' }, error: null, locale: 'en' });
+    await settled("document.querySelector('.relay-result').innerText.includes('Profile')", 'relay did not render the profile failure');
+    assert.equal(await result(), 'Last operation failed · Profile could not be saved.', 'the result translates the profile failure code');
     await post('live', { lastResult: 'ok', resultDetail: null, error: null });
     await settled("document.querySelector('.relay-result').innerText === ''", 'a later success must clear the result line');
   });
