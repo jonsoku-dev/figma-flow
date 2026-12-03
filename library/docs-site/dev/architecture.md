@@ -4,13 +4,11 @@
 
 Codex가 요청을 받아 같은 컴퓨터의 로컬 릴레이에 작업을 넣습니다. 사용자가 시작한 Figma 개발 플러그인의 호스트가 준비된 작업을 실행하고, Codex는 로컬에 저장된 실제 읽기 결과와 영수증을 확인합니다.
 
-| 영역 | 저장소의 진입점 | 책임 |
-| --- | --- | --- |
-| 작업 준비 | `tools/figma_workspace.py` | 사용자 소유 개발 ID로 고정 작업공간을 만들고, 대상 파일과 페이지 및 작업 리비전이 고정된 패키지를 준비합니다. |
-| 로컬 릴레이 | `tools/figma_control.py` | 인증된 세션 문맥을 읽고, 대상 파일의 작업을 접수하며, 실행 결과를 비공개 작업공간에 저장합니다. |
-| Figma 호스트 | `figma-bridge/workspace_host.js`와 네이티브 실행기 | 현재 파일·페이지·권한을 확인하고 허용된 Figma API 작업을 실행합니다. |
-| 패널 뷰어 | `panel-ui/src/app.jsx`와 `tools/plugin_panel.py` | Figma iframe에서 실제 상태와 선택을 표시합니다. Python 생성기가 패널의 오프라인 자산을 포함합니다. |
-| 그래프 동기화 | `tools/graph_sync.py`, `tools/figma_follow.py` | 실제 Figma 읽기와 웹 측정값을 그래프의 연결 관계에 대조하고, 명시적으로 허용된 경우 지원되는 값을 반영합니다. |
+- **작업 준비** — `tools/figma_workspace.py`가 사용자 소유 개발 ID로 고정 작업공간을 만들고 대상 파일, 페이지, 작업 리비전을 지정한 패키지를 준비합니다.
+- **로컬 릴레이** — `tools/figma_control.py`가 인증된 세션을 확인하고, 대상 파일의 작업을 접수하며, 실행 결과를 비공개 작업공간에 저장합니다.
+- **Figma 호스트** — `figma-bridge/workspace_host.js`와 네이티브 실행기가 현재 파일·페이지·권한을 확인하고 허용된 작업을 실행합니다.
+- **패널 뷰어** — `panel-ui/src/app.jsx`가 Figma iframe에 상태와 선택을 표시합니다. `tools/plugin_panel.py`가 패널에 오프라인 자산을 포함합니다.
+- **그래프 동기화** — `tools/graph_sync.py`와 `tools/figma_follow.py`가 읽기 결과를 그래프의 연결 관계에 대조하고, 허용된 경우 지원되는 값을 반영합니다.
 
 ## 파일 범위와 결과 상태
 

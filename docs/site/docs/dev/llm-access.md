@@ -7,10 +7,8 @@ description: 언어별 llms.txt 인덱스와 llms-full.txt를 이용해 필요�
 
 Figma Flow 문서 사이트는 한국어와 일본어 문서를 텍스트로도 제공합니다.
 
-| 필요한 자료 | 한국어 사이트 경로 | 일본어 사이트 경로 |
-| --- | --- | --- |
-| 제목과 페이지 링크가 있는 인덱스 | `/llms.txt` | `/ja/llms.txt` |
-| 사용자·개발자 가이드 전체 텍스트 | `/llms-full.txt` | `/ja/llms-full.txt` |
+- **한국어** — `/llms.txt` 인덱스, `/llms-full.txt` 전체 텍스트
+- **일본어** — `/ja/llms.txt` 인덱스, `/ja/llms-full.txt` 전체 텍스트
 
 ## 도구에 필요한 페이지 전달하기
 

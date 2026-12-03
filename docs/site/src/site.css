@@ -198,6 +198,15 @@ html[lang='ja'] {
 }
 
 @media (max-width: 620px) {
+  .theme-doc-markdown code {
+    overflow-wrap: anywhere;
+  }
+
+  .theme-doc-markdown table :is(th, td) {
+    padding: .55rem .65rem;
+    vertical-align: top;
+  }
+
   .portal-areas {
     grid-template-columns: 1fr;
     gap: .55rem;

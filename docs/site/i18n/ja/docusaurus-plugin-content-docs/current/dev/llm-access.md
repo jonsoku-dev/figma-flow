@@ -7,10 +7,8 @@ description: 言語別の llms.txt インデックスと llms-full.txt を使っ
 
 Figma Flow のドキュメントサイトは、韓国語と日本語のガイドをテキストでも提供します。
 
-| 必要なもの | 韓国語のサイトパス | 日本語のサイトパス |
-| --- | --- | --- |
-| ページのタイトルとリンクを含むインデックス | `/llms.txt` | `/ja/llms.txt` |
-| ユーザーガイドと開発者ガイドの全文 | `/llms-full.txt` | `/ja/llms-full.txt` |
+- **韓国語** — 一覧は `/llms.txt`、全文は `/llms-full.txt`
+- **日本語** — 一覧は `/ja/llms.txt`、全文は `/ja/llms-full.txt`
 
 ## 該当するページをツールに渡す
 
