@@ -47,13 +47,25 @@ class OpenDocsTest(unittest.TestCase):
             (self.docs / 'outside.txt').symlink_to(self.docs.parent / 'outside.txt')
             blocked.append('/outside.txt')
 
-        argv = [*self.command, '--locale', 'ja', '--audience', 'dev', '--no-open']
+        worker = """import runpy, socket, sys
+from pathlib import Path
+from unittest.mock import patch
+script = Path(sys.argv[1])
+sys.argv = sys.argv[1:]
+sys.path.insert(0, str(script.parent))
+with patch.object(socket, 'getfqdn', side_effect=RuntimeError('unexpected reverse lookup')):
+    runpy.run_path(str(script), run_name='__main__')
+"""
+        argv = [*self.command[:-1], '-c', worker, self.command[-1],
+                '--locale', 'ja', '--audience', 'dev', '--no-open']
         with subprocess.Popen(argv, cwd=self.temp_dir.name, stdout=subprocess.PIPE,
                               text=True) as process:
             try:
                 ready = SimpleQueue()
                 Thread(target=lambda: ready.put(process.stdout.readline()), daemon=True).start()
-                url = urlsplit(ready.get(timeout=5).strip())
+                line = ready.get(timeout=5).strip()
+                self.assertTrue(line, 'documentation must serve without reverse DNS')
+                url = urlsplit(line)
                 self.assertEqual(('http', '127.0.0.1', '/ja/dev/'), (url.scheme, url.hostname, url.path))
                 with self.subTest('published pages and assets'):
                     for route in PAGES:
