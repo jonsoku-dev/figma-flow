@@ -22,6 +22,8 @@
     {"id":"AC-LIVE-08","type":"acceptance","title":"Bound latest values and invalidate them on feed gaps","status":"unverified","source":"spec.md"},
     {"id":"AC-LIVE-09","type":"acceptance","title":"Claim reads queued during a bounded idle poll without delaying edits","status":"unverified","source":"spec.md"},
     {"id":"AC-LIVE-10","type":"acceptance","title":"Preserve a newer web file during recovery and retain bytes from a racing save","status":"unverified","source":"spec.md"},
+    {"id":"AC-LIVE-11","type":"acceptance","title":"Record reconnect gaps and require the authenticated read cursor before automatic publication","status":"unverified","source":"spec.md"},
+    {"id":"AC-LIVE-12","type":"acceptance","title":"Restore only the original accepted import report after verifying recovered graph and web files","status":"unverified","source":"spec.md"},
     {"id":"TEST-LIVE-FEED","type":"test","title":"Change feed metadata and scope behavior","status":"unverified","source":"../../tests/test_workspace_changes.cjs"},
     {"id":"TEST-LIVE-CONTROL","type":"test","title":"Authenticated control and change journal behavior","status":"unverified","source":"../../tests/test_figma_control.py"},
     {"id":"TEST-LIVE-RELAY","type":"test","title":"Plugin poll hold opt-in, wake and capability reset","status":"unverified","source":"../../tests/test_workspace_control.cjs"},
@@ -30,7 +32,10 @@
     {"id":"TEST-LIVE-RECOVERY","type":"test","title":"Interrupted recovery rejects a changed or newly created projection","status":"unverified","source":"../../tests/test_graph_recovery.py"},
     {"id":"TEST-LIVE-RECOVERY-RACE","type":"test","title":"Late editor save is recoverable after the final target stat","status":"unverified","source":"../../tests/test_graph_recovery_race.py"},
     {"id":"TEST-LIVE-RECOVERY-INPUT","type":"test","title":"Reject deleted projections and graph drift before preparing or committing recovery","status":"unverified","source":"../../tests/test_graph_recovery_missing.py"},
-    {"id":"TEST-LIVE-RECOVERY-MODEL","type":"test","title":"Check recovery safety and run both counterexample configurations","status":"unverified","source":"formal/verify.py"}
+    {"id":"TEST-LIVE-RECONNECT-JOURNAL","type":"test","title":"Expose expiry and reconnect gaps even when no event rows remain","status":"unverified","source":"../../tests/test_journal_properties.py"},
+    {"id":"TEST-LIVE-REPAIR-RECEIPT","type":"test","title":"Use the restored report for repair export and reject changed report or readback","status":"unverified","source":"../../tests/test_graph_recovery_receipt.py"},
+    {"id":"TEST-LIVE-RECOVERY-MODEL","type":"test","title":"Check recovery, continuity, and report acceptance with negative controls","status":"unverified","source":"formal/verify.py"},
+    {"id":"TEST-LIVE-RESUME-PUBLICATION","type":"test","title":"Resume an interrupted publication and preserve the original read and report","status":"unverified","source":"../../tests/test_live_recovery_roundtrip.py"}
   ],
   "edges": [
     {"from":"REQ-LIVE-01","type":"implemented by","to":"CODE-LIVE-FEED"},
@@ -55,6 +60,9 @@
     {"from":"REQ-LIVE-05","type":"accepted by","to":"AC-LIVE-08"},
     {"from":"REQ-LIVE-02","type":"accepted by","to":"AC-LIVE-09"},
     {"from":"REQ-LIVE-03","type":"accepted by","to":"AC-LIVE-10"},
+    {"from":"REQ-LIVE-03","type":"accepted by","to":"AC-LIVE-11"},
+    {"from":"REQ-LIVE-01","type":"accepted by","to":"AC-LIVE-11"},
+    {"from":"REQ-LIVE-03","type":"accepted by","to":"AC-LIVE-12"},
     {"from":"CODE-LIVE-FEED","type":"verified by","to":"TEST-LIVE-FEED"},
     {"from":"AC-LIVE-01","type":"checked by","to":"TEST-LIVE-FEED"},
     {"from":"CODE-LIVE-JOURNAL","type":"verified by","to":"TEST-LIVE-CONTROL"},
@@ -74,6 +82,14 @@
     {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY"},
     {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-RACE"},
     {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-INPUT"},
-    {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-MODEL"}
+    {"from":"AC-LIVE-10","type":"checked by","to":"TEST-LIVE-RECOVERY-MODEL"},
+    {"from":"AC-LIVE-11","type":"checked by","to":"TEST-LIVE-RECONNECT-JOURNAL"},
+    {"from":"AC-LIVE-11","type":"checked by","to":"TEST-LIVE-CONTROL"},
+    {"from":"AC-LIVE-11","type":"checked by","to":"TEST-LIVE-FEED"},
+    {"from":"AC-LIVE-11","type":"checked by","to":"TEST-LIVE-PROJECTION"},
+    {"from":"AC-LIVE-11","type":"checked by","to":"TEST-LIVE-RECOVERY-MODEL"},
+    {"from":"AC-LIVE-12","type":"checked by","to":"TEST-LIVE-REPAIR-RECEIPT"},
+    {"from":"AC-LIVE-12","type":"checked by","to":"TEST-LIVE-RESUME-PUBLICATION"},
+    {"from":"AC-LIVE-12","type":"checked by","to":"TEST-LIVE-RECOVERY-MODEL"}
   ]
 }

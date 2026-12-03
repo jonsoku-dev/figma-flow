@@ -879,7 +879,7 @@ python3 -B tools/figma_follow.py \
 
 `--inspect-task`는 변경된 노드에서 허용된 필드를 다시 읽습니다. 한 번에 읽을 수 있는 노드를 초과하면 결과의 `observed_limit`과 `omitted_node_count`에서 한도와 생략된 개수를 확인합니다. 텍스트는 기본 제외입니다. 텍스트 내용을 private readback에 포함해도 된다고 별도로 요청한 경우에만 `--include-text`를 추가합니다. `--read-task`는 전체 현재 상태를 graph pairing과 비교합니다. 그 readback은 편집 직전의 값이나 변경 수행자를 입증하지 않으며 이벤트 이후의 추가 편집을 포함할 수 있습니다.
 
-로컬 graph와 web module 적용을 따로 요청받으면 감시 명령에 `--apply-clean`을 추가합니다. 이벤트의 node·property 증거가 graph update와 연결되고 수신 공백, 미지원 변경, binding repair, graph hash 편차, web module 편차가 없어야 적용됩니다. 적용은 Figma 파일에 쓰지 않습니다. pairing baseline은 자동 갱신하지 않으므로 별도 재검토와 pairing이 필요합니다.
+로컬 graph와 web module 적용을 따로 요청받으면 감시 명령에 `--apply-clean`을 추가합니다. 현재 변경 묶음과 새 Figma 읽기가 같은 세션·커서에 묶이고, 읽은 뒤 저널도 일치해야 합니다. 이벤트 증거, graph와 web의 기준값도 확인합니다. 재연결로 수신 공백이 생기거나 미지원 변경·바인딩 수정이 포함되면 `review-required`를 확인하고 현재 값을 다시 읽습니다. 이전 플러그인은 읽기·미리보기에 사용할 수 있습니다. 반영 대상은 로컬 graph와 web module입니다. pairing을 갱신하려면 별도로 재검토합니다.
 
 현재 Codex thread에 알림을 보내기로 사용자가 요청하면 같은 thread에서 감시 명령에 `--notify-current-chat`을 추가합니다. `--resume-chat`은 명시적으로 요청된 경우에만 함께 추가합니다. 이 경로는 count와 제한된 속성 이름, private receipt 경로만 queue합니다. `queued`는 local queue가 접수했다는 뜻이고 모델이 메시지를 읽거나 처리했다는 뜻은 아닙니다. webhook과 Figma 계정 작업을 사용하지 않습니다.
 

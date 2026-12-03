@@ -8413,7 +8413,7 @@
     },
     {
       "path": "figma-bridge/workspace_changes.js",
-      "sha256": "ae8a16ab2344701833379f248e7a7dadc1521665566a9277b70d37526edcbdec"
+      "sha256": "8c542f10edf05fe3f44230f958e26c912c44014c0b9921a3cebc81ccc9ecf3a0"
     },
     {
       "path": "figma-bridge/workspace_chat.js",
@@ -8421,7 +8421,7 @@
     },
     {
       "path": "figma-bridge/workspace_control.js",
-      "sha256": "7228b5849078b2a4ab8d5a443aa3be5fe17a638266ccf6ef9c016b640c2d9410"
+      "sha256": "0d7443de7c8feceebf92154cc97f68010d3dda24145d84fd599c744ad7efd386"
     },
     {
       "path": "figma-bridge/workspace_host.js",

@@ -163,6 +163,8 @@ python3 tools/graph_sync.py recover --recovery ACCEPTED/recovery.json
 
 Recover while the graph still matches the journal. The web module must match the recorded input file, be absent when originally absent, or already match the generated result. Keep any changed file and inspect it before retrying. If a save races with the final atomic exchange, the error includes the retained file's location beside the web module. Preserve that directory until you reconcile the files. [Recovery checks](../../specs/live-change-sync/formal/README.md)
 
+Keep the original `import-report.json` beside its recovery journal. When the journal proves that the original import accepted the graph update, a successful recovery restores the applied report for the repair preparation command above. Use the same native readback and pairing when preparing the repair. For an older journal that restores the web module only, take a fresh native read and prepare the repair from a new accepted import.
+
 Supported design properties are fontFamily/fontSize, padding sides, backgroundColor/color/borderColor, borderWidth/borderRadius, gap, and supported width/height/minimum dimensions. Colors are opaque solid RGB. Normal/disabled variants can have separate graph components/selectors with nonoverlapping property scopes. Width/height require existing FIXED sizing; HUG uses minimum constraints. Complex structural/vector redesign, mixed paints and style-backed paints require explicit modeling/migration and are not silently inferred.
 
 This route is an explicit export/read/import workflow. It does not run an unauthenticated background writer, and it does not create human selection or production design acceptance records.
