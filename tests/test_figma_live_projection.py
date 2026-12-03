@@ -68,8 +68,15 @@ class FigmaLiveProjectionTests(unittest.TestCase):
         return {'state': 'read', 'operation_id': 'receipt-1', 'readback': str(self.readback_path)}
 
     def run_fresh_read(self, allow_publish=True, events=()):
-        with patch.object(figma_follow, 'read_operation', side_effect=self.transport):
-            return figma_follow.fresh_read(self.args, self.directory / 'fresh-read', allow_publish, events=events)
+        directory = self.directory / 'fresh-read'
+        batch = self.watched_batch(directory)
+        batch.update(events=[{**event, 'scope': batch['scope']} for event in events or batch['events']],
+                     offline=not allow_publish)
+        with patch.object(figma_follow, 'read_operation', return_value=self.watched_transport(batch)), \
+             patch.object(figma_follow.workspace, 'current', return_value={'runtime': {'generation': batch['scope']['generation']}}), \
+             patch.object(figma_follow.control, 'change_request', return_value={**batch, 'events': []}), redirect_stdout(io.StringIO()):
+            path = figma_follow.handle_batch(self.args, directory, None, batch)
+        return json.loads(path.read_bytes())['read']
 
     @staticmethod
     def mapped_font_size_event(node_id='main.text'):
@@ -169,10 +176,8 @@ class FigmaLiveProjectionTests(unittest.TestCase):
                 self.web_path.write_text('// concurrent local edit\n', encoding='utf-8')
             return original(*args, **kwargs)
 
-        with patch.object(figma_follow, 'read_operation', side_effect=self.transport), \
-             patch.object(graph_sync, 'import_values', side_effect=edit_web_before_apply):
-            result = figma_follow.fresh_read(self.args, self.directory / 'race', True,
-                                             events=[self.mapped_font_size_event()])
+        with patch.object(graph_sync, 'import_values', side_effect=edit_web_before_apply):
+            result = self.run_fresh_read(events=[self.mapped_font_size_event()])
         self.assertEqual(result['state'], 'review-required')
         self.assertEqual(self.graph_path.read_bytes(), graph_before)
         self.assertNotEqual(self.web_path.read_bytes(), web_before)
