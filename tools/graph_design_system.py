@@ -284,11 +284,13 @@ def recover_web_module(graph_path, out, *, graph_sha256, before_web_sha256, proj
             raise ValueError(f"stale web projection: {result['reason']}")
 
 
-def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None, expected_web_sha256=None):
+def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None,
+                        expected_web_sha256=None, on_graph_accepted=None):
     """Hold CAS lock through optional web publication; publication errors leave graph canonical.
 
     All writers must use this API. A caller publishing two files must retain its
     recovery journal because a crash can leave the module behind the graph.
+    Record acceptance under the lock after the graph write and before web publication.
     """
     path = Path(graph_path).resolve()
     if not isinstance(updates, dict) or (not updates and web_module is None):
@@ -305,6 +307,8 @@ def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None
                 raise ValueError('stale web projection: expected SHA256 does not match')
         before = resolve_design_system(graph)
         if not updates:
+            if on_graph_accepted is not None:
+                on_graph_accepted(graph.source_sha256)
             return _emit_web_module_locked(path, web_module)
         writes = {}
         for name, value in updates.items():
@@ -320,7 +324,10 @@ def update_graph_values(graph_path, updates, expected_sha256, *, web_module=None
         resolved = resolve_design_system(graph)
         if 'design_foundations' in graph:
             graph['design_foundations'] = resolved['designFoundations']
-        _atomic_write(path, _encode(graph))
+        raw = _encode(graph)
+        _atomic_write(path, raw)
+        if on_graph_accepted is not None:
+            on_graph_accepted(hashlib.sha256(raw).hexdigest())
         if web_module is not None:
             return _emit_web_module_locked(path, web_module)
         return resolve_design_system(load_graph(path))
