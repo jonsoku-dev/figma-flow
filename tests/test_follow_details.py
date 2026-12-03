@@ -72,3 +72,31 @@ const run=opts=>env.workspaceViewerExecute(task,{revision:'r',file_key:'demo',pa
                 newer['scope'] = {**scope,'generation':'new'}
                 follow.handle_batch(args,folder,'test',newer)
                 self.assertEqual(set(json.loads((folder/'latest.json').read_bytes())['nodes']), {'1:8'})
+
+    def test_latest_observations_require_the_captured_native_source(self):
+        scope = {'file_key': 'demo', 'page_id': '1:0', 'generation': 'generation', 'session_id': 'native-a'}
+        cases = ((False, 'native-b', {'1:1', '1:2'}, False),
+                 (True, 'native-b', set(), False),
+                 (True, 'native-a', {'1:2'}, True))
+        for gap, read_session, expected_nodes, expected_value in cases:
+            with self.subTest(gap=gap, read_session=read_session), tempfile.TemporaryDirectory() as tmp:
+                folder = Path(tmp)
+                args = SimpleNamespace(inspect_task='discover', read_task=None, resume_chat=False)
+
+                def observe(seq, node, session, interrupted=False):
+                    payload = folder / f'read-{seq}.json'
+                    payload.write_text(json.dumps({'fileKey': scope['file_key'], 'pageId': scope['page_id'],
+                        'details': {'nodes': [{'id': node, 'fields': {'opacity': {'value': .8}}}]}}))
+                    batch = {'scope': scope, 'cursor': {'epoch': 'epoch', 'seq': seq},
+                             'gap': {'reason': 'listener_unavailable'} if interrupted else None,
+                             'events': [{'scope': scope, 'node_id': node, 'type': 'PROPERTY_CHANGE',
+                                         'origin': 'unknown', 'properties': ['opacity']}]}
+                    detail = {'state': 'read', 'native_session': session, 'readback': str(payload)}
+                    with patch.object(follow, 'inspect_events', return_value=detail), patch('builtins.print'):
+                        follow.handle_batch(args, folder, None, batch)
+                    return json.loads((folder / 'latest.json').read_bytes())['nodes']
+
+                self.assertEqual(observe(1, '1:1', 'native-a')['1:1']['fields']['opacity']['value'], .8)
+                nodes = observe(2, '1:2', read_session, gap)
+                self.assertEqual(set(nodes), expected_nodes)
+                self.assertEqual('fields' in nodes.get('1:2', {}), expected_value)

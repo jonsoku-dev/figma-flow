@@ -299,22 +299,21 @@ def update_latest(directory, record, path):
     """Last locally read fields per node. The event journal remains the change history."""
     output = directory / 'latest.json'
     view = workspace.read(output, private=True, limit=8_000_000) if output.exists() else {'nodes':{}}
-    discontinuity = (record.get('offline') or record.get('status', 'available') != 'available' or record.get('gap')
-                     or (view.get('scope') and view['scope'] != record['scope'])
-                     or (view.get('cursor') and view['cursor']['epoch'] != record['cursor']['epoch']))
-    if discontinuity:
+    interrupted = record.get('gap') or record.get('offline') or record.get('status', 'available') != 'available'
+    if (interrupted or (view.get('scope') and view['scope'] != record['scope'])
+            or (view.get('cursor') and view['cursor']['epoch'] != record['cursor']['epoch'])):
         view['nodes'] = {}
     details = record.get('details') or {}
     observed = {}
-    if details.get('state') == 'read' and (
-            not discontinuity or details.get('native_session') == record['scope'].get('session_id')):
+    session = record['scope'].get('session_id')
+    if details.get('state') == 'read' and (session is None or details.get('native_session') == session):
         data = json.loads(Path(details['readback']).read_bytes())
         if (data.get('fileKey'),data.get('pageId')) != (record['scope']['file_key'],record['scope']['page_id']):
             raise ValueError('Readback target changed before the local view was saved.')
         observed = {n['id']:n for n in data.get('details',{}).get('nodes',[])}
     for event in record['events']:
         node_id = event['node_id']
-        if discontinuity and node_id not in observed:
+        if interrupted and node_id not in observed:
             continue
         snapshot = observed.get(node_id, {'id':node_id, 'status':'read-required'})
         if event['type'] == 'DELETE' and node_id not in observed:
