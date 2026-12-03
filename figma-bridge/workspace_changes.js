@@ -23,15 +23,16 @@ function createWorkspaceChangeFeed(options = {}) {
   const maxBatch = Number.isInteger(options.maxBatch) ? Math.max(1, Math.min(128, options.maxBatch)) : WORKSPACE_CHANGE_MAX_BATCH;
   const randomEpoch = typeof options.randomEpoch === 'function' ? options.randomEpoch : workspaceChangeRandomEpoch;
   let scope = null, epoch = null, nextSeq = 0, acceptedSeq = 0, events = [], lostFrom = null, lostTo = null;
+  let discontinuous = false;
   function reset(nextScope) {
     if (!nextScope || typeof nextScope.file_key !== 'string' || typeof nextScope.page_id !== 'string' ||
         typeof nextScope.generation !== 'string' || typeof nextScope.session_id !== 'string') {
-      scope = null; epoch = null; nextSeq = acceptedSeq = 0; events = []; lostFrom = lostTo = null;
+      scope = null; epoch = null; nextSeq = acceptedSeq = 0; events = []; lostFrom = lostTo = null; discontinuous = false;
       return;
     }
     if (sameWorkspaceChangeScope(scope, nextScope)) return;
     scope = {file_key:nextScope.file_key, page_id:nextScope.page_id, generation:nextScope.generation, session_id:nextScope.session_id};
-    epoch = randomEpoch(); nextSeq = acceptedSeq = 0; events = []; lostFrom = lostTo = null;
+    epoch = randomEpoch(); nextSeq = acceptedSeq = 0; events = []; lostFrom = lostTo = null; discontinuous = false;
   }
   function record(change) {
     const nodeId = workspaceChangedNodeId(change);
@@ -59,7 +60,7 @@ function createWorkspaceChangeFeed(options = {}) {
   }
   function batch(expectedScope, status = 'available') {
     if (!sameWorkspaceChangeScope(scope, expectedScope)) return null;
-    if (!['available','unavailable'].includes(status)) status = 'unavailable';
+    if (discontinuous || status !== 'available') status = 'unavailable';
     const included = status === 'available' ? events.slice(0,maxBatch) : [];
     const cursorSeq = included.length ? included[included.length - 1].seq : acceptedSeq;
     return {scope:{...scope}, cursor:{epoch,seq:cursorSeq}, events:included
@@ -68,9 +69,11 @@ function createWorkspaceChangeFeed(options = {}) {
       ...(status === 'unavailable' ? {reason:'page-listener-unavailable'} : {})};
   }
   function acknowledge(reply, expectedScope) {
-    if (!reply || !sameWorkspaceChangeScope(scope, expectedScope) || !sameWorkspaceChangeScope(scope, reply.scope) || reply.status !== 'available' ||
+    if (!reply || !sameWorkspaceChangeScope(scope, expectedScope) || !sameWorkspaceChangeScope(scope, reply.scope) ||
         !reply.accepted_cursor || reply.accepted_cursor.epoch !== epoch || !Number.isInteger(reply.accepted_cursor.seq) ||
         reply.accepted_cursor.seq < acceptedSeq || reply.accepted_cursor.seq > nextSeq) return false;
+    if (reply.status === 'unavailable') discontinuous = false;
+    if (reply.status !== 'available') return false;
     acceptedSeq = reply.accepted_cursor.seq;
     events = events.filter(item=>item.seq > acceptedSeq);
     if (lostFrom !== null && acceptedSeq >= lostTo) lostFrom = lostTo = null;
@@ -86,7 +89,12 @@ function createWorkspaceChangeFeed(options = {}) {
     }
     return count;
   }
-  return {reset,record,recordMany,batch,acknowledge,getState:()=>({scope:scope&&{...scope},epoch,nextSeq,acceptedSeq,pending:events.length,gap:lostFrom===null?null:{from:lostFrom,to:lostTo}})};
+  function fence(expectedScope) {
+    if (discontinuous || nextSeq !== acceptedSeq || !sameWorkspaceChangeScope(scope, expectedScope)) return null;
+    return {scope:{...scope},cursor:{epoch,seq:acceptedSeq}};
+  }
+  function markDiscontinuity() {discontinuous = true;}
+  return {reset,record,recordMany,batch,acknowledge,fence,markDiscontinuity,getState:()=>({scope:scope&&{...scope},epoch,nextSeq,acceptedSeq,pending:events.length,gap:lostFrom===null?null:{from:lostFrom,to:lostTo}})};
 }
 var workspaceChangeFeed = createWorkspaceChangeFeed();
 const workspaceChangeFeedCache = new Map();
@@ -98,6 +106,8 @@ function workspaceChangeFeedForScope(nextScope) {
     feed = createWorkspaceChangeFeed(); workspaceChangeFeedCache.set(key,feed);
     while (workspaceChangeFeedCache.size > 16) workspaceChangeFeedCache.delete(workspaceChangeFeedCache.keys().next().value);
   } else {
+    // Keep queued edits while making the missing listener interval visible to the journal.
+    feed.markDiscontinuity();
     workspaceChangeFeedCache.delete(key); workspaceChangeFeedCache.set(key,feed);
   }
   feed.reset(nextScope);
@@ -109,6 +119,11 @@ function workspaceChangeScope() {
   if (typeof figma === 'undefined' || !figma.fileKey || !figma.currentPage || !figma.currentPage.id ||
       typeof WORKSPACE_RUNTIME === 'undefined' || !WORKSPACE_RUNTIME?.generation || typeof controlRunSession !== 'string') return null;
   return {file_key:figma.fileKey,page_id:figma.currentPage.id,generation:WORKSPACE_RUNTIME.generation,session_id:controlRunSession};
+}
+function workspaceReadChangeFence(binding) {
+  if (binding !== workspaceChangeBinding || !binding?.listener || workspaceChangeFeedStatus.status !== 'available') return null;
+  workspaceSampleSelectionChanges();
+  return binding.feed.fence(workspaceChangeScope());
 }
 function workspaceChangeProbeValue(node, field) {
   const observation = workspaceReadNodeField(node,field);
