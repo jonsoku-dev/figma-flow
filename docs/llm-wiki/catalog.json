@@ -1,5 +1,6 @@
 {
   "changelog_versions": [
+    "1.5.3",
     "1.5.2",
     "1.5.1",
     "1.5.0",
@@ -24272,6 +24273,330 @@
           "version": "1.5.2"
         }
       ]
+    },
+    {
+      "commit": "4f4937fcc64a1d4b9f1b5ac915025c8772e2bb47",
+      "diff_sha256": "4d2401da72b76988f292d84955d28d9f47220864d711f8d25f1a8f88387c2437",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/3eaf3b0f31aceb3c569d7f73b6e8d92979f01761.md",
+        "docs/llm-wiki/patches/53053113f1f37444b40d85a97b049a48b457d276.md",
+        "docs/llm-wiki/patches/800f285c0dee23c7e7833076e684cf7ac3ab3e53.md",
+        "docs/llm-wiki/patches/a0e5d4df5adce5628220aec9fe2941c11bacdaf0.md",
+        "docs/llm-wiki/patches/c7981e417239062bef48de92420c9e56b8aaf58b.md",
+        "docs/llm-wiki/patches/ee5fa85435099d3fde7388cea87f391cc90b6bfe.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "ee5fa85435099d3fde7388cea87f391cc90b6bfe"
+      ],
+      "subject": "docs(wiki): close reverse sync recovery verification",
+      "tree": "8d4d4d32980009c824ec32adb1e77dbfa50be5af",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "d5dfc5a578af1468b27021d4438fd9890bb5717d",
+      "diff_sha256": "c8814f06434c4823a6f78a74b747114fc9b5ff5d4265b68b8b9e41df5f3ad40f",
+      "files": [
+        ".codex-plugin/plugin.json",
+        "plugin.json"
+      ],
+      "parents": [
+        "4f4937fcc64a1d4b9f1b5ac915025c8772e2bb47"
+      ],
+      "subject": "chore(release): set Figma Flow version to 1.5.3",
+      "tree": "f4643ade436d1c914c2835da47368d49b00fdf78",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "eeeafb0f20a064404dc2b77f7febdf0dcd087271",
+      "diff_sha256": "be0efd6a9570e46db0591d22249b5291a602b44ae6a32e05cb5b875106deb3e5",
+      "files": [
+        "tests/test_graph_recovery_receipt.py"
+      ],
+      "parents": [
+        "4f4937fcc64a1d4b9f1b5ac915025c8772e2bb47"
+      ],
+      "subject": "test(sync): reproduce interrupted native repair receipt",
+      "tree": "c6a412c55e7398a028451197a906a0d39524aad9",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "6eb9d4b13085d0805d5c094986f2d71154b0f85c",
+      "diff_sha256": "83e7a4bed6c21f7161c7b34f2d7142c840d07a5f1d671f87b21928fa3a789f7f",
+      "files": [
+        "tools/graph_design_system.py",
+        "tools/graph_sync.py"
+      ],
+      "parents": [
+        "eeeafb0f20a064404dc2b77f7febdf0dcd087271"
+      ],
+      "subject": "fix(sync): recover accepted native import receipts",
+      "tree": "879c648c2d8870c6e8ec8da319ab66bdabf33dfa",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "29086d9c2a526b1b5666237d19a5e8281019e4cb",
+      "diff_sha256": "293a28f10ade1d3ad872f82fecbe9c492776ac5950b918bd8f5a983d34e585b5",
+      "files": [
+        "tests/test_graph_recovery_receipt.py",
+        "tools/graph_design_system.py",
+        "tools/graph_sync.py"
+      ],
+      "parents": [
+        "d5dfc5a578af1468b27021d4438fd9890bb5717d",
+        "6eb9d4b13085d0805d5c094986f2d71154b0f85c"
+      ],
+      "subject": "Merge commit '6eb9d4b13085d0805d5c094986f2d71154b0f85c' into fix/1.5.3-release",
+      "tree": "de4dc4dd3e0aa92412f2f930009ea2538474d51b",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "42b7fe13c28993c1a0d6292a1fb0585f09022015",
+      "diff_sha256": "7ebbabb692d37a0001cd6a2dec38abc61e9c8c5909690838f94dc3c5ca882578",
+      "files": [
+        "tests/test_live_recovery_roundtrip.py"
+      ],
+      "parents": [
+        "29086d9c2a526b1b5666237d19a5e8281019e4cb"
+      ],
+      "subject": "test(sync): pin watcher recovery of an accepted publication",
+      "tree": "0c0a59f58a7489811ad6825b4f9a4e36b260d472",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "7d0b87b6a036368acee4d59247e409677a1f08df",
+      "diff_sha256": "27fd061f84c90b9f4e477d3e6fd9c3fb6c045eaef8d7f90937d39af5e4140f1d",
+      "files": [
+        "tests/test_figma_control.py",
+        "tests/test_figma_live_projection.py",
+        "tests/test_journal_properties.py",
+        "tests/test_workspace_changes.cjs"
+      ],
+      "parents": [
+        "4f4937fcc64a1d4b9f1b5ac915025c8772e2bb47"
+      ],
+      "subject": "test(sync): reproduce live reconnect and watcher replay failures",
+      "tree": "68b89cdf996d2195ea803109f226470e1eda7613",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "6191e6afbdb1a8df86d728e99e6da94ca82b8364",
+      "diff_sha256": "fab63adef26e96275834db6d9ceed5897cd091a0799c9e0368c00e82c147e963",
+      "files": [
+        "tests/test_figma_live_projection.py"
+      ],
+      "parents": [
+        "7d0b87b6a036368acee4d59247e409677a1f08df"
+      ],
+      "subject": "test(sync): drive existing publication fixtures through the watched batch",
+      "tree": "7f9a0356bc2601b705116575c87968ef47d5daf1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "924a445179da7909a05071b1a5001fd1270300ec",
+      "diff_sha256": "6c8843e67dd9dfed137e1ab603bb6fcf203dc7bfb98c011500d1ccaf6c0777b4",
+      "files": [
+        "tests/test_figma_live_projection.py"
+      ],
+      "parents": [
+        "6191e6afbdb1a8df86d728e99e6da94ca82b8364"
+      ],
+      "subject": "test(sync): detect a stale web projection in a no-op live batch",
+      "tree": "1cf542ab98707daeb5aca36482cc5d2b5f391248",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "e8a5b58f11251e705ad6f37e37bf7752cdeb1d02",
+      "diff_sha256": "dee60719a0e5c16ae3b10cf094e5e22c1abf9cbb0dd38a6cb09547977e6cb809",
+      "files": [
+        "figma-bridge/workspace_changes.js",
+        "figma-bridge/workspace_control.js",
+        "tools/change_journal.py",
+        "tools/figma_control.py",
+        "tools/figma_follow.py"
+      ],
+      "parents": [
+        "924a445179da7909a05071b1a5001fd1270300ec"
+      ],
+      "subject": "fix(sync): fence live edits across reconnect and replay",
+      "tree": "689fc6bab2bcbb5cb495bd9e84f1ca28c902afb1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "e2b166b2c9ee7d1f9be10fa9ee68681011f1eeed",
+      "diff_sha256": "bf286d291efe75289173b1ea73ee821c9db07a99a31d65e37ba85043a87c1db0",
+      "files": [
+        "figma-bridge/workspace_changes.js",
+        "figma-bridge/workspace_control.js",
+        "tests/test_figma_control.py",
+        "tests/test_figma_live_projection.py",
+        "tests/test_journal_properties.py",
+        "tests/test_workspace_changes.cjs",
+        "tools/change_journal.py",
+        "tools/figma_control.py",
+        "tools/figma_follow.py"
+      ],
+      "parents": [
+        "42b7fe13c28993c1a0d6292a1fb0585f09022015",
+        "e8a5b58f11251e705ad6f37e37bf7752cdeb1d02"
+      ],
+      "subject": "Merge commit 'e8a5b58f11251e705ad6f37e37bf7752cdeb1d02' into fix/1.5.3-release",
+      "tree": "870e878f4bb166bba55c6392feee55d133cbc78b",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "acd8de125ddb66bc7f8ca0e1ec5bceec6d472d10",
+      "diff_sha256": "ece921c76bf761c3b2432ff9b871fefdc917c4f1c43c6b83be77e12794cf2912",
+      "files": [
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "examples/graph-ssot/README.md",
+        "library/figma-api/coverage-baseline.json",
+        "specs/live-change-sync/graph.json",
+        "specs/live-change-sync/spec.md"
+      ],
+      "parents": [
+        "e2b166b2c9ee7d1f9be10fa9ee68681011f1eeed"
+      ],
+      "subject": "docs(sync): bind reconnect and recovered receipt acceptance",
+      "tree": "52eab36f9cf58806346339b2e242376fc6e38cce",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "4951981022fa7935a914f636106aa53581170252",
+      "diff_sha256": "3afa700e06bc1c2d1d9ebb26b04232e439ad1f1753ac77a92d821051b20e8373",
+      "files": [
+        "specs/live-change-sync/formal/AcceptedReportRecovery.tla",
+        "specs/live-change-sync/formal/LiveChangeFence.tla",
+        "specs/live-change-sync/formal/README.md",
+        "specs/live-change-sync/formal/live-fence.cfg",
+        "specs/live-change-sync/formal/report-recovery.cfg",
+        "specs/live-change-sync/formal/verify.py"
+      ],
+      "parents": [
+        "acd8de125ddb66bc7f8ca0e1ec5bceec6d472d10"
+      ],
+      "subject": "verify(sync): model live cursor and report recovery guards",
+      "tree": "312a20c9ce9153002bf0f9900d0a323843db7881",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
     }
   ],
   "pages": {
@@ -24394,6 +24719,7 @@
     "283c9c2353bf54bb3938fe85ceb4ea0214b3fb15": "4e082609c18f16cd918545ec7f364eb4ddc99a75bf4b4e96aa2bdb8a9e87f2c6",
     "28eb39bc286e5728563d0b204928c7e323a6259f": "43cbe4f1a707d200c686c23ce4a9e4522728aee99b3c3749e2c77801b2aa7960",
     "28fd80f0f084450ac61220ddbd7c471367c3358b": "087597b8f47d55c206e2721f006609c67c648cf34edd4d2f80cd7bf13d1f8f09",
+    "29086d9c2a526b1b5666237d19a5e8281019e4cb": "f96a1007f1f4fddbff217090f7e522e9d773fcbb594d0657f1bb2511918846bc",
     "29198999ebfe2aa9975576dc5792939315fbc850": "a045523c07d77719a1090426b2ecaa07143bfafb7e75c1a5829e0570b2116927",
     "297cfb0ee659379e781ea0eeebcb4e2363870e43": "12e38cb86e0fad78c4a195f77847631f2863be450a75b1bf7dd6407ba2e8293f",
     "2a5bec07b6b887e4ef8ee40582484ae2a3d0b0cc": "59bd8761fc1af3202993762f59abf544808f78bb69ebcd35a464eb661b3300a2",
@@ -24469,6 +24795,7 @@
     "42752d575ebe17ca5b10a176a29d6525719685b0": "86abf1a25289370752187249e5f15d959da958f30c2dfd80b0aa43ace4e8d421",
     "428a358688a50116956006b734b5ad850c88bbf6": "fe6e2939926d72b3d1b95870813b4be17831db8599445ed3fdc3ff1e389a87a6",
     "42ac878ba11ff3837fb0b5ed52dd38aa8e94304e": "ea8094d041179de501c98c40a98d871d1f98bba2f1a2ac6b4396aa754f5390f7",
+    "42b7fe13c28993c1a0d6292a1fb0585f09022015": "4d3d716faa7a857c3dd89e868acaabbeccc47e538bca5810bd0fad3723690dac",
     "42bc1e29f797383fde8861fbced671a9091b7ff5": "4db16a1af405c3f144124d689eacc723e3f6d591bd88e0673b5133f4a3e8872c",
     "42d1c1893bc3325c029ff36dedbe399b04b69bbe": "c9aba5583a679c40c9cb96c775783fb8062204ee58d423008f6daf51303363db",
     "4323d51412753aa301cd0b42877cc063c12ec02b": "2629fca2a52966e212f325537d8896e40de8a51bd92556582a043630979d6d40",
@@ -24486,6 +24813,7 @@
     "47edd8f73e47b3e3d605f55fd2cdd11596e2c803": "2d299112a943c73814aa50afd4575357b4c030ca2dcd2063794d45daf401d554",
     "493ee6f561112181f82e90a45b58fa35482c7219": "1fd28fc76114b59787c226c4b7dd58020843dde5aaa362ffd9c09ecbcdc7c512",
     "494f63f62cea516fb5c626e183a0584b0e00c834": "16abce4e1a5d643c04ce1162c9a56583ca8ef8c12f54c0953118f9d64177652e",
+    "4951981022fa7935a914f636106aa53581170252": "1c4aa68753d552e011600213e2f647ac39d6b7f20bf3106fc35c80391068f2a6",
     "496d6096c3e6c4e38d09eb77ac87507e2c9d5d99": "d02a113ff2f37fe061ad0264505d119c0550c1c86e55fb8f887e46b2704cbfb0",
     "4a6314c0584daf8ae1615ea73d8e3d79b60a73f6": "d760ff1beea172e5f9d98a2ee29c912124e17628e5f04b32b876aaa6f49a6533",
     "4aadf135a82d1bd4a0dde2fbdd525cfffcd93a6a": "2bfa8003fb557d7d884bba577c3bb1e99ebf97b817b3a251ae4d57ced8589d1a",
@@ -24507,6 +24835,7 @@
     "4eeaa890a7b526abfa23060644840ed3de05502f": "f81d4d1e69234c35e99d360a3dd7413c838857c6d604e45f9d3592405afc5e5c",
     "4ef1c8e5c6b038ea26f097d67a962daf4ae6f477": "f6feab29268d0a5813611c966c700caa6e3c159cd39c64ba18aab4796d80f7ec",
     "4f451eec0b49366519297f878867b05aff0ff197": "7e39a2816fd58475e28395184ac2d02fdf2159e38835310d4fb77288086b4261",
+    "4f4937fcc64a1d4b9f1b5ac915025c8772e2bb47": "8c795bd6c40c1dedaef4616436ce43c39d045af0322de820b0a8d8fd33a057c4",
     "4f75cb4af31947f6d4eda1f270279fa905a7c45c": "a6c8ed3f9a0e00ce494fbfe1db429a236da0fa7afa39d0e1c32cc8312dcf7cf9",
     "4fd5cfecb7b0a201cdd7fcc5b409e677de2eb3c2": "93497eea9992f6ebfaac86fd6f7b7273e21c612a162a1135b72ec4eb49c1d917",
     "503a532696a7c9f912824d80c3157ee11eaefcd0": "6dc5716ec717ab678f90c0fbbfbf17020e4f2793250f2c56ee2aab4d3d8c1806",
@@ -24556,6 +24885,7 @@
     "615ea284259ebe8dd27d99421dba26e08e8d491e": "25a62b488fa3215b28c657c2b9f2822c98c5528bd7b96f5d993cc595facf10b6",
     "61647d636f23142c76d453f24512566043c40517": "7eead01fb27d1f5a6df3152c9447ed5e452bb79ec23b22f4772a3d6e58085ce8",
     "6178905a1f182e5fcfe7b3fdf22fc57116544ea3": "4b6a4221497ac7e0105a3b0096b3ae71681813f43a94c6b0f1c4e30c3c826a5c",
+    "6191e6afbdb1a8df86d728e99e6da94ca82b8364": "3ebdec9fde673dc07d35a38401482830355051e7718e43a33b4d58e3b5d847de",
     "61937dc11c4540bc3c5e88412f449389470647d8": "5f8885938a63573aee5223c6e20a4dbad7f39f7d63041004eba81d88d56d5589",
     "61a31cc9203dc88e5cd952958c71392a55d3bc93": "0aaac5618ee1ad0926f5ec91a8b160714d18d7550a6625fedda099f93968bd05",
     "61b895d79165ea69a191b5e9fa8293cfc0539a93": "9c1fb90915b507daab50c273a9e4dad28bfa5e49d809c7fee2e8ec80f12f1a8f",
@@ -24591,6 +24921,7 @@
     "6df3d7849b82bd36526022e47a276e49f9e0faeb": "5de4e85f36ca52686ae7655313ac78e326c7dff764261b32834030f500b91ebb",
     "6dfbada003d37e68c3935e2983b7e393c798c3e4": "d4ac49f560cd4d976fdb8dbbe8b9d2ef0dbc1c8eae3116df4d1606b3b38c2307",
     "6e7b2174eac971cf8fb391edabeaee07866a83a7": "0057d00e26f588355c7c8c7ffc173b63a2efed64d02cba968d48a45702174a16",
+    "6eb9d4b13085d0805d5c094986f2d71154b0f85c": "7b7fd232b8842b0d4239e2636318153829bd5a1fcdd1f68c860ddf272758caf7",
     "6ec02b361471ed9d9053db42ddca08a435616626": "5f962b5ee8db8dff517af374985a343f0e74c823211ec1c03b8d54c2890ca8cf",
     "6efda0fe6fb092f0f0672817101610194d90f400": "ab1adc325e57ddc7e1d27ad5b0ee6dea01a8eb0beade3d284276781ba06bee40",
     "709f11042d3aa621dd47a064168828f6aa4f828d": "d54437dbbde2e4f42c8b83d2b46aa7db79c0cffa48eeaea18e1a3bd8386ce0b3",
@@ -24618,6 +24949,7 @@
     "7ba864310c66d6f972cb4b9e15cacc04c3761ccd": "6b8b7e52db476fbb4ddfb6330a32b0747fb0548cd21b6fdb94c91c245843e109",
     "7bff2100bccf6db00203cc5351c8773026783d72": "4bf77332ec7b7f05f26b5da425a0f61bee71c346e6e1e8eb8fd28d12681d9f1d",
     "7cf6d3813e5ed9efa3a6db9a8d55705e86c89e23": "01a66873db762928ac86ae9c9c1b95962b2f511602e0dfd9f1919a59c9ef4fbf",
+    "7d0b87b6a036368acee4d59247e409677a1f08df": "8b0693960314555569a0c352114cec4476e3c9517f541f9fa798df4cec8896c8",
     "7d1249ed100f0cbd1ee13c0edf121d9f57e6821c": "0efd9598550ce33bf51a32bc74c3b9d451208ef499d1a13412dfc9d7458459e7",
     "7d2f41d9652ad228d42e9a1aec813c76b4ed204d": "3bebbd5477e9a93d753408df3c43f45defb51cb11630f0b43a0d8b33a8aa6584",
     "7d6af33f9617d34cbc149e47d47d5cc862b41b98": "0e074e1d1a06d531d1572511b4e20a1ed3096f10955142c2223dae9908fc0fe6",
@@ -24667,6 +24999,7 @@
     "91e394ca399a987bccff4e785e1c49964e153fdd": "ce84d749c4b86d3b2aefedeaf054caccf97063b8455c9510b5e2d5a1cf604f99",
     "91eb4ce74dc14d3160669bf1e96e329fbae5356c": "dca7c34810ada2e732a3fe8daa3ada53aff22ba7ad768969aa8af29b58612593",
     "91f7dd2d32b4d750795c7fd631cacd5cb64560fd": "03ff0ba22e19d6070a88f4699ef29c85c120314e212e889a517195bdc3345e7c",
+    "924a445179da7909a05071b1a5001fd1270300ec": "35641736e1edd658e017654f44ee0fd1aaa0e4fe83e283b2f2edfead7223cbe8",
     "925aa87a8b7b16d7f7a7b64671bc3699933b091b": "8ae80f9623c8bbd254de75e1a9b635f1dd3f599f15bb992a68a9002540160079",
     "9316383a6db5e580d09b5ab7d9230decafea74d9": "39b6c6c6628f46790ac4d74257f67f00dd4da188a21743b5e6e209a802822336",
     "939f1b997d8cff3bd6efca5c28a9c2a23cd41785": "b9c2ed153924c89dcb8e7bad839fc2716a3bb1db49787092c20c5a372c80cf1b",
@@ -24757,6 +25090,7 @@
     "ab8b1fe594b960fb2b22936dff34e3b7e711ff21": "eeda4fb2ffc63662d4b6bfe478bb32f4b5446a1fd635c3d371bdea59717ace03",
     "abd3af873fa7cf47a02f7c8aeaa1825f46ac7e1c": "e6c6c4b562e0fbf140427409daffde76379770fe8185ef4e5c13c8ca4fc442e3",
     "ac02ac4a7d5b5533cc34263571fad4e35202c7d0": "92cf396256b520aedd3ccca2dc19fb89c3c5bab36b2a8f938a0d4bf13e1311a5",
+    "acd8de125ddb66bc7f8ca0e1ec5bceec6d472d10": "d6f0ad639052339f8e2b9af1c12fd963c048827c4b31019da58ab9bbb5600e20",
     "ad05cd323ec85de8647e81f1a5f07c1c25df50b3": "e3db4f59875d334eac56cab7ba5838779f8911789c83c47e4c64942a25bd2a52",
     "ad26c908c5db034ef58d253e4c125df3e2afe469": "9ea9c5931192270625e371cf4f13747a06bd3965aaa7b3ffc60426ee5be8c12c",
     "ad7f9b8604734a64f843179ed9f4f4a00bbfca9b": "738f1069b27c83ece84ac03dce656a6c191ac7103ec3dd833a0d92e0f08f7944",
@@ -24876,6 +25210,7 @@
     "d44a2a6f2eb4051dc8dceb4f1db1bc1f8336462a": "d4e9b6a58dcf1004b438375ccf1a77267a208edc7e63c24c70a791156ffc9503",
     "d4747516cf1b83413d6a555563331cfa45be25f0": "fc8859387aa30bb3ff71bc55df0c030ccc39e27f36db9703db592f96a687cb6c",
     "d5b26f079e3b2a38ba141877eca8b5782a1bd895": "51e3737b69e692203b3793ec87ac79b7a59adcf0c7c97a42c63e848340ce1a9a",
+    "d5dfc5a578af1468b27021d4438fd9890bb5717d": "3639cdcdc470d7addd86aeeb3326d7874cbcdb2822c656f27c57a8a5ef175c52",
     "d6b32a64bffc0004267f1b09fbc456443862f967": "40d2ca9ed18e54c11fde41a4276d3a8c27f2e531afa9ee6b359f37dd6fdc9016",
     "d6bbffe1e59e69184d2188e84ab694b736516f01": "6330d2d1e557456f41e35af3042b74cf5a3a3f0277a68dcd687f6bf0c5fefb7f",
     "d6e35da1559f20ba25c443f8c4bb5e387211652b": "7b607f99cb3837cbc31550dd6a0c76a3c55cc1dd08bfb1c2431ddd57034953a5",
@@ -24913,6 +25248,7 @@
     "e179df281a870086582ad25cf649931af5a8eaa2": "de33cc89a9d33c7501cc86e72de532a079cd21535201fd327717cd04a323c63e",
     "e1e228cc1139f48120d32f04dc01362a98e15854": "aa30b05f1be5ebcb4aaeeb36b3169898cde5edce0fad3829d5224b0e27a9f3de",
     "e218e68b9870dde760cb2d5ae27e05b817ee58d9": "b0e98d3ec11700be4794eb854a34f014dd56c869dac1d76868ff08b78f133ebd",
+    "e2b166b2c9ee7d1f9be10fa9ee68681011f1eeed": "5bfefdc0554b01f341e275fe1e0f6db9506f583ee5dfc65b3bac94d8a4029949",
     "e2c05a76e035b0964d3b38ea8d07a8451e1bd79d": "9d43237197abd96e955fb97382b3735b4c63e8724f3f071cabc2071996284b32",
     "e2c2ab6071bc7513d3b22b472b607b57054e6bcb": "ff44af736cddbed10c9e9860a1927fa144615b8bdc1983a97d430c6de2cb1f35",
     "e2eb9ab584dae61b97f497810cfd3ebf0f85a207": "cc7b7466ccfae7f2fe471aa3ff981d35b8b5620136339fb001eead1ebd2e83e3",
@@ -24937,6 +25273,7 @@
     "e86cb81decb3b369f59d4e3799945f996d342eb9": "8499a65c22ddda33e11e16f65487cc0b74524a2c8f5cde7db46889c0399ffda3",
     "e8855f9227d3487fb427339323527060ea32be8d": "41dc5618d0f588cd0f7c40ee6d6f23a2713a723c5e32f7d7db179b8487f666af",
     "e8a0ba7e7d6ed97c6f9e594114bfc44430e72f58": "f11c95546d483e9c14f6ef1df9b1ba3b6cb3277a639ec5b2d8d5e1c3ab62fc38",
+    "e8a5b58f11251e705ad6f37e37bf7752cdeb1d02": "636fb2ca06687ff5a6bacee7044782f29867e59107ada6dc01746fcd603252cb",
     "e8ada75f03b253aed9ab4d9528872575f7cc8051": "69fc0a6c5fa74eb53a7f7ad58ebd1d0543b9564db9f88047d9a6b74a76b2b407",
     "e8bd9e19e0d9294dbb5386d64ce8ee4be2f97d30": "f1365ee1a385ce567c45ab2661cd02165caed35b16eb5f6d0df9a2b9888dc0dc",
     "e92b3ad6e251fc5c2db009036ab8696e45396a38": "6aabcc73c48ea208cbbb35b77713f052a513cd338646b3ea94ed4f4bb963fe13",
@@ -24959,6 +25296,7 @@
     "ee4f40a0eb3ceef5b87697a13b2768ae0dc1a67e": "5a9fddcce5e54b7589547706f7bab366777a77d6fc049c145cc25679496b7b33",
     "ee5fa85435099d3fde7388cea87f391cc90b6bfe": "65eeae413bca26652c558781506be1c5c34d559a6a16941284048445a74594d2",
     "ee61c93b47d9938c6379d1ea1b638d449338b48a": "3d6591e46d44e765c244ec83a173aa347fc7a6a5aa78c5bb71206738fdcd632f",
+    "eeeafb0f20a064404dc2b77f7febdf0dcd087271": "77847e094054084ffd73d230430a2e116b48c0e3fb9338bd97b2c3dde62d6ba0",
     "eeeeae315cca7b193a791969123ce09343c165e1": "2efefee67d35baf3de35e3af7ac0428c281a53b8ab96ea62a99f44f5787c5984",
     "ef00dddce6ed5d06701b2c6c870762f9e14f6029": "8bc84fddc14d567fae61668f0f0cffcd7b9a4172af968361749ab8a885196c8e",
     "ef21c1b47e63649a54d9b1aad2d1ae0409d8f1ac": "a3ace5e77b9438ec44ca8ecc63dd09bc19c75ad61048148d728096eaa9bf5655",
@@ -25239,6 +25577,10 @@
     },
     {
       "observed_at_commit": "494f63f62cea516fb5c626e183a0584b0e00c834",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "4951981022fa7935a914f636106aa53581170252",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -26164,13 +26506,21 @@
         "v1.5.2"
       ],
       "version": "1.5.2"
+    },
+    {
+      "source_commits": [
+        "4951981022fa7935a914f636106aa53581170252"
+      ],
+      "tagged": false,
+      "tags": [],
+      "version": "1.5.3"
     }
   ],
   "remotes": [
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "ee5fa85435099d3fde7388cea87f391cc90b6bfe",
+  "source_commit": "4951981022fa7935a914f636106aa53581170252",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
