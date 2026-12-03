@@ -142,6 +142,10 @@ test('current page binding uses nodechange and unbinds the prior page',()=>{
   const batch=e.workspaceChangeFeed.batch({...scope,page_id:'page-B'});
   assert.equal(batch.events[0].node_id,'0:2');assert.deepEqual(Array.from(batch.events[0].properties),['characters','width']);
   e.figma.currentPage=pageA;e.workspaceBindChangePage();
+  const boundary=e.workspaceChangeFeed.batch(scope);
+  assert.equal(boundary.status,'unavailable');
+  assert.equal(boundary.events.length,0);
+  e.workspaceChangeFeed.acknowledge({scope,status:'unavailable',accepted_cursor:boundary.cursor},scope);
   const resumed=e.workspaceChangeFeed.batch(scope);
   assert.equal(resumed.events[0].node_id,'0:1');
 });
@@ -260,4 +264,41 @@ test('native events and selected sampling share a baseline without removing unre
   node.opacity=.6;
   e.workspaceSampleSelectionChanges();
   assert.equal(e.workspaceChangeFeed.getState().pending,4);
+});
+
+test('a negotiated read fence covers only a continuously available, fully acknowledged feed',async()=>{
+  for (const editDuringRead of [false,true]) {
+    for (const advertise of [false,true]) {
+      const calls=[];
+      const page={id:'page-A',on(){},off(){}};
+      const env=load({figma:{fileKey:'file-A',currentPage:page,ui:{postMessage(){}}},WORKSPACE_RUNTIME:{generation:scope.generation},
+        WORKSPACE_CONTROL_CONFIG:{url:'http://localhost:1234',token:'fixture'},workspaceActive:null,workspaceHomeSession:'home',
+        workspaceState:{history:[]},workspaceServerHistory:[],workspaceJournalUnavailable:false,workspaceInputFreshness:[],
+        workspaceTasks:new Map([['task',{}]]),workspaceRefreshJournal:async()=>{},
+        async controlRequest(route,body) {
+          calls.push({route,body});
+          if (route !== 'poll') return {};
+          const batch=body.change_batch;
+          return {change_fence:advertise,changes:{scope:batch.scope,status:'available',accepted_cursor:batch.cursor},
+            operation:{id:'operation',claim_id:'claim',session_id:batch.scope.session_id,revision:'revision',
+              file_key:batch.scope.file_key,page_id:batch.scope.page_id,key:'task',operation:'read'}};
+        }});
+      vm.runInNewContext(controlSource,env);
+      env.controlExecute=async()=>{
+        if (editDuringRead) env.workspaceChangeFeed.record({id:'0:3',type:'PROPERTY_CHANGE',properties:['width']});
+        return {format:'synthetic-read'};
+      };
+      env.workspaceBindChangePage();
+      env.workspaceChangeFeed.record({id:'0:2',type:'PROPERTY_CHANGE',properties:['width']});
+      await env.workspaceControlTick();
+      const initial=calls.find(call=>call.route==='poll').body.change_batch;
+      const receipt=calls.find(call=>call.route==='result').body;
+      assert.equal(receipt.status,'ok');
+      if (advertise && !editDuringRead) {
+        assert.equal(JSON.stringify(receipt.change_fence),JSON.stringify({scope:initial.scope,cursor:initial.cursor}));
+      } else {
+        assert.equal(receipt.change_fence,undefined);
+      }
+    }
+  }
 });
