@@ -25126,6 +25126,77 @@
           "version": "1.6.0"
         }
       ]
+    },
+    {
+      "commit": "906d11bf9d7bbe56eb55dedd74c51f8eb8ae06ab",
+      "diff_sha256": "abc02b0098f7d427a29fd7f569683ea03520d68102c6ea1e878e123d34c28126",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/5f76603ae53ea923a505b4f4fdb6c076240f2198.md",
+        "docs/llm-wiki/patches/e3700a9b37c9cbe20b12a0234728c123281b14c3.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "e3700a9b37c9cbe20b12a0234728c123281b14c3"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.6.0 release preparation",
+      "tree": "bb9305ab711899774b167efe127ecdc8270b5516",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
+    },
+    {
+      "commit": "5a70397468e7f9449512e6a1edb2510ab16fb9b7",
+      "diff_sha256": "baf69588745319135443d88ceb322c0ee4edc0f275afe5ffd9c8b099e00f484e",
+      "files": [
+        "tests/test_open_docs.py"
+      ],
+      "parents": [
+        "906d11bf9d7bbe56eb55dedd74c51f8eb8ae06ab"
+      ],
+      "subject": "test(docs): reproduce startup failure without reverse DNS",
+      "tree": "a8420d690649788c089f6eb5e397f6df46690e43",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
+    },
+    {
+      "commit": "d193653f05f969d381b5fa6ab688a939ee419088",
+      "diff_sha256": "6057626579bca4da9024f98991970bef58d55df8246ce3b3f160ea366f4fa742",
+      "files": [
+        "tools/figma_control.py",
+        "tools/local_endpoint.py",
+        "tools/open_docs.py"
+      ],
+      "parents": [
+        "5a70397468e7f9449512e6a1edb2510ab16fb9b7"
+      ],
+      "subject": "fix(docs): bind local documentation without reverse DNS",
+      "tree": "e9c310e8b45aad3a873032caf45d06d0b85c1f53",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -25398,6 +25469,7 @@
     "5a1c20bd56951111194253efa143f5df5765f396": "2975c4e4ec26a3feba629fc3a6c43921c159eac9aedbb9d907645ccdcffba26b",
     "5a23f947043e5721f3ff849c46400691f45193f0": "db123be0c7cc98ae7d29e7a145811da5026f05a7044b8d6963dd6ca23b7266e8",
     "5a3a88fd6760b7822a6efcf98ef26b0f9f881434": "e82f0693d61fe8491856809f626dd39b08bdcae9a2988f6e1d3edf6c9deb704a",
+    "5a70397468e7f9449512e6a1edb2510ab16fb9b7": "ad505a1b2c50119ebf110b21fdd4e4746d1e5851c321fe4fa23dcee1859867c7",
     "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5": "b820d8a22f54b3ef4b4e9f531ea0929e66f257418c72969b5cacdbe9ba37c94f",
     "5c7fd51084bb5115ff99d81763272b4a6ea90a60": "3ffa367dc00f3986850130c31c44c1853005ce2d6f3fc200bac6ad745c080a79",
     "5caacfd96b70a03abd80d331a5a8b5317a38e2bf": "4ce682d00bf0b76e1ce62a1b57399ff7991959b367e5eec3f0b91282aa319ca7",
@@ -25527,6 +25599,7 @@
     "903d1721ef869ee38965a4e29586fab78e4378b5": "6ecabc9498824548ce039d78690eb3211948a82f7e3e7b347d85ec7ede229022",
     "904175b5b8ed48f6c2a3bd5f8c23ed0066dfb3c2": "cdfb13022a7047be39eb743d13708beb50fac6e7bd7ea51d429fcb570fa56355",
     "90629b118330c1729329ed17fff6c88be2cb6834": "a7102fc2bbbcdfee352350c4856872af73a9751c941f532023bb644795458f6f",
+    "906d11bf9d7bbe56eb55dedd74c51f8eb8ae06ab": "810038a7e8a774ac451f0ea00c3b387dd4718521b821908cb0f2e4764af1b0f6",
     "909e90c43147dea85d16d199945255ef59774d3e": "43114b199a9dadbdb76d90599c94e557e1f261c3a2e89dbea43caab087cf5d7a",
     "90f9195600dd54131c80a817bebdd88fd63fe52a": "c00c37d72810e54a0b74e50d4fdb5bd29039c756ec0bea59681618d98bb7b958",
     "910e7aa74da7c142d7798dbba12e0920490b38cb": "d0f3ac89ca7d7b9bc1ff343116a7f8d42680ae2bcc2347f0069fda8e0ba08f3e",
@@ -25738,6 +25811,7 @@
     "d11f03820c9d71bf3974bbe32fac5ed380d83f3f": "7d59b2db6650075a38a898215267f3607960f4f703ebe503b37788aaf471d825",
     "d12b467a821bc1984f3166f646f5359b208171fb": "53a719238ee62586ab01c8ecc53269aa5ab60eb84265679cf52597c76052a781",
     "d161ee42784220bf20a3fb0649fcb7d3c3c3af18": "81899b8b791caf981018417dcb41425411a6356308303a68ecfdca51b6322098",
+    "d193653f05f969d381b5fa6ab688a939ee419088": "682d5db2dae4c579636f2ea59ac9c824205d29eb1c317e6e8254ebc15405583f",
     "d2035bc66468b51fef14f8e1c7902391cc0a41fa": "9343ed92444ecdee1737b27c9dd5ad9a42cab7fef8962ad84ba51efa1e24bf22",
     "d2122ffbe9ec04470f69dba3010eef0def1fdc6b": "3bd936504f621cb92eafa983678f89bf0f9b38ab7415ca0dd129171d1ffefcbe",
     "d26df89c9f8b0ec5ca704c02acc07c23222e6047": "44136ad2fbad548dccea5a15cc40d7c47852d9494ad54088a7aa094d03828da3",
@@ -25793,7 +25867,7 @@
     "e30b9a4ffc64f294d1404498f3c9171c313b5faa": "fff018015bad794c8744763d3d6b28f31a902dc8bc5dcaa526f937d6706dcd02",
     "e34a0b87f2c9b44a6d6f90a79fea37c362731ba3": "35ec28712d8edc498614df86ee892de967ed22ce92bef9612d107b6b286cb09e",
     "e3634ad2c9254c101b1db93a8ff50aea1ec0598d": "f66fd3eba76f5f86dba342ce68e30a765be28a4e7d1f8f0eb35abded281f354e",
-    "e3700a9b37c9cbe20b12a0234728c123281b14c3": "de26e6229524d7f71e226ec1b03b7aba988d0afedf841a02dd20513b6e0e05cf",
+    "e3700a9b37c9cbe20b12a0234728c123281b14c3": "abd8a86c67a09774fe4319650937abb214604ba49a12883df8f9744246fcf3cc",
     "e3843766a60d3356cb1964f633609fbe101fdb83": "6d5b5a2f6fc1bd913c9f2a1b1c018f4c88ccc6434270bedc4f4b115dcda64798",
     "e3bb0505b011f77a656e096b821c7d0d01f2990c": "3f706b2efe5791d50864dc484452b0faf592f55a8cb7bf056adbb2e4dd6510e1",
     "e3f69e75cb617d790df03be523ab1fb4ee808770": "719d68fb7e94d492a0c8846f631c58eab2da477d68dd52b6694a420b37ef44b8",
@@ -26504,6 +26578,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "d193653f05f969d381b5fa6ab688a939ee419088",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "d2035bc66468b51fef14f8e1c7902391cc0a41fa",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -27075,7 +27153,7 @@
     },
     {
       "source_commits": [
-        "e3700a9b37c9cbe20b12a0234728c123281b14c3"
+        "d193653f05f969d381b5fa6ab688a939ee419088"
       ],
       "tagged": false,
       "tags": [],
@@ -27086,7 +27164,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "e3700a9b37c9cbe20b12a0234728c123281b14c3",
+  "source_commit": "d193653f05f969d381b5fa6ab688a939ee419088",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
