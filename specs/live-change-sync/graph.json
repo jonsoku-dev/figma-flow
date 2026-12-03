@@ -33,6 +33,7 @@
     {"id":"TEST-LIVE-RECOVERY-RACE","type":"test","title":"Late editor save is recoverable after the final target stat","status":"unverified","source":"../../tests/test_graph_recovery_race.py"},
     {"id":"TEST-LIVE-RECOVERY-INPUT","type":"test","title":"Reject deleted projections and graph drift before preparing or committing recovery","status":"unverified","source":"../../tests/test_graph_recovery_missing.py"},
     {"id":"TEST-LIVE-RECONNECT-JOURNAL","type":"test","title":"Expose expiry and reconnect gaps even when no event rows remain","status":"unverified","source":"../../tests/test_journal_properties.py"},
+    {"id":"TEST-LIVE-FOLLOW-DETAILS","type":"test","title":"Invalidate earlier observations while retaining new event metadata and checking native session","status":"unverified","source":"../../tests/test_follow_details.py"},
     {"id":"TEST-LIVE-REPAIR-RECEIPT","type":"test","title":"Use the restored report for repair export and reject changed report or readback","status":"unverified","source":"../../tests/test_graph_recovery_receipt.py"},
     {"id":"TEST-LIVE-RECOVERY-MODEL","type":"test","title":"Check recovery, continuity, and report acceptance with negative controls","status":"unverified","source":"formal/verify.py"},
     {"id":"TEST-LIVE-RESUME-PUBLICATION","type":"test","title":"Resume an interrupted publication and preserve the original read and report","status":"unverified","source":"../../tests/test_live_recovery_roundtrip.py"}
@@ -75,6 +76,7 @@
     {"from":"AC-LIVE-06","type":"checked by","to":"TEST-LIVE-PROJECTION"},
     {"from":"AC-LIVE-07","type":"checked by","to":"TEST-LIVE-PROJECTION"},
     {"from":"AC-LIVE-08","type":"checked by","to":"TEST-LIVE-PROJECTION"},
+    {"from":"AC-LIVE-08","type":"checked by","to":"TEST-LIVE-FOLLOW-DETAILS"},
     {"from":"AC-LIVE-09","type":"checked by","to":"TEST-LIVE-CONTROL"},
     {"from":"AC-LIVE-09","type":"checked by","to":"TEST-LIVE-RELAY"},
     {"from":"CODE-LIVE-SYNC","type":"verified by","to":"TEST-LIVE-GRAPH"},
