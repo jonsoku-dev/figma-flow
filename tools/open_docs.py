@@ -2,7 +2,7 @@
 """Open the documentation shipped with Figma Flow."""
 
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 import mimetypes
 import os
 from pathlib import Path
@@ -89,7 +89,7 @@ class DocsHandler(BaseHTTPRequestHandler):
 
 
 def serve(route):
-    with ThreadingHTTPServer((local_endpoint.BIND_HOST, 0), DocsHandler) as server:
+    with local_endpoint.LoopbackHTTPServer((local_endpoint.BIND_HOST, 0), DocsHandler) as server:
         server.host = local_endpoint.bind_header(server.server_port)
         server.timeout = 1
         server.last_activity = monotonic()

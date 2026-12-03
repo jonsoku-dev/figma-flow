@@ -18,7 +18,6 @@ from pathlib import Path
 import re
 import secrets
 import shlex
-from socketserver import TCPServer
 import sys
 import threading
 import time
@@ -2543,15 +2542,6 @@ def first_read(root=None, *, file_key=None, page_id=None, timeout=30):
             'node_id': node_id, 'absolute_bounding_box': box, 'readback': operation['readback']}
 
 
-class LoopbackControlServer(ThreadingHTTPServer):
-    """Bind the local control socket without the HTTP server's reverse DNS lookup."""
-
-    def server_bind(self):
-        TCPServer.server_bind(self)
-        self.server_name = local_endpoint.ORIGIN_HOST
-        self.server_port = self.server_address[1]
-
-
 def serve(root):
     root = workspace.private_dir(root)
     with workspace.locked(root):
@@ -2563,7 +2553,7 @@ def serve(root):
         if os.fstat(lock.fileno()).st_mode & 0o077 or os.fstat(lock.fileno()).st_uid != os.getuid():
             raise ValueError('Control server lock must be owner-only')
         workspace.fcntl.flock(lock, workspace.fcntl.LOCK_EX | workspace.fcntl.LOCK_NB)
-        with LoopbackControlServer((local_endpoint.BIND_HOST, value['port']), Handler) as server:
+        with local_endpoint.LoopbackHTTPServer((local_endpoint.BIND_HOST, value['port']), Handler) as server:
             server.workspace, server.token = root, value['token']
             hub = get_metrics_hub(root, start_workers=True)
             print(json.dumps({'serving': True, 'port': value['port']}), flush=True)

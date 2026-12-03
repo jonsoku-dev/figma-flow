@@ -8,11 +8,13 @@ so Python tools and the Figma bridge read one source of truth.
 from __future__ import annotations
 
 import http.client
+from http.server import ThreadingHTTPServer
 import schema_ids
 import json
 import os
 from pathlib import Path
 import re
+from socketserver import TCPServer
 from typing import NamedTuple
 
 import relay_limits
@@ -35,6 +37,15 @@ DEFAULT_PORTS = dict(ENDPOINT['defaultPorts'])
 ORIGIN_PATTERN = re.compile(r'http://' + re.escape(ORIGIN_HOST) + r':([0-9]{1,5})')
 READINESS_ROUTE = '/control/readiness'
 _TOKEN = re.compile(r'[a-f0-9]{64}')
+
+
+class LoopbackHTTPServer(ThreadingHTTPServer):
+    """Bind a loopback socket without the HTTP server's reverse DNS lookup."""
+
+    def server_bind(self):
+        TCPServer.server_bind(self)
+        self.server_name = ORIGIN_HOST
+        self.server_port = self.server_address[1]
 
 
 class Reply(NamedTuple):
