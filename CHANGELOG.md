@@ -1,8 +1,8 @@
 # 변경 기록
 
-## 미출시
+## 1.6.0 · 2026-12-03
 
-- 한국어·일본어 내장 문서를 추가했습니다. Codex에 문서를 열어 달라고 요청해 사용자 안내나 개발자 문서를 볼 수 있습니다. [문서 안내](docs/site/README.md) · [검증 기록](docs/llm-wiki/releases.md#unreleased-bundled-docs)
+- 한국어·일본어 내장 문서를 추가했습니다. Codex에 “문서 열어줘”라고 요청하면 사용자 안내나 개발자 문서를 브라우저에서 열 수 있습니다. 오프라인 검색, 다크 모드와 언어별 `llms.txt`를 제공합니다. [문서 안내](docs/site/README.md) · [검증 기록](docs/llm-wiki/releases.md#v1.6.0)
 
 ## 1.5.3 · 2026-12-03
 

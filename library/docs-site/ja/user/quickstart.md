@@ -6,9 +6,9 @@
 
 ## Codex にインストールを依頼する
 
-[公開リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)で使うタグを確認します。既存のクローンか空のフォルダーを Codex で開き、新しい会話で次のように依頼します。この例では `v1.5.3` を使います。
+[公開リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)で使うタグを確認します。既存のクローンか空のフォルダーを Codex で開き、新しい会話で次のように依頼します。この例では `v1.6.0` を使います。
 
-> `https://github.com/jonsoku-dev/figma-flow.git` の `v1.5.3` をインストールしてください。`docs/guide.md` に従って実際のインストール先（`installedPath`）とバージョンを確認し、登録済みの Figma Flow ワークスペースがあれば再利用してください。Figma で私が行う操作を案内し、選択したレイヤーを 1 つ読み取れるところまで確認してください。
+> `https://github.com/jonsoku-dev/figma-flow.git` の `v1.6.0` をインストールしてください。`docs/guide.md` に従って実際のインストール先（`installedPath`）とバージョンを確認し、登録済みの Figma Flow ワークスペースがあれば再利用してください。Figma で私が行う操作を案内し、選択したレイヤーを 1 つ読み取れるところまで確認してください。
 
 インストール後は、Codex の新しい会話で **$figma-plugin-setup** を使えます。Codex はまず `figma_control.py setup-status` で保存済みのワークスペースとサーバーの状態を確認します。登録済みのワークスペースは同じ ID と登録パスで使います。
 

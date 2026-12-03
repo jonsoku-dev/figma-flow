@@ -6,9 +6,9 @@
 
 ## Codex에 설치 맡기기
 
-[공개 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases)에서 사용할 태그를 확인합니다. 기존 클론이나 빈 폴더를 Codex에서 열고 새 대화에 다음처럼 요청하세요. 이 예시는 `v1.5.3`을 사용합니다.
+[공개 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases)에서 사용할 태그를 확인합니다. 기존 클론이나 빈 폴더를 Codex에서 열고 새 대화에 다음처럼 요청하세요. 이 예시는 `v1.6.0`을 사용합니다.
 
-> `https://github.com/jonsoku-dev/figma-flow.git`의 `v1.5.3`을 설치해 줘. `docs/guide.md`를 따라 실제 설치 경로(`installedPath`)와 버전을 확인하고, 기존 Figma Flow 작업공간이 있으면 그대로 사용해. Figma에서 내가 할 단계만 알려 주고 선택한 레이어 하나의 실제 읽기까지 확인해 줘.
+> `https://github.com/jonsoku-dev/figma-flow.git`의 `v1.6.0`을 설치해 줘. `docs/guide.md`를 따라 실제 설치 경로(`installedPath`)와 버전을 확인하고, 기존 Figma Flow 작업공간이 있으면 그대로 사용해. Figma에서 내가 할 단계만 알려 주고 선택한 레이어 하나의 실제 읽기까지 확인해 줘.
 
 설치 후에는 Codex에서 새 대화를 열어 **$figma-plugin-setup**으로 이어갈 수 있습니다. Codex는 먼저 `figma_control.py setup-status`로 기억된 작업공간과 서버 상태를 확인합니다. 이미 구성한 작업공간은 같은 ID와 등록 경로를 사용합니다.
 

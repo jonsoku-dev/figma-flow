@@ -10,6 +10,8 @@ Figma에는 **Figma Flow 하나**를 등록합니다. 사용자가 대상 Design
 
 **[통합 사용 가이드](docs/guide.md)** · [English](docs/guide.md#english) · [日本語](docs/guide.md#japanese)
 
+Codex에 “문서 열어줘” 또는 “일본어 개발자 문서 열어줘”라고 요청하면 설치본의 내장 문서가 브라우저에서 열립니다. [내장 문서 안내](docs/site/README.md)
+
 설치·폰트·시안 검토·본제작·그래프 왕복·업데이트·복구·회사 배포는 통합 가이드 한 곳에서 확인합니다.
 
 ```text
