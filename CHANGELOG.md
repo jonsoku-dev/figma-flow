@@ -2,7 +2,7 @@
 
 ## 미출시
 
-- 한국어·일본어 내장 문서를 추가했습니다. Codex에 문서를 열어 달라고 요청해 사용자 안내나 개발자 문서를 볼 수 있습니다. [문서 안내](docs/site/README.md)
+- 한국어·일본어 내장 문서를 추가했습니다. Codex에 문서를 열어 달라고 요청해 사용자 안내나 개발자 문서를 볼 수 있습니다. [문서 안내](docs/site/README.md) · [검증 기록](docs/llm-wiki/releases.md#unreleased-bundled-docs)
 
 ## 1.5.3 · 2026-12-03
 

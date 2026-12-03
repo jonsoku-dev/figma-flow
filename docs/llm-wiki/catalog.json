@@ -24724,6 +24724,308 @@
           "version": "1.5.3"
         }
       ]
+    },
+    {
+      "commit": "9a68b525d47e6d5964933a526c0fed0b104f2744",
+      "diff_sha256": "671b62edab8cc0c72f4a81fdedc2695f93c8910df24b61e815d0ab7533debe62",
+      "files": [
+        "CHANGELOG.md",
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/0bfcd72078dfeada207c36ec3dc5226086f075ae.md",
+        "docs/llm-wiki/patches/2c352d6d5606aa393d2e5915bdaa3caae997cb45.md",
+        "docs/llm-wiki/patches/7855b551c5a7bc77f34ce2b9f0bbb9244951831c.md",
+        "docs/llm-wiki/patches/aa7f27d86e87ac18f705d123c88d828c453fdec8.md",
+        "docs/llm-wiki/patches/e3f69e75cb617d790df03be523ab1fb4ee808770.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "2c352d6d5606aa393d2e5915bdaa3caae997cb45"
+      ],
+      "subject": "docs(wiki): record the final reconnect cache verification",
+      "tree": "464e9c79b835374457e942acb81c48478775ce66",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "671f32f409939e331b7a8f5fbcc9080aec423f69",
+      "diff_sha256": "fd75fe1e8c3d6e03b2585b81c71c8cc1aca2474257476b797e96e881dd7c1c30",
+      "files": [
+        "CHANGELOG.md",
+        "docs/site/.gitignore",
+        "docs/site/README.md",
+        "docs/site/build.mjs",
+        "docs/site/docs/dev/architecture.md",
+        "docs/site/docs/dev/index.md",
+        "docs/site/docs/dev/llm-access.md",
+        "docs/site/docs/dev/local-development.md",
+        "docs/site/docs/dev/release.md",
+        "docs/site/docs/user/index.md",
+        "docs/site/docs/user/quickstart.md",
+        "docs/site/docs/user/troubleshooting.md",
+        "docs/site/docs/user/workflows.md",
+        "docs/site/docusaurus.config.js",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/architecture.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/index.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/llm-access.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/local-development.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/release.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/user/index.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/user/quickstart.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/user/troubleshooting.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/user/workflows.md",
+        "docs/site/i18n/ja/docusaurus-theme-classic/navbar.json",
+        "docs/site/package.json",
+        "docs/site/search-plugin.cjs",
+        "docs/site/sidebars.js",
+        "docs/site/src/pages/index.jsx",
+        "docs/site/src/pages/search.jsx",
+        "docs/site/src/site.css",
+        "docs/site/static/favicon.svg",
+        "docs/site/static/fonts/LINESeedJP-Bold.woff2",
+        "docs/site/static/fonts/LINESeedJP-Regular.woff2",
+        "docs/site/static/fonts/LINESeedKR-Bd.woff2",
+        "docs/site/static/fonts/LINESeedKR-Rg.woff2",
+        "docs/site/static/fonts/OFL.txt",
+        "docs/site/static/fonts/SOURCES.txt",
+        "library/docs-site/404.html",
+        "library/docs-site/assets/css/styles.62dc058d.css",
+        "library/docs-site/assets/js/066fe64f.aed0b2c5.js",
+        "library/docs-site/assets/js/0d95a678.acecb942.js",
+        "library/docs-site/assets/js/17896441.5ca7c586.js",
+        "library/docs-site/assets/js/17896441.5ca7c586.js.LICENSE.txt",
+        "library/docs-site/assets/js/22dd74f7.c5b0f65a.js",
+        "library/docs-site/assets/js/237.011cda26.js",
+        "library/docs-site/assets/js/301600de.1e7d4696.js",
+        "library/docs-site/assets/js/436.65388f28.js",
+        "library/docs-site/assets/js/4eb09955.cc0f1b91.js",
+        "library/docs-site/assets/js/5e95c892.f2da1b3f.js",
+        "library/docs-site/assets/js/748c5db3.28004377.js",
+        "library/docs-site/assets/js/8f340f6c.12dbbb53.js",
+        "library/docs-site/assets/js/94c19817.f53ef233.js",
+        "library/docs-site/assets/js/96f800c0.f85a85b5.js",
+        "library/docs-site/assets/js/9dd8a0d2.2d101427.js",
+        "library/docs-site/assets/js/a7456010.839ea662.js",
+        "library/docs-site/assets/js/a7bd4aaa.1b80da55.js",
+        "library/docs-site/assets/js/a94703ab.18ea9e2f.js",
+        "library/docs-site/assets/js/aba21aa0.232d214e.js",
+        "library/docs-site/assets/js/d7d2acb1.21a2b14d.js",
+        "library/docs-site/assets/js/e34f3602.b6c79982.js",
+        "library/docs-site/assets/js/main.dc29a261.js",
+        "library/docs-site/assets/js/main.dc29a261.js.LICENSE.txt",
+        "library/docs-site/assets/js/runtime~main.328ec86d.js",
+        "library/docs-site/dev.md",
+        "library/docs-site/dev/architecture.md",
+        "library/docs-site/dev/architecture/index.html",
+        "library/docs-site/dev/index.html",
+        "library/docs-site/dev/llm-access.md",
+        "library/docs-site/dev/llm-access/index.html",
+        "library/docs-site/dev/local-development.md",
+        "library/docs-site/dev/local-development/index.html",
+        "library/docs-site/dev/release.md",
+        "library/docs-site/dev/release/index.html",
+        "library/docs-site/favicon.svg",
+        "library/docs-site/fonts/LINESeedJP-Bold.woff2",
+        "library/docs-site/fonts/LINESeedJP-Regular.woff2",
+        "library/docs-site/fonts/LINESeedKR-Bd.woff2",
+        "library/docs-site/fonts/LINESeedKR-Rg.woff2",
+        "library/docs-site/fonts/OFL.txt",
+        "library/docs-site/fonts/SOURCES.txt",
+        "library/docs-site/index.html",
+        "library/docs-site/ja/404.html",
+        "library/docs-site/ja/assets/css/styles.62dc058d.css",
+        "library/docs-site/ja/assets/js/001ba717.bddc36f4.js",
+        "library/docs-site/ja/assets/js/02cc2360.9c122b36.js",
+        "library/docs-site/ja/assets/js/17896441.5ca7c586.js",
+        "library/docs-site/ja/assets/js/17896441.5ca7c586.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/237.011cda26.js",
+        "library/docs-site/ja/assets/js/3a48dd49.f50c5b06.js",
+        "library/docs-site/ja/assets/js/3bc5ac14.46af283b.js",
+        "library/docs-site/ja/assets/js/436.65388f28.js",
+        "library/docs-site/ja/assets/js/4b8a2ce7.ca3e8eee.js",
+        "library/docs-site/ja/assets/js/50744319.f40894a1.js",
+        "library/docs-site/ja/assets/js/5e95c892.f2da1b3f.js",
+        "library/docs-site/ja/assets/js/6e85a68a.e0974c49.js",
+        "library/docs-site/ja/assets/js/748c5db3.28004377.js",
+        "library/docs-site/ja/assets/js/94c1f5eb.58956836.js",
+        "library/docs-site/ja/assets/js/9dd8a0d2.2d101427.js",
+        "library/docs-site/ja/assets/js/a7456010.839ea662.js",
+        "library/docs-site/ja/assets/js/a7bd4aaa.1b80da55.js",
+        "library/docs-site/ja/assets/js/a94703ab.18ea9e2f.js",
+        "library/docs-site/ja/assets/js/aba21aa0.232d214e.js",
+        "library/docs-site/ja/assets/js/c7720833.d6c54ac4.js",
+        "library/docs-site/ja/assets/js/d75f310f.2601ee74.js",
+        "library/docs-site/ja/assets/js/main.374fcb33.js",
+        "library/docs-site/ja/assets/js/main.374fcb33.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/runtime~main.1a08c82b.js",
+        "library/docs-site/ja/dev.md",
+        "library/docs-site/ja/dev/architecture.md",
+        "library/docs-site/ja/dev/architecture/index.html",
+        "library/docs-site/ja/dev/index.html",
+        "library/docs-site/ja/dev/llm-access.md",
+        "library/docs-site/ja/dev/llm-access/index.html",
+        "library/docs-site/ja/dev/local-development.md",
+        "library/docs-site/ja/dev/local-development/index.html",
+        "library/docs-site/ja/dev/release.md",
+        "library/docs-site/ja/dev/release/index.html",
+        "library/docs-site/ja/favicon.svg",
+        "library/docs-site/ja/index.html",
+        "library/docs-site/ja/llms-full.txt",
+        "library/docs-site/ja/llms.txt",
+        "library/docs-site/ja/search/index.html",
+        "library/docs-site/ja/user.md",
+        "library/docs-site/ja/user/index.html",
+        "library/docs-site/ja/user/quickstart.md",
+        "library/docs-site/ja/user/quickstart/index.html",
+        "library/docs-site/ja/user/troubleshooting.md",
+        "library/docs-site/ja/user/troubleshooting/index.html",
+        "library/docs-site/ja/user/workflows.md",
+        "library/docs-site/ja/user/workflows/index.html",
+        "library/docs-site/llms-full.txt",
+        "library/docs-site/llms.txt",
+        "library/docs-site/search/index.html",
+        "library/docs-site/user.md",
+        "library/docs-site/user/index.html",
+        "library/docs-site/user/quickstart.md",
+        "library/docs-site/user/quickstart/index.html",
+        "library/docs-site/user/troubleshooting.md",
+        "library/docs-site/user/troubleshooting/index.html",
+        "library/docs-site/user/workflows.md",
+        "library/docs-site/user/workflows/index.html",
+        "skills/figma-flow-docs/SKILL.md",
+        "skills/figma-flow/SKILL.md",
+        "specs/README.md",
+        "specs/graph-roots.json",
+        "specs/plugin-docs/graph.json",
+        "specs/plugin-docs/spec.md",
+        "tests/test_docs_bundle.py",
+        "tests/test_open_docs.py",
+        "tools/open_docs.py"
+      ],
+      "parents": [
+        "9a68b525d47e6d5964933a526c0fed0b104f2744"
+      ],
+      "subject": "feat(docs): bundle Korean and Japanese plugin guides",
+      "tree": "34fc360d6e75cfdc99b965cbf37fbe5891332a33",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "bbf36b7de5ad8a1d4e680204822106d42a3d159c",
+      "diff_sha256": "088c3f0c663bb42b4208df6319b8908d773f9404fce00b40dc2f073cb14c01fd",
+      "files": [
+        "docs/site/docs/dev/architecture.md",
+        "docs/site/docs/dev/llm-access.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/architecture.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/dev/llm-access.md",
+        "docs/site/src/site.css",
+        "library/docs-site/404.html",
+        "library/docs-site/assets/css/styles.3d7d1ae8.css",
+        "library/docs-site/assets/css/styles.62dc058d.css",
+        "library/docs-site/assets/js/301600de.1e7d4696.js",
+        "library/docs-site/assets/js/301600de.ac5a389c.js",
+        "library/docs-site/assets/js/e34f3602.b6c79982.js",
+        "library/docs-site/assets/js/e34f3602.e1b65912.js",
+        "library/docs-site/assets/js/main.c4fe9b0c.js",
+        "library/docs-site/assets/js/main.c4fe9b0c.js.LICENSE.txt",
+        "library/docs-site/assets/js/main.dc29a261.js",
+        "library/docs-site/assets/js/main.dc29a261.js.LICENSE.txt",
+        "library/docs-site/assets/js/runtime~main.328ec86d.js",
+        "library/docs-site/assets/js/runtime~main.f3574271.js",
+        "library/docs-site/dev/architecture.md",
+        "library/docs-site/dev/architecture/index.html",
+        "library/docs-site/dev/index.html",
+        "library/docs-site/dev/llm-access.md",
+        "library/docs-site/dev/llm-access/index.html",
+        "library/docs-site/dev/local-development/index.html",
+        "library/docs-site/dev/release/index.html",
+        "library/docs-site/index.html",
+        "library/docs-site/ja/404.html",
+        "library/docs-site/ja/assets/css/styles.3d7d1ae8.css",
+        "library/docs-site/ja/assets/css/styles.62dc058d.css",
+        "library/docs-site/ja/assets/js/3bc5ac14.3a6c5885.js",
+        "library/docs-site/ja/assets/js/3bc5ac14.46af283b.js",
+        "library/docs-site/ja/assets/js/6e85a68a.e0974c49.js",
+        "library/docs-site/ja/assets/js/6e85a68a.fa5039f0.js",
+        "library/docs-site/ja/assets/js/main.2d7b436c.js",
+        "library/docs-site/ja/assets/js/main.2d7b436c.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/main.374fcb33.js",
+        "library/docs-site/ja/assets/js/main.374fcb33.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/runtime~main.1a08c82b.js",
+        "library/docs-site/ja/assets/js/runtime~main.1b08fb4f.js",
+        "library/docs-site/ja/dev/architecture.md",
+        "library/docs-site/ja/dev/architecture/index.html",
+        "library/docs-site/ja/dev/index.html",
+        "library/docs-site/ja/dev/llm-access.md",
+        "library/docs-site/ja/dev/llm-access/index.html",
+        "library/docs-site/ja/dev/local-development/index.html",
+        "library/docs-site/ja/dev/release/index.html",
+        "library/docs-site/ja/index.html",
+        "library/docs-site/ja/llms-full.txt",
+        "library/docs-site/ja/search/index.html",
+        "library/docs-site/ja/user/index.html",
+        "library/docs-site/ja/user/quickstart/index.html",
+        "library/docs-site/ja/user/troubleshooting/index.html",
+        "library/docs-site/ja/user/workflows/index.html",
+        "library/docs-site/llms-full.txt",
+        "library/docs-site/search/index.html",
+        "library/docs-site/user/index.html",
+        "library/docs-site/user/quickstart/index.html",
+        "library/docs-site/user/troubleshooting/index.html",
+        "library/docs-site/user/workflows/index.html"
+      ],
+      "parents": [
+        "671f32f409939e331b7a8f5fbcc9080aec423f69"
+      ],
+      "subject": "fix(docs): keep developer guides readable on narrow screens",
+      "tree": "152b3a99e0e454cd335987f532463c4677a889bb",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "3e81bb2d24928ef9f36b53d6f2d37c0b270170a9",
+      "diff_sha256": "19d2ed343242925b43707433b6099dcfa7981d04fed3dd4b17e462f8906d96be",
+      "files": [
+        "docs/site/package.json"
+      ],
+      "parents": [
+        "bbf36b7de5ad8a1d4e680204822106d42a3d159c"
+      ],
+      "subject": "fix(docs): pin patched documentation build dependencies",
+      "tree": "7d6b513374793636dee91b298ee4d2ae081e13bd",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
     }
   ],
   "pages": {
@@ -24911,6 +25213,7 @@
     "3e51f8ab5e458371b91832d728eb9c4400232965": "f75100c751dba9ccc6f931fecade43e78f0cd48cbc92243627eb5f4f9784fa6c",
     "3e581266d47877719fd1d32b1caa7a4594c0cb11": "7c2e2c13d436391e482d5656850705b0cf18ffd44839e0ded4905616267b9391",
     "3e7b44cc9903b3bfc753b77797e96c2c831dcd5b": "59f5631613e78b02e966cccb9ae4c4eb626c791b0d718e292028f939c96ac59f",
+    "3e81bb2d24928ef9f36b53d6f2d37c0b270170a9": "072dbab8e9a50a7bed1659d80ef7a3a1161b687bec60613ec153cdd25974140e",
     "3eab9ee7f5e8399b852c3304ca285ca0b252c73b": "cf9400af4176791471bb01bb051aaee1d7a7c74b922d1807a2ad344ad571295b",
     "3eaf3b0f31aceb3c569d7f73b6e8d92979f01761": "9237a45740c4a2fa76683d212d718edc1596497d8f91fbe6625c60b28844aab8",
     "3f01ec317a307f179bacb8b546f3ebeecaab5a0f": "72ebe843cd662c3693c7b0b2d321fe36b02ab246dd2818c1c41caec6598b50b4",
@@ -25030,6 +25333,7 @@
     "64f61e9d45966d381d365364be4a919d391426c1": "9e19401832d86c1c68ede8e4a893a0017d0ca98d74eee872d0145a8ccba24e0d",
     "65bd407b96ebaf14d6a965f6aa83c20c451795ca": "fbd0599057d5104d9eaa0c0193ded506095b38faad9e9ac21e5501698c4ca7b6",
     "66278decfd7f49906bb32d75f71a0be70fafa7ee": "876ceebcc8296420027aee84f6224eb9b3083d92adf779b69b4a9158bfad6020",
+    "671f32f409939e331b7a8f5fbcc9080aec423f69": "150f05f6baf68083bf44b9aefda3ebdbf84a0f5a22dd636b82150cb67d0e84f0",
     "674335b0a46d426723e32ab3cc98029b8b6e3744": "aafc966ba29b6010b357cca73160d9070fc6d1ecea6f9b012799d4d8ee0f164f",
     "68714bfb9b2b9ee88d3c2b663f4ba64469da23ba": "6c0d2ec9422f39fb562db554d66d4bed563d2b45ce9415bbf70dc269ba439c68",
     "68ddd16ec9c5fe7d8655641f4761327c4e5bb664": "a6384255dcf71a45123e5476d367cc4a82e9254b3e416333144d7b45d9461326",
@@ -25157,6 +25461,7 @@
     "9983aab6bfca1bb70ddb9dc1573a6efb054845df": "d8e02ee6d2cac0bb33a492e79c6067bfc73b50ad9814717b42e26a1adb1fd23f",
     "99b6ab63a6f21242e28948bfeaa22b7bad3bdcd9": "ff1f65d1360c827fd0a9fc2480b8cfc0232d89bb023c743215de020bc2ec1f4e",
     "9a465e535cafbf7e8be7fd4d7a2693b70ada4400": "05396abcccab0bd5744123d44c9eeb036c3baccfb7c488a06d1cb59f0747706a",
+    "9a68b525d47e6d5964933a526c0fed0b104f2744": "5a37053250f102f3930b4066068c2e921091c25acc84e900539d80c98a0632cc",
     "9a6f8ba694666ef5040a296c14b1af49bddcd722": "bb5817008e1297835a40092bfe6ea26802ccff0490fe7408ce28e4efb1b78b9c",
     "9a7a37ff3578f0e429e23ba9549f60d40bf71042": "0bc2a52832b188c6fa1334e4a6cbe38f1a9a4181420ab16235dd325364988c42",
     "9a8321f9349969e990f1238d2616f21d4e4c6195": "530edbaab862c0263a9af4dc4a3f42f5ec37fda03a5245f3e883854034a95044",
@@ -25271,6 +25576,7 @@
     "bb443799f1e91b44f68c4dafc430ac27fb685514": "210fdb8bf826433f4cde1787ad5a8f779ebc26110e821a2c3b810aa627061c8b",
     "bb486531acd4c7635b12cbd0962f3d261f96b311": "b17f1b64ad600eaee716e723620fb360f15181654ab8e7da7d23053f28ae0de0",
     "bbe11d2a80604207b8efaba5c521834acad779b3": "16f755f39ab221321d683242cb460fec7e8a20eb3be2a564fe3b98480f8374d2",
+    "bbf36b7de5ad8a1d4e680204822106d42a3d159c": "8ddaeb0f54aefbddfa68db62f5259901eea7191d6cc3dfee130fabe819ed9e20",
     "bc70451a51ca30e6e639b133593385650da52097": "d2570b38842fe64466f765da9016eac181b1b98ca05d392045d10bd1b61db887",
     "bcf2dd6434c0650b91f7e5d78e47b04ba6d0e1b3": "cf30cc7f3cd40982a4b29adf4ac5bb7b04d1bca0cec9334bb6fd3ac6a309f544",
     "bcfc122e0673a5b4f3f17de32ebd6bd36c15d89c": "fb1cfa19b7aad329717867ce35b7f29442a70cc98111f7acc9902964df4c894a",
@@ -25680,6 +25986,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "3e81bb2d24928ef9f36b53d6f2d37c0b270170a9",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "3f270536aa6f8a64a2890d7835796456df5a2505",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -26041,6 +26351,10 @@
     },
     {
       "observed_at_commit": "bb486531acd4c7635b12cbd0962f3d261f96b311",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "bbf36b7de5ad8a1d4e680204822106d42a3d159c",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -26645,10 +26959,12 @@
     },
     {
       "source_commits": [
-        "2c352d6d5606aa393d2e5915bdaa3caae997cb45"
+        "9a68b525d47e6d5964933a526c0fed0b104f2744"
       ],
-      "tagged": false,
-      "tags": [],
+      "tagged": true,
+      "tags": [
+        "v1.5.3"
+      ],
       "version": "1.5.3"
     }
   ],
@@ -26656,7 +26972,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "2c352d6d5606aa393d2e5915bdaa3caae997cb45",
+  "source_commit": "3e81bb2d24928ef9f36b53d6f2d37c0b270170a9",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -26847,6 +27163,11 @@
       "commit": "e736bc75a413f3ce5658e5a867a57b9037d36b80",
       "tag": "v1.5.2",
       "version": "1.5.2"
+    },
+    {
+      "commit": "9a68b525d47e6d5964933a526c0fed0b104f2744",
+      "tag": "v1.5.3",
+      "version": "1.5.3"
     }
   ]
 }
