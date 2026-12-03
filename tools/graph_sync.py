@@ -15,6 +15,7 @@ import sys
 import tempfile
 from urllib.parse import urlsplit
 
+from conditional_publish import PublishConflict, publish, read_file, root_directory
 from plugin_panel import render_panel
 from specification_contract import spec_label_prelude
 from graph_design_system import load_graph, resolve_design_system, emit_web_module, read_web_module, recover_web_module, update_graph_values, _atomic_write, _encode, _validate_value, _validate_property, SUPPORTED_PROPERTY_TYPES
@@ -1289,6 +1290,7 @@ def import_values(graph_path, pairing, readback, web_module, out, apply=False, n
               'node_edit_scope': node_edit_scope, 'repair_bindings': repairs,
               'unsupported_changes': unsupported,
               'affected_components': affected_component_scope(graph, pairing, updates, repairs)}
+    report_path = output.resolve() / 'import-report.json'
     # Validate and generate everything before changing canonical files.
     with tempfile.TemporaryDirectory(dir=output) as temporary:
         staged_graph = Path(temporary) / 'graph.json'
@@ -1301,7 +1303,7 @@ def import_values(graph_path, pairing, readback, web_module, out, apply=False, n
             update_graph_values(staged_graph, updates, graph.source_sha256)
         emit_web_module(staged_graph, staged_web)
         report['graph_sha256_after'] = load_graph(staged_graph).source_sha256
-        save(output / 'import-report.json', report)
+        save(report_path, report)
         if apply:
             print(json.dumps({'applying_component_scope': report['affected_components'], 'unsupported_changes': unsupported}, ensure_ascii=False), file=sys.stderr)
             web_before = read_web_module(web_module)
@@ -1314,22 +1316,33 @@ def import_values(graph_path, pairing, readback, web_module, out, apply=False, n
                 'web_module': str(Path(web_module).resolve()), 'before_sha256': graph.source_sha256,
                 'after_sha256': report['graph_sha256_after'], 'projection_path': str(projection.resolve()),
                 'projection_sha256': hashlib.sha256(projection.read_bytes()).hexdigest(),
-                'web_before_sha256': web_before_sha256, 'state': 'prepared'}
+                'web_before_sha256': web_before_sha256, 'state': 'prepared',
+                'import_report_sha256': hashlib.sha256(_encode(report)).hexdigest()}
             (output / 'graph.before.json').write_bytes(graph_before)
             if web_before is not None:
                 (output / 'web.before.mjs').write_bytes(web_before)
-            save(output / 'recovery.json', recovery)
+            journal_path = output / 'recovery.json'
+            save(journal_path, recovery)
+            accepted_report = {**report, 'applied': True}
+
+            def record_acceptance(graph_sha256):
+                if graph_sha256 != recovery['after_sha256']:
+                    raise ValueError('accepted graph differs from staged import')
+                recovery['accepted_import_sha256'] = _accepted_import_sha256(
+                    recovery, report_path, _encode(accepted_report))
+                save(journal_path, recovery)
+
             try:
                 update_graph_values(graph_path, updates, graph.source_sha256, web_module=web_module,
-                                    **({'expected_web_sha256':expected_web_sha256} if expected_web_sha256 is not None else {}))
+                                    expected_web_sha256=expected_web_sha256, on_graph_accepted=record_acceptance)
             except ValueError:
                 raise
             except Exception as error:
                 # The graph remains canonical; recover its projection without rolling back another writer.
-                raise RuntimeError(f'publication failed; recover canonical files using {output / "recovery.json"}') from error
-            report['applied'] = True
-            save(output / 'recovery.json', {**recovery, 'state': 'complete'})
-    save(output / 'import-report.json', report)
+                raise RuntimeError(f'publication failed; recover canonical files using {journal_path}') from error
+            report = accepted_report
+            save(report_path, report)
+            save(journal_path, {**recovery, 'state': 'complete'})
     return report
 
 
@@ -1472,6 +1485,28 @@ figma.ui.onmessage = async message => {
     return {'discovery_plugin': str(output / 'manifest.json'), 'allowed_page_ids': pages}
 
 
+def _accepted_import_sha256(recovery, report_path, report_bytes):
+    transaction = {key: recovery[key] for key in sorted(recovery)
+                   if key not in {'state', 'accepted_import_sha256'}}
+    evidence = [transaction, str(report_path), hashlib.sha256(report_bytes).hexdigest()]
+    return hashlib.sha256(_encode(evidence)).hexdigest()
+
+
+def _recoverable_import_report(recovery, report_path):
+    with root_directory(report_path.parent) as directory:
+        raw, _ = read_file(directory, report_path.name, missing=True)
+    if raw is None:
+        raise ValueError('accepted import report is missing')
+    acceptance = recovery['accepted_import_sha256']
+    if _accepted_import_sha256(recovery, report_path, raw) == acceptance:
+        return raw
+    if hashlib.sha256(raw).hexdigest() == recovery.get('import_report_sha256'):
+        applied = _encode({**json.loads(raw), 'applied': True})
+        if _accepted_import_sha256(recovery, report_path, applied) == acceptance:
+            return applied
+    raise ValueError('import report differs from accepted import evidence')
+
+
 def recover_projection(journal_path):
     recovery = read(journal_path)
     graph_path, web_module = Path(recovery['graph_path']), Path(recovery['web_module'])
@@ -1483,8 +1518,20 @@ def recover_projection(journal_path):
     if 'web_before_sha256' not in recovery:
         original = read_web_module(Path(journal_path).with_name('web.before.mjs'))
         recovery['web_before_sha256'] = None if original is None else hashlib.sha256(original).hexdigest()
+    report_path = Path(journal_path).resolve().with_name('import-report.json')
+    report_bytes = (_recoverable_import_report(recovery, report_path)
+                    if 'accepted_import_sha256' in recovery else None)
     recover_web_module(graph_path, web_module, graph_sha256=recovery['after_sha256'],
                        before_web_sha256=recovery['web_before_sha256'], projection=projection)
+    if report_bytes is not None:
+        try:
+            with root_directory(report_path.parent, write=True) as directory:
+                result = publish(directory, report_path.name, report_bytes, recovery['import_report_sha256'],
+                                 write=True, temporary_prefix='.import-recovery-')
+        except PublishConflict as error:
+            raise ValueError(f'import report changed; review the retained file at {report_path.parent / error.recovery_path}') from error
+        if result['status'] == 'conflict':
+            raise ValueError(f"import report changed: {result['reason']}")
     if recovery['state'] != 'complete':
         recovery['state'] = 'complete'
         save(journal_path, recovery)
