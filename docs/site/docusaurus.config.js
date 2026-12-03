@@ -1,0 +1,51 @@
+const {version} = require('../../plugin.json');
+const {controlEndpoint} = require('../../library/figma-profile/policy.json');
+
+module.exports = {
+  title: 'Figma Flow',
+  tagline: '사용자 안내와 개발자 문서',
+  url: 'http://' + controlEndpoint.bindHost,
+  favicon: 'favicon.svg',
+  baseUrl: '/',
+  trailingSlash: true,
+  onBrokenLinks: 'throw',
+  markdown: {hooks: {onBrokenMarkdownLinks: 'throw'}},
+  i18n: {
+    defaultLocale: 'ko',
+    locales: ['ko', 'ja'],
+    localeConfigs: {ko: {label: '한국어'}, ja: {label: '日本語'}},
+  },
+  presets: [
+    ['classic', {
+      docs: {
+        routeBasePath: '/',
+        sidebarPath: require.resolve('./sidebars.js'),
+      },
+      blog: false,
+      sitemap: false,
+      theme: {customCss: require.resolve('./src/site.css')},
+    }],
+  ],
+  plugins: [
+    ['docusaurus-plugin-llms', {
+      description: 'Figma Design + Codex',
+      useRelativeUrls: true,
+      generateMarkdownFiles: true,
+    }],
+    require.resolve('./search-plugin.cjs'),
+  ],
+  themeConfig: {
+    colorMode: {respectPrefersColorScheme: true},
+    navbar: {
+      title: 'Figma Flow',
+      items: [
+        {type: 'docSidebar', sidebarId: 'user', label: '사용자 안내', position: 'left'},
+        {type: 'docSidebar', sidebarId: 'dev', label: '개발자 문서', position: 'left'},
+        {to: '/search/', label: '검색', position: 'right'},
+        {type: 'localeDropdown', position: 'right'},
+      ],
+    },
+    docs: {sidebar: {hideable: true, autoCollapseCategories: true}},
+    footer: {copyright: 'Figma Flow ' + version},
+  },
+};

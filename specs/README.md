@@ -4,6 +4,8 @@
 
 [현재 Design 변경을 정본 그래프에 반영하는 live sync](live-change-sync/spec.md)
 
+[Figma Flow 내장 문서](plugin-docs/spec.md) · [문서 인수 그래프](plugin-docs/graph.json)
+
 [Codex 중심 중계·뷰어](codex-relay/spec.md) · [첫 실행과 로컬 환경 프로필](local-profile-init/spec.md) · [기능 판정 정책 그래프](../library/figma-profile/policy.json)
 
 [제품 헌법](../CONSTITUTION.md) · [Figma Design 전용 설계 및 인수 계약](design-specialization/spec.md)

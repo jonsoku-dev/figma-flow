@@ -1,0 +1,31 @@
+# 설치와 첫 읽기
+
+> Figma Flow를 설치하고 등록된 Design 파일에서 선택한 레이어를 실제로 읽습니다.
+
+첫 연결에서는 연습용 Design 파일에서 레이어 하나의 위치와 크기를 읽습니다. 같은 컴퓨터에서 Codex와 Figma Desktop을 실행하고 편집할 수 있는 Figma Design 파일을 준비하세요. 아래 등록 작업공간 CLI는 macOS와 Linux의 POSIX 파일 보호를 사용합니다. Windows에서는 [설치 환경 안내](https://github.com/jonsoku-dev/figma-flow/blob/main/docs/guide.md#environment)에서 지원되는 경로를 확인하세요.
+
+## Codex에 설치 맡기기
+
+[공개 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases)에서 사용할 태그를 확인합니다. 기존 클론이나 빈 폴더를 Codex에서 열고 새 대화에 다음처럼 요청하세요. 이 예시는 `v1.5.3`을 사용합니다.
+
+> `https://github.com/jonsoku-dev/figma-flow.git`의 `v1.5.3`을 설치해 줘. `docs/guide.md`를 따라 실제 설치 경로(`installedPath`)와 버전을 확인하고, 기존 Figma Flow 작업공간이 있으면 그대로 사용해. Figma에서 내가 할 단계만 알려 주고 선택한 레이어 하나의 실제 읽기까지 확인해 줘.
+
+설치 후에는 Codex에서 새 대화를 열어 **$figma-plugin-setup**으로 이어갈 수 있습니다. Codex는 먼저 `figma_control.py setup-status`로 기억된 작업공간과 서버 상태를 확인합니다. 이미 구성한 작업공간은 같은 ID와 등록 경로를 사용합니다.
+
+## 처음 한 번만 등록하기
+
+1. Figma Desktop의 Design 파일에서 **플러그인 → 개발 → 새 플러그인…**을 엽니다. **Figma Design**과 **사용자 정의 UI**를 선택하고 `Figma Flow ID 발급용`처럼 구분할 수 있는 이름으로 임시 폴더에 저장합니다.
+2. 임시 폴더의 `manifest.json` 경로를 Codex에 전달합니다. Codex는 Figma에서 발급한 ID를 사용해 비공개 작업공간을 구성하고, 그 안에 등록할 `manifest.json`을 생성합니다.
+3. Figma에서 **플러그인 → 개발 → 매니페스트에서 플러그인 가져오기…**를 열어 비공개 작업공간의 `manifest.json`을 가져옵니다. 개발 메뉴에서 ID 발급용 임시 등록을 해제합니다. 앞으로는 이 작업공간의 고정 등록을 사용합니다.
+
+:::tip
+매 작업 세션에는 Codex가 같은 컴퓨터에서 로컬 서버를 유지하고, 사용자는 작업할 Design 탭에서 등록된 **Figma Flow**를 한 번 엽니다. Computer Use와 공식 Figma MCP 연결은 필수 설치 항목에 포함되지 않습니다.
+:::
+
+## 선택한 레이어 읽기
+
+1. 대상 페이지에서 **Figma Flow**를 열고 레이어 하나를 선택합니다. 패널에 표시된 파일·페이지·선택이 맞는지 확인합니다.
+2. Codex에 첫 읽기를 요청합니다. Codex가 새 읽기 작업을 준비한 뒤 안내하면, 같은 페이지에서 패널을 닫고 같은 **Figma Flow**를 다시 엽니다.
+3. Codex가 `first-read`를 다시 실행해 `state: ok`와 실제 읽기 파일을 확인할 때까지 기다립니다. 결과에 있는 `node_id`와 `absolute_bounding_box`를 선택한 레이어와 대조합니다. 첫 읽기의 범위는 레이어의 위치와 크기입니다.
+
+다른 페이지나 파일이 잡히면 Codex에 대상 파일과 페이지를 알려 주세요. 연결 상태가 정상으로 바뀌지 않으면 [연결과 실행 문제 해결](/user/troubleshooting.md)을 확인하세요.

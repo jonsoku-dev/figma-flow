@@ -7,6 +7,10 @@ description: Turn any idea or brief into a canonical requirement/screen/acceptan
 
 Maintain one canonical JSON graph with stable semantic IDs. The graph owns relationships; explicitly selected sources own each fact. Screen specifications and rendered views refer to graph IDs. A graph or hash check supports review rather than proving product behavior.
 
+## 내장 문서 열기
+
+“문서 열어줘”, “개발자 문서 열어줘”, “日本語のドキュメントを開いて”처럼 문서를 열어 달라는 요청은 [내장 문서 스킬](../figma-flow-docs/SKILL.md)의 로컬 실행기로 처리한다. 언어와 독자에 맞는 문서 URL을 열고 같은 링크를 반환한다. 이 읽기 경로는 아래 Figma 작업공간 시작 절차와 독립적이다.
+
 ## 시작할 때 최신 실행본 확인
 
 작업 시작마다 실제 설치 루트의 `tools/plugin_startup.py ensure`로 Codex 패키지와 Figma 실행 파일을 확인한다. Figma 작업이 허용된 경우만 `--figma-access allowed --workspace 실제_작업공간`을 전달하고, 로컬·텍스트 전용 또는 Figma 접근 금지 요청에는 `--figma-access forbidden`을 사용한다. 금지 분기에서는 Figma 연결·파일 갱신·재로드를 실행하지 않는다. 읽기 전용 점검은 `check`를 사용한다.
