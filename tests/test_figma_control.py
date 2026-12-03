@@ -327,11 +327,6 @@ class ControlTests(unittest.TestCase):
         control.poll(self.root, {'session_id': old_context['session_id'], 'file_key': 'fixturefile',
                      'page_id': '12:1', 'runtime': runtime, 'relay': {'context': old_context}, 'change_batch': batch})
         initial = control.change_query(self.root, 'fixturefile', '12:1')
-        journal_path = control.state_dir(self.root) / 'changes.json'
-        saved = control.change_journal._read(journal_path)
-        stream = next(iter(saved['streams'].values()))
-        for source in stream['sources'].values(): source['last_seen'] = time.time() - 30
-        control.change_journal._write(journal_path, saved)
         new_context = {**old_context, 'session_id': 'plugin-session-2'}
         new_scope = {**scope, 'session_id': new_context['session_id']}
         next_batch = {'scope': new_scope, 'cursor': {'epoch': 'd' * 32, 'seq': 0},
@@ -368,8 +363,8 @@ class ControlTests(unittest.TestCase):
                                      'change_batch': batch})
         path = control.state_dir(self.root) / 'changes.json'
         stream = next(iter(control.change_journal._read(path)['streams'].values()))
-        self.assertEqual(stream['seq'], 0)
-        self.assertEqual(stream['events'], [])
+        self.assertEqual([(entry['seq'], entry['gap']['reason']) for entry in stream['events']],
+                         [(1, 'session_rollover')])
         for context, source_scope, epoch in scopes:
             batch = {'scope': source_scope, 'cursor': {'epoch': epoch, 'seq': 1},
                      'status': 'available', 'gap': None,
@@ -379,11 +374,24 @@ class ControlTests(unittest.TestCase):
             control.poll(self.root, {'session_id': context['session_id'], 'file_key': 'fixturefile',
                                      'page_id': '12:1', 'runtime': runtime, 'relay': {'context': context},
                                      'change_batch': batch})
-        values = control.change_query(self.root, 'fixturefile', '12:1', cursor={'epoch': stream['epoch'], 'seq': 0})
+        values = control.change_query(self.root, 'fixturefile', '12:1', cursor={'epoch': stream['epoch'], 'seq': stream['seq']})
         self.assertEqual(len(values['events']), 2)
         self.assertEqual({item['scope']['session_id'] for item in values['events']},
                          {'plugin-session-a', 'plugin-session-b'})
         self.assertIsNone(values['gap'])
+
+    def test_connected_read_receipt_preserves_only_the_claimed_native_change_fence(self):
+        runtime = workspace.current(self.root)['runtime']
+        self.enqueue()
+        claim = self.claim()
+        scope = {'file_key': claim['file_key'], 'page_id': claim['page_id'],
+                 'session_id': claim['session_id'], 'generation': runtime['generation']}
+        fence = {'scope': scope, 'cursor': {'epoch': 'a' * 32, 'seq': 7}}
+        for key, other in (('session_id', 'other-session'), ('page_id', '12:2'), ('generation', 'b' * 32)):
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                self.result(claim, change_fence={**fence, 'scope': {**scope, key: other}})
+        self.assertTrue(self.result(claim, change_fence=fence)['accepted'])
+        self.assertEqual(control.status(self.root, claim['id'])['change_fence'], fence)
 
     def test_change_query_rechecks_online_state_after_long_poll_timeout(self):
         runtime = workspace.current(self.root)['runtime']

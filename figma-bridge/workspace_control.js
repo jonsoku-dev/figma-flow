@@ -431,12 +431,20 @@ async function workspaceControlTick() {
     let failedItems = 0, totalItems = 0;
     try {
       if (workspaceActive || home !== workspaceHomeSession || cmd.session_id !== controlRunSession) throw Error('The open workspace session changed.');
+      const changeBinding = cmd.operation === 'read' && reply.change_fence === true &&
+        typeof workspaceChangeBinding !== 'undefined' ? workspaceChangeBinding : null;
+      const beforeRead = changeBinding ? workspaceReadChangeFence(changeBinding) : null;
       const data = await controlExecute(workspaceTasks.get(cmd.key), cmd, async () => {
         if (home !== workspaceHomeSession || cmd.session_id !== controlRunSession) throw Error('The open workspace session changed.');
         if (typeof WORKSPACE_RUNTIME !== 'undefined') await controlRequest('native-started', {...receipt, runtime: WORKSPACE_RUNTIME});
       });
-      receipt.status = 'ok';
       receipt.readback_json = JSON.stringify(data);
+      const afterRead = beforeRead && workspaceReadChangeFence(changeBinding);
+      if (afterRead && afterRead.scope.page_id === cmd.page_id && afterRead.scope.file_key === cmd.file_key &&
+          beforeRead.cursor.epoch === afterRead.cursor.epoch && beforeRead.cursor.seq === afterRead.cursor.seq) {
+        receipt.change_fence = afterRead;
+      }
+      receipt.status = 'ok';
       // Asset receipts are transport-ok even when individual rows failed.
       if (data?.native_edit && Array.isArray(data.items)) {
         totalItems = data.items.length;

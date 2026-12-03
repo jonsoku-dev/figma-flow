@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 import tempfile
 import unittest
+from unittest.mock import patch
 
 try:
     from .test_maintenance_journal_boundary import batch, change_journal
@@ -90,6 +91,48 @@ def lifecycle_properties(seed):
 class JournalPropertiesTests(unittest.TestCase):
     def test_generated_malformed_fields_are_atomic(self):
         malformed_properties(562,250)
+
+    def test_expired_unread_rows_are_gaps_even_without_another_native_write(self):
+        for persist_prune in (False, True):
+            with self.subTest(persist_prune=persist_prune), tempfile.TemporaryDirectory() as temporary:
+                journal = Path(temporary) / 'changes.json'
+                first = batch()
+                scope = first['scope']
+                args = (journal, scope['file_key'], scope['page_id'])
+                with patch.object(change_journal.time, 'time', return_value=100):
+                    change_journal.ingest(journal, first, scope)
+                    start = change_journal.query(*args)['cursor']
+                    second = {**first, 'cursor': {**first['cursor'], 'seq': 2},
+                              'events': [{**first['events'][0], 'seq': 2}]}
+                    change_journal.ingest(journal, second, scope)
+                with patch.object(change_journal.time, 'time', return_value=101 + change_journal.MAX_AGE):
+                    if persist_prune:
+                        idle = {**second, 'events': []}
+                        stored = change_journal._read(journal)
+                        change_journal._stream(stored, *args[1:])
+                        change_journal._write(journal, stored)
+                        self.assertEqual(change_journal.ingest(journal, idle, scope)['accepted_cursor']['seq'], 2)
+                    result = change_journal.query(*args, cursor=start)
+                self.assertEqual(result['events'], [])
+                self.assertEqual(result['gap'], {'from': 2, 'to': 2, 'reason': 'cursor_expired'})
+                self.assertEqual(result['cursor']['seq'], 2)
+
+    def test_recovered_listener_retains_gap_without_an_unavailable_query(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            journal = Path(temporary) / 'changes.json'
+            first = batch()
+            scope = first['scope']
+            args = (journal, scope['file_key'], scope['page_id'])
+            change_journal.ingest(journal, first, scope)
+            start = change_journal.query(*args)['cursor']
+            idle = {**first, 'events': []}
+            change_journal.ingest(journal, {**idle, 'status': 'unavailable',
+                                           'reason': 'page-listener-unavailable'}, scope)
+            change_journal.ingest(journal, idle, scope)
+            result = change_journal.query(*args, cursor=start)
+            self.assertEqual(result['status'], 'available')
+            self.assertEqual(result['events'], [])
+            self.assertEqual(result['gap']['reason'], 'listener_unavailable')
 
     def test_partitioned_batches_and_replays_keep_cursor_order(self):
         lifecycle_properties(451)

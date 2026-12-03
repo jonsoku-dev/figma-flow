@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 import figma_follow
 import graph_sync
-from graph_design_system import emit_web_module, load_graph
+from graph_design_system import emit_web_module, load_graph, update_graph_values
 from test_graph_sync import fixture as graph_sync_fixture
 
 
@@ -67,9 +67,16 @@ class FigmaLiveProjectionTests(unittest.TestCase):
         self.assertEqual(args[1:4], ('pinned-sync-read', 'revision-1', 'read'))
         return {'state': 'read', 'operation_id': 'receipt-1', 'readback': str(self.readback_path)}
 
-    def run_fresh_read(self, allow_publish=True, events=()):
-        with patch.object(figma_follow, 'read_operation', side_effect=self.transport):
-            return figma_follow.fresh_read(self.args, self.directory / 'fresh-read', allow_publish, events=events)
+    def run_fresh_read(self, allow_publish=True, events=(), result_directory='fresh-read'):
+        directory = self.directory / result_directory
+        batch = self.watched_batch(directory)
+        batch.update(events=[{**event, 'scope': batch['scope']} for event in events or batch['events']],
+                     offline=not allow_publish)
+        with patch.object(figma_follow, 'read_operation', return_value=self.watched_transport(batch)), \
+             patch.object(figma_follow.workspace, 'current', return_value={'runtime': {'generation': batch['scope']['generation']}}), \
+             patch.object(figma_follow.control, 'change_request', return_value={**batch, 'events': []}), redirect_stdout(io.StringIO()):
+            path = figma_follow.handle_batch(self.args, directory, None, batch)
+        return json.loads(path.read_bytes())['read']
 
     @staticmethod
     def mapped_font_size_event(node_id='main.text'):
@@ -160,6 +167,28 @@ class FigmaLiveProjectionTests(unittest.TestCase):
         self.assertEqual(self.graph_path.read_bytes(), graph_before)
         self.assertEqual(self.web_path.read_bytes(), drifted_web)
 
+    def test_no_graph_updates_still_require_the_matching_current_web_projection(self):
+        before = load_graph(self.graph_path).source_sha256
+        update_graph_values(self.graph_path, {'b/size/button': 24}, before)
+        graph_after = self.graph_path.read_bytes()
+        stale_web = self.web_path.read_bytes()
+        cases = (('stale', stale_web, 'review-required'), ('missing', None, 'review-required'),
+                 ('current', None, 'preview'))
+        for name, web, state in cases:
+            with self.subTest(web=name):
+                if name == 'current':
+                    emit_web_module(self.graph_path, self.web_path)
+                    web = self.web_path.read_bytes()
+                elif web is None:
+                    self.web_path.unlink()
+                result = self.run_fresh_read(result_directory=name)
+                self.assertEqual(result['proposed_updates'], 0)
+                self.assertEqual(result['state'], state)
+                self.assertFalse(result['applied'])
+                self.assertEqual(self.graph_path.read_bytes(), graph_after)
+                self.assertEqual(self.web_path.read_bytes() if self.web_path.exists() else None, web)
+                self.assertEqual(self.pairing_path.read_bytes(), self.pairing_bytes)
+
     def test_web_edit_racing_after_preflight_is_rejected_before_graph_write(self):
         graph_before, web_before = self.graph_path.read_bytes(), self.web_path.read_bytes()
         original = graph_sync.import_values
@@ -169,14 +198,99 @@ class FigmaLiveProjectionTests(unittest.TestCase):
                 self.web_path.write_text('// concurrent local edit\n', encoding='utf-8')
             return original(*args, **kwargs)
 
-        with patch.object(figma_follow, 'read_operation', side_effect=self.transport), \
-             patch.object(graph_sync, 'import_values', side_effect=edit_web_before_apply):
-            result = figma_follow.fresh_read(self.args, self.directory / 'race', True,
-                                             events=[self.mapped_font_size_event()])
+        with patch.object(graph_sync, 'import_values', side_effect=edit_web_before_apply):
+            result = self.run_fresh_read(events=[self.mapped_font_size_event()])
         self.assertEqual(result['state'], 'review-required')
         self.assertEqual(self.graph_path.read_bytes(), graph_before)
         self.assertNotEqual(self.web_path.read_bytes(), web_before)
         self.assertEqual(self.web_path.read_text(encoding='utf-8'), '// concurrent local edit\n')
+
+    def watched_batch(self, state_dir):
+        self.args.workspace, self.args.state_dir = self.directory, state_dir
+        self.args.file_key, self.args.page_id = 'file', 'page'
+        self.args.inspect_task = self.args.inspect_revision = None
+        self.args.resume_chat = self.args.include_text = self.args.notify_current_chat = False
+        self.args.once, self.args.wait = True, 1
+        scope = {'file_key': 'file', 'page_id': 'page', 'session_id': 'native-1', 'generation': 'd' * 32}
+        event = {**self.mapped_font_size_event(), 'scope': scope, 'seq': 1}
+        return {'scope': scope, 'cursor': {'epoch': 'a' * 32, 'seq': 1},
+                'source_cursor': {'epoch': 'b' * 32, 'seq': 1}, 'events': [event],
+                'gap': None, 'status': 'available', 'offline': False}
+
+    def watched_transport(self, batch, native_seq=1):
+        return {**self.transport(None, 'pinned-sync-read', 'revision-1', 'read'),
+                'native_session': batch['scope']['session_id'],
+                'change_fence': {'scope': batch['scope'],
+                                 'cursor': {**batch['source_cursor'], 'seq': native_seq}}}
+
+    def test_fresh_read_requires_a_quiet_verified_feed_and_drained_native_cursor(self):
+        base = self.watched_batch(self.directory / 'unused')
+        steady = {**base, 'events': []}
+        baseline = {path: path.read_bytes() for path in (self.graph_path, self.web_path, self.pairing_path)}
+        gap = {**steady, 'cursor': {**base['cursor'], 'seq': 2},
+               'gap': {'reason': 'native_overflow', 'from': 2, 'to': 4}}
+        newer = {**steady, 'cursor': {**base['cursor'], 'seq': 2}, 'events': base['events']}
+        for index, (post, receipt) in enumerate(((gap, self.watched_transport(base)),
+                (newer, self.watched_transport(base)), (steady, self.watched_transport(base, native_seq=2)),
+                (steady, {key: value for key, value in self.watched_transport(base).items() if key != 'change_fence'}),
+                (figma_follow.control.ReadinessError('offline'), self.watched_transport(base)))):
+            with self.subTest(index=index),                  patch.object(figma_follow, 'read_operation', return_value=receipt),                  patch.object(figma_follow.workspace, 'current', return_value={'runtime': {'generation': base['scope']['generation']}}),                  patch.object(figma_follow.control, 'change_request', side_effect=[post]), redirect_stdout(io.StringIO()):
+                path = figma_follow.handle_batch(self.args, self.directory / f'fenced-{index}', None, base)
+                result = json.loads(path.read_bytes())['read']
+                self.assertEqual(result['state'], 'review-required')
+                self.assertFalse(result['applied'])
+                self.assertEqual({file: file.read_bytes() for file in baseline}, baseline)
+            # A failing baseline applied the edit. Restore the fixture so all counterexamples run independently.
+            for file, data in baseline.items():
+                if file.read_bytes() != data:
+                    file.write_bytes(data)
+        with patch.object(figma_follow, 'read_operation', return_value=self.watched_transport(base)),              patch.object(figma_follow.workspace, 'current', return_value={'runtime': {'generation': base['scope']['generation']}}),              patch.object(figma_follow.control, 'change_request', return_value=steady), redirect_stdout(io.StringIO()):
+            path = figma_follow.handle_batch(self.args, self.directory / 'fenced-clean', None, base)
+        self.assertTrue(json.loads(path.read_bytes())['read']['applied'])
+        self.assertEqual(self.pairing_path.read_bytes(), baseline[self.pairing_path])
+
+    def test_burst_coalescing_preserves_unavailability_even_after_the_listener_returns(self):
+        directory = self.directory / 'burst'
+        batch = self.watched_batch(directory)
+        first = {**batch, 'cursor': {**batch['cursor'], 'seq': 0}, 'events': []}
+        extra = {**batch, 'cursor': {**batch['cursor'], 'seq': 2},
+                 'source_cursor': {**batch['source_cursor'], 'seq': 2}, 'status': 'unavailable',
+                 'events': [{**batch['events'][0], 'seq': 2}]}
+        after = {**extra, 'status': 'available', 'events': []}
+        baseline = {path: path.read_bytes() for path in (self.graph_path, self.web_path, self.pairing_path)}
+        with patch.object(figma_follow, 'settings', return_value=self.directory),              patch.object(figma_follow.time, 'sleep'),              patch.object(figma_follow.workspace, 'current', return_value={'runtime': {'generation': batch['scope']['generation']}}),              patch.object(figma_follow.control, 'change_request', side_effect=[first, batch, extra, after]),              patch.object(figma_follow, 'read_operation', return_value=self.watched_transport(extra, native_seq=2)), redirect_stdout(io.StringIO()):
+            figma_follow.follow(self.args)
+        path, = directory.glob('*/event.json')
+        result = json.loads(path.read_bytes())['read']
+        self.assertEqual(result['state'], 'review-required')
+        self.assertEqual({path: path.read_bytes() for path in baseline}, baseline)
+        self.assertEqual(json.loads((directory / 'cursor.json').read_bytes())['cursor'], extra['cursor'])
+
+    def test_pending_replay_after_local_apply_preserves_truthful_receipt_and_bytes(self):
+        directory = self.directory / 'crash-after-apply'
+        batch = self.watched_batch(directory)
+        start = {**batch, 'cursor': {**batch['cursor'], 'seq': 0}, 'events': []}
+        quiet = {**batch, 'events': []}
+        origin_save = figma_follow.save
+
+        def crash_before_event_receipt(path, value):
+            if path.name == 'event.json' and value.get('read', {}).get('applied'):
+                raise KeyboardInterrupt('interrupted after local publication')
+            origin_save(path, value)
+
+        with patch.object(figma_follow, 'settings', return_value=self.directory),              patch.object(figma_follow.time, 'sleep'),              patch.object(figma_follow.workspace, 'current', return_value={'runtime': {'generation': batch['scope']['generation']}}),              patch.object(figma_follow.control, 'change_request', side_effect=[start, batch, quiet, quiet]),              patch.object(figma_follow, 'read_operation', return_value=self.watched_transport(batch)),              patch.object(figma_follow, 'save', side_effect=crash_before_event_receipt), redirect_stdout(io.StringIO()),              self.assertRaises(KeyboardInterrupt):
+            figma_follow.follow(self.args)
+        committed = {path: path.read_bytes() for path in (self.graph_path, self.web_path, self.pairing_path)}
+        self.assertEqual(load_graph(self.graph_path)['design_system']['tokens']['b/size/button']['value'], 24)
+        self.assertTrue((directory / 'pending.json').is_file())
+        with patch.object(figma_follow, 'settings', return_value=self.directory),              patch.object(figma_follow, 'read_operation', side_effect=self.transport), redirect_stdout(io.StringIO()):
+            figma_follow.follow(self.args)
+        path, = directory.glob('*/event.json')
+        result = json.loads(path.read_bytes())['read']
+        self.assertEqual(result['state'], 'applied')
+        self.assertTrue(result['applied'])
+        self.assertFalse((directory / 'pending.json').exists())
+        self.assertEqual({path: path.read_bytes() for path in committed}, committed)
 
     def test_notification_targets_only_the_current_codex_thread(self):
         current_thread = '2d8d8f2e-4978-4f34-a1bb-d681f3242a93'

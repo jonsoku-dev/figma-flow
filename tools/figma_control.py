@@ -1630,14 +1630,25 @@ def _poll_once(root, payload):
                     (relay_context['session_id'], relay_context['file_key'], relay_context['page_id']) !=
                     (session, payload['file_key'], payload['page_id'])):
                 raise ValueError('Native changes require the verified active session, file, page and canonical runtime')
-            change_receipt = change_journal.ingest(directory / 'changes.json', payload['change_batch'], batch_scope)
-            # Other open documents may poll between two reads of this page.
+            change_key = (str(root.resolve()), payload['file_key'], payload['page_id'])
             with CHANGE_CLIENTS_LOCK:
-                change_key = (str(root.resolve()),payload['file_key'],payload['page_id'])
-                if len(CHANGE_CLIENTS) >= 128 and change_key not in CHANGE_CLIENTS:
-                    oldest = min(CHANGE_CLIENTS, key=lambda key: CHANGE_CLIENTS[key][2])
-                    del CHANGE_CLIENTS[oldest]
-                CHANGE_CLIENTS[change_key] = (dict(batch_scope),runtime,time.time())
+                previous = CHANGE_CLIENTS.get(change_key)
+            seen = time.time()
+            reconnected = previous is None or (previous[0] == batch_scope and seen - previous[2] > RELAY_TTL)
+
+            def record_change_client():
+                with CHANGE_CLIENTS_LOCK:
+                    # Navigation in one plugin preserves separate documents and separate plugin sessions.
+                    for key, (scope, _, _) in list(CHANGE_CLIENTS.items()):
+                        if key[:2] == change_key[:2] and key != change_key and scope['session_id'] == session:
+                            del CHANGE_CLIENTS[key]
+                    if len(CHANGE_CLIENTS) >= 128 and change_key not in CHANGE_CLIENTS:
+                        oldest = min(CHANGE_CLIENTS, key=lambda key: CHANGE_CLIENTS[key][2])
+                        del CHANGE_CLIENTS[oldest]
+                    CHANGE_CLIENTS[change_key] = (dict(batch_scope), runtime, seen)
+
+            change_receipt = change_journal.ingest(directory / 'changes.json', batch, batch_scope,
+                                                   reconnected=reconnected, on_accepted=record_change_client)
             batch_events = payload['change_batch'].get('events') or []
             gap_reason = 'unavailable' if change_receipt.get('status') == 'unavailable' else (
                 'session_rollover' if change_receipt.get('session_rollover') else ('native_overflow' if change_receipt.get('gap') else None)
@@ -1681,6 +1692,10 @@ def _poll_once(root, payload):
         if lifecycle_present(request):
             validate_lifecycle(request)
         request.update(state='claimed', session_id=session, claim_id=secrets.token_hex(16), claimed_at=time.time())
+        can_fence_read = (request['operation'] == 'read' and request['page_id'] == payload['page_id'] and
+                          native['native_status'] == 'current-self-reported')
+        if can_fence_read:
+            request['claimed_change_generation'] = runtime['generation']
         if lifecycle_present(request):
             record_phase(request, 'claimed')
         save(directory, request)
@@ -1689,7 +1704,7 @@ def _poll_once(root, payload):
         if request.get('fresh'): command['fresh'] = True
         if request.get('selection'): command['selection'] = request['selection']
         if request.get('viewer_options') is not None: command['viewer_options'] = request['viewer_options']
-        return poll_reply({**native, 'operation': command})
+        return poll_reply({**native, 'operation': command, **({'change_fence': True} if can_fence_read else {})})
 
 
 def handoff_signature(root, receipt):
@@ -1699,7 +1714,7 @@ def handoff_signature(root, receipt):
 
 def result(root, payload, *, large_body_bytes=None):
     required = {'id', 'claim_id', 'session_id', 'file_key', 'page_id', 'revision', 'status'}
-    if not required <= set(payload) or set(payload) - required - {'readback_json', 'error'} or payload['status'] not in {'ok', 'error'}:
+    if not required <= set(payload) or set(payload) - required - {'readback_json', 'error', 'change_fence'} or payload['status'] not in {'ok', 'error'}:
         raise ValueError('Exact plugin result fields required')
     for field in ('id', 'claim_id'):
         if not isinstance(payload[field], str) or not re.fullmatch(r'[a-f0-9]{32}', payload[field]):
@@ -1760,6 +1775,19 @@ def result(root, payload, *, large_body_bytes=None):
             raise ValueError('Prepared task changed after claim')
         if payload['status'] == 'ok' and raw is None:
             raise ValueError('Successful operation requires the actual native result JSON')
+        if 'change_fence' in payload:
+            fence = payload['change_fence']
+            generation = request.get('claimed_change_generation')
+            expected_scope = {**{key: request[key] for key in ('file_key', 'page_id', 'session_id')},
+                              'generation': generation}
+            cursor = fence.get('cursor') if isinstance(fence, dict) else None
+            if (request['operation'] != 'read' or payload['status'] != 'ok' or generation is None or
+                    not isinstance(fence, dict) or set(fence) != {'scope', 'cursor'} or fence['scope'] != expected_scope or
+                    not isinstance(cursor, dict) or set(cursor) != {'epoch', 'seq'} or
+                    not isinstance(cursor['epoch'], str) or not re.fullmatch(r'[a-f0-9]{32}', cursor['epoch']) or
+                    type(cursor['seq']) is not int or cursor['seq'] < 0):
+                raise ValueError('Change fence differs from the claimed native read')
+            request['change_fence'] = fence
         if payload['status'] == 'ok' and request['operation'] == 'sync' and json.loads(raw).get('status') not in {'baseline', 'applied', 'unchanged'}:
             raise ValueError('Successful sync requires a native baseline, applied or unchanged result')
         handoff = 'handoff_manifest_sha256' in request and payload['status'] == 'ok'

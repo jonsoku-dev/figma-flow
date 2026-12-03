@@ -67,8 +67,9 @@ def _stream(value, file_key, page_id):
             old_scope = {'generation': old['generation'], 'session_id': old['session_id']}
             stream['sources'][_source_key(old_scope)] = {**old, 'last_seen': stream.get('touched_at', time.time()),
                                                          'status': stream.get('status', 'available')}
-    stream['touched_at'] = time.time()
-    stream['events'] = [row for row in stream['events'] if time.time() - row['at'] <= MAX_AGE]
+    now = time.time()
+    stream['touched_at'] = now
+    stream['events'] = [row for row in stream['events'] if now - row['at'] <= MAX_AGE]
     return stream
 
 
@@ -79,7 +80,7 @@ def _append_gap(stream, reason, source_seq):
     return gap
 
 
-def ingest(path, batch, verified_scope):
+def ingest(path, batch, verified_scope, *, reconnected=False, on_accepted=None):
     """Persist each source cursor independently before acknowledging its batch."""
     if not isinstance(batch, dict) or set(batch) - {'scope', 'cursor', 'events', 'gap', 'status', 'reason'} or not {'scope', 'cursor', 'events', 'gap', 'status'} <= set(batch):
         raise ValueError('Invalid native change batch')
@@ -135,9 +136,7 @@ def ingest(path, batch, verified_scope):
         rollover = False
         gap_added = None
         if source is None:
-            other_live_sources = [item for known_key, item in sources.items()
-                                  if known_key != key and now - item.get('last_seen', 0) <= SOURCE_TTL]
-            if sources and not other_live_sources:
+            if sources:
                 prior = max(sources.values(), key=lambda item: item.get('last_seen', 0))
                 gap_added = _append_gap(stream, 'session_rollover', prior['cursor']['seq'])
                 rollover = True
@@ -153,6 +152,11 @@ def ingest(path, batch, verified_scope):
         if epoch_changed:
             gap_added = _append_gap(stream, 'cursor_epoch_changed', source['cursor']['seq'])
             source.update(epoch=cursor['epoch'], cursor={'epoch': cursor['epoch'], 'seq': 0})
+        if gap_added is None and not source_created:
+            if status == 'unavailable' and prior_status == 'available':
+                gap_added = _append_gap(stream, 'listener_unavailable', source['cursor']['seq'])
+            elif reconnected:
+                gap_added = _append_gap(stream, 'connection_restarted', source['cursor']['seq'])
         source['last_seen'] = now
         source['status'], source['reason'] = status, reason
         stream['status'], stream['reason'] = status, reason
@@ -160,7 +164,11 @@ def ingest(path, batch, verified_scope):
         if status == 'unavailable':
             changed = prior_status != status or gap_added is not None
             if changed:
+                stream['events'] = stream['events'][-MAX_EVENTS:]
                 _write(path, value)
+            if on_accepted:
+                on_accepted()
+            if changed:
                 _condition.notify_all()
             return {'scope': scope, 'status': status, 'reason': batch['reason'],
                     'accepted_cursor': dict(source['cursor']), 'gap': None, 'session_rollover': rollover}
@@ -186,7 +194,6 @@ def ingest(path, batch, verified_scope):
             if not gap or gap['to'] < cursor['seq']:
                 raise ValueError('Native change cursor exceeds received events')
             accepted['seq'] = cursor['seq']
-        stream['scope'] = scope
         source['cursor'] = accepted
         unchanged_ack = (not source_created and not epoch_changed and new_events == 0 and
                          gap_added is None and prior_status == status and
@@ -194,6 +201,9 @@ def ingest(path, batch, verified_scope):
         stream['events'] = stream['events'][-MAX_EVENTS:]
         if not unchanged_ack:
             _write(path, value)
+        if on_accepted:
+            on_accepted()
+        if not unchanged_ack:
             _condition.notify_all()
         return {'scope': scope, 'status': status, **({'reason': reason} if reason else {}), 'accepted_cursor': dict(accepted), 'gap': gap,
                 'session_rollover': rollover}
@@ -217,7 +227,7 @@ def query(path, file_key, page_id, cursor=None, timeout=0, *, active_scope=None,
                 resolved_scope = active_scope() if callable(active_scope) else active_scope
                 resolved_online = online() if callable(online) else online
             if stream is None:
-                return {'scope': None, 'events': [], 'cursor': None, 'high_water': None,
+                return {'scope': None, 'events': [], 'cursor': None, 'high_water': None, 'source_cursor': None,
                         'gap': ({'from': cursor['seq'] + 1, 'to': cursor['seq'] + 1,
                                  'reason': 'journal_expired'} if cursor is not None else None),
                         'session_rollover': False, 'status': 'unavailable',
@@ -227,32 +237,28 @@ def query(path, file_key, page_id, cursor=None, timeout=0, *, active_scope=None,
             if cursor is not None and cursor['epoch'] == high['epoch'] and cursor['seq'] > high['seq']:
                 raise ValueError('Change cursor is ahead of journal high-water')
             start = high if cursor is None else cursor
-            expired = cursor is not None and cursor['epoch'] != stream['epoch']
-            rows = stream['events']
-            if not expired and cursor is not None and rows:
-                retained = [row['seq'] for row in rows if 'seq' in row]
-                first = min(retained) if retained else stream['seq'] + 1
-                expired = cursor['epoch'] == stream['epoch'] and cursor['seq'] < first - 1
-            available = cursor is None or expired or stream.get('status') == 'unavailable' or (cursor['epoch'] == stream['epoch'] and cursor['seq'] < stream['seq'])
-            if available or time.monotonic() >= deadline:
-                result = []
-                if cursor is not None and not expired:
-                    result = [row for row in rows if row.get('kind') == 'change' and row['seq'] > cursor['seq']]
+            now = time.time()
+            rows = [row for row in stream['events'] if now - row['at'] <= MAX_AGE and row['seq'] > start['seq']]
+            expired = cursor is not None and (cursor['epoch'] != high['epoch'] or len(rows) != high['seq'] - start['seq'])
+            scope = resolved_scope or stream.get('scope')
+            source = stream.get('sources', {}).get(_source_key(scope)) if scope else None
+            if source is None and scope and 'sources' not in stream:
+                source = stream.get('source')
+                if source and any(source[field] != scope[field] for field in ('session_id', 'generation')):
+                    source = None
+            status_source = source or stream
+            status = status_source.get('status', 'available')
+            if cursor is None or expired or rows or status == 'unavailable' or time.monotonic() >= deadline:
+                result = [row for row in rows if row.get('kind') == 'change'] if not expired else []
                 gap = ({'from': (1 if cursor['epoch'] != high['epoch'] else start['seq'] + 1),
                         'to': max(1, high['seq']), 'reason': 'cursor_expired'} if expired else None)
-                if gap is None and cursor is not None:
-                    gaps = [row['gap'] for row in rows if row.get('kind') == 'gap' and row['seq'] > cursor['seq']]
-                    if gaps: gap = gaps[-1]
-                session_rollover = bool(gap and gap.get('reason') == 'session_rollover')
-                scope = resolved_scope or stream.get('scope')
-                gap_rows = [row for row in rows if row.get('kind') == 'gap' and not expired and
-                            cursor is not None and row['seq'] > cursor['seq']]
-                consumed = [row['seq'] for row in result] + [row['seq'] for row in gap_rows]
-                next_cursor = high if cursor is None or expired or not consumed else {
-                    'epoch': stream['epoch'], 'seq': max(consumed)}
+                gaps = [row['gap'] for row in rows if row.get('kind') == 'gap'] if not expired else []
+                if gaps:
+                    gap = gaps[-1]
+                session_rollover = any(item['reason'] == 'session_rollover' for item in gaps)
                 return {'scope': scope, 'events': [{'scope': row['scope'], **row['event']} for row in result],
-                        'cursor': next_cursor,
-                        'high_water': high, 'gap': gap, 'session_rollover': session_rollover,
-                        'status': stream.get('status', 'available'), 'reason': stream.get('reason'), 'offline': not resolved_online}
+                        'cursor': high, 'high_water': high, 'source_cursor': source['cursor'] if source else None,
+                        'gap': gap, 'session_rollover': session_rollover,
+                        'status': status, 'reason': status_source.get('reason'), 'offline': not resolved_online}
             remaining = deadline - time.monotonic()
             _condition.wait(remaining)

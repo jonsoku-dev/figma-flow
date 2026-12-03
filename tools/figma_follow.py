@@ -14,6 +14,8 @@ from uuid import UUID, uuid4
 
 import figma_control as control
 import figma_workspace as workspace
+from conditional_publish import read_file, root_directory
+from graph_design_system import load_graph, read_web_module, resolve_design_system, web_module_source
 from relay_view import INSPECT_FIELDS, MAX_NODES
 import runtime_limits
 
@@ -21,8 +23,17 @@ ROOT = Path(__file__).resolve().parent
 SCHEMA = 'figma-flow-live-follow-v1'
 
 
+def sync_directory(directory):
+    fd = os.open(directory, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def save(path, data):
     workspace.atomic(path, workspace.encode(data))
+    sync_directory(path.parent)
 
 
 def digest(value):
@@ -104,7 +115,8 @@ def read_operation(args, key, revision, operation, options=()):
     if receipt.get('state') != 'ok' or not receipt.get('readback'):
         raise ValueError('Missing successful native readback.')
     return {'state':'read','operation_id':receipt['id'],'readback':receipt['readback'],
-            'native_session':receipt.get('session_id')}
+            'native_session':receipt.get('session_id'),
+            **({'change_fence': receipt['change_fence']} if 'change_fence' in receipt else {})}
 
 
 def inspect_events(args, events):
@@ -154,15 +166,66 @@ def touched_roots(pairing, report, events):
     return covered
 
 
-def fresh_read(args, directory, allow_publish, events=(), live_scope=None):
+def read_matches_batch(args, record, batch):
+    if not batch or batch.get('source_cursor') is None or record.get('native_session') != batch['scope'].get('session_id'):
+        return False
+    if record.get('change_fence') != {'scope': batch['scope'], 'cursor': batch['source_cursor']}:
+        return False
+    try:
+        observed = control.change_request(args.workspace, args.file_key, args.page_id, cursor=batch['cursor'])
+    except (OSError, ValueError, control.ReadinessError):
+        return False
+    return (observed.get('scope') == batch['scope'] and observed.get('cursor') == batch['cursor']
+            and observed.get('source_cursor') == batch['source_cursor'] and not observed.get('gap')
+            and not observed.get('events') and observed.get('offline') is False
+            and observed.get('status') == 'available')
+
+
+def recover_batch_apply(args, directory):
+    import graph_sync
+
+    journal = directory.resolve() / 'graph-apply' / 'recovery.json'
+    report_path = journal.with_name('import-report.json')
+    blocked = {'state': 'recovery-required', 'recovery': str(journal)}
+    try:
+        try:
+            with root_directory(journal.parent) as parent:
+                raw, _ = read_file(parent, journal.name, workspace.MAX_BYTES, missing=True)
+                if raw is None:
+                    return None
+                recovery = json.loads(raw)
+        except FileNotFoundError:
+            return None
+        if (recovery['graph_path'], recovery['web_module'], recovery['projection_path']) != (
+                str(args.graph.resolve()), str(args.web_module.resolve()), str(journal.with_name('web.after.mjs'))):
+            raise ValueError('Local publication belongs to a different graph, web module or staging directory')
+        graph_sha = hashlib.sha256(args.graph.read_bytes()).hexdigest()
+        accepted = recovery.get('accepted_import_sha256')
+        if not accepted and recovery['state'] == 'prepared' and graph_sha == recovery['before_sha256']:
+            return None
+        if not accepted:
+            with root_directory(report_path.parent) as parent:
+                report = json.loads(read_file(parent, report_path.name, workspace.MAX_BYTES)[0])
+            if recovery['state'] != 'complete' or report.get('applied') is not True:
+                raise ValueError('Canonical graph publication requires accepted recovery evidence')
+        graph_sync.recover_projection(journal)
+        with root_directory(report_path.parent) as parent:
+            report = json.loads(read_file(parent, report_path.name, workspace.MAX_BYTES)[0])
+        if report.get('applied') is not True or report.get('graph_sha256_after') != graph_sha:
+            raise ValueError('Local publication has no applied import report')
+        saved_read = directory / 'apply-read.json'
+        record = workspace.read(saved_read, private=True) if saved_read.exists() else {}
+        return {**record, 'state': 'applied', 'applied': True, 'pairing_advanced': False}
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+        return {**blocked, 'reason': str(exc)[:500]}
+
+
+def fresh_read(args, directory, allow_publish, events=(), live_batch=None):
+    import graph_sync
+
     record = read_operation(args,args.read_task,args.revision,'read')
     if not args.pairing:
         return record
-    if allow_publish and live_scope is not None and args.apply_clean:
-        runtime = workspace.current(Path(args.workspace),repair=False).get('runtime',{})
-        allow_publish = (allow_publish and record.get('native_session') == live_scope.get('session_id')
-                         and runtime.get('generation') == live_scope.get('generation'))
-    import graph_sync
     pairing = json.loads(args.pairing.read_bytes())
     data = json.loads(Path(record['readback']).read_bytes())
     mode = 'component' if args.component_edits else None
@@ -171,7 +234,12 @@ def fresh_read(args, directory, allow_publish, events=(), live_scope=None):
                                           apply=False,node_edit_scope=mode)
         record.update(state='preview', proposed_updates=len(report['updates']),
                       unsupported_changes=len(report['unsupported_changes']), applied=False)
-        if args.apply_clean and report['updates']:
+        if args.apply_clean and not report['updates']:
+            graph = load_graph(args.graph)
+            expected_web = web_module_source(resolve_design_system(graph)).encode('utf-8')
+            if graph.source_sha256 != report['graph_sha256_before'] or read_web_module(args.web_module) != expected_web:
+                return {**record, 'state': 'review-required', 'reason': 'current graph and web projection differ'}
+        elif args.apply_clean:
             # A stale pair may still produce a useful preview. Publishing requires its unmodified pair of local files.
             clean = (allow_publish and set(report['updates']) <= touched_roots(pairing, report, events)
                      and not report['unsupported_changes'] and not report['repair_bindings']
@@ -179,11 +247,18 @@ def fresh_read(args, directory, allow_publish, events=(), live_scope=None):
                      and hashlib.sha256(args.web_module.read_bytes()).hexdigest()==pairing.get('web_module_sha256'))
             if not clean:
                 return {**record,'state':'review-required','reason':'missing change witness, gap, local drift, or unsupported changes'}
+            if not read_matches_batch(args, record, live_batch):
+                return {**record, 'state': 'review-required', 'reason': 'fresh read lacks a matching uninterrupted change cursor'}
+            save(directory / 'apply-read.json', record)
             applied = graph_sync.import_values(args.graph,pairing,data,args.web_module,directory/'graph-apply',
                                                apply=True,node_edit_scope=mode, expected_graph_sha256=report['graph_sha256_before'],
                                                expected_web_sha256=pairing['web_module_sha256'])
             record.update(state='applied',applied=applied['applied'],pairing_advanced=False)
     except (OSError, KeyError, TypeError, ValueError, RuntimeError) as exc:
+        if args.apply_clean:
+            recovery = recover_batch_apply(args, directory)
+            if recovery:
+                return recovery
         record.update(state='review-required',reason=str(exc)[:500],applied=False)
     return record
 
@@ -224,18 +299,23 @@ def update_latest(directory, record, path):
     """Last locally read fields per node. The event journal remains the change history."""
     output = directory / 'latest.json'
     view = workspace.read(output, private=True, limit=8_000_000) if output.exists() else {'nodes':{}}
-    generation_changed = view.get('scope') and view['scope'].get('generation') != record['scope'].get('generation')
-    if generation_changed or record.get('gap') or (view.get('cursor') and view['cursor']['epoch'] != record['cursor']['epoch']):
+    discontinuity = (record.get('offline') or record.get('status', 'available') != 'available' or record.get('gap')
+                     or (view.get('scope') and view['scope'] != record['scope'])
+                     or (view.get('cursor') and view['cursor']['epoch'] != record['cursor']['epoch']))
+    if discontinuity:
         view['nodes'] = {}
     details = record.get('details') or {}
     observed = {}
-    if details.get('state') == 'read':
+    if details.get('state') == 'read' and (
+            not discontinuity or details.get('native_session') == record['scope'].get('session_id')):
         data = json.loads(Path(details['readback']).read_bytes())
         if (data.get('fileKey'),data.get('pageId')) != (record['scope']['file_key'],record['scope']['page_id']):
             raise ValueError('Readback target changed before the local view was saved.')
         observed = {n['id']:n for n in data.get('details',{}).get('nodes',[])}
     for event in record['events']:
         node_id = event['node_id']
+        if discontinuity and node_id not in observed:
+            continue
         snapshot = observed.get(node_id, {'id':node_id, 'status':'read-required'})
         if event['type'] == 'DELETE' and node_id not in observed:
             snapshot = {'id':node_id,'status':'deletion-reported'}
@@ -249,7 +329,15 @@ def update_latest(directory, record, path):
     save(output,view)
 
 
-def handle_batch(args, directory, thread, batch):
+def invalidate_latest(directory):
+    path = directory / 'latest.json'
+    if path.exists():
+        view = workspace.read(path, private=True, limit=8_000_000)
+        if view['nodes']:
+            save(path, {**view, 'nodes': {}})
+
+
+def handle_batch(args, directory, thread, batch, *, replaying=False):
     events = batch.get('events', [])
     # Known plugin-origin traffic remains visible in the journal. It cannot drive a feedback loop.
     relevant = [event for event in events if event.get('origin') != 'figma-flow-plugin']
@@ -257,13 +345,15 @@ def handle_batch(args, directory, thread, batch):
         return None
     identifier = digest((batch['scope'], batch['cursor']))
     event_dir = workspace.private_dir(directory / identifier, create=True)
+    sync_directory(directory)
     path = event_dir / 'event.json'
     if path.exists():
         # A crash during queueing is ambiguous. Never repeat a model turn automatically.
         record = workspace.read(path, private=True)
     else:
         record = {'schema':SCHEMA,'scope':batch['scope'],'cursor':batch['cursor'], 'events':relevant,
-                  'gap':batch.get('gap'), 'received_at':time.time(), 'notification':{'state':'pending' if thread else 'disabled'}}
+                  'gap':batch.get('gap'), 'received_at':time.time(), 'notification':{'state':'pending' if thread else 'disabled'},
+                  'status':batch.get('status', 'available'), 'offline':bool(batch.get('offline'))}
         save(path, record)
     if thread and record['notification']['state'] == 'pending':
         now = time.time()
@@ -289,16 +379,27 @@ def handle_batch(args, directory, thread, batch):
         except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
             record['details'] = {'state':'read-required','reason':str(exc)[:200]}
         save(path,record)
-    if args.read_task and 'read' not in record:
-        try:
-            consistent = (not batch.get('gap') and not batch.get('offline') and
-                          batch.get('status','available') == 'available' and
-                          all(event.get('scope') == batch['scope'] for event in relevant))
-            record['read'] = fresh_read(args,event_dir,consistent,relevant,batch['scope'])
-        except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
-            record['read'] = {'state':'read-required','reason':type(exc).__name__}
+    if args.read_task and (not record.get('read') or record['read']['state'] == 'recovery-required'):
+        recovered = recover_batch_apply(args, event_dir) if args.apply_clean else None
+        if recovered:
+            record['read'] = recovered
+        else:
+            if replaying:
+                for name in ('graph-preview', 'graph-apply'):
+                    scratch = event_dir / name
+                    if scratch.exists() or scratch.is_symlink():
+                        scratch.rename(event_dir / f'{name}.interrupted-{uuid4().hex}')
+            try:
+                consistent = (not replaying and not batch.get('gap') and not batch.get('offline') and
+                              batch.get('status', 'available') == 'available' and
+                              all(event.get('scope') == batch['scope'] for event in relevant))
+                record['read'] = fresh_read(args,event_dir,consistent,relevant,batch)
+            except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+                record['read'] = {'state':'read-required','reason':type(exc).__name__}
         save(path, record)
         print(json.dumps(record['read'],ensure_ascii=False),flush=True)
+        if record['read']['state'] == 'recovery-required':
+            raise ValueError(f"Pending local publication needs recovery at {record['read']['recovery']}")
     update_latest(directory,record,path)
     return path
 
@@ -330,10 +431,11 @@ def follow(args):
         pending = directory / 'pending.json'
         if pending.exists():
             pending_batch = workspace.read(pending, private=True)
-            path = handle_batch(args,directory,thread,pending_batch)
+            path = handle_batch(args,directory,thread,pending_batch,replaying=True)
             cursor = pending_batch['cursor']
             save(checkpoint, {'source':source,'cursor':cursor})
             pending.unlink()
+            sync_directory(directory)
             if args.once and path:
                 return
         announced = False
@@ -344,6 +446,7 @@ def follow(args):
             try:
                 batch = control.change_request(ws, args.file_key, args.page_id, cursor=cursor, timeout=args.wait if cursor else 0)
             except (OSError, control.ReadinessError) as exc:
+                invalidate_latest(directory)
                 if args.once:
                     raise
                 if announced:
@@ -372,6 +475,8 @@ def follow(args):
                 cursor = new_cursor
             state = 'offline' if batch.get('offline') else ('watching' if batch.get('status') == 'available' else 'listener-unavailable')
             if state != announced:
+                if state != 'watching':
+                    invalidate_latest(directory)
                 print(json.dumps({'state':state,'cursor':cursor,'directory':str(directory),
                                   'notify_current_chat':bool(thread)}),flush=True)
                 announced = state
@@ -387,13 +492,24 @@ def follow(args):
                 extra = control.change_request(ws,args.file_key,args.page_id,cursor=new_cursor,timeout=0)
             except (OSError, control.ReadinessError):
                 extra = {}
-            if extra.get('scope') == batch.get('scope') and extra.get('events') and not extra.get('gap'):
-                batch = {**batch,'events':[*batch['events'], *extra['events']], 'cursor':extra['cursor']}
+            if extra.get('scope') == batch.get('scope') and not extra.get('gap'):
+                if extra.get('events'):
+                    batch.update(events=[*batch['events'], *extra['events']], cursor=extra['cursor'],
+                                 source_cursor=extra.get('source_cursor'))
+                if extra.get('status') != 'available':
+                    batch['status'] = 'unavailable'
+                if extra.get('offline'):
+                    batch['offline'] = True
+            else:
+                batch['status'] = 'unavailable'
+            if batch.get('offline') or batch.get('status') != 'available':
+                invalidate_latest(directory)
             save(pending,batch)
             path = handle_batch(args, directory, thread, batch)
             cursor = batch['cursor']
             save(checkpoint, {'source':source,'cursor':cursor})
             pending.unlink()
+            sync_directory(directory)
             if args.once and path:
                 return
 
