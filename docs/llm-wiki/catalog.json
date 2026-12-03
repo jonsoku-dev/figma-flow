@@ -24597,6 +24597,133 @@
           "version": "1.5.3"
         }
       ]
+    },
+    {
+      "commit": "aa7f27d86e87ac18f705d123c88d828c453fdec8",
+      "diff_sha256": "f3a1479aa96488d4d77d86ba1817a9b8324cb428740e091f934d2704a1169653",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/29086d9c2a526b1b5666237d19a5e8281019e4cb.md",
+        "docs/llm-wiki/patches/42b7fe13c28993c1a0d6292a1fb0585f09022015.md",
+        "docs/llm-wiki/patches/4951981022fa7935a914f636106aa53581170252.md",
+        "docs/llm-wiki/patches/4f4937fcc64a1d4b9f1b5ac915025c8772e2bb47.md",
+        "docs/llm-wiki/patches/6191e6afbdb1a8df86d728e99e6da94ca82b8364.md",
+        "docs/llm-wiki/patches/6eb9d4b13085d0805d5c094986f2d71154b0f85c.md",
+        "docs/llm-wiki/patches/7d0b87b6a036368acee4d59247e409677a1f08df.md",
+        "docs/llm-wiki/patches/924a445179da7909a05071b1a5001fd1270300ec.md",
+        "docs/llm-wiki/patches/acd8de125ddb66bc7f8ca0e1ec5bceec6d472d10.md",
+        "docs/llm-wiki/patches/d5dfc5a578af1468b27021d4438fd9890bb5717d.md",
+        "docs/llm-wiki/patches/e2b166b2c9ee7d1f9be10fa9ee68681011f1eeed.md",
+        "docs/llm-wiki/patches/e8a5b58f11251e705ad6f37e37bf7752cdeb1d02.md",
+        "docs/llm-wiki/patches/eeeafb0f20a064404dc2b77f7febdf0dcd087271.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "4951981022fa7935a914f636106aa53581170252"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.5.3 verification",
+      "tree": "332e49604f322b02958b762017b5a64254af9c19",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "e3f69e75cb617d790df03be523ab1fb4ee808770",
+      "diff_sha256": "dbf118ef7bd69df80aaf414dda089d03868dd4ba5040cd575a0be3a79770b269",
+      "files": [
+        "tests/test_follow_details.py"
+      ],
+      "parents": [
+        "e8a5b58f11251e705ad6f37e37bf7752cdeb1d02"
+      ],
+      "subject": "test(sync): require native source identity for latest observations",
+      "tree": "6823f585a0da994c657dd495395b40d319b42e59",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "0bfcd72078dfeada207c36ec3dc5226086f075ae",
+      "diff_sha256": "4fd07aca804c66aa1ea2841850e8a4be0c8ea1c3a896a8d4b60ad21a3d4fa3e7",
+      "files": [
+        "tools/figma_follow.py"
+      ],
+      "parents": [
+        "e3f69e75cb617d790df03be523ab1fb4ee808770"
+      ],
+      "subject": "fix(sync): retain new event metadata after latest scope changes",
+      "tree": "0d926523f8f576e1b13f7c8b295524c5ff3fc4a6",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.2"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.2"
+        }
+      ]
+    },
+    {
+      "commit": "7855b551c5a7bc77f34ce2b9f0bbb9244951831c",
+      "diff_sha256": "85803c6f26e891a7a72d9bd2ae6029e7900f13715b590368849f5fbce7eb952e",
+      "files": [
+        "tests/test_follow_details.py",
+        "tools/figma_follow.py"
+      ],
+      "parents": [
+        "aa7f27d86e87ac18f705d123c88d828c453fdec8",
+        "0bfcd72078dfeada207c36ec3dc5226086f075ae"
+      ],
+      "subject": "Merge commit '0bfcd72078dfeada207c36ec3dc5226086f075ae' into fix/1.5.3-release",
+      "tree": "8facd04b339249cbd122baafa6f0c9afc22dfdbc",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
+    },
+    {
+      "commit": "2c352d6d5606aa393d2e5915bdaa3caae997cb45",
+      "diff_sha256": "618b2e177fe24f90b25cfd42404575b27322b9c3861fb245c17711ad4f41f38c",
+      "files": [
+        "specs/live-change-sync/graph.json",
+        "specs/live-change-sync/spec.md"
+      ],
+      "parents": [
+        "7855b551c5a7bc77f34ce2b9f0bbb9244951831c"
+      ],
+      "subject": "docs(sync): connect the latest-observation cache regression",
+      "tree": "cc7448d981b445d193a33b6be3b1a38ace3c5d2d",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.5.3"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.5.3"
+        }
+      ]
     }
   ],
   "pages": {
@@ -24634,6 +24761,7 @@
     "0b2ad20d935fbf2d7e4d5406c806a1e12697c6a5": "3bb95264db91a826c01932f7a07232d30609f16485807a796c76217ca72a4260",
     "0b46cdbd575cfe17d901d33925fd03c45c643782": "23ac33368336f6c6ead2f7c1ca145be5b6cec148d9c3ce9ab56766e4d5f693be",
     "0bd817701f3df66673e314007f768a6de404fd78": "9d53150b4ff855df60f4b0df145e74d177e4215637aac93b471a8ed2bf8b008c",
+    "0bfcd72078dfeada207c36ec3dc5226086f075ae": "c2bab0e04fa9284e9e3f72cd55aedf1f15ad754ab84bdcdb4e22c8e8454c54bd",
     "0c1abb0b18cc0ab859c62ac05b7f20fce96ca961": "0c762857261e4ed886be09ca36b4f5f0efb4b2d6659da76771842b2f71a3659d",
     "0ce837ccf732354cf2a0f94cbb42042c9ca6fda2": "384f7bc05cbe9ff28dde0a705a63a18cb94b89ebb6da20c8abadce3dfc6d8913",
     "0cf1823f9225b694b40961f2b6fb5d6eaa79834c": "fa2b919c9277a10c3eb30ed75c61256da3c8c215b241bc189a72082bd3c68e76",
@@ -24729,6 +24857,7 @@
     "2b7dd7d57b70201ad41a50acc0e8ca90eb658fc6": "03fa413feaeec9075449074357dc5c0434539d6207794189e60b945362071065",
     "2bc687579e5059cba6702bc5c4a2690c9e34b509": "796966b6f514821f1cc81448fbd03ab61403f107ba9f023af2aee13259a44e4f",
     "2bce7a2bfdf656d5b01b4cc28e9ec326f87ed544": "2d5eab730047152bc4e0307d8e6363bea126e6841e0de72869ca678332b70036",
+    "2c352d6d5606aa393d2e5915bdaa3caae997cb45": "7de14200f6e78e6ffc7733ee81d80b6aa101c3b332d770dc4344dae0699a8294",
     "2c67289ffe5599db2fb5dca835324a3549f340b6": "606057aaf041ceeaa77c7210d20cfc2e3ddd2afcf589159176199018aa09b9f0",
     "2c762e74fc27db91fc60712405e91a5e83caf5f8": "cdc83144a8cb8ce3b2529fec98df913f25a9c2e4b381942c5ec7db4b0d2c8873",
     "2c7c2928119a080d84270a3a27c635fc5ded4c99": "48f1c3267adafd12eab27e1c9d8f0a77b66cedbd86d4f2eee08cd7a1909e8c66",
@@ -24935,6 +25064,7 @@
     "76a2d2b73a1d71631abe6f717073d15068c08155": "9b175199e2d70598828dbe899ae02fe5edd29853a3ea47f6a7632ec1f597d132",
     "77d6b5ee21882bee5671a565eb0c5b9fd9050d87": "4c186238f51e6aee54bc4182ec86bc11ab69193b269d7749bc0f41265547929a",
     "7842f505eba1676e9151eaf2550086b2fac9175c": "523e0c591618e2920c800f8965956d82cae6d33fcc853840c0161452af24fe67",
+    "7855b551c5a7bc77f34ce2b9f0bbb9244951831c": "20d3d22bb72b12c0a6a53c602edf12b1ce0ab682fd0f02e0540075afc0c5abed",
     "7856088f6414f8eae5ddcc8f0bb14c0dc5faf7d8": "fc950fd37649b83bfa042b6c806587951c05c97c24bd09ff9e457ce27468fec2",
     "78fd03a27d4d81d1e024d8874d5467a568b8418e": "9677b5f96bb30d1dabec45446d4fb77172f3afa51576c24dce111622c7a74e4e",
     "791378c941b08d1cd6274b690a756fa3a5c8f45e": "3f590efcefd7fee5e3353423ed1ddd02277c8a41a7c56ee114b5e61de6c18d15",
@@ -25084,6 +25214,7 @@
     "a9abc696ca8d6acc7974dc54076dea5e39d8de48": "7212074526920e097d7ab11da2caf762bf779776361169bf8055a5b68ab0ad58",
     "aa0822c58b548c0b61e33874bada12ce4e2403bf": "22a082b0df42a8d81fc91c274739ac80eb26eb8a9e674082fbfc823fe36222d8",
     "aa3acddf626642b7bf0db2f04730cab9cc533a4b": "e87cc5c94ced516465ba20410c25d59481af350f6e3ed16b53dac6d051950e69",
+    "aa7f27d86e87ac18f705d123c88d828c453fdec8": "a110557edf458d89c7466589bd1b0024b31a87bb67a6b2a80ed092304c87fdbb",
     "aa8b7191405b160d1119c403510152a12e0ae801": "54cbbb00a583768919a9b7e0b55f7b81856bea4671572c502868b4bfb822c74b",
     "ab1c8200cd77e2c24a3e322ddde643d80b179239": "cfe81c94bbe740755a66a14845051416ed74a6f429ea97802ecb7b54b4fe59ff",
     "ab5b15831ba433dd173137f908cdb8021fa05b04": "87552a68dbcbb76de953ce23e0bd0c83b27814eaeedf0bdbd821eebee8bc0d7b",
@@ -25257,6 +25388,7 @@
     "e3634ad2c9254c101b1db93a8ff50aea1ec0598d": "f66fd3eba76f5f86dba342ce68e30a765be28a4e7d1f8f0eb35abded281f354e",
     "e3843766a60d3356cb1964f633609fbe101fdb83": "6d5b5a2f6fc1bd913c9f2a1b1c018f4c88ccc6434270bedc4f4b115dcda64798",
     "e3bb0505b011f77a656e096b821c7d0d01f2990c": "3f706b2efe5791d50864dc484452b0faf592f55a8cb7bf056adbb2e4dd6510e1",
+    "e3f69e75cb617d790df03be523ab1fb4ee808770": "719d68fb7e94d492a0c8846f631c58eab2da477d68dd52b6694a420b37ef44b8",
     "e4e9d5d866f8805cc52181cae76b7484e4ade3b3": "9d0c632f5a3654f9fe0f4d92cfe463914883748276993f2fd7ad2b24cb8fb43c",
     "e4f2da50dbc3224119d70b99cb687c8951764cb8": "fec51957da5e3bfb168f509c57cc8c0a920d05b6832cf2df0ceb79642564528e",
     "e4f974ffeed2f9509c948141bce42de13027d157": "0fafc04266ee9445ce0675b04c7523ce0f0888af3d5e182ed0b09dd6399ef0cb",
@@ -25485,6 +25617,10 @@
     },
     {
       "observed_at_commit": "297cfb0ee659379e781ea0eeebcb4e2363870e43",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "2c352d6d5606aa393d2e5915bdaa3caae997cb45",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -26509,7 +26645,7 @@
     },
     {
       "source_commits": [
-        "4951981022fa7935a914f636106aa53581170252"
+        "2c352d6d5606aa393d2e5915bdaa3caae997cb45"
       ],
       "tagged": false,
       "tags": [],
@@ -26520,7 +26656,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "4951981022fa7935a914f636106aa53581170252",
+  "source_commit": "2c352d6d5606aa393d2e5915bdaa3caae997cb45",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
