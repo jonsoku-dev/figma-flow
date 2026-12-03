@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 
 import figma_follow
 import graph_sync
-from graph_design_system import emit_web_module, load_graph
+from graph_design_system import emit_web_module, load_graph, update_graph_values
 from test_graph_sync import fixture as graph_sync_fixture
 
 
@@ -67,8 +67,8 @@ class FigmaLiveProjectionTests(unittest.TestCase):
         self.assertEqual(args[1:4], ('pinned-sync-read', 'revision-1', 'read'))
         return {'state': 'read', 'operation_id': 'receipt-1', 'readback': str(self.readback_path)}
 
-    def run_fresh_read(self, allow_publish=True, events=()):
-        directory = self.directory / 'fresh-read'
+    def run_fresh_read(self, allow_publish=True, events=(), result_directory='fresh-read'):
+        directory = self.directory / result_directory
         batch = self.watched_batch(directory)
         batch.update(events=[{**event, 'scope': batch['scope']} for event in events or batch['events']],
                      offline=not allow_publish)
@@ -166,6 +166,28 @@ class FigmaLiveProjectionTests(unittest.TestCase):
         self.assertEqual(result['state'], 'review-required')
         self.assertEqual(self.graph_path.read_bytes(), graph_before)
         self.assertEqual(self.web_path.read_bytes(), drifted_web)
+
+    def test_no_graph_updates_still_require_the_matching_current_web_projection(self):
+        before = load_graph(self.graph_path).source_sha256
+        update_graph_values(self.graph_path, {'b/size/button': 24}, before)
+        graph_after = self.graph_path.read_bytes()
+        stale_web = self.web_path.read_bytes()
+        cases = (('stale', stale_web, 'review-required'), ('missing', None, 'review-required'),
+                 ('current', None, 'preview'))
+        for name, web, state in cases:
+            with self.subTest(web=name):
+                if name == 'current':
+                    emit_web_module(self.graph_path, self.web_path)
+                    web = self.web_path.read_bytes()
+                elif web is None:
+                    self.web_path.unlink()
+                result = self.run_fresh_read(result_directory=name)
+                self.assertEqual(result['proposed_updates'], 0)
+                self.assertEqual(result['state'], state)
+                self.assertFalse(result['applied'])
+                self.assertEqual(self.graph_path.read_bytes(), graph_after)
+                self.assertEqual(self.web_path.read_bytes() if self.web_path.exists() else None, web)
+                self.assertEqual(self.pairing_path.read_bytes(), self.pairing_bytes)
 
     def test_web_edit_racing_after_preflight_is_rejected_before_graph_write(self):
         graph_before, web_before = self.graph_path.read_bytes(), self.web_path.read_bytes()
