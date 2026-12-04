@@ -157,6 +157,26 @@ class SplitMarketplaceTests(unittest.TestCase):
                 self.assert_blocked()
                 entry[field] = expected
 
+    def test_git_subdir_admits_only_the_pinned_package_directory(self):
+        self.git(self.plugin, 'checkout', '-qb', 'monorepo', self.release_sha)
+        nested = self.plugin / 'packages' / 'flow'
+        nested.mkdir(parents=True)
+        for path in self.plugin.iterdir():
+            if path.name not in {'.git', 'packages'}:
+                path.rename(nested / path.name)
+        (self.plugin / 'sibling.txt').write_text('outside this package')
+        self.entry['source'].update(source='git-subdir', path='./packages/flow', sha=self.commit(self.plugin))
+        self.git(self.plugin, 'tag', '-fa', 'v1.0.0', '-m', 'Monorepo release')
+        self.publish_entry()
+        code, result = self.run_require()
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result['codex']['upstream']['approvalCommit'], self.approval_sha)
+        for path in ('.', '../flow', '/packages/flow', 'packages/absent'):
+            with self.subTest(path=path):
+                self.entry['source']['path'] = path
+                self.publish_entry()
+                self.assert_blocked()
+
     def test_verified_candidate_does_not_authorize_different_installed_files(self):
         (self.installed / 'company.txt').write_text('unreviewed edit')
         self.assert_blocked()
