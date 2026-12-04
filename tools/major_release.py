@@ -437,7 +437,7 @@ def run(args):
         raise ValueError('Manifest versions differ at the candidate commit.')
     named_ref = git(repo,'rev-parse','--symbolic-full-name',args.ref)
     tag = named_ref.removeprefix('refs/tags/') if named_ref.startswith('refs/tags/') else ''
-    if tag.startswith('v') and tag != 'v' + declared:
+    if tag and (tag.startswith('v') or tag[0].isdigit()) and tag.removeprefix('v') != declared:
         raise ValueError('Tag does not match the portable plugin manifest.')
     # No tag of this major on an earlier ancestor means this is its first distribution.
     # A caller-supplied base can trigger a gate, but can never suppress this test.

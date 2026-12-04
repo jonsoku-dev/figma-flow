@@ -117,6 +117,10 @@ def verify_checkout(checkout, ref='HEAD', package_path='.'):
     checkout = Path(checkout).resolve()
     commit = git(checkout,'rev-parse','--verify','--end-of-options',ref+'^{commit}',reason='candidate-ref-unverified')
     version = manifest_version(checkout,commit,package_path)
+    name = git(checkout,'rev-parse','--symbolic-full-name','--verify','--end-of-options',ref,
+               reason='candidate-ref-unverified')
+    if name.startswith('refs/tags/') and name.removeprefix('refs/tags/').removeprefix('v') != version:
+        raise PolicyError('fork-tag-version-mismatch')
     with tempfile.TemporaryDirectory(prefix='figma-flow-lineage-') as tmp:
         git(tmp,'init','--bare','.',reason='lineage-check-unavailable')
         upstream = upstream_release(tmp,version)

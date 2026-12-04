@@ -23,4 +23,9 @@ jobs:
           git init --bare --quiet "$policy"
           git -C "$policy" fetch --quiet --depth=1 --filter=blob:none https://github.com/jonsoku-dev/figma-flow.git refs/heads/main
           git -C "$policy" show FETCH_HEAD:tools/fork_release_policy.py > "$RUNNER_TEMP/fork_release_policy.py"
-          python3 -IB "$RUNNER_TEMP/fork_release_policy.py" --checkout "$GITHUB_WORKSPACE" --ref "$GITHUB_SHA"
+          candidate="$GITHUB_SHA"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$(git rev-parse --verify "$GITHUB_REF^{commit}")" = "$(git rev-parse --verify "$GITHUB_SHA^{commit}")"
+            candidate="$GITHUB_REF"
+          fi
+          python3 -IB "$RUNNER_TEMP/fork_release_policy.py" --checkout "$GITHUB_WORKSPACE" --ref "$candidate"
