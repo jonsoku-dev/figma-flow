@@ -48,6 +48,14 @@ class ForkReleaseTests(unittest.TestCase):
         candidate = self.host.candidate(None,self.inventory)
         return self.host.verify_upstream(candidate)
 
+    def test_pinned_v170_workflow_can_run_one_file_for_git_forks(self):
+        verifier = self.root / 'fork_release_policy.py'
+        verifier.write_bytes(CLI.read_bytes())
+        run = subprocess.run([sys.executable, '-IB', str(verifier), '--checkout', str(self.org)],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)['status'], 'aligned')
+
     def test_equal_or_customized_descendant_is_admitted(self):
         self.assertEqual(self.align()['version'],'1.0.0')
         self.host.discard()
