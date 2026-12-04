@@ -143,7 +143,11 @@ def organization(repo):
         slug = os.environ.get('GITHUB_REPOSITORY', '')
         if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', slug):
             raise PolicyError('snapshot-organization-unverified')
-        return organization_identity('https://github.com/' + slug)
+        server = os.environ.get('GITHUB_SERVER_URL', 'https://github.com').rstrip('/')
+        parsed = urlsplit(server)
+        if parsed.scheme != 'https' or parsed.path:
+            raise PolicyError('snapshot-organization-unverified')
+        return organization_identity(server + '/' + slug)
     url = git(repo, 'config', '--get', 'remote.origin.url', reason='snapshot-organization-unverified')
     return organization_identity(url)
 

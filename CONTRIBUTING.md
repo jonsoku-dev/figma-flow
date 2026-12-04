@@ -119,7 +119,7 @@ python -B tools/reference_distribution_guard.py --ref "$TAG" --target-zip "../$A
 
 - 정본 관리자는 GitHub의 보호된 `canonical-snapshot-signing` 환경에 전용 Ed25519 키를 `FIGMA_FLOW_CANONICAL_SIGNING_KEY` 시크릿으로, 신뢰할 공개 키의 `SHA256:…` 지문을 `FIGMA_FLOW_CANONICAL_SIGNER_FINGERPRINT` 변수로 등록합니다. [정본 서명 워크플로](.github/workflows/snapshot-manifest.yml)는 공개된 안정 버전의 ZIP과 게시된 다이제스트, Git 태그 커밋을 대조해 같은 릴리스에 `canonical.json`과 `canonical.json.sig`를 첨부합니다. 과거 릴리스의 경우 관리자가 검증한 `main`에서 해당 워크플로를 안정 태그로 실행할 수 있습니다. 릴리스 자산 잠금을 사용하는 경우 안정 태그와 ZIP이 준비된 초안에서 먼저 수동으로 서명을 실행하고 두 서명 자산을 확인한 뒤 공개합니다. 이미 잠긴 릴리스에는 다음 서명 릴리스를 사용합니다.
 - 조직 운영자는 정본 공개 키의 지문을 배포자와 별도 경로로 대조하고, 승인된 조직 CI 전용 공개 키를 함께 배포합니다. 설치 호스트와 배포 검사에 `FIGMA_FLOW_SNAPSHOT_SIGNERS`로 **검사 대상 밖에 있는 관리자 관리 파일의 절대 경로**를 지정합니다. 신뢰 파일과 개인 키는 조직 후보의 저장소나 ZIP에 동봉하지 않습니다. 보호된 조직 CI 환경만 조직 개인 키와 변경 승인 값을 사용할 수 있어야 합니다.
-- 신뢰 파일의 각 줄은 `canonical ssh-ed25519 <정본 공개 키 본문>`, `org-<조직 식별자 SHA-256> ssh-ed25519 <조직 CI 공개 키 본문>`입니다. 서로 다른 두 키를 사용하고 정확한 principal을 지정합니다. 조직 식별자는 등록된 Git 출처로부터 결정됩니다. GitHub 조직 예시는 소문자 `https://github.com/acme/figma-flow`입니다. `printf %s "$ORG_URI" | shasum -a 256`으로 줄바꿈 없이 해시합니다. GitHub Actions에서는 보호된 조직 변수 `FIGMA_FLOW_SNAPSHOT_SIGNERS`에 이 두 **공개** 키 줄을 저장하면 워크플로가 러너 임시 경로에 파일을 만듭니다.
+- 신뢰 파일의 각 줄은 `canonical ssh-ed25519 <정본 공개 키 본문>`, `org-<조직 식별자 SHA-256> ssh-ed25519 <조직 CI 공개 키 본문>`입니다. 서로 다른 두 키를 사용하고 정확한 principal을 지정합니다. 조직 식별자는 등록된 Git 출처로부터 결정됩니다. 호스팅 CI에서는 GitHub 서버 주소와 저장소 이름을 사용합니다. GitHub.com 조직 예시는 소문자 `https://github.com/acme/figma-flow`입니다. `printf %s "$ORG_URI" | shasum -a 256`으로 줄바꿈 없이 해시합니다. GitHub Actions에서는 보호된 조직 변수 `FIGMA_FLOW_SNAPSHOT_SIGNERS`에 이 두 **공개** 키 줄을 저장하면 워크플로가 러너 임시 경로에 파일을 만듭니다.
 
 ### 승인과 검증
 
