@@ -8,6 +8,12 @@
 
 `catalog.json`과 `patch_knowledge.py inventory`가 실제 커밋·부모·파일·diff 해시·태그·매니페스트를 제공한다. 아래 목록은 본문을 보존하는 사람이 읽는 연결이다. 태그 없는 버전, 겹친 버전, CHANGELOG에만 남은 버전을 명시한다. 과거 테스트 코드의 존재를 당시 성공 실행으로 세지 않는다.
 
+<a id="unreleased-split-catalog"></a>
+
+## 미출시 · 독립 카탈로그 저장소
+
+등록 카탈로그의 플러그인 URL·안정 버전·전체 커밋을 검증한 뒤 조직 플러그인 저장소의 릴리스와 승인 태그를 읽는다. 독립 Git 저장소와 실제 Codex에서 사내 선택자만 이용한 설치와 갱신을 확인했다. 검증에 사용한 공개 ZIP은 v1.8.0이며, 이 변경에는 새 릴리스 태그가 없다. [구현](patches/5c715b66fffff879b325b1e0821306e20f879529.md) · [업데이트 회귀 테스트](patches/bd82ca05b8910564b69694e23caa56177b4778c1.md)
+
 <a id="unreleased-signed-snapshot"></a>
 
 <a id="v1.8.0"></a>

@@ -26749,6 +26749,167 @@
           "version": "1.8.0"
         }
       ]
+    },
+    {
+      "commit": "06fa719c93bcc2c7d50ad19810fd20357305e556",
+      "diff_sha256": "afd93bb6d07a59799912cbb997654d607d542c7330629c2f8f4b278cdf944260",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/154cb8cc3f95abbac922917d0cb801e1eeeeadaa.md",
+        "docs/llm-wiki/patches/9c79f48d3cde7601a80f59a72fa066d5656e405b.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "9c79f48d3cde7601a80f59a72fa066d5656e405b"
+      ],
+      "subject": "docs(wiki): record release profile correction for 1.8.0",
+      "tree": "f8ada19180a3fe81b009e984fd228ae6a23bd338",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "c8dfbedc2357b70e760c47034b0be2a724d7cd56",
+      "diff_sha256": "c31d304a59e01704dceb22d2418be2ec87752d6cf231f9be15413b634f515769",
+      "files": [
+        "tests/test_split_marketplace.py"
+      ],
+      "parents": [
+        "06fa719c93bcc2c7d50ad19810fd20357305e556"
+      ],
+      "subject": "test(startup): pin split catalog and plugin approval behavior",
+      "tree": "5e1ecc30f61cc97d5cd6bd50e87c1fc2f3eb01df",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "a42ff1ae7758d88ccc481b3806a86644997f7123",
+      "diff_sha256": "1eac51e58a8f4147aadc1339838bbd22d7aa773038373f29a283feb666e4dc77",
+      "files": [
+        "tests/test_split_marketplace.py"
+      ],
+      "parents": [
+        "c8dfbedc2357b70e760c47034b0be2a724d7cd56"
+      ],
+      "subject": "test: cover pinned marketplace plugins in a Git subdirectory",
+      "tree": "a44ba443ad76bdb9db749ce6c1b15978c7941ba1",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "cb9bfe4e4fe89971d0320be026411951bb72997d",
+      "diff_sha256": "6549d3df24b1c7418e937f5ce96756fabd38305b35a41fcf8ca249285a9c8421",
+      "files": [
+        "tests/test_split_marketplace.py"
+      ],
+      "parents": [
+        "a42ff1ae7758d88ccc481b3806a86644997f7123"
+      ],
+      "subject": "test: keep canonical release out of split catalog install sources",
+      "tree": "299820c79c8459fa5c96c17a2170ae0a8ee3407e",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "bd82ca05b8910564b69694e23caa56177b4778c1",
+      "diff_sha256": "af3eef5f3268a845ca369b1aa5f70ba14d85774f05da62a386fe3099965bafda",
+      "files": [
+        "tests/test_split_marketplace_update.py"
+      ],
+      "parents": [
+        "cb9bfe4e4fe89971d0320be026411951bb72997d"
+      ],
+      "subject": "test(startup): exercise a private Codex catalog update and restart",
+      "tree": "a092db446dea448d34291f52cd0c7e61caba706f",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "5c715b66fffff879b325b1e0821306e20f879529",
+      "diff_sha256": "d0ff7618d108654873326abe0ac074b5f50eeba93713b8ae9422aa754666e022",
+      "files": [
+        "tools/plugin_startup.py"
+      ],
+      "parents": [
+        "bd82ca05b8910564b69694e23caa56177b4778c1"
+      ],
+      "subject": "feat(startup): verify plugin releases selected by a separate organization catalog",
+      "tree": "922c91cf44296d657747ca236c47ce4945960769",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "9211ec5531b019ba1c3d642e229a3a95ed8c2a27",
+      "diff_sha256": "66f9152bc24c5505feb3d615cd89df8660966003d347970325a91b5c2aba7cfa",
+      "files": [
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "docs/guide.md",
+        "specs/startup-freshness/graph.json",
+        "specs/startup-freshness/spec.md"
+      ],
+      "parents": [
+        "5c715b66fffff879b325b1e0821306e20f879529"
+      ],
+      "subject": "docs: configure a pinned plugin repository in an organization catalog",
+      "tree": "0647b71d363249f9344ae92ed022eda4b9f024f4",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -26774,6 +26935,7 @@
     "06976347ca2b75b089c99c50d40b30b153d709ff": "b60b00e97f8a5724339f2a970f53b43fb0a94a99c3afa7deca54a4296bcade51",
     "06a40a1b83fac2f94b540d24e081ee87779e79ae": "aa00f0a77fa6212eaab136e81aa427bb4e25bd3148cfef6797ee7e2672943fe6",
     "06ce2b5439d18b0d0b2483cabce4f097a5b68945": "0b417a5a4f4cfd9b16f41c0b387685436f8658f7fd3aa8db66e1b7ee2213c4ea",
+    "06fa719c93bcc2c7d50ad19810fd20357305e556": "11b358adf134a0c461893f36dc75986438aef1c027c6a1d481034c4c77e9f4e5",
     "071c114790aed5dd800758cf9bd6ea964260ea89": "ac6777f3c95baa93303b9bd918cc927cc3bb70cd334f940d86f9c9c875cde17d",
     "074fbba12678a336817d2337f07d3a3dbc0a5e8a": "0e7dda881321ecd5c9e379ced8c8b8bd7a0474613fb0d2d8ac099ee33810ae67",
     "079631fa0ae382fc67d53eb59e6c375b328a1590": "6885950e05f28ba66c51c14f8f526e53364485a012a8d92e8e38ada1a567a905",
@@ -27034,6 +27196,7 @@
     "5a3a88fd6760b7822a6efcf98ef26b0f9f881434": "e82f0693d61fe8491856809f626dd39b08bdcae9a2988f6e1d3edf6c9deb704a",
     "5a70397468e7f9449512e6a1edb2510ab16fb9b7": "ad505a1b2c50119ebf110b21fdd4e4746d1e5851c321fe4fa23dcee1859867c7",
     "5bb5936d886901eb4538b2c4a8a97a55f2d4e9d5": "b820d8a22f54b3ef4b4e9f531ea0929e66f257418c72969b5cacdbe9ba37c94f",
+    "5c715b66fffff879b325b1e0821306e20f879529": "c6e0a0bedc92649dc22b988f6a46e604cfd91f5ba9e7dbd3674f0b6307fc46f5",
     "5c7fd51084bb5115ff99d81763272b4a6ea90a60": "3ffa367dc00f3986850130c31c44c1853005ce2d6f3fc200bac6ad745c080a79",
     "5caacfd96b70a03abd80d331a5a8b5317a38e2bf": "4ce682d00bf0b76e1ce62a1b57399ff7991959b367e5eec3f0b91282aa319ca7",
     "5d068b010d5fb53147a15913efbd458737eb8281": "dc7b7fe997ea3bdf74a44c66eca76111484d6866b44adb9db16eb616f153dbcc",
@@ -27176,6 +27339,7 @@
     "91e394ca399a987bccff4e785e1c49964e153fdd": "ce84d749c4b86d3b2aefedeaf054caccf97063b8455c9510b5e2d5a1cf604f99",
     "91eb4ce74dc14d3160669bf1e96e329fbae5356c": "dca7c34810ada2e732a3fe8daa3ada53aff22ba7ad768969aa8af29b58612593",
     "91f7dd2d32b4d750795c7fd631cacd5cb64560fd": "03ff0ba22e19d6070a88f4699ef29c85c120314e212e889a517195bdc3345e7c",
+    "9211ec5531b019ba1c3d642e229a3a95ed8c2a27": "915756928739eb5abe88a46d522b1b84da615e244e2a8fa53d24a8b571dbe652",
     "924a445179da7909a05071b1a5001fd1270300ec": "35641736e1edd658e017654f44ee0fd1aaa0e4fe83e283b2f2edfead7223cbe8",
     "925aa87a8b7b16d7f7a7b64671bc3699933b091b": "8ae80f9623c8bbd254de75e1a9b635f1dd3f599f15bb992a68a9002540160079",
     "92ded21c3769b6a580be5fe898671ebfafe19d05": "350d5ae392094b8f7b5c60f5a0c8b2ae668b1a59534a719c09c237d1202d9979",
@@ -27248,6 +27412,7 @@
     "a2a88ff32191f8cec67cb3d93be008689ae7d266": "a4f71c261351c9b939e823eff11ec67f549ecf934ec522e4cd230299aa5782dd",
     "a3067673192883bd91ad61ccd511ff97a206abe3": "a57f451d6e28c94030f216451905fa9e4ce773633b58ff7c9b2f46f5348629bf",
     "a3f73316d7783b6bf69354149fc9cf5f7fdb47d5": "6f4fed5bdc8b1b6eb9ea75725fd13391b627a0f52db792e4c6efcd4b48ec5d67",
+    "a42ff1ae7758d88ccc481b3806a86644997f7123": "a103c77c0cc714bb526c3c3f480dba8aaa453316b022571625fd9816982e07cc",
     "a447283ab18da87a078dbacb2b9ea937f820d100": "1c4c1b923809036605a83d8ea4cee8a57dcca82c67c309e4e8baa34865b04288",
     "a46a608d94731afdf0af5f1214d6e7b00dd495af": "bbf9829a5ee582ccafd43f5f4177b56e714794e9ca5cc7f5a21b944f13153132",
     "a49dd1d1b5794a295aa7e71a3983c5777adc5dc5": "bfeac968a5f411fa9fe1d03c0cfeac469b78ac1f0a9209c22e163db7225b520d",
@@ -27336,6 +27501,7 @@
     "bd20be5bdb1d5822b68b314067d912eb8ad7f43c": "1bc8a9afbdbc99720da37bd4644b607d0e565d8c935874ddf4273c8f495a11bf",
     "bd511d743a228b0a71ea4a0fc5e2a92e8c0920ff": "3d7da603626d4a85ca81dd3a2ff07b1a3fc0deecdc169da323bcb29d20e8273f",
     "bd53b61a4da349e5857b01f5abfd47ed80e378bd": "070abfe7b746107f34ab02650009a09b463e88a99cf3d17fbfe29aa79279352d",
+    "bd82ca05b8910564b69694e23caa56177b4778c1": "b7b5f9f9b94e28568ef0035d307990ce23093fbf6afa46ea7c2040be6ba8987f",
     "bdb088aecd09e4f12182cebae27c3ffcf315eeb0": "ab44f1cbd989c65b404e1ddffe0823b2d2addc2a52454922362772fa3bbd89d3",
     "be29c553a1fc0c2f4fb843a6d2e16485500fc52b": "fff324fe2497080589511c34c556fad81d4e8774f63f5cdf6e01d35adc0950d8",
     "be3dd5f07cbac648061e603cf9bf493134adbc46": "0a22eaf61ec279b9fce77072dbc5fb2a81a1d01bd0e9cc298b19df2472051718",
@@ -27373,6 +27539,7 @@
     "c860a86f146e3302caeffbcfcfdbbe9d832f052d": "74ae820117eceb9c09aab0b7d290230871a3a367998f3d6dab2cf41c3fec0502",
     "c89403fd4dd5923eb633ff079bf62db4f22861f1": "58686be9fdbbdc36504488cafbcff4710d17e92702d46620ee16ebb6f239bd6a",
     "c8dddce02d17fbbd4b4d4bc26f6e418ec69a7b87": "b123c7b139ff3072358a17664faae06d13e0772a397f245dd4b765880b1f6a93",
+    "c8dfbedc2357b70e760c47034b0be2a724d7cd56": "f78698d76850c37747c01284e378e5cf7f68906e4801393364ab858cb4fb745c",
     "c9e0ed004d859d9647a7877c05d57dfddcda0ebd": "a44a6032e7961002ffc3c8ebeda722b84c2eeb9dee2595b4d6b6f1159579eb34",
     "c9fd9c0e626b8ce284d91734764fe5317db6061d": "e1a9b336db273d3a25223a384ee91861c248dc97a0f2d6e0868ce27bd6170719",
     "cab5eae313363aa116816b0afc79673f7ffb54fe": "0b80eb0eb5cd7508a140f027a43251f4cd74f26a4b79ddfb7ea4bf7284625d1f",
@@ -27380,6 +27547,7 @@
     "cb19ac749989bafeda8ca5a75505ebe86abed802": "aa0b0da805dce8ba673cfeac0c4ea0b106068f91a9fbbe31b62dc74f73bb7f33",
     "cb392ce18d6c6b0654816641b4158dd6eb1291c0": "f339f9bfba69e83ec4a7dad566ed44d81ac751150588508c1f65c39853224dfd",
     "cb7ef62657648c874233ed0145f7748232563cf2": "2d3799747be5cb5b870e00f23c2f33b82f51533bf3f05b6a55f6c9a9b74e83de",
+    "cb9bfe4e4fe89971d0320be026411951bb72997d": "caad84bdfd2c077b5c5951d534c983626dc71ff18fa2ec26f5d82ed319a3b13d",
     "cc53d88e91da49ac33c54c720b1be228b78c93bd": "fec3c731e4ba2bbb82e54b96ae89448a832b5172a869489fced421a481cd83d6",
     "cc676a77849197f90d6f7a57a9aff5e366fa5658": "54f29540d2fe15a1d5807c2cac20ce7455e845f83c84b4eb0534379c90214389",
     "cd4789321dafb40a82277fd1185a3462318f7748": "bf1aaca69565d201eaa42f7315291e7c2eaa0e3026c86097cd1e21fee62e0d0b",
@@ -28027,6 +28195,10 @@
     },
     {
       "observed_at_commit": "8a7ed888276d3bdb885d437e3b019603fe02c5c3",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "9211ec5531b019ba1c3d642e229a3a95ed8c2a27",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -28817,10 +28989,12 @@
     },
     {
       "source_commits": [
-        "9c79f48d3cde7601a80f59a72fa066d5656e405b"
+        "06fa719c93bcc2c7d50ad19810fd20357305e556"
       ],
-      "tagged": false,
-      "tags": [],
+      "tagged": true,
+      "tags": [
+        "v1.8.0"
+      ],
       "version": "1.8.0"
     }
   ],
@@ -28828,7 +29002,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "9c79f48d3cde7601a80f59a72fa066d5656e405b",
+  "source_commit": "9211ec5531b019ba1c3d642e229a3a95ed8c2a27",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -29034,6 +29208,11 @@
       "commit": "2645028eea4461f5f2f34938d4bddd7dde5382bf",
       "tag": "v1.7.0",
       "version": "1.7.0"
+    },
+    {
+      "commit": "06fa719c93bcc2c7d50ad19810fd20357305e556",
+      "tag": "v1.8.0",
+      "version": "1.8.0"
     }
   ]
 }
