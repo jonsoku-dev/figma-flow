@@ -157,6 +157,13 @@ class SplitMarketplaceTests(unittest.TestCase):
                 self.assert_blocked()
                 entry[field] = expected
 
+    def test_public_release_cannot_become_the_catalog_install_source(self):
+        self.entry['source'].update(url=startup.fork_release_policy.CANONICAL_AUTHORITY, sha=self.public_sha)
+        self.publish_entry()
+        shutil.rmtree(self.installed)
+        shutil.copytree(self.public, self.installed, ignore=shutil.ignore_patterns('.git'))
+        self.assert_blocked()
+
     def test_git_subdir_admits_only_the_pinned_package_directory(self):
         self.git(self.plugin, 'checkout', '-qb', 'monorepo', self.release_sha)
         nested = self.plugin / 'packages' / 'flow'
