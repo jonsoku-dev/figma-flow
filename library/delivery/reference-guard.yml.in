@@ -7,7 +7,14 @@ on:
 permissions:
   contents: read
 jobs:
+  upstream:
+    if: github.repository != '{{delivery.canonicalSlug}}'
+    uses: ./.github/workflows/fork-release-lineage.yml
   guard:
+    needs: upstream
+    if: >-
+      !cancelled() && (needs.upstream.result == 'success' ||
+      (github.repository == '{{delivery.canonicalSlug}}' && needs.upstream.result == 'skipped'))
     runs-on: {{delivery.nativeValidationRunner}}
     steps:
       - uses: actions/checkout@{{delivery.actions.checkout}}

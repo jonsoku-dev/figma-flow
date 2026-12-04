@@ -83,6 +83,7 @@ async function run(source){
                 shutil.copytree(ROOT / folder, copied / folder,
                                 ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
             shutil.copy2(ROOT / 'plugin.json', copied / 'plugin.json')
+            shutil.copytree(ROOT/'.codex-plugin',copied/'.codex-plugin')
             script = r'''
 import json, sys
 from pathlib import Path
@@ -104,8 +105,10 @@ path.write_bytes(path.read_bytes()+b'\n/* RD07 fixture: transport-only source dr
 assert {item for item,raw in source_bytes.items() if item.read_bytes()!=raw}=={path}
 assert workspace.trusted_sources()!=before
 # Real publication updates implementation, then the old native identity tries the claim.
-workspace.publish(root,workspace.current(root))
-current=workspace.current(root)['runtime']
+workspace.replay_batch(root,workspace.current(root),workspace.trusted_sources())
+catalogue=workspace.current(root)
+prepared=next(row for row in catalogue['tasks'] if row['key']=='mutation')
+current=catalogue['runtime']
 assert current['implementation']!=old['implementation']
 assert current['implementation']==workspace.trusted_sources()
 control.enqueue(root,'mutation','apply','fixturefile','12:1',prepared['revision'],120)
@@ -115,6 +118,9 @@ assert control.status(root)['state']=='pending'
 assert control.readiness(root)['native_status']=='unverified'
 # Positive control: the exact current identity claims the very same pending mutation.
 payload['runtime']=current
+assert control.poll(root,payload)['operation'] is None, 'the old relay must restart too'
+from importlib import reload
+control = reload(control)
 assert control.poll(root,payload)['operation']['key']=='mutation'
 assert control.status(root)['state']=='claimed'
 print('transport drift changed implementation; old identity refused; current identity claimed')

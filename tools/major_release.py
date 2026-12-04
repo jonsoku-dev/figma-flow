@@ -2,6 +2,7 @@
 """Audit the exact Git distribution before its major version is released."""
 import argparse
 import schema_ids
+import fork_release_policy
 import ast
 import hashlib
 import json
@@ -409,6 +410,19 @@ def audit_archived_tree(tree, files, deps):
     return report
 
 
+def canonical_publisher(repo):
+    slug = fork_release_policy.CANONICAL_SLUG
+    if os.environ.get('GITHUB_ACTIONS') == 'true' and os.environ.get('GITHUB_REPOSITORY', '').casefold() != slug:
+        return False
+    canonical = {f'https://github.com/{slug}', f'git@github.com:{slug}', f'ssh://git@github.com/{slug}'}
+    try:
+        urls = git(repo, 'remote', 'get-url', '--all', 'origin').splitlines()
+        urls += git(repo, 'remote', 'get-url', '--push', '--all', 'origin').splitlines()
+    except subprocess.CalledProcessError:
+        return False
+    return bool(urls) and all(url.rstrip('/').removesuffix('.git').casefold() in canonical for url in urls)
+
+
 def run(args):
     repo = Path(args.repo).resolve()
     target = commit_id(repo,args.ref)
@@ -452,6 +466,9 @@ def run(args):
         report = {'status':'not-applicable','reason':'no major transition'}
     else:
         report = None
+    lineage = None
+    if args.archive and not canonical_publisher(repo):
+        lineage = fork_release_policy.verify_checkout(repo, target)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         artifact = tmp/'source.zip'
@@ -480,7 +497,7 @@ def run(args):
                     os.link(new_file,dest)
                 finally:
                     new_file.unlink(missing_ok=True)
-    return {**report,'commit':target,'version':declared,'candidate':candidate,'majorTransition':is_major}
+    return {**report, **({'upstream':lineage} if lineage else {}), 'commit':target,'version':declared,'candidate':candidate,'majorTransition':is_major}
 
 
 def main():

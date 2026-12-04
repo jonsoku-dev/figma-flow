@@ -53,6 +53,7 @@ if __name__ == '__main__':
     sys.dont_write_bytecode = True
     cli_options = parse_options()
 
+import fork_release_policy
 import figma_workspace as workspace
 import local_endpoint
 import runtime_limits
@@ -275,25 +276,14 @@ class HostAdapter:
                 raise ExceptionStatus('source-authority-mismatch')
         # Resolve remote release tags without modifying the caller's checkout or cache.
         refs = self.git('ls-remote', '--tags', trusted, stage='git-release-tags')
-        tags = []
-        peeled = {}
-        for line in refs.splitlines():
-            match = re.fullmatch(r'([a-f0-9]{40,64})\s+refs/tags/(v?(\d+)\.(\d+)\.(\d+))', line)
-            commit = re.fullmatch(r'([a-f0-9]{40,64})\s+refs/tags/(v?\d+\.\d+\.\d+)\^\{\}', line)
-            if commit:
-                peeled[commit[2]] = commit[1]
-            if match:
-                tags.append((tuple(int(match[i]) for i in (3, 4, 5)), match[2], match[1]))
-        if not tags:
-            raise ExceptionStatus('no-stable-release')
-        tags = [(version, tag, peeled.get(tag, sha)) for version, tag, sha in tags]
-        version, tag, sha = max(tags)
-        if len({item[2] for item in tags if item[0] == version}) != 1:
-            raise ExceptionStatus('ambiguous-release-tags')
-        version = '.'.join(map(str, version))
+        try:
+            stable = fork_release_policy.latest_stable(refs)
+        except fork_release_policy.PolicyError as error:
+            raise ExceptionStatus(str(error)) from None
+        version, tag, sha = stable['version'], stable['tag'], stable['sha']
         if tuple(map(int, version.split('.'))) < tuple(map(int, inventory['version'].split('.'))):
             raise ExceptionStatus('installed-newer-than-release')
-        candidate = {'source': str(source), 'authority': trusted, 'tag': tag, 'sha': sha, 'version': version}
+        candidate = {'source': str(source), 'authority': trusted, **stable}
         directory = Path(tempfile.mkdtemp(prefix='figma-flow-release-'))
         self.temporary = directory
         os.chmod(directory, 0o700)
@@ -337,6 +327,13 @@ class HostAdapter:
         expected = source_bytes(release)
         return {**candidate, 'path':str(release), 'bytes':expected,
                 'descriptor_sha256':workspace.digest(descriptor_path.read_bytes()), 'marketplace_entry':rows[0]}
+
+    def verify_upstream(self, candidate):
+        try:
+            return fork_release_policy.verify_tagged(self.temporary / 'repo', candidate)
+        except fork_release_policy.PolicyError as error:
+            raise ExceptionStatus(str(error), {'action':
+                'Verify canonical release access and integrate its tagged commit before releasing the organization package.'}) from None
 
     def verify_registered_target(self, candidate, inventory):
         root = Path(inventory['marketplace_root']).resolve()
@@ -639,6 +636,8 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
             except (OSError, ValueError, KeyError, TypeError):
                 raise ExceptionStatus('native-ownership-or-inputs-unverified') from None
         candidate = adapter.candidate(source, inventory)
+        if strict or apply:
+            upstream = adapter.verify_upstream(candidate)
         if candidate['version'] == inventory['version'] and source_bytes(inventory['installedPath']) == candidate['bytes']:
             if strict:
                 adapter.verify_registered_target(candidate, inventory)
@@ -656,6 +655,8 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
                     raise ExceptionStatus('native-ownership-or-inputs-unverified')
             upgrade = adapter.upgrade_shared if inventory.get('shared') else adapter.upgrade
             result['codex'] = upgrade(candidate, inventory)
+        if strict or apply:
+            result['codex']['upstream'] = upstream
     except ExceptionStatus as error:
         result['codex'] = error.result()
         if getattr(adapter, 'recovery', None):

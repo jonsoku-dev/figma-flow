@@ -49,6 +49,20 @@ python -B tools/reference_distribution_guard.py --worktree --reference-zip /path
 
 검증기의 임시 로그·캡처·아카이브·백업을 판정 직후 정리하고 Git에는 재실행에 필요한 짧은 근거를 남깁니다. 사용자가 요청한 릴리스 ZIP 등 최종 산출물은 산출물 계약으로 관리합니다. [검증 산출물 정리](docs/maintenance-verification.md#검증-산출물-정리)
 
+<a id="organization-release-lineage"></a>
+
+## 조직 배포를 정본 안정 릴리스에 맞추기
+
+정본 `https://github.com/jonsoku-dev/figma-flow.git`의 최신 공개 안정 릴리스가 기준 버전입니다. 사내 마켓플레이스는 설치와 갱신 출처입니다. 두 역할과 예외는 [제품 헌법](CONSTITUTION.md#canonical-release-lineage)에 따릅니다.
+
+1. 정본의 최신 공개 안정 릴리스에서 정확한 태그와 정본 태그 커밋을 확인합니다. 관리자용 전용 클론에서 조직 작업 브랜치에 그 커밋을 통합합니다. 조직의 추가 변경을 보존하되, 히스토리 없는 ZIP 복제, squash, cherry-pick만으로는 정본 커밋을 포함했다는 증거가 생기지 않습니다.
+2. `CANONICAL_COMMIT`을 정본 태그에서 해석한 커밋 SHA로 지정합니다. 릴리스 후보에서는 `git merge-base --is-ancestor "$CANONICAL_COMMIT" HEAD`가 종료 코드 0이어야 합니다. 태그를 마련한 뒤에는 `git merge-base --is-ancestor "$CANONICAL_COMMIT" "$ORG_TAG^{commit}"`으로 실제 배포할 커밋을 대조합니다. 두 plugin manifest와 배포 패키지 버전은 정본의 안정 버전과 일치해야 합니다.
+3. 전체 이력을 받는 조직 CI에서 `python3 -B tools/fork_release_policy.py --checkout . --ref HEAD`를 실행합니다. 제품이 저장소 하위에 있으면 `--package-path RELATIVE_DIR`을 추가합니다. `status: aligned`와 종료 코드 0을 확인한 뒤 같은 커밋에 조직 태그를 연결하고, 그 태그에서 매니페스트, 실행 코드, 동봉 문서 및 ZIP을 다시 빌드합니다. 기존 릴리스 검사도 실행합니다. 정본이 그 사이 새 안정판을 공개했으면 최신 태그부터 다시 확인합니다. 조직 배포는 검증된 태그와 바이트를 등록된 조직 마켓플레이스로 제공해야 합니다.
+4. 조직 소스에서 설치한 실제 `installedPath`로 시작 검사를 실행합니다. Figma의 연결 및 실행 조회가 허용된 시험 작업공간에서 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"` 통과를 확인합니다. 실제 디자인 읽기와 기존 작업공간 교체 검증은 [이전 설치 정리와 실제 실행본 확인](docs/guide.md#install-replacement)에 따릅니다.
+5. 구버전에서 이 검사를 실행할 수 없는 조직은 관리되는 초기 교체로 새 스킬과 실행 파일을 배포합니다. 기존 ID·작업공간·복구 사본을 보존하고 이전 복제본의 활성 상태를 정리합니다.
+
+정본 저장소 자체의 미공개 버전 후보는 정본 태그가 아직 발행되지 않았으므로 후보 커밋과 버전을 고정해 격리된 검증 절차를 적용합니다. 발행 뒤에는 같은 일반 시작 계약을 적용합니다. 조직 배포에는 이 미공개 후보 예외를 적용하지 않습니다.
+
 <a id="major-ssot"></a>
 
 ## 메이저 배포 전 그래프·하드코딩 검사
@@ -90,3 +104,5 @@ python -B tools/reference_distribution_guard.py --ref "$TAG" --target-zip "../$A
 ## 이슈·PR
 
 실패한 단계, 사용한 버전, 실행 명령, 종료 코드, 기대값과 관찰값을 함께 적어 주세요. Figma 화면은 등록, 가져오기, 읽기, 검증 중 어느 단계인지 표시해 주세요. 계정 정보, 실제 파일 키, 초대 링크, 원본 대화·선택 기록을 공개 이슈에 첨부하지 마세요.
+
+조직 관리자는 원본의 검증 커밋에 고정한 재사용 워크플로 `jonsoku-dev/figma-flow/.github/workflows/fork-release-lineage.yml@<검토한 원본 커밋 SHA>`를 조직의 필수 검사로 등록합니다. 검사는 읽기 전용 권한으로 후보의 전체 Git 이력을 가져오고 원본 저장소에서 읽은 검사기를 실행합니다. 포크가 관리하는 워크플로만으로는 포크 관리자의 검사 삭제를 막을 수 없습니다. 조직의 릴리스 브랜치와 태그에는 직접 이동·삭제와 검사 우회를 제한하는 보호 규칙을 함께 적용합니다.

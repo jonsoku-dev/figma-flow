@@ -134,7 +134,7 @@ Figma Flow は Codex で依頼を受け付け、開いている Figma Design フ
 
 ### Codex にインストールを依頼する
 
-公式マーケットプレイスを使用する場合、このガイドの対象は `v1.7.0` です。[公式リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)
+組織版は Figma Flow 公式の最新安定版と同じバージョンを使い、そのタグのコミットを履歴に含める必要があります。確認できない場合は組織の管理者に更新を依頼してください。公式マーケットプレイスを使用する場合、このガイドの対象は `v1.7.0` です。[公式リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)
 
 組織指定のマーケットプレイスから最新安定版を使います。Codex にインストールや復旧を依頼できます。
 

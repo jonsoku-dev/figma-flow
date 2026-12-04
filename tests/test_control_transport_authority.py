@@ -93,6 +93,7 @@ class TransportAuthorityTests(unittest.TestCase):
             for directory in ('tools','skills','figma-bridge','library','specs/workspace-activity','panel-ui/src','tests/fixtures'):
                 shutil.copytree(ROOT/directory,root/directory,ignore=shutil.ignore_patterns('node_modules','__pycache__','.DS_Store'))
             shutil.copyfile(ROOT/'plugin.json',root/'plugin.json')
+            shutil.copytree(ROOT/'.codex-plugin',root/'.codex-plugin')
             shutil.copyfile(ROOT/'tests/test_figma_control.py',root/'tests/test_figma_control.py')
             p=root/'library/figma-profile/policy.json'
             policy=json.loads(p.read_bytes())

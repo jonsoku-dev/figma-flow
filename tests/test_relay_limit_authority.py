@@ -68,6 +68,7 @@ class RelayLimitAuthorityTests(unittest.TestCase):
                 shutil.copytree(ROOT / directory, root / directory,
                                 ignore=shutil.ignore_patterns('node_modules', '__pycache__', '.DS_Store'))
             shutil.copyfile(ROOT / 'plugin.json', root / 'plugin.json')
+            shutil.copytree(ROOT/'.codex-plugin', root/'.codex-plugin')
             (root / 'library/figma-profile/read-limits.json').write_text('{"maxNodes":2}')
             (root / 'issued.json').write_text('{"id":"12345"}')
             env = dict(os.environ, PYTHONPATH=str(root / 'tools'), PYTHONDONTWRITEBYTECODE='1')

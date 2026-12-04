@@ -1,0 +1,26 @@
+# Generated from library/delivery/fork-release-lineage.yml.in and library/delivery/graph.json.
+name: Canonical Figma Flow release lineage
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the candidate commit and its parents
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Compare with the original stable tag using the original verifier
+        shell: bash
+        run: |
+          policy="$RUNNER_TEMP/figma-flow-upstream-policy"
+          git init --bare --quiet "$policy"
+          git -C "$policy" fetch --quiet --depth=1 --filter=blob:none https://github.com/jonsoku-dev/figma-flow.git refs/heads/main
+          git -C "$policy" show FETCH_HEAD:tools/fork_release_policy.py > "$RUNNER_TEMP/fork_release_policy.py"
+          python3 -IB "$RUNNER_TEMP/fork_release_policy.py" --checkout "$GITHUB_WORKSPACE" --ref "$GITHUB_SHA"

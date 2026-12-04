@@ -48,3 +48,6 @@
 /tests/test_panel_quality_witness.py @jonsoku-dev
 /tests/test_release_archive_dependencies.py @jonsoku-dev
 /tests/test_panel_contract_ownership.cjs @jonsoku-dev
+/tools/fork_release_policy.py @jonsoku-dev
+/tests/test_fork_release_policy.py @jonsoku-dev
+/tests/test_fork_archive_admission.py @jonsoku-dev

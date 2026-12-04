@@ -1,0 +1,25 @@
+name: Canonical Figma Flow release lineage
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the candidate commit and its parents
+        uses: actions/checkout@{{delivery.actions.checkout}}
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@{{delivery.actions.setup-python}}
+        with:
+          python-version: '{{delivery.python}}'
+      - name: Compare with the original stable tag using the original verifier
+        shell: bash
+        run: |
+          policy="$RUNNER_TEMP/figma-flow-upstream-policy"
+          git init --bare --quiet "$policy"
+          git -C "$policy" fetch --quiet --depth=1 --filter=blob:none https://github.com/{{delivery.canonicalSlug}}.git refs/heads/main
+          git -C "$policy" show FETCH_HEAD:tools/fork_release_policy.py > "$RUNNER_TEMP/fork_release_policy.py"
+          python3 -IB "$RUNNER_TEMP/fork_release_policy.py" --checkout "$GITHUB_WORKSPACE" --ref "$GITHUB_SHA"

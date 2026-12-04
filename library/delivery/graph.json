@@ -39,6 +39,10 @@
     "nativeFontShapingFormula": "fribidi"
   },
   "workflows": {
+    "fork-release-lineage": {
+      "source": "library/delivery/fork-release-lineage.yml.in",
+      "output": ".github/workflows/fork-release-lineage.yml"
+    },
     "little-hands": {
       "source": "library/delivery/little-hands.yml.in",
       "output": ".github/workflows/little-hands.yml"

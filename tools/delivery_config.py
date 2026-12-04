@@ -6,6 +6,11 @@ from pathlib import Path
 import re
 import sys
 
+if __package__:
+    from .fork_release_policy import CANONICAL_SLUG
+else:
+    from fork_release_policy import CANONICAL_SLUG
+
 ROOT = Path(__file__).resolve().parents[1]
 GRAPH = Path('library/delivery/graph.json')
 FIELD = re.compile(r'\{\{delivery\.([A-Za-z0-9_.-]+)\}\}')
@@ -15,7 +20,7 @@ def templates(root):
     graph = json.loads((root / GRAPH).read_bytes())
     if graph['schema'] != 'figma-flow-delivery-v1':
         raise ValueError('Unsupported delivery graph')
-    inputs = dict(graph['inputs'])
+    inputs = {**graph['inputs'], 'canonicalSlug': CANONICAL_SLUG}
     ts = inputs['typescript']
     inputs['typescript'] = json.loads((root/ts['source']).read_bytes())['devDependencies'][ts['dependency']]
     ci = inputs['appCi']

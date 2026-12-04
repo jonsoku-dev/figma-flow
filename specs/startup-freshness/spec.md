@@ -7,7 +7,7 @@ See [request.md](request.md). Requirements are registered as observed source fac
 ## Requirements
 
 - **REQ-UPDATE-01** — Check both plugin installations at workflow start
-- **REQ-UPDATE-02** — Prove exact plugin source authority
+- **REQ-UPDATE-02** — Prove the canonical stable version and organization release lineage
 - **REQ-UPDATE-03** — Preserve installation identity and private state
 - **REQ-UPDATE-04** — Verify the actual loaded Figma runtime
 - **REQ-UPDATE-05** — Replay startup inputs and block uncertain writes
@@ -15,7 +15,11 @@ See [request.md](request.md). Requirements are registered as observed source fac
 
 ## Startup contract
 
-Run `python3 -B tools/plugin_startup.py require --figma-access allowed --workspace PATH` from the actual installation before each supported product workflow, including local-only work. Start preparation and execution only after exit code 0. Require the organization-designated marketplace's latest stable package and the current authenticated Figma runtime. Pin, development, offline, authentication failure, active or uncertain work, unknown source and forbidden access are explicit blocked states whenever they prevent proof. Authorized diagnostics, update and repair, and documentation remain available. An installed version that resembles a known release does not prove repository identity.
+Run `python3 -B tools/plugin_startup.py require --figma-access allowed --workspace PATH` from the actual installation before each supported product workflow, including local-only work. Start preparation and execution only after exit code 0. Resolve the latest published stable release and tagged commit of `https://github.com/jonsoku-dev/figma-flow.git`. Require the registered organization marketplace's release at that exact version and verify that its tagged commit contains the canonical tagged commit in its Git ancestry. Organization-specific commits are allowed. Match actual installed bytes to the verified organization release and check the current authenticated Figma runtime. The registered organization source remains the installation and update authority. Pin, development, offline, authentication failure, active or uncertain work, unknown source and forbidden access are explicit blocked states whenever they prevent proof. Authorized diagnostics, update and repair, and documentation remain available. An installed version that resembles a known release does not prove repository identity.
+
+Block older, newer, unrelated and unverifiable builds, including offline operation. A cached release, matching version string or exported snapshot does not prove current canonical lineage. Keep authorized recovery available. An out-of-date organization release must be repaired in the organization marketplace, without upstream substitution.
+
+Organization CI runs `python3 -B tools/fork_release_policy.py --checkout . --ref HEAD` against a full-history checkout before publishing its tag. It proves candidate version equality and canonical ancestry. Only the canonical repository itself may validate an isolated unpublished candidate using its own pinned commit and candidate version before the canonical tag exists; that path does not admit installed workflows or organization releases.
 
 The recovery CLI accepts `check` and `ensure` with source, authority, workspace, `--figma-access forbidden|allowed`, and optional pin inputs. Persisted arguments and input pins, including nested source inputs, remain private and replayable. A stale, unknown or versionless loaded runtime blocks product work. The actual loaded version must come from authenticated runtime information and include an authenticated generation/digest no older than 15 seconds; filesystem, package, or server version is insufficient. If Desktop did not reload after an update, reopen the same plugin. This does not authorize updating another app, workspace, or plugin.
 
@@ -29,7 +33,7 @@ Changed inputs keep an old prepared task non-executable. When that obsolete task
 
 - **AC-UPDATE-01** — Every supported product workflow, including local-only work, begins only after the required startup command succeeds.
 - **AC-UPDATE-02** — Keep pin, development, offline, authentication, claimed/uncertain, unknown-source, and forbidden-Figma-access blocked states explicit. Preserve unsafe-to-update installations and workspaces.
-- **AC-UPDATE-03** — Require the latest stable release from the exact organization-designated marketplace and verified Git URI/private provenance; do not infer authority from a public upstream or installed version.
+- **AC-UPDATE-03** — Prove the latest published canonical stable version and tagged commit. Require exact version equality, canonical ancestry and matching installed bytes from the registered organization marketplace. Block missing or mismatched proof without switching the install source.
 - **AC-UPDATE-04** — Preserve stable manifest/plugin identity, secrets, workspace and pairing state, and unrelated workspaces.
 - **AC-UPDATE-05** — Determine the loaded Figma version from authenticated runtime information, with a runtime generation/digest no older than 15 seconds; package/server/filesystem versions alone cannot authorize workflow entry.
 - **AC-UPDATE-06** — Provide local `check` and safe `ensure` commands with source, authority, workspace, Figma-access, and pin inputs; `ensure` updates only when identity, provenance, and runtime conditions are verified safe.

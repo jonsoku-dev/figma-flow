@@ -12,10 +12,10 @@
     {
       "id": "REQ-UPDATE-02",
       "type": "requirement",
-      "title": "Prove exact plugin source authority",
+      "title": "Prove the canonical stable version and organization release lineage",
       "status": "observed",
       "source": "request.md",
-      "detail": "Verify the latest stable release from the organization-designated marketplace, exact installed plugin identity and registered Git URI or private provenance."
+      "detail": "Match the canonical latest published stable version. Prove that the registered organization release includes the canonical tagged commit in its ancestry and that actual installed bytes match the organization tag. Organization-specific descendant commits are allowed."
     },
     {
       "id": "REQ-UPDATE-03",
@@ -116,7 +116,7 @@
     {
       "id": "AC-UPDATE-03",
       "type": "acceptance",
-      "title": "Require the latest stable release from the organization-designated marketplace and verify its exact registered authority.",
+      "title": "Require exact canonical stable version and ancestry, verify the organization install bytes, and block older, newer, unrelated and unverifiable releases without changing install source.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -190,6 +190,20 @@
       "title": "Prepared task retirement and preservation checks",
       "status": "planned",
       "source": "../../tests/test_figma_workspace.py"
+    },
+    {
+      "id": "CODE-UPDATE-04",
+      "type": "code",
+      "title": "Canonical stable package and organization release lineage verifier",
+      "status": "unverified",
+      "source": "../../tools/fork_release_policy.py"
+    },
+    {
+      "id": "TEST-UPDATE-05",
+      "type": "test",
+      "title": "Canonical release selection and organization lineage checks",
+      "status": "unverified",
+      "source": "../../tests/test_fork_release_policy.py"
     }
   ],
   "edges": [
@@ -391,6 +405,21 @@
     {
       "from": "CODE-UPDATE-02",
       "to": "TEST-UPDATE-04",
+      "type": "checked by"
+    },
+    {
+      "from": "ACT-UPDATE-01",
+      "to": "CODE-UPDATE-04",
+      "type": "implemented by"
+    },
+    {
+      "from": "CODE-UPDATE-04",
+      "to": "TEST-UPDATE-05",
+      "type": "checked by"
+    },
+    {
+      "from": "AC-UPDATE-03",
+      "to": "TEST-UPDATE-05",
       "type": "checked by"
     }
   ]

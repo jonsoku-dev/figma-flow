@@ -14,3 +14,8 @@ The user authorized safe consolidation and cleanup, preserving backups and exist
 ## Required workflow admission
 
 The current request requires every supported Figma Flow product workflow, including local-only work, to begin only after the organization marketplace's latest stable release and the running Figma plugin are verified. Older installations and missing or unknown evidence block work. Authorized update, repair and documentation remain available. Figma access forbidden for the current task cannot be inferred or replaced by a local result.
+
+
+## Canonical Figma Flow lineage
+
+The canonical Figma Flow repository sets the latest published stable version. The organization marketplace stays the distribution and install source. Its tagged release must contain the canonical tagged commit in its history and use exactly the canonical version. Organization-specific descendant commits are permitted. Older, newer, unrelated or unverifiable releases block product workflows and organization release packaging. An unpublished candidate in the canonical repository may use the isolated canonical release validation path before its own tag exists.
