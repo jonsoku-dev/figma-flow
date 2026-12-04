@@ -43,6 +43,8 @@ class OperationDetailTests(unittest.TestCase):
         assigned = self.directory / 'assigned.json'
         assigned.write_text('{"id":"12345"}', encoding='utf-8')
         workspace.init(self.root, assigned)
+        self.metrics = control.get_metrics_hub(self.root, start_workers=False)
+        self.addCleanup(self.close_metrics)
         control.enable(self.root, 49215)
         self.server = None
 
@@ -80,7 +82,16 @@ class OperationDetailTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def close_metrics(self):
+        with control.METRICS_HUBS_LOCK:
+            hub = control.METRICS_HUBS.pop(str(self.root.resolve()))
+        try:
+            hub.flush_all()
+        finally:
+            hub.close()
+
     def snapshot(self):
+        self.metrics.flush_all()
         return {
             str(path.relative_to(self.root)): path.read_bytes() if path.is_file() else ('symlink' if path.is_symlink() else 'dir')
             for path in sorted(self.root.rglob('*'))

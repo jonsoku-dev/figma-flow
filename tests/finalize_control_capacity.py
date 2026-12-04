@@ -27,6 +27,8 @@ class ControlCapacity(unittest.TestCase):
         assigned = self.directory / 'assigned.json'
         assigned.write_text('{"id":"12345"}')
         workspace.init(self.root, assigned)
+        self.metrics = control.get_metrics_hub(self.root, start_workers=False)
+        self.addCleanup(self.close_metrics)
         prepared = workspace.prepare(self.root, 'discovery', 'Read values', 'discover',
             ['--file-key', 'fixturefile', '--page-id', '12:1'], infer_thread=False)
         self.server = control.ThreadingHTTPServer(('127.0.0.1', 0), control.Handler)
@@ -55,7 +57,16 @@ class ControlCapacity(unittest.TestCase):
         response = connection.getresponse()
         return response.status, json.loads(response.read())
 
+    def close_metrics(self):
+        with control.METRICS_HUBS_LOCK:
+            hub = control.METRICS_HUBS.pop(str(self.root.resolve()))
+        try:
+            hub.flush_all()
+        finally:
+            hub.close()
+
     def snapshot(self):
+        self.metrics.flush_all()
         return {str(path.relative_to(self.root)): path.read_bytes()
                 for path in self.root.rglob('*') if path.is_file()}
 
