@@ -26282,6 +26282,50 @@
           "version": "1.7.0"
         }
       ]
+    },
+    {
+      "commit": "a8c90997e4715fb1d3108d124e521220b0a39976",
+      "diff_sha256": "f7cffe91597aeb2654eb718aa23b889da17d1ca4e8e9fd66b65e2ef0f6c536b5",
+      "files": [
+        "tests/test_tooling_release_integrity.py"
+      ],
+      "parents": [
+        "758418ed26a68224b39f10959023130292da35d4"
+      ],
+      "subject": "test: keep the snapshot verifier in release checker inputs",
+      "tree": "e23ff927afcfd3f37e5d80d8bb2ca5f77d087285",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674",
+      "diff_sha256": "22a31c51b94333c96e1d4fbd539bdd595c11bef92c11dab9d946f8d7f9834dea",
+      "files": [
+        "tools/major_release.py"
+      ],
+      "parents": [
+        "a8c90997e4715fb1d3108d124e521220b0a39976"
+      ],
+      "subject": "fix: bind the snapshot verifier to the audited release tree",
+      "tree": "114c7c6ea592882b24df5cf02419dd78a685b4c7",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -26788,6 +26832,7 @@
     "a7c6d59b76929d375d7f11c0a88b716cb352adf1": "3a5994d8a8da2e17faa0f6efc710a9ab8de18b3900994e8aafcc3accaddae896",
     "a803681008485f85e9e31c01cf40c6c48f0a26ce": "0ec6d1cbb83a27b8e2763b97516f1355949be5d509a0c9bee223c53b7350388b",
     "a88ced28d85ff9a2483efc2db8954d6f75509a8b": "e817068c1e10f8f8ea90b8bc875d51b0548fc1b30009d23e9b1b52cbc6224e08",
+    "a8c90997e4715fb1d3108d124e521220b0a39976": "a8341f9ffb6ac562e4a23795033df3bb284f11c651d5d5d675af43846c6b7dfd",
     "a8ea03acfb60c25f5cbeef10309c28c1cf0b86c1": "ed322e27f48d7581c45af2663c6714f46f0a022d1c3a9fa1afc14044230edbfb",
     "a9428fc04b75a66d332e3591b20555618d63811e": "2b98fd174b788d6e391b2a7c2c4d15b7a30b87e15a1465ea6c295fcc8fe5f9e2",
     "a9521a82e965865cac74777b747dd26260532173": "72618840bd6fbc1767ffd922f49bdb9b160f0e6e2761d04632161772ea06d958",
@@ -27009,6 +27054,7 @@
     "eaf4f3b7823465c34a558640a540d4b451aa91c0": "7b748349baaed61ce0f6571c7e5c8715e0b0f46ac3ce8ebe39220ce82f80a889",
     "eb59c03eb370eaf1effdd10d9ff8f02d3d56abfb": "2dc3defe4fb53fae84e7d6d875b73e00d0e4f010e1ac236d011c11d4160d12e5",
     "ebd16a16e8804db77899fc5c3610d37dc6197443": "02abc32d5053e5a0f260890f713599edf560f14b0aecc9b352809dfaa0ee74cc",
+    "ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674": "f41dd34dba246a227c4ca676374ec9df8243d92b3ee47562ce042917bbef0a4a",
     "ebf110a23308372dca603aa4f78cd15d2a5c0e36": "791fafbf72ad4ca00ebcf4ab5cced2a58133a6415c06c1b8a8f288f499b10add",
     "ec4eb36a89cf19af988b0d5b812b3a804bf61a41": "015021112b8f4f0437aae3d8f24e7db018acae1deb4d8b389263d6b81c756918",
     "ec9eb9ba1610ddad2bf568c8ec528aa44c1fbf43": "b7f9ede927112b6bc2fc91150bb439371a1171bca2f97cedc4a56584fa9decb7",
@@ -27786,6 +27832,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "ec4eb36a89cf19af988b0d5b812b3a804bf61a41",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -28320,7 +28370,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "758418ed26a68224b39f10959023130292da35d4",
+  "source_commit": "ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
