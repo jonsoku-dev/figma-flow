@@ -51,3 +51,6 @@
 /tools/fork_release_policy.py @jonsoku-dev
 /tests/test_fork_release_policy.py @jonsoku-dev
 /tests/test_fork_archive_admission.py @jonsoku-dev
+/tools/snapshot_provenance.py @jonsoku-dev
+/tests/test_snapshot_provenance.py @jonsoku-dev
+/tests/test_snapshot_distribution.py @jonsoku-dev

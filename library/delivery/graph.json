@@ -39,6 +39,10 @@
     "nativeFontShapingFormula": "fribidi"
   },
   "workflows": {
+    "snapshot-manifest": {
+      "source": "library/delivery/snapshot-manifest.yml.in",
+      "output": ".github/workflows/snapshot-manifest.yml"
+    },
     "fork-release-lineage": {
       "source": "library/delivery/fork-release-lineage.yml.in",
       "output": ".github/workflows/fork-release-lineage.yml"

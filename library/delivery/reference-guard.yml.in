@@ -98,12 +98,17 @@ jobs:
           python -B tools/test_env.py python -B -m unittest -v tests.test_booking_deployment_files tests.test_control_transport_authority
       - name: Check version and SSOT before packaging this Git tree
         env:
+          SNAPSHOT_SIGNERS: ${{ vars.FIGMA_FLOW_SNAPSHOT_SIGNERS }}
           RELEASE_REF: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
           PREVIOUS_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
         run: |
           if [[ -n "$FIGMA_FLOW_FONT_SHAPING_LIB" ]]; then
             export DYLD_LIBRARY_PATH="$FIGMA_FLOW_FONT_SHAPING_LIB"
+          fi
+          if [[ -n "${SNAPSHOT_SIGNERS:-}" ]]; then
+            export FIGMA_FLOW_SNAPSHOT_SIGNERS=$(mktemp "$RUNNER_TEMP/allowed-signers.XXXXXXXX")
+            printf '%s\n' "$SNAPSHOT_SIGNERS" > "$FIGMA_FLOW_SNAPSHOT_SIGNERS"
           fi
           base_args=()
           if [[ -n "$PREVIOUS_REF" && ! "$PREVIOUS_REF" =~ ^0+$ ]]; then

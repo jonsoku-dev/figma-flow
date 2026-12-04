@@ -55,6 +55,8 @@ python -B tools/reference_distribution_guard.py --worktree --reference-zip /path
 
 정본 `https://github.com/jonsoku-dev/figma-flow.git`의 최신 공개 안정 릴리스가 기준 버전입니다. 사내 마켓플레이스는 설치와 갱신 출처입니다. 두 역할과 예외는 [제품 헌법](CONSTITUTION.md#canonical-release-lineage)에 따릅니다.
 
+Git 이력을 보존한 포크에는 다음 절차를 사용합니다. 독립된 조직 저장소로 파일을 가져온 경우에는 [서명 스냅샷 절차](#signed-snapshot-distribution)를 사용합니다.
+
 1. 정본의 최신 공개 안정 릴리스에서 정확한 태그와 정본 태그 커밋을 확인합니다. 관리자용 전용 클론에서 조직 작업 브랜치에 그 커밋을 통합합니다. 조직의 추가 변경을 보존하되, 히스토리 없는 ZIP 복제, squash, cherry-pick만으로는 정본 커밋을 포함했다는 증거가 생기지 않습니다.
 2. `CANONICAL_COMMIT`을 정본 태그에서 해석한 커밋 SHA로 지정합니다. 릴리스 후보에서는 `git merge-base --is-ancestor "$CANONICAL_COMMIT" HEAD`가 종료 코드 0이어야 합니다. 태그를 마련한 뒤에는 `git merge-base --is-ancestor "$CANONICAL_COMMIT" "$ORG_TAG^{commit}"`으로 실제 배포할 커밋을 대조합니다. 두 plugin manifest와 배포 패키지 버전은 정본의 안정 버전과 일치해야 합니다.
 3. 전체 이력을 받는 조직 CI에서 `python3 -B tools/fork_release_policy.py --checkout . --ref HEAD`를 실행합니다. 제품이 저장소 하위에 있으면 `--package-path RELATIVE_DIR`을 추가합니다. `status: aligned`와 종료 코드 0을 확인한 뒤 같은 커밋에 조직 태그를 연결하고, 그 태그에서 매니페스트, 실행 코드, 동봉 문서 및 ZIP을 다시 빌드합니다. 기존 릴리스 검사도 실행합니다. 정본이 그 사이 새 안정판을 공개했으면 최신 태그부터 다시 확인합니다. 조직 배포는 검증된 태그와 바이트를 등록된 조직 마켓플레이스로 제공해야 합니다.
@@ -106,3 +108,47 @@ python -B tools/reference_distribution_guard.py --ref "$TAG" --target-zip "../$A
 실패한 단계, 사용한 버전, 실행 명령, 종료 코드, 기대값과 관찰값을 함께 적어 주세요. Figma 화면은 등록, 가져오기, 읽기, 검증 중 어느 단계인지 표시해 주세요. 계정 정보, 실제 파일 키, 초대 링크, 원본 대화·선택 기록을 공개 이슈에 첨부하지 마세요.
 
 조직 관리자는 원본의 검증 커밋에 고정한 재사용 워크플로 `jonsoku-dev/figma-flow/.github/workflows/fork-release-lineage.yml@<검토한 원본 커밋 SHA>`를 조직의 필수 검사로 등록합니다. 검사는 읽기 전용 권한으로 후보의 전체 Git 이력을 가져오고 원본 저장소에서 읽은 검사기를 실행합니다. 포크가 관리하는 워크플로만으로는 포크 관리자의 검사 삭제를 막을 수 없습니다. 조직의 릴리스 브랜치와 태그에는 직접 이동·삭제와 검사 우회를 제한하는 보호 규칙을 함께 적용합니다.
+
+<a id="signed-snapshot-distribution"></a>
+
+## 독립된 조직 저장소에서 서명 스냅샷 배포하기
+
+정본은 공개 ZIP의 버전, 태그 커밋, ZIP SHA-256과 파일별 경로·실행 여부·SHA-256을 `canonical.json`에 기록하고 OpenSSH로 서명합니다. 조직 CI는 이 목록과 실제 입력 ZIP이 일치하는지 확인한 뒤 승인된 최종 파일 트리에 서명합니다. 조직 커밋이나 패치 본문을 정본 서버에 전달하는 단계는 없습니다.
+
+### 서명자 설정
+
+- 정본 관리자는 GitHub의 보호된 `canonical-snapshot-signing` 환경에 전용 Ed25519 키를 `FIGMA_FLOW_CANONICAL_SIGNING_KEY` 시크릿으로, 신뢰할 공개 키의 `SHA256:…` 지문을 `FIGMA_FLOW_CANONICAL_SIGNER_FINGERPRINT` 변수로 등록합니다. [정본 서명 워크플로](.github/workflows/snapshot-manifest.yml)는 공개된 안정 버전의 ZIP과 게시된 다이제스트, Git 태그 커밋을 대조해 같은 릴리스에 `canonical.json`과 `canonical.json.sig`를 첨부합니다. 과거 릴리스의 경우 관리자가 검증한 `main`에서 해당 워크플로를 안정 태그로 실행할 수 있습니다. 릴리스 자산 잠금을 사용하는 경우 안정 태그와 ZIP이 준비된 초안에서 먼저 수동으로 서명을 실행하고 두 서명 자산을 확인한 뒤 공개합니다. 이미 잠긴 릴리스에는 다음 서명 릴리스를 사용합니다.
+- 조직 운영자는 정본 공개 키의 지문을 배포자와 별도 경로로 대조하고, 승인된 조직 CI 전용 공개 키를 함께 배포합니다. 설치 호스트와 배포 검사에 `FIGMA_FLOW_SNAPSHOT_SIGNERS`로 **검사 대상 밖에 있는 관리자 관리 파일의 절대 경로**를 지정합니다. 신뢰 파일과 개인 키는 조직 후보의 저장소나 ZIP에 동봉하지 않습니다. 보호된 조직 CI 환경만 조직 개인 키와 변경 승인 값을 사용할 수 있어야 합니다.
+- 신뢰 파일의 각 줄은 `canonical ssh-ed25519 <정본 공개 키 본문>`, `org-<조직 식별자 SHA-256> ssh-ed25519 <조직 CI 공개 키 본문>`입니다. 서로 다른 두 키를 사용하고 정확한 principal을 지정합니다. 조직 식별자는 등록된 Git 출처로부터 결정됩니다. GitHub 조직 예시는 소문자 `https://github.com/acme/figma-flow`입니다. `printf %s "$ORG_URI" | shasum -a 256`으로 줄바꿈 없이 해시합니다. GitHub Actions에서는 보호된 조직 변수 `FIGMA_FLOW_SNAPSHOT_SIGNERS`에 이 두 **공개** 키 줄을 저장하면 워크플로가 러너 임시 경로에 파일을 만듭니다.
+
+### 승인과 검증
+
+1. 최신 공개 안정 릴리스에서 원본 ZIP과 두 정본 서명 자산을 내려받습니다. `ZIP`은 그 ZIP, `CANONICAL_DIR`은 두 자산만 들어 있는 디렉터리, `VERSION`은 접두사 없는 제품 버전, `COMMIT`은 정본 태그의 커밋 SHA입니다. 주석 태그는 `git ls-remote --tags` 결과의 `^{}` 행에서 커밋을 확인할 수 있습니다.
+2. ZIP의 `figma-flow-plugin/` 아래 파일을 깨끗한 작업 디렉터리에 추출하고 조직 변경을 적용합니다. `PACKAGE`는 최종 패키지만 담은 디렉터리입니다. 저장소 루트에서 작업했다면 CI에서 추적 파일을 별도 디렉터리에 준비해 `.git`, 키, 빌드 캐시를 제외합니다. Git에서 관리하는 실행 비트는 보존하세요. 원본 ZIP에서 Unix 모드가 없는 일반 파일은 기본적으로 실행 권한이 없습니다.
+3. **관리되는 검사 도구**로 아래의 계획을 생성합니다. 새 파일, 변경 파일과 삭제 파일을 검토하고, 실제 조직 패치와 대조해 `canonicalManifestSha256` 및 `candidateTreeSha256`을 승인 기록에 고정합니다. 서명 작업은 보호된 승인 기록에서 최종 다이제스트를 읽습니다. 서명 시점에 새로 계산한 값을 승인 입력으로 쓰면 검토 이후의 변경을 구분할 수 없습니다.
+
+```sh
+python3 -B "$VERIFIER/tools/snapshot_provenance.py" plan \
+  --zip "$ZIP" --canonical "$CANONICAL_DIR" --root "$PACKAGE" \
+  --version "$VERSION" --canonical-commit "$COMMIT"
+```
+
+4. 보호된 CI의 서명 단계에서 같은 입력과 승인된 최종 다이제스트로 실행합니다.
+
+```sh
+python3 -B "$VERIFIER/tools/snapshot_provenance.py" organization \
+  --zip "$ZIP" --canonical "$CANONICAL_DIR" --root "$PACKAGE" \
+  --version "$VERSION" --canonical-commit "$COMMIT" --organization "$ORG_URI" \
+  --approved-tree-sha256 "$APPROVED_TREE_SHA256" --key "$ORG_CI_KEY"
+```
+
+5. 생성된 `.figma-flow-provenance/`의 네 파일과 승인된 패키지를 조직 커밋에 함께 기록합니다. 패키지 루트에서 `python3 -B "$VERIFIER/tools/fork_release_policy.py" --checkout . --ref HEAD`를 실행합니다. 하위 패키지를 검사할 때는 `--package-path`를 지정합니다. 루트 플러그인 ZIP은 기존 `tools/major_release.py --if-major --ref "$ORG_TAG" --archive "$OUT_ZIP"` 경로를 사용합니다. 새 증거가 붙은 태그에서 배포하고 설치본의 `require` 검사를 실행합니다.
+
+세 경로에서 반환하는 스냅샷 증거의 `provenanceMode`는 `signed-snapshot`입니다. 버전·정본 커밋·조직 식별자·정본 목록 다이제스트·최종 파일 트리 다이제스트를 대조할 수 있습니다. 정본의 최신 안정 태그를 조회하려면 연결이 필요하지만, 조직 저장소로 정본 Git 객체를 가져올 필요는 없습니다. 서명 실패, 승인 이후 파일 추가·삭제·내용 또는 실행 비트 변경은 차단됩니다. 표식이 없는 Git 포크는 기존 조상 검사를 사용합니다.
+
+공개 ZIP으로 재현하려면 소스 체크아웃에서 다음 테스트를 실행합니다. 테스트는 임시 SSH 키와 독립 조직 저장소를 만들며 운영 키를 사용하지 않습니다.
+
+```sh
+FIGMA_FLOW_TEST_PUBLIC_RELEASE_ZIP="$PUBLIC_V170_ZIP" python3 -B tools/test_env.py \
+  python3 -B -m unittest tests.test_snapshot_distribution tests.test_snapshot_provenance
+```

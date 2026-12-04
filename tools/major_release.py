@@ -10,6 +10,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -370,20 +371,29 @@ def archive_source(repo, commit, target):
 
 def inspect_archive(archive, root):
     files = set()
+    prefix = 'figma-flow-plugin/'
+    seen = set()
     with ZipFile(archive) as zipped:
         for entry in zipped.infolist():
+            if entry.orig_filename != entry.filename or not entry.filename.startswith(prefix):
+                raise ValueError('Unexpected archive prefix.')
+            mode = entry.external_attr >> 16
+            kind = stat.S_IFMT(mode)
+            if (entry.filename in seen or mode & 0o7000 or
+                    kind not in (0, stat.S_IFDIR if entry.is_dir() else stat.S_IFREG)):
+                raise ValueError('Duplicate or unsafe archive member: '+entry.filename)
+            seen.add(entry.filename)
+            if entry.filename == prefix:
+                continue
+            name = relative(entry.filename[len(prefix):].removesuffix('/'))
             if entry.is_dir():
                 continue
-            prefix = 'figma-flow-plugin/'
-            if not entry.filename.startswith(prefix):
-                raise ValueError('Unexpected archive prefix.')
-            name = relative(entry.filename[len(prefix):])
-            if name in files or entry.external_attr >> 28 == 10:
-                raise ValueError('Duplicate archive member or symlink: '+name)
             files.add(name)
             path = root/name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(zipped.read(entry))
+            if mode & 0o111:
+                path.chmod(0o755)
     return files
 
 
@@ -467,16 +477,22 @@ def run(args):
     else:
         report = None
     lineage = None
-    if args.archive and not canonical_publisher(repo):
+    if args.archive and (fork_release_policy.snapshot_marker(repo, target, '.') or not canonical_publisher(repo)):
         lineage = fork_release_policy.verify_checkout(repo, target)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         artifact = tmp/'source.zip'
         if report is None or args.archive:
             archive_source(repo,target,artifact)
-        if report is None:
+        if report is None or (lineage and lineage.get('provenanceMode') == 'signed-snapshot'):
             tree = tmp/'tree'
             files = inspect_archive(artifact,tree)
+        if lineage and lineage.get('provenanceMode') == 'signed-snapshot':
+            actual = fork_release_policy.snapshot_proof(tree, {'version':declared, 'sha':lineage['commit'],
+                'tag':lineage['tag']}, target, lineage['organization'])
+            if actual != lineage:
+                raise ValueError('Archive snapshot proof mismatch.')
+        if report is None:
             check_sources = checker_inputs(ROOT) | checker_inputs(tree)
             mismatch = sorted(n for n in check_sources if n not in files or not (ROOT/n).is_file()
                               or (tree/n).read_bytes() != (ROOT/n).read_bytes())

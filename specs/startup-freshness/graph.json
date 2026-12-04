@@ -15,7 +15,7 @@
       "title": "Prove the canonical stable version and organization release lineage",
       "status": "observed",
       "source": "request.md",
-      "detail": "Match the canonical latest published stable version. Prove that the registered organization release includes the canonical tagged commit in its ancestry and that actual installed bytes match the organization tag. Organization-specific descendant commits are allowed."
+      "detail": "Match the canonical latest published stable version. Verify the registered organization release through Git ancestry or a signed snapshot bound to the current canonical tag and registered organization. Match actual installed bytes to the verified organization release."
     },
     {
       "id": "REQ-UPDATE-03",
@@ -116,7 +116,7 @@
     {
       "id": "AC-UPDATE-03",
       "type": "acceptance",
-      "title": "Require exact canonical stable version and ancestry, verify the organization install bytes, and block older, newer, unrelated and unverifiable releases without changing install source.",
+      "title": "Require the exact canonical stable version, Git ancestry or signed snapshot proof, and matching organization install bytes. Block older, newer, and unverifiable releases without changing the install source.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -204,6 +204,13 @@
       "title": "Canonical release selection and organization lineage checks",
       "status": "unverified",
       "source": "../../tests/test_fork_release_policy.py"
+    },
+    {
+      "id": "TEST-UPDATE-06",
+      "type": "test",
+      "title": "Signed snapshot checkout, distribution ZIP, and startup checks with unrelated organization history",
+      "status": "unverified",
+      "source": "../../tests/test_snapshot_distribution.py"
     }
   ],
   "edges": [
@@ -420,6 +427,11 @@
     {
       "from": "AC-UPDATE-03",
       "to": "TEST-UPDATE-05",
+      "type": "checked by"
+    },
+    {
+      "from": "AC-UPDATE-03",
+      "to": "TEST-UPDATE-06",
       "type": "checked by"
     }
   ]

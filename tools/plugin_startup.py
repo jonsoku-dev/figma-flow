@@ -240,7 +240,7 @@ class HostAdapter:
             if (root / '.git').exists() and Path(recorded['source']).resolve() == root:
                 origin = authority(self.git('remote', 'get-url', 'origin', cwd=root, stage='git-marketplace-origin'))
         return {'installedPath': str(self.installed_root), 'version': version, 'marketplace': name,
-                'marketplace_root': market['root'], 'authority': origin, 'shared': shared,
+                'marketplace_root': market['root'], 'authority': origin, 'registered_source':recorded.get('source'), 'shared': shared,
                 'package_source': entries[0].get('source'), 'enabled': row.get('enabled'),
                 'host_installed_path':row.get('installedPath'),
                 'marketplace_ref': recorded.get('ref'),
@@ -319,21 +319,84 @@ class HostAdapter:
         release = release / subpath
         if package(release, self.name) != candidate['version']:
             raise ExceptionStatus('release-manifest-mismatch')
+        marker = (subpath / fork_release_policy.SNAPSHOT_MARKER).as_posix()
+        marked = bool(self.command(['git', '--no-replace-objects', '-C', str(repo), 'ls-tree', sha, '--',
+                                    ':(literal)' + marker], stage='git-snapshot-marker', raw=True))
+        if marked:
+            for trust_boundary in (self.installed_root, inventory.get('marketplace_root'), source):
+                if trust_boundary is not None:
+                    fork_release_policy.snapshot_verifier().signers(Path(trust_boundary))
+            candidate['git_source'] = subpath == Path('.')
+        if marked and inventory.get('source_type') != 'git':
+            registered = inventory.get('registered_source')
+            root = Path(inventory['marketplace_root']).resolve()
+            if (not registered or Path(registered).resolve() != root or not (root / '.git').exists() or
+                    authority(self.git('config', '--get', 'remote.origin.url', cwd=root, stage='git-marketplace-origin')) != trusted):
+                raise ExceptionStatus('snapshot-organization-unverified', {'action':
+                    'Register the organization Git marketplace or a local Git checkout with its verified origin.'})
+            candidate['registered_git_root'] = root
         if inventory.get('source_type') != 'git' and not inventory.get('shared') and (
                 inventory.get('release_provenance', True) or candidate['version'] != inventory['version'] or
                 source_bytes(release) != source_bytes(inventory['installedPath'])):
-            workspace.atomic(release / '.figma-flow-source.json', workspace.encode({'schema':'figma-flow-startup-source-v1',
-                'authority':trusted, 'tag':tag, 'sha':sha}))
+            receipt = workspace.encode({'schema':'figma-flow-startup-source-v1', 'authority':trusted, 'tag':tag, 'sha':sha})
+            if marked:
+                if (release / '.figma-flow-source.json').exists():
+                    raise ExceptionStatus('snapshot-source-receipt-conflict')
+                candidate['source_receipt'] = receipt
+            workspace.atomic(release / '.figma-flow-source.json', receipt)
         expected = source_bytes(release)
-        return {**candidate, 'path':str(release), 'bytes':expected,
+        return {**candidate, 'snapshot_marked':marked, 'path':str(release), 'package_path':subpath.as_posix(), 'bytes':expected,
                 'descriptor_sha256':workspace.digest(descriptor_path.read_bytes()), 'marketplace_entry':rows[0]}
 
     def verify_upstream(self, candidate):
         try:
-            return fork_release_policy.verify_tagged(self.temporary / 'repo', candidate)
+            proof = fork_release_policy.verify_tagged(self.temporary / 'repo', candidate)
+            if proof.get('provenanceMode') == 'signed-snapshot':
+                candidate['snapshot_proof'] = proof
+            return proof
         except fork_release_policy.PolicyError as error:
             raise ExceptionStatus(str(error), {'action':
-                'Verify canonical release access and integrate its tagged commit before releasing the organization package.'}) from None
+                'Verify canonical release access and the release provenance for the registered organization package.'}) from None
+
+    def snapshot_git_metadata(self, root, candidate):
+        root = Path(root).resolve()
+        dotgit = root / '.git'
+        if not candidate.get('git_source') or not os.path.lexists(dotgit):
+            return False
+        failure = ExceptionStatus('installed-snapshot-repository-unverified')
+        if dotgit.is_symlink():
+            raise failure
+        fields = self.git('--no-replace-objects', 'rev-parse', '--path-format=absolute', '--absolute-git-dir',
+                          '--show-toplevel', '--git-common-dir', 'HEAD^{commit}', stage='snapshot-installed-git', cwd=root).splitlines()
+        if len(fields) != 4 or Path(fields[1]) != root or fields[3] != candidate['sha']:
+            raise failure
+        identity = self.git('config', '--get', 'remote.origin.url', stage='snapshot-installed-origin', cwd=root)
+        if fork_release_policy.organization_identity(identity) != candidate['snapshot_proof']['organization']:
+            raise failure
+        git_dir, common = Path(fields[0]), Path(fields[2])
+        if dotgit.is_dir() and git_dir == common == dotgit:
+            return True
+        if (root != candidate.get('registered_git_root') or not dotgit.is_file()
+                or git_dir != git_dir.resolve() or git_dir.parent != common / 'worktrees'):
+            raise failure
+        pointer = workspace.regular(dotgit, limit=4096).read_bytes()
+        prefix = b'gitdir: '
+        backlink = workspace.regular(git_dir / 'gitdir', limit=4096).read_bytes().rstrip(b'\n')
+        if (not pointer.startswith(prefix) or
+                (root / os.fsdecode(pointer[len(prefix):].rstrip(b'\n'))).resolve() != git_dir or
+                (git_dir / os.fsdecode(backlink)).resolve() != dotgit):
+            raise failure
+        return pointer
+
+    def verify_snapshot_install(self, root, candidate):
+        proof = candidate.get('snapshot_proof')
+        if proof:
+            options = {'source_receipt':candidate['source_receipt']} if 'source_receipt' in candidate else {}
+            options['git_metadata'] = self.snapshot_git_metadata(root, candidate)
+            actual = fork_release_policy.snapshot_proof(root, {'version':proof['version'], 'sha':proof['commit'],
+                'tag':proof['tag']}, candidate['sha'], candidate['authority'], **options)
+            if actual != proof:
+                raise ExceptionStatus('installed-snapshot-unverified')
 
     def verify_registered_target(self, candidate, inventory):
         root = Path(inventory['marketplace_root']).resolve()
@@ -344,6 +407,7 @@ class HostAdapter:
         target = root / expected['source']['path']
         if (descriptor.get('name') == name and rows == [expected] and target.resolve() == target and
                 source_bytes(target) == candidate['bytes']):
+            self.verify_snapshot_install(target, candidate)
             return
         action = (f'Have the marketplace administrator coordinate codex plugin marketplace upgrade {name} '
                   'with other installed plugins, then rerun require.' if inventory['source_type'] == 'git' else
@@ -381,6 +445,7 @@ class HostAdapter:
         destination = Path(installed['installedPath'])
         if package(destination, self.name) != candidate['version'] or source_bytes(destination) != candidate['bytes']:
             raise ExceptionStatus('installed-bytes-unverified')
+        self.verify_snapshot_install(destination, candidate)
         return destination
 
     def upgrade_shared(self, candidate, inventory):
@@ -443,6 +508,9 @@ class HostAdapter:
     def upgrade(self, candidate, inventory):
         if inventory.get('shared'):
             raise ExceptionStatus('shared-marketplace')
+        if candidate.get('snapshot_marked') and inventory.get('source_type') == 'local':
+            raise ExceptionStatus('snapshot-local-update-requires-registered-git', {'action':
+                'Update the registered local Git checkout to the organization release, reinstall from that checkout, and rerun require.'})
         release = Path(candidate['path'])
         expected = candidate['bytes']
         if package(release, self.name) != candidate['version']:
@@ -636,9 +704,11 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
             except (OSError, ValueError, KeyError, TypeError):
                 raise ExceptionStatus('native-ownership-or-inputs-unverified') from None
         candidate = adapter.candidate(source, inventory)
-        if strict or apply:
+        if strict or apply or candidate.get('snapshot_marked'):
             upstream = adapter.verify_upstream(candidate)
         if candidate['version'] == inventory['version'] and source_bytes(inventory['installedPath']) == candidate['bytes']:
+            if candidate.get('snapshot_proof'):
+                adapter.verify_snapshot_install(inventory['installedPath'], candidate)
             if strict:
                 adapter.verify_registered_target(candidate, inventory)
             result['codex'] = {'status':'current', 'version':inventory['version'], 'authority':candidate['authority']}

@@ -54,10 +54,14 @@ def header(version, commit):
     return {"version": version, "canonicalCommit": commit}
 
 
-def check_plugin_manifest(data, version):
-    manifest = json.loads(data)
-    require(isinstance(manifest, dict) and manifest.get("name") == "figma-flow"
-            and manifest.get("version") == version, "Figma Flow plugin name or version mismatch")
+def check_plugin_manifests(payloads, version, expected_name=None):
+    for data in payloads:
+        manifest = json.loads(data)
+        require(isinstance(manifest, dict) and manifest.get("version") == version, "Plugin version mismatch")
+        name = manifest.get("name")
+        require(isinstance(name, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,127}", name)
+                and (expected_name is None or name == expected_name), "Plugin name mismatch")
+        expected_name = name
 
 
 def archive_manifest(archive, version, commit):
@@ -83,9 +87,8 @@ def archive_manifest(archive, version, commit):
                 require(stat.S_IFMT(mode) in (0, stat.S_IFREG), "Invalid ZIP file type")
                 with z.open(info) as data:
                     files[rel] = record(mode or 0o644, file_digest(data))
-            for name in PLUGIN_MANIFESTS:
-                require(name in files, "Missing release ZIP plugin manifest")
-                check_plugin_manifest(z.read(prefix + name), version)
+            require(all(name in files for name in PLUGIN_MANIFESTS), "Missing release ZIP plugin manifest")
+            check_plugin_manifests((z.read(prefix + name) for name in PLUGIN_MANIFESTS), version, "figma-flow")
     return {**fields, "schema": 1, "archiveSha256": archive_hash, "files": files}
 
 
@@ -103,7 +106,12 @@ def tree_inventory(root, source_receipt=None, *, git_metadata=False):
             if name == META or (entry == receipt and source_receipt is not None):
                 continue
             if name == ".git" and git_metadata:
-                require(stat.S_ISDIR(entry.lstat().st_mode), "Invalid host Git metadata directory")
+                mode = entry.lstat().st_mode
+                if isinstance(git_metadata, bytes):
+                    require(stat.S_ISREG(mode) and not mode & 0o7111 and entry.read_bytes() == git_metadata,
+                            "Invalid registered Git worktree pointer")
+                else:
+                    require(git_metadata is True and stat.S_ISDIR(mode), "Invalid host Git metadata directory")
                 continue
             valid_path(name)
             mode = entry.lstat().st_mode
@@ -179,8 +187,7 @@ def verify_candidate(root, version, canonical_commit, organization, *, source_re
         files = tree_inventory(root, source_receipt, git_metadata=git_metadata)
         expected = org_statement(version, canonical_commit, organization, base_hash, files)
         require(statement == expected, "Organization snapshot mismatch")
-        for name in PLUGIN_MANIFESTS:
-            check_plugin_manifest((root / name).read_bytes(), version)
+        check_plugin_manifests(((root / name).read_bytes() for name in PLUGIN_MANIFESTS), version)
         return {**expected, "provenanceMode": "signed-snapshot"}
     except (OSError, UnicodeError, RecursionError, KeyError, TypeError) as exc:
         raise ValueError("Invalid snapshot evidence") from exc
@@ -226,8 +233,7 @@ def main():
         require(base == manifest, "Signed release does not match input ZIP")
         require(not os.path.lexists(root / META), "Evidence directory already exists")
         files = tree_inventory(root)
-        for name in PLUGIN_MANIFESTS:
-            check_plugin_manifest((root / name).read_bytes(), args.version)
+        check_plugin_manifests(((root / name).read_bytes() for name in PLUGIN_MANIFESTS), args.version)
         tree_hash = digest(encoded(files))
         if args.role == "plan":
             initial = manifest["files"]

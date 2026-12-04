@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 미출시
+
+- 공개 릴리스 ZIP을 조직 저장소로 가져오는 배포를 지원합니다. 정본 서명과 조직 CI 서명을 검증하고, 설치 파일과 ZIP에서 같은 파일 목록·실행 권한·해시를 확인합니다. [조직 CI 설정](CONTRIBUTING.md#signed-snapshot-distribution) · [검증 기록](docs/llm-wiki/releases.md#unreleased-signed-snapshot)
+
 ## 1.7.0 · 2026-12-04
 
 - Codex 작업 시작 시 등록된 조직 마켓플레이스의 최신 안정 태그와 설치 파일을 대조합니다. 안전하게 갱신한 뒤에는 새 설치본에서 시작 검사를 다시 실행합니다.

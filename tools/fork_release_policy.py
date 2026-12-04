@@ -1,11 +1,28 @@
 #!/usr/bin/env python3
 """Verify a Figma Flow fork release against the canonical stable tag."""
 import argparse
+import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
+import tarfile
 import tempfile
+from urllib.parse import urlsplit
+
+SNAPSHOT_MARKER = '.figma-flow-provenance'
+
+
+def snapshot_verifier():
+    # v1.7.0 CI copies only this file and runs it with Python isolated mode.
+    helper = Path(__file__).with_name('snapshot_provenance.py')
+    if not helper.is_file():
+        raise PolicyError('snapshot-verifier-unavailable')
+    spec = importlib.util.spec_from_file_location('snapshot_provenance', helper)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 CANONICAL_SLUG = 'jonsoku-dev/figma-flow'
@@ -69,11 +86,16 @@ def manifest_version(repo, commit, package_path):
     return manifests[0][1]
 
 
-def upstream_release(repo, version):
+def canonical_tag(repo, version):
     refs = git(repo,'ls-remote','--tags',CANONICAL_AUTHORITY,reason='canonical-release-unavailable')
     release = latest_stable(refs)
     if release['version'] != version:
         raise PolicyError('upstream-version-mismatch')
+    return release
+
+
+def upstream_release(repo, version):
+    release = canonical_tag(repo, version)
     git(repo,'fetch','--no-tags','--depth=1',CANONICAL_AUTHORITY,'refs/tags/'+release['tag'],
         reason='canonical-release-unavailable')
     check_fetch(repo, release)
@@ -95,8 +117,70 @@ def proof(repo, release, candidate_commit):
             'tag':release['tag'],'commit':release['sha'],'candidate_commit':candidate_commit}
 
 
+def snapshot_marker(repo, commit, package_path):
+    marker = (Path(package_path) / SNAPSHOT_MARKER).as_posix()
+    return bool(git(repo, 'ls-tree', commit, '--', ':(literal)' + marker, reason='snapshot-marker-unverified'))
+
+
+def organization_identity(url):
+    scp = re.fullmatch(r'git@([A-Za-z0-9.-]+):([A-Za-z0-9._/-]+)', url)
+    if scp:
+        url = f'ssh://git@{scp[1]}/{scp[2]}'
+    parsed = urlsplit(url)
+    path = parsed.path.rstrip('/').removesuffix('.git')
+    if (parsed.scheme not in ('https', 'ssh') or not parsed.hostname or parsed.password
+            or parsed.username not in ((None, 'git') if parsed.scheme == 'ssh' else (None,))
+            or parsed.query or parsed.fragment or not re.fullmatch(r'(?:/[A-Za-z0-9_.-]+)+', path)
+            or any(part in ('.', '..') for part in path.split('/'))):
+        raise PolicyError('snapshot-organization-unverified')
+    if parsed.hostname == 'github.com' and parsed.port in (None, 22 if parsed.scheme == 'ssh' else 443):
+        return 'https://github.com' + path.lower()
+    return parsed.scheme + '://' + parsed.netloc.lower() + path
+
+
+def organization(repo):
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        slug = os.environ.get('GITHUB_REPOSITORY', '')
+        if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', slug):
+            raise PolicyError('snapshot-organization-unverified')
+        return organization_identity('https://github.com/' + slug)
+    url = git(repo, 'config', '--get', 'remote.origin.url', reason='snapshot-organization-unverified')
+    return organization_identity(url)
+
+
+def snapshot_proof(root, upstream, commit, identity, **options):
+    try:
+        result = snapshot_verifier().verify_candidate(root, upstream['version'], upstream['sha'],
+                                                      organization_identity(identity), **options)
+    except ValueError as error:
+        raise PolicyError(str(error)) from None
+    return {**result, 'status':'aligned', 'authority':CANONICAL_AUTHORITY, 'tag':upstream['tag'],
+            'commit':upstream['sha'], 'candidate_commit':commit}
+
+
+def archived_snapshot(repo, commit, package_path, version):
+    snapshot_verifier().signers(repo)
+    with tempfile.TemporaryDirectory(prefix='figma-flow-snapshot-') as tmp:
+        git(tmp, 'init', '--bare', '.', reason='lineage-check-unavailable')
+        upstream = canonical_tag(tmp, version)
+        archive = Path(tmp) / 'candidate.tar'
+        git(repo, '--literal-pathspecs', 'archive', '--output=' + str(archive), commit, '--', package_path,
+            reason='snapshot-archive-unverified')
+        tree = Path(tmp) / 'tree'
+        with tarfile.open(archive) as stream:
+            for entry in stream.getmembers():
+                if not (entry.isfile() or entry.isdir()):
+                    raise PolicyError('snapshot-archive-unverified')
+            stream.extractall(tree, filter='data')
+        return snapshot_proof(tree / package_path, upstream, commit, organization(repo))
+
+
 def verify_tagged(repo, candidate):
     check_fetch(repo,candidate)
+    if snapshot_marker(repo, candidate['sha'], candidate.get('package_path', '.')):
+        upstream = canonical_tag(repo, candidate['version'])
+        options = {'source_receipt':candidate['source_receipt']} if 'source_receipt' in candidate else {}
+        return snapshot_proof(candidate['path'], upstream, candidate['sha'], candidate['authority'], **options)
     upstream = upstream_release(repo,candidate['version'])
     if upstream['sha'] == candidate['sha']:
         return proof(repo,upstream,candidate['sha'])
@@ -121,6 +205,8 @@ def verify_checkout(checkout, ref='HEAD', package_path='.'):
                reason='candidate-ref-unverified')
     if name.startswith('refs/tags/') and name.removeprefix('refs/tags/').removeprefix('v') != version:
         raise PolicyError('fork-tag-version-mismatch')
+    if snapshot_marker(checkout, commit, package_path):
+        return archived_snapshot(checkout, commit, package_path, version)
     with tempfile.TemporaryDirectory(prefix='figma-flow-lineage-') as tmp:
         git(tmp,'init','--bare','.',reason='lineage-check-unavailable')
         upstream = upstream_release(tmp,version)
