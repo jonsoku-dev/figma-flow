@@ -60,6 +60,8 @@ import runtime_limits
 
 
 SCHEMA = 'figma-flow-startup-v1'
+CATALOG = '.agents/plugins/marketplace.json'
+CATALOG_BYTES = 128 * 1024
 
 
 class ExceptionStatus(ValueError):
@@ -199,11 +201,11 @@ class HostAdapter:
         if len(found) != 1:
             raise ExceptionStatus('unknown-source')
         market = found[0]
-        descriptor = workspace.read(Path(market['root']) / '.agents/plugins/marketplace.json', limit=128 * 1024)
+        descriptor = workspace.read(Path(market['root']) / CATALOG, limit=CATALOG_BYTES)
         declared = descriptor.get('plugins', [])
         shared = len(declared) != 1 or declared[0].get('name') != self.name or len([r for r in rows if r.get('marketplaceName') == name]) != 1
         entries = [entry for entry in declared if entry.get('name') == self.name]
-        if len(entries) != 1:
+        if descriptor.get('name') != name or len(entries) != 1:
             raise ExceptionStatus('unknown-source')
         version = package(self.installed_root, self.name)
         if version != row.get('version'):
@@ -238,10 +240,10 @@ class HostAdapter:
         if origin is None and recorded.get('sourceType') == 'local':
             root = Path(market['root']).resolve()
             if (root / '.git').exists() and Path(recorded['source']).resolve() == root:
-                origin = authority(self.git('remote', 'get-url', 'origin', cwd=root, stage='git-marketplace-origin'))
+                origin = authority(self.git('config', '--get', 'remote.origin.url', cwd=root, stage='git-marketplace-origin'))
         return {'installedPath': str(self.installed_root), 'version': version, 'marketplace': name,
                 'marketplace_root': market['root'], 'authority': origin, 'registered_source':recorded.get('source'), 'shared': shared,
-                'package_source': entries[0].get('source'), 'enabled': row.get('enabled'),
+                'package_source': entries[0].get('source'), 'catalog_entry': entries[0], 'enabled': row.get('enabled'),
                 'host_installed_path':row.get('installedPath'),
                 'marketplace_ref': recorded.get('ref'),
                 'release_provenance': provenance.exists(), 'pin': None, 'source_type': recorded.get('sourceType')}
@@ -264,10 +266,73 @@ class HostAdapter:
             raise ExceptionStatus('installed-path-unverified', {
                 'action':'Run require from the installedPath returned for this Codex plugin and marketplace.'})
 
+    def verified_catalog_entry(self, inventory):
+        name = inventory['marketplace']
+        root = Path(inventory['marketplace_root']).resolve()
+        registered = inventory['registered_source']
+        reason = ExceptionStatus('registered-catalog-unverified', {'action':
+            'Refresh the registered organization catalog and rerun require.'})
+        ref = inventory.get('marketplace_ref')
+        if inventory['source_type'] == 'local':
+            if (Path(registered).resolve() != root or not (root / '.git').exists()
+                    or Path(self.git('rev-parse', '--show-toplevel', cwd=root, stage='git-catalog-root')) != root):
+                raise reason
+            catalog = authority(self.git('config', '--get', 'remote.origin.url', cwd=root, stage='git-catalog-origin'))
+        elif inventory['source_type'] == 'git':
+            catalog = authority(registered)
+            # Some hosts omit the configured registry ref from marketplace list.
+            import tomllib
+            config_path = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex') / 'config.toml'
+            if config_path.is_file():
+                with config_path.open('rb') as stream:
+                    config = tomllib.load(stream).get('marketplaces', {}).get(name)
+                if config is not None:
+                    if config.get('source_type') != 'git' or authority(config.get('source')) != catalog:
+                        raise reason
+                    if ref and config.get('ref') and ref != config['ref']:
+                        raise reason
+                    ref = ref or config.get('ref')
+        else:
+            raise reason
+        if ref is not None and (not isinstance(ref, str) or not re.fullmatch(r'[a-zA-Z0-9_][a-zA-Z0-9_./-]*', ref)):
+            raise reason
+        with tempfile.TemporaryDirectory(prefix='figma-flow-catalog-') as tmp:
+            self.git('init', '--bare', tmp, stage='git-catalog-init')
+            self.git('fetch', '--depth=1', '--no-tags', f'--filter=blob:limit={CATALOG_BYTES + 1}', catalog, ref or 'HEAD',
+                     cwd=tmp, stage='git-catalog-fetch')
+            blob = 'FETCH_HEAD:' + CATALOG
+            if int(self.git('cat-file', '-s', blob, cwd=tmp, stage='git-catalog-size')) > CATALOG_BYTES:
+                raise reason
+            remote = json.loads(self.command(['git', 'cat-file', 'blob', blob], cwd=tmp, raw=True, stage='git-catalog-entry'))
+        entries = [row for row in remote.get('plugins', []) if row.get('name') == self.name]
+        if remote.get('name') != name or entries != [inventory['catalog_entry']]:
+            raise reason
+        return entries[0]
+
     def candidate(self, source, inventory):
         if inventory.get('authority') and self.authority_url and authority(inventory['authority']) != authority(self.authority_url):
             raise ExceptionStatus('source-authority-mismatch')
         trusted = authority(inventory.get('authority'))
+        external = inventory.get('package_source')
+        split = isinstance(external, dict) and external.get('source') in ('url', 'git-subdir')
+        if split:
+            entry = self.verified_catalog_entry(inventory)
+            external = entry['source']
+            trusted = authority(external.get('url'))
+            if fork_release_policy.organization_identity(trusted) == fork_release_policy.organization_identity(
+                    fork_release_policy.CANONICAL_AUTHORITY):
+                raise ExceptionStatus('catalog-plugin-source-is-canonical')
+            subpath = Path('.')
+            if external['source'] == 'git-subdir':
+                raw_path = external.get('path')
+                if not isinstance(raw_path, str) or '\x00' in raw_path or '\\' in raw_path:
+                    raise ExceptionStatus('unsupported-catalog-source')
+                subpath = Path(raw_path)
+                if subpath == Path('.') or subpath.is_absolute() or '..' in subpath.parts or '.git' in subpath.parts:
+                    raise ExceptionStatus('unsupported-catalog-source')
+            allowed = {'source', 'url', 'ref', 'sha'} | ({'path'} if external['source'] == 'git-subdir' else set())
+            if set(external) - allowed:
+                raise ExceptionStatus('unsupported-catalog-source')
         if source is not None:
             source = Path(source).resolve()
             if self.git('status', '--porcelain', '--untracked-files=all', stage='git-source-status', cwd=source):
@@ -281,6 +346,13 @@ class HostAdapter:
         except fork_release_policy.PolicyError as error:
             raise ExceptionStatus(str(error)) from None
         version, tag, sha = stable['version'], stable['tag'], stable['sha']
+        if split:
+            pinned_version, ref = entry.get('version'), external.get('ref')
+            if ((pinned_version is None and ref is None) or external.get('sha') != sha
+                    or ('version' in entry and pinned_version != version)
+                    or ('ref' in external and ref not in (tag, 'refs/tags/' + tag))):
+                raise ExceptionStatus('catalog-release-pin-mismatch', {'action':
+                    'Pin the organization catalog entry to the latest plugin release version and its full commit SHA.'})
         if tuple(map(int, version.split('.'))) < tuple(map(int, inventory['version'].split('.'))):
             raise ExceptionStatus('installed-newer-than-release')
         candidate = {'source': str(source), 'authority': trusted, **stable}
@@ -292,7 +364,8 @@ class HostAdapter:
         self.command(['git', '-C', str(repo), 'fetch', '--depth=1', candidate['authority'], 'refs/tags/' + candidate['tag']], stage='git-release-fetch', raw=True)
         if self.git('-C', str(repo), 'rev-parse', 'FETCH_HEAD^{commit}', stage='git-release-verify') != candidate['sha']:
             raise ExceptionStatus('release-changed-during-check')
-        archive = self.command(['git', '-C', str(repo), 'archive', '--format=tar', 'FETCH_HEAD'], stage='git-release-archive', raw=True)
+        paths = ['--', ':(literal)' + subpath.as_posix()] if split and subpath != Path('.') else []
+        archive = self.command(['git', '-C', str(repo), 'archive', '--format=tar', 'FETCH_HEAD', *paths], stage='git-release-archive', raw=True)
         release = directory / 'release'
         release.mkdir(mode=0o700)
         with tarfile.open(fileobj=io.BytesIO(archive)) as stream:
@@ -301,8 +374,15 @@ class HostAdapter:
                 if path.is_absolute() or '..' in path.parts or not (member.isfile() or member.isdir()):
                     raise ExceptionStatus('unsafe-source')
             stream.extractall(release, filter='data')
-        descriptor_path = release / '.agents/plugins/marketplace.json'
-        descriptor = workspace.read(descriptor_path, limit=128 * 1024)
+        if split:
+            release /= subpath
+            if package(release, self.name) != version:
+                raise ExceptionStatus('release-manifest-mismatch')
+            return {**candidate, 'snapshot_marked':fork_release_policy.snapshot_marker(repo, sha, subpath),
+                    'git_source':subpath == Path('.'), 'path':str(release), 'package_path':subpath.as_posix(), 'bytes':source_bytes(release),
+                    'split_catalog':True, 'marketplace_entry':entry}
+        descriptor_path = release / CATALOG
+        descriptor = workspace.read(descriptor_path, limit=CATALOG_BYTES)
         rows = [row for row in descriptor.get('plugins', []) if row.get('name') == self.name]
         if descriptor.get('name') != inventory['marketplace'] or len(rows) != 1:
             raise ExceptionStatus('release-marketplace-mismatch')
@@ -397,10 +477,14 @@ class HostAdapter:
 
     def verify_registered_target(self, candidate, inventory):
         root = Path(inventory['marketplace_root']).resolve()
-        descriptor = workspace.read(root / '.agents/plugins/marketplace.json', limit=128 * 1024)
+        descriptor = workspace.read(root / CATALOG, limit=CATALOG_BYTES)
         name = inventory['marketplace']
         rows = [row for row in descriptor.get('plugins', []) if row.get('name') == self.name]
         expected = candidate['marketplace_entry']
+        if candidate.get('split_catalog'):
+            if descriptor.get('name') != name or rows != [expected]:
+                raise ExceptionStatus('registered-marketplace-target-stale')
+            return
         target = root / expected['source']['path']
         if (descriptor.get('name') == name and rows == [expected] and target.resolve() == target and
                 source_bytes(target) == candidate['bytes']):
@@ -445,6 +529,29 @@ class HostAdapter:
         self.verify_snapshot_install(destination, candidate)
         return destination
 
+    def upgrade_catalog_plugin(self, candidate, inventory):
+        def check_registered_install(adapter):
+            current = adapter.inventory()
+            if (current.get('enabled') is not True or
+                    any(current.get(k) != inventory.get(k) for k in (
+                        'marketplace', 'marketplace_root', 'registered_source', 'source_type', 'authority', 'marketplace_ref'))):
+                raise ExceptionStatus('registered-marketplace-target-stale')
+            adapter.verify_installed_path(current)
+            adapter.verify_registered_target(candidate, current)
+
+        original = Path(inventory['installedPath'])
+        _, backup = self.retain(original, 'shared-recovery-', source_bytes(original))
+        name = inventory['marketplace']
+        self.recovery = {'recovery_source':str(backup), 'marketplace':name, 'version':inventory['version']}
+        check_registered_install(self)
+        installed = self.command(['codex', 'plugin', 'add', self.name + '@' + name, '--json'],
+                                 stage='codex-catalog-plugin-add')
+        destination = self.verify_install(installed, candidate, inventory)
+        check_registered_install(HostAdapter(runner=self.runner, installed_root=destination))
+        self.native_root = destination
+        return {'status':'updated', 'version':candidate['version'], 'installedPath':str(destination),
+                'authority':candidate['authority'], 'recovery':self.recovery}
+
     def upgrade_shared(self, candidate, inventory):
         name = inventory['marketplace']
         root = Path(inventory['marketplace_root']).resolve()
@@ -485,7 +592,7 @@ class HostAdapter:
             snapshot = Path(refreshed[0]).resolve()
             if snapshot == stage or not snapshot.is_relative_to(stage):
                 raise ExceptionStatus('shared-marketplace-refresh-unverified', action)
-            descriptor = workspace.regular(snapshot / '.agents/plugins/marketplace.json', limit=128 * 1024)
+            descriptor = workspace.regular(snapshot / CATALOG, limit=CATALOG_BYTES)
             plugin = snapshot / path
             if (plugin.resolve() != plugin or workspace.digest(descriptor.read_bytes()) != candidate['descriptor_sha256'] or
                     package(plugin, self.name) != candidate['version'] or source_bytes(plugin) != candidate['bytes']):
@@ -520,7 +627,7 @@ class HostAdapter:
         if (package(old_root, self.name) != inventory['version'] or
                 source_bytes(inventory['installedPath']) != old_bytes or source_bytes(release) != expected):
             raise ExceptionStatus('source-changed-before-update')
-        descriptor = workspace.read(old_root / '.agents/plugins/marketplace.json', limit=128 * 1024)
+        descriptor = workspace.read(old_root / CATALOG, limit=CATALOG_BYTES)
         rows = descriptor.get('plugins', [])
         if (descriptor.get('name') != inventory['marketplace'] or len(rows) != 1 or
                 rows[0].get('name') != self.name or rows[0].get('source') != {'source':'local', 'path':'./'}):
@@ -711,7 +818,9 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
             result['codex'] = {'status':'current', 'version':inventory['version'], 'authority':candidate['authority']}
             if strict:
                 result['codex']['marketplace_target'] = 'current'
-        elif inventory.get('shared') and (not apply or inventory.get('source_type') != 'git'):
+        elif candidate.get('split_catalog') and candidate['version'] == inventory['version']:
+            raise ExceptionStatus('installed-bytes-unverified')
+        elif not candidate.get('split_catalog') and inventory.get('shared') and (not apply or inventory.get('source_type') != 'git'):
             raise ExceptionStatus('shared-marketplace', {'action':'Update this plugin through its registered organization marketplace and rerun require.'})
         elif not apply:
             result['codex'] = {'status':'update-available', 'version':candidate['version']}
@@ -720,7 +829,10 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
                 idle = adapter.native(workspace_path, False, scoped=False)
                 if isinstance(idle, dict) and idle.get('status') == 'exception':
                     raise ExceptionStatus('native-ownership-or-inputs-unverified')
-            upgrade = adapter.upgrade_shared if inventory.get('shared') else adapter.upgrade
+            if candidate.get('split_catalog'):
+                upgrade = adapter.upgrade_catalog_plugin
+            else:
+                upgrade = adapter.upgrade_shared if inventory.get('shared') else adapter.upgrade
             result['codex'] = upgrade(candidate, inventory)
         if strict or apply:
             result['codex']['upstream'] = upstream
