@@ -78,6 +78,9 @@ class ToolingContractsTests(unittest.TestCase):
             self.assertFalse((root/'node_modules').exists())
             self.assertFalse((root/'panel-ui/node_modules').exists())
 
+    def test_snapshot_checker_is_pinned_even_when_loaded_by_filename(self):
+        self.assertIn('tools/snapshot_provenance.py', major_release.checker_inputs(ROOT))
+
     def test_checker_import_graph_includes_new_local_transitive_modules(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
