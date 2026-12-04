@@ -8,6 +8,12 @@
 
 `catalog.json`과 `patch_knowledge.py inventory`가 실제 커밋·부모·파일·diff 해시·태그·매니페스트를 제공한다. 아래 목록은 본문을 보존하는 사람이 읽는 연결이다. 태그 없는 버전, 겹친 버전, CHANGELOG에만 남은 버전을 명시한다. 과거 테스트 코드의 존재를 당시 성공 실행으로 세지 않는다.
 
+<a id="unreleased-diagnostics-docs"></a>
+
+## 미출시 · 변경 진단과 내장 문서 보완
+
+제품 소스는 `9814ab2baf9c39e2fa13e1fdc609e5629497a083`이며 두 매니페스트는 1.6.0을 유지한다. 변경 재전송은 지표에 중복 반영되지 않으며, 설치 확인은 단계별 조치를 안내한다. 문서 검사는 한국어·일본어 전체 문서와 LLM 인덱스를 대조한다. 검색어는 URL을 따라 복원되고 안내 링크는 설치본의 버전을 가리킨다. [변경 기록](../../CHANGELOG.md) · [고정 검사](patches/d5ae023df17d948a4f88597940c0858c90a00c18.md) · [제품 수정과 검증](patches/9814ab2baf9c39e2fa13e1fdc609e5629497a083.md)
+
 <a id="unreleased-bundled-docs"></a>
 <a id="v1.6.0"></a>
 

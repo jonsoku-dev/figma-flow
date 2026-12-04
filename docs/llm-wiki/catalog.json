@@ -25197,6 +25197,205 @@
           "version": "1.6.0"
         }
       ]
+    },
+    {
+      "commit": "9abbde382eedcaa585df1b09b88574b32f3e4989",
+      "diff_sha256": "5578c11aa0a98b2443f01bd82dc122b36c690733d058be68463b648bd87bf544",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/5a70397468e7f9449512e6a1edb2510ab16fb9b7.md",
+        "docs/llm-wiki/patches/906d11bf9d7bbe56eb55dedd74c51f8eb8ae06ab.md",
+        "docs/llm-wiki/patches/d193653f05f969d381b5fa6ab688a939ee419088.md",
+        "docs/llm-wiki/patches/e3700a9b37c9cbe20b12a0234728c123281b14c3.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "d193653f05f969d381b5fa6ab688a939ee419088"
+      ],
+      "subject": "docs(wiki): record v1.6.0 loopback readiness correction",
+      "tree": "be11856fe860f6c78d61a36353a6d87787d282ab",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
+    },
+    {
+      "commit": "3d97c8a7dd9e1377a67a6447f130f062a1dfbd9a",
+      "diff_sha256": "61e9d9947dc94856a45011ed7a9f8cabe42f99e713daf919eba3eed034391105",
+      "files": [
+        "tests/test_docs_bundle.py",
+        "tests/test_docs_search_browser.mjs",
+        "tests/test_figma_control.py",
+        "tests/test_plugin_startup.py"
+      ],
+      "parents": [
+        "9abbde382eedcaa585df1b09b88574b32f3e4989"
+      ],
+      "subject": "test: reproduce five diagnostics and documentation regressions",
+      "tree": "b2f1fdff0aa78157bc712b66d7761351743e2ffd",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
+    },
+    {
+      "commit": "d5ae023df17d948a4f88597940c0858c90a00c18",
+      "diff_sha256": "df2090f774500af04b3992ff9d3d4c4080c25f219770a8a4ed1f3b3ecc25d979",
+      "files": [
+        "tests/test_docs_search_browser.cjs",
+        "tests/test_docs_search_browser.mjs"
+      ],
+      "parents": [
+        "3d97c8a7dd9e1377a67a6447f130f062a1dfbd9a"
+      ],
+      "subject": "test: run the browser search regression in the Node suite",
+      "tree": "ae1d9d77e9d9e62f16a83f18132518d11dd1dc29",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
+    },
+    {
+      "commit": "9814ab2baf9c39e2fa13e1fdc609e5629497a083",
+      "diff_sha256": "b8d5727fd2eca2dd4bf3092d9913d7abc33c37307b8db9df069212dac4f5c16a",
+      "files": [
+        "CHANGELOG.md",
+        "docs/guide.md",
+        "docs/site/build.mjs",
+        "docs/site/docusaurus.config.js",
+        "docs/site/release-links.cjs",
+        "docs/site/search-plugin.cjs",
+        "docs/site/src/pages/search.jsx",
+        "library/docs-site/404.html",
+        "library/docs-site/assets/js/066fe64f.41a822ca.js",
+        "library/docs-site/assets/js/066fe64f.aed0b2c5.js",
+        "library/docs-site/assets/js/0d95a678.7e27340b.js",
+        "library/docs-site/assets/js/0d95a678.acecb942.js",
+        "library/docs-site/assets/js/4eb09955.75d8006c.js",
+        "library/docs-site/assets/js/4eb09955.cc0f1b91.js",
+        "library/docs-site/assets/js/748c5db3.28004377.js",
+        "library/docs-site/assets/js/748c5db3.3a3bf9d8.js",
+        "library/docs-site/assets/js/8f340f6c.12dbbb53.js",
+        "library/docs-site/assets/js/8f340f6c.8662cc42.js",
+        "library/docs-site/assets/js/94c19817.446a9b28.js",
+        "library/docs-site/assets/js/94c19817.b536df09.js",
+        "library/docs-site/assets/js/96f800c0.bac5da75.js",
+        "library/docs-site/assets/js/96f800c0.f85a85b5.js",
+        "library/docs-site/assets/js/e34f3602.5cb0bd3f.js",
+        "library/docs-site/assets/js/e34f3602.e1b65912.js",
+        "library/docs-site/assets/js/main.0accf820.js",
+        "library/docs-site/assets/js/main.0accf820.js.LICENSE.txt",
+        "library/docs-site/assets/js/main.1fd377e3.js",
+        "library/docs-site/assets/js/main.1fd377e3.js.LICENSE.txt",
+        "library/docs-site/assets/js/runtime~main.dee9debd.js",
+        "library/docs-site/assets/js/runtime~main.e697b719.js",
+        "library/docs-site/dev.md",
+        "library/docs-site/dev/architecture.md",
+        "library/docs-site/dev/architecture/index.html",
+        "library/docs-site/dev/index.html",
+        "library/docs-site/dev/llm-access/index.html",
+        "library/docs-site/dev/local-development.md",
+        "library/docs-site/dev/local-development/index.html",
+        "library/docs-site/dev/release.md",
+        "library/docs-site/dev/release/index.html",
+        "library/docs-site/index.html",
+        "library/docs-site/ja/404.html",
+        "library/docs-site/ja/assets/js/001ba717.22bb02c8.js",
+        "library/docs-site/ja/assets/js/001ba717.e09d545e.js",
+        "library/docs-site/ja/assets/js/02cc2360.04b48906.js",
+        "library/docs-site/ja/assets/js/02cc2360.9c122b36.js",
+        "library/docs-site/ja/assets/js/3bc5ac14.30fcdcb5.js",
+        "library/docs-site/ja/assets/js/3bc5ac14.3a6c5885.js",
+        "library/docs-site/ja/assets/js/4b8a2ce7.1ade8165.js",
+        "library/docs-site/ja/assets/js/4b8a2ce7.ca3e8eee.js",
+        "library/docs-site/ja/assets/js/748c5db3.28004377.js",
+        "library/docs-site/ja/assets/js/748c5db3.3a3bf9d8.js",
+        "library/docs-site/ja/assets/js/94c1f5eb.1a2ace08.js",
+        "library/docs-site/ja/assets/js/94c1f5eb.58956836.js",
+        "library/docs-site/ja/assets/js/c7720833.b07d50d8.js",
+        "library/docs-site/ja/assets/js/c7720833.d6c54ac4.js",
+        "library/docs-site/ja/assets/js/d75f310f.2601ee74.js",
+        "library/docs-site/ja/assets/js/d75f310f.ee1e075a.js",
+        "library/docs-site/ja/assets/js/main.3e436ebb.js",
+        "library/docs-site/ja/assets/js/main.3e436ebb.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/main.f7f45214.js",
+        "library/docs-site/ja/assets/js/main.f7f45214.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/runtime~main.af00a09f.js",
+        "library/docs-site/ja/assets/js/runtime~main.e704419e.js",
+        "library/docs-site/ja/dev.md",
+        "library/docs-site/ja/dev/architecture.md",
+        "library/docs-site/ja/dev/architecture/index.html",
+        "library/docs-site/ja/dev/index.html",
+        "library/docs-site/ja/dev/llm-access/index.html",
+        "library/docs-site/ja/dev/local-development.md",
+        "library/docs-site/ja/dev/local-development/index.html",
+        "library/docs-site/ja/dev/release.md",
+        "library/docs-site/ja/dev/release/index.html",
+        "library/docs-site/ja/index.html",
+        "library/docs-site/ja/llms-full.txt",
+        "library/docs-site/ja/search/index.html",
+        "library/docs-site/ja/user/index.html",
+        "library/docs-site/ja/user/quickstart.md",
+        "library/docs-site/ja/user/quickstart/index.html",
+        "library/docs-site/ja/user/troubleshooting.md",
+        "library/docs-site/ja/user/troubleshooting/index.html",
+        "library/docs-site/ja/user/workflows.md",
+        "library/docs-site/ja/user/workflows/index.html",
+        "library/docs-site/llms-full.txt",
+        "library/docs-site/search/index.html",
+        "library/docs-site/user/index.html",
+        "library/docs-site/user/quickstart.md",
+        "library/docs-site/user/quickstart/index.html",
+        "library/docs-site/user/troubleshooting.md",
+        "library/docs-site/user/troubleshooting/index.html",
+        "library/docs-site/user/workflows.md",
+        "library/docs-site/user/workflows/index.html",
+        "skills/figma-plugin-setup/SKILL.md",
+        "specs/metrics-export/graph.json",
+        "specs/metrics-export/spec.md",
+        "specs/plugin-docs/graph.json",
+        "specs/plugin-docs/spec.md",
+        "tools/change_journal.py",
+        "tools/figma_control.py",
+        "tools/metrics/feedback.py",
+        "tools/metrics/journal.py",
+        "tools/metrics/sources.py",
+        "tools/metrics/types.py",
+        "tools/plugin_startup.py"
+      ],
+      "parents": [
+        "d5ae023df17d948a4f88597940c0858c90a00c18"
+      ],
+      "subject": "fix: count accepted changes and verify installed documentation flows",
+      "tree": "04fac0519311c9171cfff12df7f8eb87ded05bc0",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.6.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.6.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -25380,6 +25579,7 @@
     "3d44aa2aae27fc8032c7e0d88ecfa02d124cbc19": "93c49b9ecacf7d84fa730bbe6051d94aee3ece32beddc7e06062ffe38106dc9c",
     "3d44fde714f8b795b6c88f78fa96054b6297d70d": "b945b28ce0c168d59512f476650d6083f0278d38334e29a76a60b0552354f20f",
     "3d72453c628224f3e4d3b1a4a291802e7e759278": "9b035e18525c7fe899c6d23a66e485f0674c81d0032cc4cba084e2d8b1b6bea9",
+    "3d97c8a7dd9e1377a67a6447f130f062a1dfbd9a": "dfb3d9bfefa55da97741d4a0c090f3daf660500b16faca800a9b98a0fdd2c83f",
     "3e003a5152d6a6cb3b236c3eef2cb644beeef179": "c01df4d57fd570c1127f909c6fcad8be4dae5b326ba833fa34d82cadb0082aa7",
     "3e51f8ab5e458371b91832d728eb9c4400232965": "f75100c751dba9ccc6f931fecade43e78f0cd48cbc92243627eb5f4f9784fa6c",
     "3e581266d47877719fd1d32b1caa7a4594c0cb11": "7c2e2c13d436391e482d5656850705b0cf18ffd44839e0ded4905616267b9391",
@@ -25630,6 +25830,7 @@
     "97d7bbb661578a32b6cb5b7b77a42771e59eeef5": "0bca0b58385d1ac9108fb9fe94f46c566717bc984adfcc36750ced04003efa1a",
     "97f1e29baba2695995705b8001115f774d31214a": "3171079195dd81e0e604a327fdc7921fc49ec70dc83aa6b901eccdbfeb0591bc",
     "9803a24869dd9992aa2294f4a96795a352b2c7d0": "469218c8744ed11b184fdfa5932a9c73364ebf772a946168242ac52477e21200",
+    "9814ab2baf9c39e2fa13e1fdc609e5629497a083": "a338293f300d84bb7f7d10dff9036caef671f1bc2c0f6885768fdabfa359079b",
     "9962afa5d201fa1b299340aed813968aa6d07fcf": "a39c07c0018328021e262bfdf72ecacb460b97fce096cf9b9061e708d80d8035",
     "9974579407d29dd6072fcb9f1cf515115c954cb6": "d0a78212bf3184be2d9649789fe45d327c6ea43e4ea7eabe7bf1b19d8e105a68",
     "9983aab6bfca1bb70ddb9dc1573a6efb054845df": "d8e02ee6d2cac0bb33a492e79c6067bfc73b50ad9814717b42e26a1adb1fd23f",
@@ -25640,6 +25841,7 @@
     "9a7a37ff3578f0e429e23ba9549f60d40bf71042": "0bc2a52832b188c6fa1334e4a6cbe38f1a9a4181420ab16235dd325364988c42",
     "9a8321f9349969e990f1238d2616f21d4e4c6195": "530edbaab862c0263a9af4dc4a3f42f5ec37fda03a5245f3e883854034a95044",
     "9aaad2284fc4163be26995c4c729ea172bacd751": "6ad2112e864059a84d44e08492e41bee12cca2f766743d5bed31ccfeabd569a1",
+    "9abbde382eedcaa585df1b09b88574b32f3e4989": "769d73636e2f7797310432f43cc7ea6db2ecb5f80b09825521563322fb1b71ca",
     "9ad486bd30189852cefbe89809ec8bbc343cf92c": "19c61a3614f9779f21d16039e25a065e56b3ceafc3395bcb103018d047314f4c",
     "9c07221d0b2c3f459222a5819c36f5a715b8e6b8": "cc441fb5463ef509c55534b3e959cfdbe97576b3500f98c9b6ac5562c744d877",
     "9c183e7eec9d6be732529a86a061fd70a378e98a": "fd1d657af347fa9fd5bcea25e3a602578448c95dc99f08e4f933f7c89aab7d24",
@@ -25821,6 +26023,7 @@
     "d33465669a67665f2914cedfbad6a6456b5528fe": "9fe0e278091af262243f445c086c700f06fc45814ff02c6565081d00b8b313e8",
     "d44a2a6f2eb4051dc8dceb4f1db1bc1f8336462a": "d4e9b6a58dcf1004b438375ccf1a77267a208edc7e63c24c70a791156ffc9503",
     "d4747516cf1b83413d6a555563331cfa45be25f0": "fc8859387aa30bb3ff71bc55df0c030ccc39e27f36db9703db592f96a687cb6c",
+    "d5ae023df17d948a4f88597940c0858c90a00c18": "0b4da81f138737d5c83e56671ad102b7b1b683802525402d59f7ac3329d12d4b",
     "d5b26f079e3b2a38ba141877eca8b5782a1bd895": "51e3737b69e692203b3793ec87ac79b7a59adcf0c7c97a42c63e848340ce1a9a",
     "d5dfc5a578af1468b27021d4438fd9890bb5717d": "3639cdcdc470d7addd86aeeb3326d7874cbcdb2822c656f27c57a8a5ef175c52",
     "d6b32a64bffc0004267f1b09fbc456443862f967": "40d2ca9ed18e54c11fde41a4276d3a8c27f2e531afa9ee6b359f37dd6fdc9016",
@@ -26431,6 +26634,10 @@
     },
     {
       "observed_at_commit": "97f1e29baba2695995705b8001115f774d31214a",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "9814ab2baf9c39e2fa13e1fdc609e5629497a083",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -27153,10 +27360,12 @@
     },
     {
       "source_commits": [
-        "d193653f05f969d381b5fa6ab688a939ee419088"
+        "9abbde382eedcaa585df1b09b88574b32f3e4989"
       ],
-      "tagged": false,
-      "tags": [],
+      "tagged": true,
+      "tags": [
+        "v1.6.0"
+      ],
       "version": "1.6.0"
     }
   ],
@@ -27164,7 +27373,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "d193653f05f969d381b5fa6ab688a939ee419088",
+  "source_commit": "9814ab2baf9c39e2fa13e1fdc609e5629497a083",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
@@ -27360,6 +27569,11 @@
       "commit": "9a68b525d47e6d5964933a526c0fed0b104f2744",
       "tag": "v1.5.3",
       "version": "1.5.3"
+    },
+    {
+      "commit": "9abbde382eedcaa585df1b09b88574b32f3e4989",
+      "tag": "v1.6.0",
+      "version": "1.6.0"
     }
   ]
 }
