@@ -1,8 +1,8 @@
 # 변경 기록
 
-## 미출시
+## 1.9.0 · 2026-12-04
 
-- 사내 카탈로그와 플러그인이 서로 다른 Git 저장소에 있어도 `require`가 카탈로그의 버전·커밋과 플러그인 저장소의 릴리스·승인을 대조합니다. [분리형 카탈로그 설정](CONTRIBUTING.md#separate-git-catalog) · [검증 기록](docs/llm-wiki/releases.md#unreleased-split-catalog)
+- 사내 카탈로그와 플러그인이 서로 다른 Git 저장소에 있어도 `require`가 카탈로그의 버전·커밋과 플러그인 저장소의 릴리스·승인을 대조합니다. [분리형 카탈로그 설정](CONTRIBUTING.md#separate-git-catalog) · [검증 기록](docs/llm-wiki/releases.md#v1.9.0)
 
 ## 1.8.0 · 2026-12-04
 

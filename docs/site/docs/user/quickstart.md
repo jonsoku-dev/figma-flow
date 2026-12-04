@@ -9,7 +9,7 @@ description: Figma Flow를 설치하고 등록된 Design 파일에서 선택한 
 
 ## Codex에 설치 맡기기
 
-조직에서 지정한 마켓플레이스를 사용합니다. 조직 릴리스는 정본 Figma Flow의 최신 공개 안정 버전과 같아야 합니다. Git 계보 또는 [키 없는 스냅샷](https://github.com/jonsoku-dev/figma-flow/blob/main/CONTRIBUTING.md#keyless-snapshot-distribution)으로 배포를 검증합니다. 배포가 뒤처졌거나 검증이 실패하면 조직 관리자에게 갱신을 요청하세요. 공식 마켓플레이스를 쓰는 경우 이 문서의 버전은 `v1.8.0`입니다. [공식 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases) Codex에 설치나 기존 설치의 복구를 다음처럼 요청할 수 있습니다.
+조직에서 지정한 마켓플레이스를 사용합니다. 조직 릴리스는 정본 Figma Flow의 최신 공개 안정 버전과 같아야 합니다. Git 계보 또는 [키 없는 스냅샷](https://github.com/jonsoku-dev/figma-flow/blob/main/CONTRIBUTING.md#keyless-snapshot-distribution)으로 배포를 검증합니다. 배포가 뒤처졌거나 검증이 실패하면 조직 관리자에게 갱신을 요청하세요. 공식 마켓플레이스를 쓰는 경우 이 문서의 버전은 `v1.9.0`입니다. [공식 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases) Codex에 설치나 기존 설치의 복구를 다음처럼 요청할 수 있습니다.
 
 > 이 호스트에 등록된 조직 지정 Figma Flow 마켓플레이스를 확인하고 최신 안정 릴리스를 설치해 줘. 실제 설치 경로와 기존 작업공간을 확인하고, Figma에서 내가 할 등록·실행 단계를 알려 줘.
 

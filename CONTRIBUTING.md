@@ -159,11 +159,11 @@ python3 -B "$VERIFIER/tools/snapshot_provenance.py" prepare \
 ```json
 {
   "name": "figma-flow",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "source": {
     "source": "url",
     "url": "https://git.example.org/design/figma-flow.git",
-    "ref": "v1.8.0",
+    "ref": "v1.9.0",
     "sha": "<조직 플러그인 릴리스 커밋의 전체 SHA>"
   },
   "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
@@ -171,7 +171,7 @@ python3 -B "$VERIFIER/tools/snapshot_provenance.py" prepare \
 }
 ```
 
-`sha`에는 플러그인 저장소에서 `git rev-parse 'v1.8.0^{commit}'`으로 확인한 값을 넣습니다. 버전과 태그는 배포할 안정 릴리스에 맞게 바꾸세요. 키 없는 스냅샷의 `--organization`과 승인 태그 `refs/tags/figma-flow-approvals/v1.8.0`은 모두 이 플러그인 저장소에 속합니다. 카탈로그 자체에는 제품 릴리스 태그가 필요 없습니다.
+`sha`에는 플러그인 저장소에서 `git rev-parse 'v1.9.0^{commit}'`으로 확인한 값을 넣습니다. 버전과 태그는 배포할 안정 릴리스에 맞게 바꾸세요. 키 없는 스냅샷의 `--organization`과 승인 태그 `refs/tags/figma-flow-approvals/v1.9.0`은 모두 이 플러그인 저장소에 속합니다. 카탈로그 자체에는 제품 릴리스 태그가 필요 없습니다.
 
 저장소 루트가 패키지이면 위 예시처럼 `url`을 씁니다. 하위 디렉터리가 패키지이면 `source.source`를 `git-subdir`로 바꾸고 `"path": "./plugins/figma-flow"`를 추가하세요. 두 형식 모두 전체 커밋 SHA가 필수입니다. `version`과 안정 태그 `ref` 중 하나로 버전을 지정할 수 있으며 둘 다 제공하면 같은 릴리스를 가리켜야 합니다.
 
