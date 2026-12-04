@@ -363,6 +363,20 @@ class StartupTests(unittest.TestCase):
             self.assertEqual({row['name']:row['version'] for row in current['installed']},
                              {'figma-flow':'1.1.0','sibling':'1.0.0'})
 
+            updated = startup.HostAdapter(installed_root=result['installedPath'])
+            updated.native = Mock(return_value={'status':'files-current','loaded':'current-self-reported',
+                'server_online':True,'runtime':{'version':'1.1.0','implementation':'a'*64,'generation':'b'*32}})
+            check = dict(apply=False, workspace_path=self.root, figma_access='allowed')
+            stale = startup.require(updated, **check)
+            self.assertEqual(stale['status'], 'blocked')
+            self.assertEqual(stale['codex']['reason'], 'registered-marketplace-target-stale')
+            self.assertIn('marketplace upgrade company-test', stale['codex']['diagnostic']['action'])
+            self.assertEqual(startup.source_bytes(sibling), sibling_bytes)
+            run('codex','plugin','marketplace','upgrade','company-test','--json')
+            aligned = startup.require(updated, **check)
+            self.assertEqual(aligned['status'], 'ready', aligned)
+            self.assertEqual(aligned['codex']['marketplace_target'], 'current')
+
     def test_required_cli_offline_is_nonzero_and_redacted(self):
         bin_dir = self.root / 'bin'
         bin_dir.mkdir()
