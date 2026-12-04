@@ -26326,6 +26326,104 @@
           "version": "1.7.0"
         }
       ]
+    },
+    {
+      "commit": "be3dd5f07cbac648061e603cf9bf493134adbc46",
+      "diff_sha256": "0dec01595646ddc91739d1f555d5374ab0968ff886b5cf4a427a1f11fed4392f",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/2645028eea4461f5f2f34938d4bddd7dde5382bf.md",
+        "docs/llm-wiki/patches/758418ed26a68224b39f10959023130292da35d4.md",
+        "docs/llm-wiki/patches/876124bf88f30b5fc34e061a2ce9291843a6c151.md",
+        "docs/llm-wiki/patches/ad3dd3414d839fca230bead477e11df46ebb0a1e.md",
+        "docs/llm-wiki/patches/ebf110a23308372dca603aa4f78cd15d2a5c0e36.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674"
+      ],
+      "subject": "docs(wiki): record signed snapshot distribution evidence",
+      "tree": "fe262d6ef0db21300dae81a2747f2431dd7e8355",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "e8f929a8a1a1035a03aa532c27e1e9a89dde73f8",
+      "diff_sha256": "2877f5593dae040c1ba2af194b2e12d380342996f29f3deee13a2b713b06da79",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/a8c90997e4715fb1d3108d124e521220b0a39976.md",
+        "docs/llm-wiki/patches/ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "be3dd5f07cbac648061e603cf9bf493134adbc46"
+      ],
+      "subject": "docs(wiki): record release checker input pin",
+      "tree": "4a4d913b539656e664615924e4d382e70101efac",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "c4fe01c6eb03019e3b07ca529e4abbe9e8bf8583",
+      "diff_sha256": "3c9c5430cfbd6e41cb3c40e1810dbefc8033bd660c0a3c99bbd7b4cb5eeafce8",
+      "files": [
+        "tests/test_fork_archive_admission.py"
+      ],
+      "parents": [
+        "e8f929a8a1a1035a03aa532c27e1e9a89dde73f8"
+      ],
+      "subject": "test: bind hosted snapshots to the organization server",
+      "tree": "e2e67f2e0d1df16c0757b63bfd593d7caacd738c",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "4309a8fa9d1be7994c6065a8bd5ea8b11a93aa16",
+      "diff_sha256": "b08891e8fc6f170461214bf0a4dbf4fdacd553350ecc0cb91763621b0f963d57",
+      "files": [
+        "CONTRIBUTING.md",
+        "tools/fork_release_policy.py"
+      ],
+      "parents": [
+        "c4fe01c6eb03019e3b07ca529e4abbe9e8bf8583"
+      ],
+      "subject": "fix: preserve the hosted organization identity in snapshot proofs",
+      "tree": "f9b921e17991be35d08a99e87502d27e8a308a99",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -26538,6 +26636,7 @@
     "42b7fe13c28993c1a0d6292a1fb0585f09022015": "4d3d716faa7a857c3dd89e868acaabbeccc47e538bca5810bd0fad3723690dac",
     "42bc1e29f797383fde8861fbced671a9091b7ff5": "4db16a1af405c3f144124d689eacc723e3f6d591bd88e0673b5133f4a3e8872c",
     "42d1c1893bc3325c029ff36dedbe399b04b69bbe": "c9aba5583a679c40c9cb96c775783fb8062204ee58d423008f6daf51303363db",
+    "4309a8fa9d1be7994c6065a8bd5ea8b11a93aa16": "7cb434c52d34d875244e9f7422c51095edd5b42701198c484dc1d56dc4d70e39",
     "4323d51412753aa301cd0b42877cc063c12ec02b": "2629fca2a52966e212f325537d8896e40de8a51bd92556582a043630979d6d40",
     "43a8b1ba64d276a79e4d6429b9b2b0a9175c5e2f": "6a04bf9a05de4f803e55d6b64b9335a059ec38355bacf463607f871de2b8aa00",
     "44ffbe810f042ed5b2b0cc31a88a2732df2b6883": "0816ac69b8f25dd2e64881c32df2eee9d6a981051e98a010473f0f5b393be3cd",
@@ -26907,6 +27006,7 @@
     "bd511d743a228b0a71ea4a0fc5e2a92e8c0920ff": "3d7da603626d4a85ca81dd3a2ff07b1a3fc0deecdc169da323bcb29d20e8273f",
     "bd53b61a4da349e5857b01f5abfd47ed80e378bd": "070abfe7b746107f34ab02650009a09b463e88a99cf3d17fbfe29aa79279352d",
     "be29c553a1fc0c2f4fb843a6d2e16485500fc52b": "fff324fe2497080589511c34c556fad81d4e8774f63f5cdf6e01d35adc0950d8",
+    "be3dd5f07cbac648061e603cf9bf493134adbc46": "0a22eaf61ec279b9fce77072dbc5fb2a81a1d01bd0e9cc298b19df2472051718",
     "be3fabecccac9df9b4d5f867b832842844012dd0": "62509e59af9e1b85d8b61651e2df700ae37e130216a7b308755077844cb00228",
     "be4e79f2e9a6cdc4495dc0874e60b6261ddbce39": "99d5023ac74faa40c0b6db4a319ac656aba753b26a7fed36c4059d82fe6260e3",
     "be68110615269481f97b2867e3d12ab3eb1442a6": "cc9a9fbd12e64882bc64eef8112fda41f043f62e08efee939da5bbbd6a8c5ca4",
@@ -26926,6 +27026,7 @@
     "c43b4fc6c3958c233ca403769b4ef255bd6708e5": "39a8450f8747becfbdc6c6d80a44fe877ea51041f8f24b14f0d475fa1858169d",
     "c4b09947d122d1a7fc17db168812835bb857ec52": "635000360be38c4c4330e29e978fc22976a8d41b14aca66cc6620528843a1de6",
     "c4f8338c4803f88807fab96f58607d8e9f2652df": "66354fee2f0e1f98052d7437da64b97dc03f51c545452e4533f9cc6c0423ae69",
+    "c4fe01c6eb03019e3b07ca529e4abbe9e8bf8583": "cfa414b4ae17c1fcb22d8c9439bc83765b1e2e8dd15430fd9c52802eef8ca334",
     "c5b37301ab91987b07ec317b28ee9ecb27c1fc7a": "f3348ee3c4abba04e80ae60f0064807fe07151955dc28031e28a4852aeab6b4e",
     "c67e3f0b6a6a0a08486195d01ed1c15e41edf919": "d583c6a5d2f7d10912360ad9d5dfdb2370ef6a61fcfe3e5ba27bf824a0513c47",
     "c6b2c7c9f70128e4fccfde5df3edbb841a31c268": "77c41a3f1da1f5a950c065f9f6c0cf2296113c8248e1372788abba139f3df3ec",
@@ -27045,6 +27146,7 @@
     "e8a5b58f11251e705ad6f37e37bf7752cdeb1d02": "636fb2ca06687ff5a6bacee7044782f29867e59107ada6dc01746fcd603252cb",
     "e8ada75f03b253aed9ab4d9528872575f7cc8051": "69fc0a6c5fa74eb53a7f7ad58ebd1d0543b9564db9f88047d9a6b74a76b2b407",
     "e8bd9e19e0d9294dbb5386d64ce8ee4be2f97d30": "f1365ee1a385ce567c45ab2661cd02165caed35b16eb5f6d0df9a2b9888dc0dc",
+    "e8f929a8a1a1035a03aa532c27e1e9a89dde73f8": "92f2494833b7e02f68fe5c2d9edc9025c8c90042a80e79a7ddd42b9bce80758b",
     "e92b3ad6e251fc5c2db009036ab8696e45396a38": "6aabcc73c48ea208cbbb35b77713f052a513cd338646b3ea94ed4f4bb963fe13",
     "e95fac4ea4dfeae88c114cbae05172c7dccc2c5d": "586eb7b8109e132716c1626dfdd760b6695602a7c44ff9af5d1e411f989f4392",
     "ea0255ca9a21c6dade98fded44a712f5af1d9100": "06ba08ea7702902a3cea72dfbdf4575ce96d6e0ddd4d5426e6f44ad46c7b5644",
@@ -27341,6 +27443,10 @@
     },
     {
       "observed_at_commit": "42d1c1893bc3325c029ff36dedbe399b04b69bbe",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "4309a8fa9d1be7994c6065a8bd5ea8b11a93aa16",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -28370,7 +28476,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "ebd2fc9b5fbe88a5c5279b4b3611cb2e6c483674",
+  "source_commit": "4309a8fa9d1be7994c6065a8bd5ea8b11a93aa16",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
