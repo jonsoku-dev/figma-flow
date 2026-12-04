@@ -59,6 +59,14 @@ class ForkReleaseTests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stdout)
         self.assertEqual(json.loads(result.stdout)['status'],'aligned')
 
+    def test_explicit_fork_tag_must_name_the_manifest_version(self):
+        for tag in ('v2.0.0', '2.0.0'):
+            self.git(self.org, 'tag', tag)
+            result = subprocess.run([sys.executable, '-B', str(CLI), '--checkout', str(self.org),
+                                     '--ref', 'refs/tags/' + tag], capture_output=True)
+            self.assertNotEqual(result.returncode, 0, 'mislabeled fork tag must be blocked')
+            self.assertEqual(json.loads(result.stdout)['reason'], 'fork-tag-version-mismatch')
+
     def test_older_or_ahead_fork_version_is_rejected(self):
         for source, version in ((self.upstream,'1.1.0'),(self.org,'2.0.0')):
             package(source,version)
