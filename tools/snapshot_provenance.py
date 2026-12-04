@@ -12,6 +12,7 @@ import tempfile
 import zipfile
 
 META = ".figma-flow-provenance"
+RELEASE_REQUEST_TIMEOUT_SECONDS = 60
 REPOSITORY = "jonsoku-dev/figma-flow"
 RECEIPT = "snapshot.json"
 PLUGIN_MANIFESTS = ("plugin.json", ".codex-plugin/plugin.json")
@@ -141,7 +142,7 @@ def official_manifest(version, commit, archive=None):
     asset_name = f"figma-flow-plugin-{version}.zip"
     api = f"https://api.github.com/repos/{REPOSITORY}/releases/tags/{tag}"
     url = f"https://github.com/{REPOSITORY}/releases/download/{tag}/{asset_name}"
-    with request.urlopen(api, timeout=30) as response:
+    with request.urlopen(api, timeout=RELEASE_REQUEST_TIMEOUT_SECONDS) as response:
         require(response.geturl() == api, "Unexpected release metadata origin")
         release = json.load(response)
     require(release.get("tag_name") == tag and release.get("draft") is False
@@ -154,7 +155,7 @@ def official_manifest(version, commit, archive=None):
             "Canonical release asset has no SHA-256 digest")
     with tempfile.TemporaryDirectory() as tmp:
         private_zip = Path(tmp) / "release.zip"
-        source = Path(archive).open("rb") if archive is not None else request.urlopen(url, timeout=60)
+        source = Path(archive).open("rb") if archive is not None else request.urlopen(url, timeout=RELEASE_REQUEST_TIMEOUT_SECONDS)
         with source, private_zip.open("xb") as output:
             shutil.copyfileobj(source, output)
         with private_zip.open("rb") as stream:

@@ -11,6 +11,7 @@ import tarfile
 import tempfile
 from urllib.parse import urlsplit
 
+APPROVAL_BYTES = 4096
 SNAPSHOT_MARKER = '.figma-flow-provenance'
 
 
@@ -166,11 +167,11 @@ def approval_evidence(repo, upstream, authority):
     if ref not in entries:
         raise PolicyError(reason)
     commit = entries.get(ref + '^{}', entries[ref])
-    git(repo, 'fetch', '--no-tags', '--depth=1', '--filter=blob:limit=4097', authority, ref, reason=reason)
+    git(repo, 'fetch', '--no-tags', '--depth=1', f'--filter=blob:limit={APPROVAL_BYTES + 1}', authority, ref, reason=reason)
     check_fetch(repo, {'tag_object':entries[ref], 'sha':commit})
     entry = git(repo, 'ls-tree', commit, '--', 'snapshot.json', reason=reason)
     match = re.fullmatch(r'100644 blob ([0-9a-f]{40}|[0-9a-f]{64})\tsnapshot\.json', entry)
-    if not match or not 0 < int(git(repo, 'cat-file', '-s', match[1], reason=reason)) <= 4096:
+    if not match or not 0 < int(git(repo, 'cat-file', '-s', match[1], reason=reason)) <= APPROVAL_BYTES:
         raise PolicyError(reason)
     try:
         receipt = subprocess.run(['git', '--no-replace-objects', '-C', str(repo), 'cat-file', 'blob', match[1]],
