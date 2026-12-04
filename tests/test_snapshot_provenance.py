@@ -157,3 +157,9 @@ class SignedSnapshot(unittest.TestCase):
         metadata.symlink_to(self.work)
         with self.assertRaises(ValueError):
             provenance.verify_candidate(*args, git_metadata=True)
+
+    def test_organization_can_approve_consistent_rename(self):
+        for name in provenance.PLUGIN_MANIFESTS:
+            (self.root / name).write_text('{"name":"team-flow","version":"1.7.0"}')
+        self.organization()
+        self.assertEqual(self.verify()["provenanceMode"], "signed-snapshot")

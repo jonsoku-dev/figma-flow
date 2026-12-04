@@ -95,6 +95,23 @@ class ForkReleaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'release-changed-during-check'):
                 self.align()
 
+    def test_even_an_aligned_fork_cannot_hide_its_marker_with_export_ignore(self):
+        trust = self.root / 'allowed_signers'
+        trust.write_text('')
+        marker = self.org / '.figma-flow-provenance'
+        marker.mkdir()
+        (marker / 'incomplete').write_text('incomplete evidence')
+        (self.org / '.gitattributes').write_text('.figma-flow-provenance export-ignore\n')
+        self.commit(self.org)
+        self.git(self.org, 'tag', '-f', 'v1.0.0')
+        with patch.dict(os.environ, {'FIGMA_FLOW_SNAPSHOT_SIGNERS':str(trust)}):
+            with self.assertRaises(startup.ExceptionStatus):
+                self.align()
+            result = subprocess.run([sys.executable, '-B', str(CLI), '--checkout', str(self.org)],
+                                    capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(json.loads(result.stdout)['status'], 'blocked')
+
     def test_ambiguous_and_offline_upstream_are_rejected(self):
         (self.upstream/'different').write_text('different')
         self.commit(self.upstream)

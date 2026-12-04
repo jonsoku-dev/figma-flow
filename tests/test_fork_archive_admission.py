@@ -1,11 +1,18 @@
 """Refuse an unaligned fork archive even when the major-version gate does not apply."""
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from tests import test_snapshot_distribution as snapshots
+import major_release
 
 TOOL = Path(__file__).resolve().parents[1] / 'tools/major_release.py'
 
@@ -36,3 +43,77 @@ class ForkArchiveAdmission(unittest.TestCase):
             self.assertNotEqual(result.returncode,0,'unaligned fork must not publish an archive')
             self.assertIn('upstream-version-mismatch',result.stdout)
             self.assertFalse(archive.exists())
+
+
+class SnapshotArtifactAdmission(unittest.TestCase):
+    def setUp(self):
+        self.fixture = snapshots.SnapshotDistributionTests()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.setUp()
+        self.fixture.sign_candidate()
+        self.fixture.release_org()
+
+    def test_rechecks_final_zip_before_publication(self):
+        fixture = self.fixture
+        target = fixture.root / 'distribution.zip'
+        build = major_release.archive_source
+
+        def altered_zip(repo, commit, output):
+            build(repo, commit, output)
+            with ZipFile(output, 'a') as archive:
+                archive.writestr('figma-flow-plugin/extra.txt', 'unapproved')
+
+        args = SimpleNamespace(repo=fixture.organization, ref='HEAD', base_ref=None,
+                               candidate=None, archive=target, if_major=True)
+        with patch.object(major_release, 'archive_source', side_effect=altered_zip):
+            with self.assertRaisesRegex(ValueError, 'snapshot mismatch'):
+                major_release.run(args)
+        self.assertFalse(target.exists())
+
+    def test_installed_git_checkout_and_changed_executable_mode(self):
+        fixture = self.fixture
+        candidate = fixture.host.candidate(None, fixture.inventory)
+        fixture.host.verify_upstream(candidate)
+        installed = {'pluginId':'figma-flow@company-private', 'name':'figma-flow',
+                     'marketplaceName':'company-private', 'version':snapshots.VERSION,
+                     'installedPath':str(fixture.organization)}
+        self.assertEqual(fixture.host.verify_install(installed, candidate, fixture.inventory), fixture.organization)
+        runtime = fixture.organization / 'runtime.py'
+        before = runtime.read_bytes()
+        runtime.write_bytes(b'changed after verification')
+        with self.assertRaisesRegex(ValueError, 'installed-bytes-unverified'):
+            fixture.host.verify_install(installed, candidate, fixture.inventory)
+        runtime.write_bytes(before)
+        runtime.chmod(runtime.stat().st_mode ^ 0o100)
+        with self.assertRaisesRegex(ValueError, 'snapshot mismatch'):
+            fixture.host.verify_install(installed, candidate, fixture.inventory)
+
+    def test_registered_local_git_and_linked_worktree(self):
+        fixture = self.fixture
+        linked = fixture.root / 'linked'
+        fixture.git(fixture.organization, 'worktree', 'add', '--detach', str(linked), 'HEAD')
+        for registered in (fixture.organization, linked):
+            with self.subTest(registered=registered.name):
+                inventory = {**fixture.inventory, 'source_type':'local', 'registered_source':str(registered),
+                             'marketplace_root':str(registered), 'installedPath':str(registered),
+                             'release_provenance':False}
+                candidate = fixture.host.candidate(None, inventory)
+                fixture.host.verify_upstream(candidate)
+                fixture.host.verify_registered_target(candidate, inventory)
+                with patch.object(fixture.host, 'command') as command:
+                    with self.assertRaisesRegex(ValueError, 'snapshot-local-update-requires-registered-git'):
+                        fixture.host.upgrade(candidate, inventory)
+                    command.assert_not_called()
+                fixture.host.discard()
+        copied = fixture.root / 'copied'
+        shutil.copytree(linked, copied)
+        with self.assertRaises(ValueError):
+            fixture.host.verify_snapshot_install(copied, candidate)
+
+    def test_installed_git_origin_must_match_registered_organization(self):
+        fixture = self.fixture
+        candidate = fixture.host.candidate(None, fixture.inventory)
+        fixture.host.verify_upstream(candidate)
+        fixture.git(fixture.organization, 'remote', 'set-url', 'origin', 'https://github.com/another/project')
+        with self.assertRaisesRegex(ValueError, 'installed-snapshot-repository-unverified'):
+            fixture.host.verify_snapshot_install(fixture.organization, candidate)
