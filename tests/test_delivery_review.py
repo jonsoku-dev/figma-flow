@@ -272,6 +272,7 @@ class DeliveryReviewTests(unittest.TestCase):
             return run(graph_dir,'git','-c','core.hooksPath=/dev/null','-c','user.name=Fixture',
                        '-c','user.email=ci@example.invalid',*args,check=True).stdout.strip()
         git('init','-q')
+        git('remote','add','origin','https://github.com/jonsoku-dev/figma-flow.git')
         (graph_dir/'.codex-plugin').mkdir()
         for v in ('0.36.0','1.0.0'):
             for name in ('plugin.json','.codex-plugin/plugin.json'):
@@ -280,7 +281,7 @@ class DeliveryReviewTests(unittest.TestCase):
         workflow = (ROOT/'.github/workflows/reference-guard.yml').read_text()
         command = block(workflow.split('name: Check version and SSOT before packaging this Git tree',1)[1],'run: |')
         env = {**os.environ,'PATH':str(binary_dir)+os.pathsep+os.environ['PATH'],
-               'RUNNER_TEMP':str(self.tmp),'PREVIOUS_REF':'0'*40,'RELEASE_REF':'v0.36.0'}
+               'GITHUB_ACTIONS':'false','RUNNER_TEMP':str(self.tmp),'PREVIOUS_REF':'0'*40,'RELEASE_REF':'v0.36.0'}
         archive=self.tmp/'dist-check.zip'
         first=run(graph_dir,'bash','-e','-c',command,env=env)
         self.assertEqual(first.returncode,0,first.stdout+first.stderr)

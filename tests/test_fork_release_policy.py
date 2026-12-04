@@ -76,6 +76,17 @@ class ForkReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'upstream-ancestry-unverified'):
             self.align()
 
+    def test_replaced_annotated_fork_tag_is_rejected_even_at_the_same_commit(self):
+        original_git = self.host.git
+        def moving_tag(*args, **kwargs):
+            result = original_git(*args, **kwargs)
+            if args[0] == 'ls-remote':
+                self.git(self.org,'tag','-fam','replaced annotation','v1.0.0')
+            return result
+        with patch.object(self.host,'git',side_effect=moving_tag):
+            with self.assertRaisesRegex(ValueError,'release-changed-during-check'):
+                self.align()
+
     def test_ambiguous_and_offline_upstream_are_rejected(self):
         (self.upstream/'different').write_text('different')
         self.commit(self.upstream)

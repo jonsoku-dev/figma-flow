@@ -95,6 +95,7 @@ class MajorReleaseTests(unittest.TestCase):
             git = ['git', '-C', str(root), '-c', 'user.name=Test', '-c',
                    'user.email=test@example.invalid', '-c', 'core.hooksPath=/dev/null']
             subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'remote', 'add', 'origin', 'https://github.com/jonsoku-dev/figma-flow.git'], check=True)
             subprocess.run([*git, 'add', '.'], check=True)
             subprocess.run([*git, 'commit', '-qm', 'release fixture'], check=True)
             commit = subprocess.check_output([*git, 'rev-parse', 'HEAD']).strip()
@@ -104,7 +105,7 @@ class MajorReleaseTests(unittest.TestCase):
                 result = subprocess.run(
                     [sys.executable, '-B', str(ROOT / 'tools/major_release.py'),
                      '--repo', str(root), '--ref', 'HEAD', '--if-major', '--archive', str(archive)],
-                    env={**os.environ, 'TZ': zone}, capture_output=True, text=True)
+                    env={**os.environ, 'TZ': zone, 'GITHUB_ACTIONS':'false'}, capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 with ZipFile(archive) as bundle:
                     self.assertEqual(bundle.comment, commit)
@@ -120,6 +121,7 @@ class MajorReleaseTests(unittest.TestCase):
                 return subprocess.check_output(['git','-C',str(root),'-c','user.name=Test','-c','user.email=test@example.invalid',
                                                 '-c','core.hooksPath=/dev/null',*args],text=True).strip()
             git('init','-q')
+            git('remote','add','origin','https://github.com/jonsoku-dev/figma-flow.git')
             def manifest(v):
                 value={'name':'fixture','description':'Fixture','version':v,'extensions':{'com.openai':{
                     'onboardingSkill':'setup','interface':{},'requires_local_executor':True}}}
@@ -133,7 +135,7 @@ class MajorReleaseTests(unittest.TestCase):
             archive=root/'dist.zip'
             def run(*args):
                 return subprocess.run([sys.executable,'-B',str(ROOT/'tools/major_release.py'),'--repo',str(root),
-                                       '--if-major','--archive',str(archive),*args],capture_output=True,text=True)
+                                       '--if-major','--archive',str(archive),*args],capture_output=True,text=True,env={**os.environ,'GITHUB_ACTIONS':'false'})
             blocked=run('--ref','v1.2.0','--base-ref','HEAD')
             self.assertNotEqual(blocked.returncode,0)
             self.assertEqual(json.loads(blocked.stdout)['status'],'blocked')
