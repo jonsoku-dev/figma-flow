@@ -324,8 +324,8 @@ CONTROLS = {
 
 
 def checker_inputs(root):
-    """Pin local imports of every check, including the two file-loaded graph/view modules."""
-    pending = [*CONTROLS,'skills/figma-flow/scripts/graph.py','tools/plugin_panel.py']
+    """Pin local imports and modules loaded by filename during release checks."""
+    pending = [*CONTROLS,'skills/figma-flow/scripts/graph.py','tools/plugin_panel.py','tools/snapshot_provenance.py']
     seen = set()
     while pending:
         name = pending.pop()
