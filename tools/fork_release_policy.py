@@ -138,7 +138,7 @@ def organization_identity(url):
     return parsed.scheme + '://' + parsed.netloc.lower() + path
 
 
-def organization(repo):
+def organization_authority(repo):
     if os.environ.get('GITHUB_ACTIONS') == 'true':
         slug = os.environ.get('GITHUB_REPOSITORY', '')
         if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', slug):
@@ -147,23 +147,56 @@ def organization(repo):
         parsed = urlsplit(server)
         if parsed.scheme != 'https' or parsed.path:
             raise PolicyError('snapshot-organization-unverified')
-        return organization_identity(server + '/' + slug)
-    url = git(repo, 'config', '--get', 'remote.origin.url', reason='snapshot-organization-unverified')
-    return organization_identity(url)
+        return server + '/' + slug
+    return git(repo, 'config', '--get', 'remote.origin.url', reason='snapshot-organization-unverified')
 
 
-def snapshot_proof(root, upstream, commit, identity, **options):
+def approval_evidence(repo, upstream, authority):
+    identity = organization_identity(authority)
+    ref = 'refs/tags/figma-flow-approvals/v' + upstream['version']
+    reason = 'snapshot-approval-unverified'
+    refs = git(repo, 'ls-remote', '--tags', authority, ref, ref + '^{}', reason=reason)
+    entries = {}
+    for line in refs.splitlines():
+        parts = line.split()
+        if (len(parts) != 2 or parts[1] not in (ref, ref + '^{}') or parts[1] in entries
+                or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}', parts[0])):
+            raise PolicyError(reason)
+        entries[parts[1]] = parts[0]
+    if ref not in entries:
+        raise PolicyError(reason)
+    commit = entries.get(ref + '^{}', entries[ref])
+    git(repo, 'fetch', '--no-tags', '--depth=1', '--filter=blob:limit=4097', authority, ref, reason=reason)
+    check_fetch(repo, {'tag_object':entries[ref], 'sha':commit})
+    entry = git(repo, 'ls-tree', commit, '--', 'snapshot.json', reason=reason)
+    match = re.fullmatch(r'100644 blob ([0-9a-f]{40}|[0-9a-f]{64})\tsnapshot\.json', entry)
+    if not match or not 0 < int(git(repo, 'cat-file', '-s', match[1], reason=reason)) <= 4096:
+        raise PolicyError(reason)
     try:
-        result = snapshot_verifier().verify_candidate(root, upstream['version'], upstream['sha'],
-                                                      organization_identity(identity), **options)
+        receipt = subprocess.run(['git', '--no-replace-objects', '-C', str(repo), 'cat-file', 'blob', match[1]],
+                                 capture_output=True, timeout=120, check=True).stdout
+        manifest = snapshot_verifier().official_manifest(upstream['version'], upstream['sha'])
+    except (OSError, subprocess.SubprocessError):
+        raise PolicyError(reason) from None
     except ValueError as error:
         raise PolicyError(str(error)) from None
-    return {**result, 'status':'aligned', 'authority':CANONICAL_AUTHORITY, 'tag':upstream['tag'],
+    return {'canonical_manifest':manifest, 'organization_approval':receipt, 'identity':identity,
+            'approvalRef':ref, 'approvalCommit':commit}
+
+
+def snapshot_proof(root, upstream, commit, evidence, **options):
+    try:
+        result = snapshot_verifier().verify_candidate(root, upstream['version'], upstream['sha'],
+                                                      evidence['identity'], canonical_manifest=evidence['canonical_manifest'],
+                                                      organization_approval=evidence['organization_approval'], **options)
+    except ValueError as error:
+        raise PolicyError(str(error)) from None
+    return {**result, 'approvalRef':evidence['approvalRef'], 'approvalCommit':evidence['approvalCommit'],
+            'status':'aligned', 'authority':CANONICAL_AUTHORITY, 'tag':upstream['tag'],
             'commit':upstream['sha'], 'candidate_commit':commit}
 
 
-def archived_snapshot(repo, commit, package_path, version):
-    snapshot_verifier().signers(repo)
+def archived_snapshot(repo, commit, package_path, version, evidence):
     with tempfile.TemporaryDirectory(prefix='figma-flow-snapshot-') as tmp:
         git(tmp, 'init', '--bare', '.', reason='lineage-check-unavailable')
         upstream = canonical_tag(tmp, version)
@@ -176,7 +209,8 @@ def archived_snapshot(repo, commit, package_path, version):
                 if not (entry.isfile() or entry.isdir()):
                     raise PolicyError('snapshot-archive-unverified')
             stream.extractall(tree, filter='data')
-        return snapshot_proof(tree / package_path, upstream, commit, organization(repo))
+        evidence.update(approval_evidence(tmp, upstream, organization_authority(repo)))
+        return snapshot_proof(tree / package_path, upstream, commit, evidence)
 
 
 def verify_tagged(repo, candidate):
@@ -184,7 +218,9 @@ def verify_tagged(repo, candidate):
     if snapshot_marker(repo, candidate['sha'], candidate.get('package_path', '.')):
         upstream = canonical_tag(repo, candidate['version'])
         options = {'source_receipt':candidate['source_receipt']} if 'source_receipt' in candidate else {}
-        return snapshot_proof(candidate['path'], upstream, candidate['sha'], candidate['authority'], **options)
+        evidence = approval_evidence(repo, upstream, candidate['authority'])
+        candidate['snapshot_evidence'] = evidence
+        return snapshot_proof(candidate['path'], upstream, candidate['sha'], evidence, **options)
     upstream = upstream_release(repo,candidate['version'])
     if upstream['sha'] == candidate['sha']:
         return proof(repo,upstream,candidate['sha'])
@@ -201,7 +237,7 @@ def verify_tagged(repo, candidate):
                 raise
 
 
-def verify_checkout(checkout, ref='HEAD', package_path='.'):
+def verify_checkout(checkout, ref='HEAD', package_path='.', *, snapshot_evidence=None):
     checkout = Path(checkout).resolve()
     commit = git(checkout,'rev-parse','--verify','--end-of-options',ref+'^{commit}',reason='candidate-ref-unverified')
     version = manifest_version(checkout,commit,package_path)
@@ -210,7 +246,8 @@ def verify_checkout(checkout, ref='HEAD', package_path='.'):
     if name.startswith('refs/tags/') and name.removeprefix('refs/tags/').removeprefix('v') != version:
         raise PolicyError('fork-tag-version-mismatch')
     if snapshot_marker(checkout, commit, package_path):
-        return archived_snapshot(checkout, commit, package_path, version)
+        return archived_snapshot(checkout, commit, package_path, version,
+                                 {} if snapshot_evidence is None else snapshot_evidence)
     with tempfile.TemporaryDirectory(prefix='figma-flow-lineage-') as tmp:
         git(tmp,'init','--bare','.',reason='lineage-check-unavailable')
         upstream = upstream_release(tmp,version)

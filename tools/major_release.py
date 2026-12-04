@@ -477,19 +477,20 @@ def run(args):
     else:
         report = None
     lineage = None
+    snapshot_evidence = {}
     if args.archive and (fork_release_policy.snapshot_marker(repo, target, '.') or not canonical_publisher(repo)):
-        lineage = fork_release_policy.verify_checkout(repo, target)
+        lineage = fork_release_policy.verify_checkout(repo, target, snapshot_evidence=snapshot_evidence)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         artifact = tmp/'source.zip'
         if report is None or args.archive:
             archive_source(repo,target,artifact)
-        if report is None or (lineage and lineage.get('provenanceMode') == 'signed-snapshot'):
+        if report is None or (lineage and lineage.get('provenanceMode') == 'keyless-snapshot'):
             tree = tmp/'tree'
             files = inspect_archive(artifact,tree)
-        if lineage and lineage.get('provenanceMode') == 'signed-snapshot':
+        if lineage and lineage.get('provenanceMode') == 'keyless-snapshot':
             actual = fork_release_policy.snapshot_proof(tree, {'version':declared, 'sha':lineage['commit'],
-                'tag':lineage['tag']}, target, lineage['organization'])
+                'tag':lineage['tag']}, target, snapshot_evidence)
             if actual != lineage:
                 raise ValueError('Archive snapshot proof mismatch.')
         if report is None:

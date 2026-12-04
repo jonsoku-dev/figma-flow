@@ -323,9 +323,6 @@ class HostAdapter:
         marked = bool(self.command(['git', '--no-replace-objects', '-C', str(repo), 'ls-tree', sha, '--',
                                     ':(literal)' + marker], stage='git-snapshot-marker', raw=True))
         if marked:
-            for trust_boundary in (self.installed_root, inventory.get('marketplace_root'), source):
-                if trust_boundary is not None:
-                    fork_release_policy.snapshot_verifier().signers(Path(trust_boundary))
             candidate['git_source'] = subpath == Path('.')
         if marked and inventory.get('source_type') != 'git':
             registered = inventory.get('registered_source')
@@ -351,7 +348,7 @@ class HostAdapter:
     def verify_upstream(self, candidate):
         try:
             proof = fork_release_policy.verify_tagged(self.temporary / 'repo', candidate)
-            if proof.get('provenanceMode') == 'signed-snapshot':
+            if proof.get('provenanceMode') == 'keyless-snapshot':
                 candidate['snapshot_proof'] = proof
             return proof
         except fork_release_policy.PolicyError as error:
@@ -394,7 +391,7 @@ class HostAdapter:
             options = {'source_receipt':candidate['source_receipt']} if 'source_receipt' in candidate else {}
             options['git_metadata'] = self.snapshot_git_metadata(root, candidate)
             actual = fork_release_policy.snapshot_proof(root, {'version':proof['version'], 'sha':proof['commit'],
-                'tag':proof['tag']}, candidate['sha'], candidate['authority'], **options)
+                'tag':proof['tag']}, candidate['sha'], candidate['snapshot_evidence'], **options)
             if actual != proof:
                 raise ExceptionStatus('installed-snapshot-unverified')
 

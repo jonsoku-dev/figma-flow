@@ -23,7 +23,11 @@ jobs:
         shell: bash
         env:
           PACKAGE_PATH: ${{ inputs.package_path }}
-          SNAPSHOT_SIGNERS: ${{ vars.FIGMA_FLOW_SNAPSHOT_SIGNERS }}
+          GH_TOKEN: ${{ github.token }}
+          GH_ENTERPRISE_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: credential.${{ github.server_url }}/${{ github.repository }}.helper
+          GIT_CONFIG_VALUE_0: '!gh auth git-credential'
         run: |
           verifier=$(mktemp -d "$RUNNER_TEMP/lineage-verifier.XXXXXXXX")
           canonical="https://api.github.com/repos/{{delivery.canonicalSlug}}"
@@ -31,10 +35,6 @@ jobs:
           for module in fork_release_policy snapshot_provenance; do
             curl --fail --silent --show-error "https://raw.githubusercontent.com/{{delivery.canonicalSlug}}/$revision/tools/$module.py" --output "$verifier/$module.py"
           done
-          if [[ -n "$SNAPSHOT_SIGNERS" ]]; then
-            export FIGMA_FLOW_SNAPSHOT_SIGNERS="$verifier/allowed_signers"
-            printf '%s\n' "$SNAPSHOT_SIGNERS" > "$FIGMA_FLOW_SNAPSHOT_SIGNERS"
-          fi
           candidate="$GITHUB_SHA"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             test "$(git rev-parse --verify "$GITHUB_REF^{commit}")" = "$(git rev-parse --verify "$GITHUB_SHA^{commit}")"

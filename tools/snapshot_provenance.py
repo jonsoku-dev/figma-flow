@@ -1,4 +1,4 @@
-"""Create and check signed release ZIP and organization snapshot inventories."""
+"""Create and check canonical release ZIP and organization snapshot inventories."""
 import argparse
 import hashlib
 import json
@@ -6,13 +6,14 @@ import os
 from pathlib import Path
 import re
 import stat
-import subprocess
+import shutil
+from urllib import request
 import tempfile
 import zipfile
 
 META = ".figma-flow-provenance"
-CANON = {"canonical.json", "canonical.json.sig"}
-EVIDENCE = CANON | {"organization.json", "organization.json.sig"}
+REPOSITORY = "jonsoku-dev/figma-flow"
+RECEIPT = "snapshot.json"
 PLUGIN_MANIFESTS = ("plugin.json", ".codex-plugin/plugin.json")
 
 
@@ -134,31 +135,31 @@ def exact_dir(path, names):
         require(stat.S_ISREG(mode) and not mode & 0o7111, "Invalid provenance file type or permissions")
 
 
-def signers(root):
-    path = Path(os.environ.get("FIGMA_FLOW_SNAPSHOT_SIGNERS", ""))
-    require(path.is_absolute() and path.is_file() and not path.resolve().is_relative_to(root.resolve()),
-            "An external absolute FIGMA_FLOW_SNAPSHOT_SIGNERS file is required")
-    return str(path.resolve())
-
-
-def principal(organization):
-    return "org-" + digest(organization.encode())
-
-
-def ssh(role, options, payload):
-    result = subprocess.run(["ssh-keygen", "-Y", *options, "-n", "figma-flow-" + role + "-v1"],
-                            input=payload, capture_output=True)
-    require(result.returncode == 0, role + " SSH signature operation failed")
-    return result.stdout
-
-
-def verified(folder, role, identity, trust):
-    name = folder / (role + ".json")
-    payload = name.read_bytes()
-    ssh(role, ["verify", "-f", trust, "-I", identity, "-s", str(name) + ".sig"], payload)
-    value = json.loads(payload)
-    require(isinstance(value, dict) and value.get("schema") == 1, "Invalid provenance document")
-    return value, digest(payload)
+def official_manifest(version, commit, archive=None):
+    header(version, commit)
+    tag = "v" + version
+    asset_name = f"figma-flow-plugin-{version}.zip"
+    api = f"https://api.github.com/repos/{REPOSITORY}/releases/tags/{tag}"
+    url = f"https://github.com/{REPOSITORY}/releases/download/{tag}/{asset_name}"
+    with request.urlopen(api, timeout=30) as response:
+        require(response.geturl() == api, "Unexpected release metadata origin")
+        release = json.load(response)
+    require(release.get("tag_name") == tag and release.get("draft") is False
+            and release.get("prerelease") is False, "Expected a published stable canonical release")
+    assets = [asset for asset in release["assets"] if asset.get("name") == asset_name]
+    require(len(assets) == 1 and assets[0].get("browser_download_url") == url,
+            "Canonical ZIP asset missing or ambiguous")
+    expected = assets[0].get("digest")
+    require(isinstance(expected, str) and re.fullmatch(r"sha256:[a-f0-9]{64}", expected),
+            "Canonical release asset has no SHA-256 digest")
+    with tempfile.TemporaryDirectory() as tmp:
+        private_zip = Path(tmp) / "release.zip"
+        source = Path(archive).open("rb") if archive is not None else request.urlopen(url, timeout=60)
+        with source, private_zip.open("xb") as output:
+            shutil.copyfileobj(source, output)
+        with private_zip.open("rb") as stream:
+            require("sha256:" + file_digest(stream) == expected, "Canonical ZIP digest mismatch")
+        return archive_manifest(private_zip, version, commit)
 
 
 def org_statement(version, commit, organization, base_hash, files):
@@ -167,74 +168,45 @@ def org_statement(version, commit, organization, base_hash, files):
             "canonicalManifestSha256": base_hash, "candidateTreeSha256": digest(encoded(files))}
 
 
-def verify_candidate(root, version, canonical_commit, organization, *, source_receipt=None, git_metadata=False):
+def verify_candidate(root, version, canonical_commit, organization, *, canonical_manifest,
+                     organization_approval, source_receipt=None, git_metadata=False):
     root = Path(root)
     try:
         evidence = root / META
-        exact_dir(evidence, EVIDENCE)
-        trust = signers(root)
-        base, base_hash = verified(evidence, "canonical", "canonical", trust)
-        require(base.keys() == {"version", "schema", "canonicalCommit", "archiveSha256", "files"}
-                and all(base.get(k) == v for k, v in header(version, canonical_commit).items())
-                and isinstance(base["files"], dict) and all(p in base["files"] for p in PLUGIN_MANIFESTS)
-                and re.fullmatch("[0-9a-f]{64}", base["archiveSha256"]), "Canonical release mismatch")
-        for name, item in base["files"].items():
-            valid_path(name)
-            require(isinstance(item, dict) and item.keys() == {"mode", "sha256"}
-                    and item["mode"] in ("100644", "100755") and re.fullmatch("[0-9a-f]{64}", item["sha256"]),
-                    "Invalid canonical inventory entry")
-        statement, _ = verified(evidence, "organization", principal(organization), trust)
+        exact_dir(evidence, {RECEIPT})
+        require(all(canonical_manifest.get(k) == v for k, v in header(version, canonical_commit).items()),
+                "Canonical release mismatch")
         files = tree_inventory(root, source_receipt, git_metadata=git_metadata)
-        expected = org_statement(version, canonical_commit, organization, base_hash, files)
-        require(statement == expected, "Organization snapshot mismatch")
+        statement = org_statement(version, canonical_commit, organization, digest(encoded(canonical_manifest)), files)
+        require((evidence / RECEIPT).read_bytes() == organization_approval == encoded(statement),
+                "Organization snapshot mismatch")
         check_plugin_manifests(((root / name).read_bytes() for name in PLUGIN_MANIFESTS), version)
-        return {**expected, "provenanceMode": "signed-snapshot"}
+        return {**statement, "provenanceMode": "keyless-snapshot"}
     except (OSError, UnicodeError, RecursionError, KeyError, TypeError) as exc:
         raise ValueError("Invalid snapshot evidence") from exc
 
 
-def write_signed(folder, role, value, key):
-    data = encoded(value)
-    sig = ssh(role, ["sign", "-f", str(key)], data)
-    for suffix, content in ((".json", data), (".json.sig", sig)):
-        with (folder / (role + suffix)).open("xb") as dest:
-            dest.write(content)
-
-
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="role", required=True)
-    canonical = subs.add_parser("canonical")
-    canonical.add_argument("--out", type=Path, required=True)
-    org = subs.add_parser("organization")
     plan = subs.add_parser("plan")
-    for sub in (org, plan):
-        sub.add_argument("--canonical", type=Path, required=True)
-        sub.add_argument("--root", type=Path, required=True)
-    org.add_argument("--approved-tree-sha256", required=True)
-    org.add_argument("--organization", required=True)
-    for sub in (canonical, org, plan):
-        sub.add_argument("--zip", type=Path, required=True)
+    prepare = subs.add_parser("prepare")
+    for sub in (plan, prepare):
+        sub.add_argument("--zip", type=Path, help="Use a downloaded ZIP matching the official release digest")
         sub.add_argument("--version", required=True)
         sub.add_argument("--canonical-commit", required=True)
-    for sub in (canonical, org):
-        sub.add_argument("--key", type=Path, required=True)
-    args = parser.parse_args()
+        sub.add_argument("--root", type=Path, required=True)
+    prepare.add_argument("--organization", required=True)
+    prepare.add_argument("--approved-tree-sha256", required=True)
+    args = parser.parse_args(argv)
     try:
-        manifest = archive_manifest(args.zip, args.version, args.canonical_commit)
-        if args.role == "canonical":
-            args.out.mkdir(exist_ok=True)
-            write_signed(args.out, "canonical", manifest, args.key)
-            return
+        manifest = official_manifest(args.version, args.canonical_commit, args.zip)
         root = args.root.resolve()
-        trust = signers(root)
-        exact_dir(args.canonical, CANON)
-        base, base_hash = verified(args.canonical, "canonical", "canonical", trust)
-        require(base == manifest, "Signed release does not match input ZIP")
         require(not os.path.lexists(root / META), "Evidence directory already exists")
         files = tree_inventory(root)
         check_plugin_manifests(((root / name).read_bytes() for name in PLUGIN_MANIFESTS), args.version)
         tree_hash = digest(encoded(files))
+        base_hash = digest(encoded(manifest))
         if args.role == "plan":
             initial = manifest["files"]
             print(json.dumps({**header(args.version, args.canonical_commit), "candidateTreeSha256": tree_hash,
@@ -242,17 +214,12 @@ def main():
                               "deleted": sorted(initial.keys() - files.keys()),
                               "changed": sorted(name for name in files.keys() & initial if files[name] != initial[name])}))
             return
-        require(not args.key.resolve().is_relative_to(root), "Signing key must be outside the package")
         require(args.approved_tree_sha256 == tree_hash, "Approved tree digest does not match final tree")
         statement = org_statement(args.version, args.canonical_commit, args.organization, base_hash, files)
         with tempfile.TemporaryDirectory(dir=root.parent) as tmp:
             stage = Path(tmp) / META
             stage.mkdir()
-            for name in CANON:
-                (stage / name).write_bytes((args.canonical / name).read_bytes())
-            require(verified(stage, "canonical", "canonical", trust) == (base, base_hash), "Canonical evidence changed")
-            write_signed(stage, "organization", statement, args.key)
-            verified(stage, "organization", principal(args.organization), trust)
+            (stage / RECEIPT).write_bytes(encoded(statement))
             stage.rename(root / META)
     except (ValueError, OSError, KeyError, TypeError, AttributeError, zipfile.BadZipFile) as exc:
         parser.exit(1, str(exc) + "\n")

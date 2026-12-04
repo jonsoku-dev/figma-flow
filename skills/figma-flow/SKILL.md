@@ -21,7 +21,7 @@ python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed
 
 설치된 플러그인에서 아래의 로컬 제작·변환 도구를 실행할 때는 시작 검사와 실행을 한 명령으로 묶는다. 예를 들어 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE" -- tools/figma_feature.py route "요청"`을 사용한다. `--` 뒤에는 원래의 패키지 상대 스크립트 경로와 인수를 전달한다. 차단되면 도구 프로세스를 시작하지 않는다.
 
-종료 코드 0이면 반환된 실제 설치본에서 작업을 시작한다. 이 검사는 정본 최신 공개 안정 릴리스와 정확히 같은 버전, Git 계보 또는 [서명 스냅샷](../../CONTRIBUTING.md#signed-snapshot-distribution)으로 검증된 조직 지정 마켓플레이스 배포본과 현재 등록 작업공간에 실제 로드된 Figma 실행본의 최신 인증 응답을 요구한다. 대상 파일에 대한 이후 작업은 사용자 요청의 범위를 따른다.
+종료 코드 0이면 반환된 실제 설치본에서 작업을 시작한다. 이 검사는 정본 최신 공개 안정 릴리스와 정확히 같은 버전, Git 계보 또는 [키 없는 스냅샷](../../CONTRIBUTING.md#keyless-snapshot-distribution)으로 검증된 조직 지정 마켓플레이스 배포본과 현재 등록 작업공간에 실제 로드된 Figma 실행본의 최신 인증 응답을 요구한다. 대상 파일에 대한 이후 작업은 사용자 요청의 범위를 따른다.
 
 접근 금지·미확인, 구버전·상위 버전, 유효하지 않은 조직 배포 증명, 오프라인, 설치 또는 실제 실행 정보 미확인은 차단이다. 조직 배포가 뒤처져도 정본에서 대체 설치하지 않는다. [정본 릴리스와 조직 배포](../../CONSTITUTION.md#canonical-release-lineage) 기존 파일이나 워크스페이스 상태를 보존하고 작업 준비·생성·검사·실행을 시작하지 않는다. 허용된 범위의 진단·업데이트·복구 후 `require`를 다시 실행한다. `check`, `ensure`, `native`는 진단·복구 명령이다. 접근이 금지되면 Figma 파일·서버·연결·네이티브 읽기에 접근하지 않는다. 이때 내장 문서와 복구 안내를 사용할 수 있다. [시작과 복구 계약](../../docs/guide.md#automatic-startup).
 

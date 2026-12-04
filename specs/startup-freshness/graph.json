@@ -15,7 +15,7 @@
       "title": "Prove the canonical stable version and organization release lineage",
       "status": "observed",
       "source": "request.md",
-      "detail": "Match the canonical latest published stable version. Verify the registered organization release through Git ancestry or a signed snapshot bound to the current canonical tag and registered organization. Match actual installed bytes to the verified organization release."
+      "detail": "Match the canonical latest published stable version. Verify the registered organization release through Git ancestry or a keyless snapshot bound to the current canonical tag and registered organization. Match actual installed bytes to the verified organization release."
     },
     {
       "id": "REQ-UPDATE-03",
@@ -116,7 +116,7 @@
     {
       "id": "AC-UPDATE-03",
       "type": "acceptance",
-      "title": "Require the exact canonical stable version, Git ancestry or signed snapshot proof, and matching organization install bytes. Block older, newer, and unverifiable releases without changing the install source.",
+      "title": "Require the exact canonical stable version, Git ancestry or keyless snapshot proof, and matching organization install bytes. Block older, newer, and unverifiable releases without changing the install source.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -208,7 +208,7 @@
     {
       "id": "TEST-UPDATE-06",
       "type": "test",
-      "title": "Signed snapshot checkout, distribution ZIP, and startup checks with unrelated organization history",
+      "title": "Keyless snapshot checkout, distribution ZIP, and startup checks with unrelated organization history",
       "status": "unverified",
       "source": "../../tests/test_snapshot_distribution.py"
     }

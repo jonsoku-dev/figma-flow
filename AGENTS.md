@@ -2,7 +2,7 @@
 
 ## 제품 범위
 
-[정본 릴리스와 조직 배포 계약](CONSTITUTION.md#canonical-release-lineage)을 적용한다. 정본 최신 안정 버전과 정확히 일치하는 조직 지정 마켓플레이스 배포본을 사용한다. 정본 태그를 포함한 Git 계보 또는 [서명 스냅샷 배포](CONTRIBUTING.md#signed-snapshot-distribution)로 조직 배포를 검증한다. 미확인 또는 불일치 상태에서는 정본 저장소로 설치 출처를 바꾸지 않는다. Codex의 Figma Flow 제품 작업은 로컬·텍스트 전용 결과를 포함해 [필수 시작 검사](docs/guide.md#automatic-startup)를 먼저 통과해야 한다. 현재 요청에서 Figma 연결과 실행 정보 조회가 허용된 경우에만 실제 설치본의 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"`를 실행한다. 차단 시 허용된 진단·업데이트·복구 및 읽기 전용 도움말을 사용할 수 있다. 저장소 자체의 유지보수와 합성 테스트는 개발 경로다.
+[정본 릴리스와 조직 배포 계약](CONSTITUTION.md#canonical-release-lineage)을 적용한다. 정본 최신 안정 버전과 정확히 일치하는 조직 지정 마켓플레이스 배포본을 사용한다. 정본 태그를 포함한 Git 계보 또는 [키 없는 스냅샷 배포](CONTRIBUTING.md#keyless-snapshot-distribution)로 조직 배포를 검증한다. 미확인 또는 불일치 상태에서는 정본 저장소로 설치 출처를 바꾸지 않는다. Codex의 Figma Flow 제품 작업은 로컬·텍스트 전용 결과를 포함해 [필수 시작 검사](docs/guide.md#automatic-startup)를 먼저 통과해야 한다. 현재 요청에서 Figma 연결과 실행 정보 조회가 허용된 경우에만 실제 설치본의 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"`를 실행한다. 차단 시 허용된 진단·업데이트·복구 및 읽기 전용 도움말을 사용할 수 있다. 저장소 자체의 유지보수와 합성 테스트는 개발 경로다.
 
 현재 등록 작업공간은 Codex 중심 릴레이·뷰어다. 요청·선택 확인·승인·프로필 설정·이력과 결과 전달은 Codex에서 수행한다. Figma 패널에 별도 대화 입력, 작업 관리, 프로필 작성 또는 중복 승인을 추가하지 않는다. [중계 계약](specs/codex-relay/spec.md)의 현재 맥락과 서명된 작업 범위를 확인한다.
 

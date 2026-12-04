@@ -41,7 +41,7 @@ PC에 경로를 기억해 달라는 요청이 있을 때 `figma_workspace.py rem
 시작 검사 결과에 `diagnostic`이 있으면 `stage`와 `kind`로 실행 파일 누락, 시간 초과, 비정상 종료를 구분한다. `action`을 따라 원인을 확인한 뒤 `check`로 다시 점검한다. `update-failed-recovery-required`이면 보존된 복구 경로와 설치 상태를 먼저 확인한다. 사용자에게는 단계와 조치를 보고한다.
 
 1. 원본 루트, `git status`, 태그/커밋, 두 plugin manifest 버전, 마켓플레이스 JSON을 읽는다. 현재 CLI의 plugin/marketplace `--help`, `list --json`으로 실제 지원 문법과 설치 소스를 확인한다. 다른 작업이 있는 클론은 보존하고 새 전용 클론에서 진행한다.
-2. 정본 최신 공개 안정 태그의 버전·커밋을 현재 등록된 조직 원본의 동일 버전 태그와 대조한다. Git 계보 또는 [서명 스냅샷](../../CONTRIBUTING.md#signed-snapshot-distribution)으로 조직 배포를 검증한다. 스냅샷 검증에 필요한 신뢰 파일은 운영자가 패키지 외부에서 제공한다. GitHub 여부나 개인 upstream과의 동일성을 추정하지 않는다. 안정 원본을 증명할 수 없으면 최신으로 보고하지 않고 출처 미확인 예외로 남긴다. 서로 다른 복제본이 같은 이름이면 설치 권한과 원본을 먼저 구분한다.
+2. 정본 최신 공개 안정 태그의 버전·커밋을 현재 등록된 조직 원본의 동일 버전 태그와 대조한다. Git 계보 또는 [키 없는 스냅샷](../../CONTRIBUTING.md#keyless-snapshot-distribution)으로 조직 배포를 검증한다. GitHub 여부나 개인 upstream과의 동일성을 추정하지 않는다. 안정 원본을 증명할 수 없으면 최신으로 보고하지 않고 출처 미확인 예외로 남긴다. 서로 다른 복제본이 같은 이름이면 설치 권한과 원본을 먼저 구분한다.
 3. 기존 workspace manifest와 실제 등록 폴더·ID를 확인하고 재사용한다. 로컬 CLI와 Figma Desktop의 위치를 확인한다. 원격 Codex가 만든 파일은 Desktop이 있는 머신으로 전체 workspace를 전달한다. 기본 경로는 Computer Use 없이 사용자가 대상 파일에서 Figma Flow를 한 번 실행하는 것이다. 이후 Codex가 로컬 연결로 문맥을 읽고 준비한 작업을 실행한다. Figma 패널에서 작업을 선택하거나 승인하지 않는다. Figma가 목적지인 요청을 HTML로 바꾸지 않는다.
 
 완료 기준: 원본·설치·실행 머신과 대상 프로젝트를 구분하고, 변경할 경로와 보존할 경로가 특정된다.
