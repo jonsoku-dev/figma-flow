@@ -25843,6 +25843,179 @@
           "version": "1.7.0"
         }
       ]
+    },
+    {
+      "commit": "bb3b9723cc7177d1d9cddaecae7cd4b658aa7dee",
+      "diff_sha256": "c77d832396820da93b0ac5681089cde3bdf27a788c10f98af418dc2432926283",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/22e049b9ee4dcca610681564836c8cd05828c2df.md",
+        "docs/llm-wiki/patches/2889f08e5bfe9ca35de75c9b19dfffb4fb350f3d.md",
+        "docs/llm-wiki/patches/3dafd59c22c9efdaf3c7658cead71c8c1848997c.md",
+        "docs/llm-wiki/patches/7dfbd17ae6f98b6ad10b3a363265895a7e1931df.md",
+        "docs/llm-wiki/patches/964aa1ac072b11eea51618bea660e82ec2715b85.md",
+        "docs/llm-wiki/patches/c67e3f0b6a6a0a08486195d01ed1c15e41edf919.md",
+        "docs/llm-wiki/patches/c9fd9c0e626b8ce284d91734764fe5317db6061d.md",
+        "docs/llm-wiki/patches/d71e8fb11c7a0bc0a621c05afdf9889e5fb996ec.md",
+        "docs/llm-wiki/patches/f444b54762e2711e320d7125d644c9ad90eca582.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "3dafd59c22c9efdaf3c7658cead71c8c1848997c"
+      ],
+      "subject": "docs(wiki): record Figma Flow 1.7.0 release candidate",
+      "tree": "ab3d279fef49c68f1f51a369cd3879786facfb8b",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "bac7e2d599d88abcfc18aac076494cd66e2fb73d",
+      "diff_sha256": "a26c06cf72eb0a6bc7ef9e1cbab0cb35e1c4548786dfbc49dfc7f81d58d26c77",
+      "files": [
+        "tests/test_fork_release_policy.py",
+        "tests/test_plugin_startup.py"
+      ],
+      "parents": [
+        "bb3b9723cc7177d1d9cddaecae7cd4b658aa7dee"
+      ],
+      "subject": "test: require canonical stable version and fork ancestry",
+      "tree": "c3b91156794cd116f01b7fd41e48ccb42917e615",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "0d07e8698d5d4ec289d4138866f989b7479a1732",
+      "diff_sha256": "12157aa542487b5a989ba6f7133e934bb230525198a51129709f79f6d24f0080",
+      "files": [
+        "tests/test_delivery_review.py",
+        "tests/test_fork_archive_admission.py",
+        "tests/test_fork_release_policy.py",
+        "tests/test_major_release.py"
+      ],
+      "parents": [
+        "bac7e2d599d88abcfc18aac076494cd66e2fb73d"
+      ],
+      "subject": "test: prevent an unaligned fork from packaging a release",
+      "tree": "f6cabe84de9c82e4b154b0da61a7c1c5e67f512a",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
+    },
+    {
+      "commit": "6077e918270fb1c09550256bdb70eb9dce6084b8",
+      "diff_sha256": "759bc12e93f4478ba5823cdf5050f0b2fa6cab65426e1761c4635b4f7063d463",
+      "files": [
+        ".github/CODEOWNERS",
+        ".github/workflows/fork-release-lineage.yml",
+        ".github/workflows/reference-guard.yml",
+        "AGENTS.md",
+        "CHANGELOG.md",
+        "CONSTITUTION.md",
+        "CONTRIBUTING.md",
+        "README.md",
+        "docs/guide.md",
+        "docs/site/docs/user/quickstart.md",
+        "docs/site/i18n/ja/docusaurus-plugin-content-docs/current/user/quickstart.md",
+        "library/delivery/fork-release-lineage.yml.in",
+        "library/delivery/graph.json",
+        "library/delivery/reference-guard.yml.in",
+        "library/docs-site/404.html",
+        "library/docs-site/assets/js/94c19817.6f0ffd19.js",
+        "library/docs-site/assets/js/94c19817.a94aec1d.js",
+        "library/docs-site/assets/js/main.acbfed8b.js",
+        "library/docs-site/assets/js/main.acbfed8b.js.LICENSE.txt",
+        "library/docs-site/assets/js/main.b9c8a5fe.js",
+        "library/docs-site/assets/js/main.b9c8a5fe.js.LICENSE.txt",
+        "library/docs-site/assets/js/runtime~main.591fe4cf.js",
+        "library/docs-site/assets/js/runtime~main.bef155e7.js",
+        "library/docs-site/dev/architecture/index.html",
+        "library/docs-site/dev/index.html",
+        "library/docs-site/dev/llm-access/index.html",
+        "library/docs-site/dev/local-development/index.html",
+        "library/docs-site/dev/release/index.html",
+        "library/docs-site/index.html",
+        "library/docs-site/ja/404.html",
+        "library/docs-site/ja/assets/js/001ba717.d9451586.js",
+        "library/docs-site/ja/assets/js/001ba717.f4574ea1.js",
+        "library/docs-site/ja/assets/js/main.0c67a625.js",
+        "library/docs-site/ja/assets/js/main.0c67a625.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/main.a785f166.js",
+        "library/docs-site/ja/assets/js/main.a785f166.js.LICENSE.txt",
+        "library/docs-site/ja/assets/js/runtime~main.5eefd18c.js",
+        "library/docs-site/ja/assets/js/runtime~main.b91ff249.js",
+        "library/docs-site/ja/dev/architecture/index.html",
+        "library/docs-site/ja/dev/index.html",
+        "library/docs-site/ja/dev/llm-access/index.html",
+        "library/docs-site/ja/dev/local-development/index.html",
+        "library/docs-site/ja/dev/release/index.html",
+        "library/docs-site/ja/index.html",
+        "library/docs-site/ja/llms-full.txt",
+        "library/docs-site/ja/search/index.html",
+        "library/docs-site/ja/user/index.html",
+        "library/docs-site/ja/user/quickstart.md",
+        "library/docs-site/ja/user/quickstart/index.html",
+        "library/docs-site/ja/user/troubleshooting/index.html",
+        "library/docs-site/ja/user/workflows/index.html",
+        "library/docs-site/llms-full.txt",
+        "library/docs-site/search/index.html",
+        "library/docs-site/user/index.html",
+        "library/docs-site/user/quickstart.md",
+        "library/docs-site/user/quickstart/index.html",
+        "library/docs-site/user/troubleshooting/index.html",
+        "library/docs-site/user/workflows/index.html",
+        "skills/figma-flow/SKILL.md",
+        "skills/figma-plugin-setup/SKILL.md",
+        "skills/graph-ssot/SKILL.md",
+        "specs/startup-freshness/graph.json",
+        "specs/startup-freshness/request.md",
+        "specs/startup-freshness/screen-spec.md",
+        "specs/startup-freshness/spec.md",
+        "tests/finalize_runtime_contract_matrix.py",
+        "tests/test_control_transport_authority.py",
+        "tests/test_relay_limit_authority.py",
+        "tools/delivery_config.py",
+        "tools/fork_release_policy.py",
+        "tools/major_release.py",
+        "tools/plugin_startup.py"
+      ],
+      "parents": [
+        "0d07e8698d5d4ec289d4138866f989b7479a1732"
+      ],
+      "subject": "feat: enforce canonical Figma Flow release lineage for forks",
+      "tree": "e774c025a1cd20975b50fa5648652ece31bbb2e5",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.7.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.7.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -25885,6 +26058,7 @@
     "0c1abb0b18cc0ab859c62ac05b7f20fce96ca961": "0c762857261e4ed886be09ca36b4f5f0efb4b2d6659da76771842b2f71a3659d",
     "0ce837ccf732354cf2a0f94cbb42042c9ca6fda2": "384f7bc05cbe9ff28dde0a705a63a18cb94b89ebb6da20c8abadce3dfc6d8913",
     "0cf1823f9225b694b40961f2b6fb5d6eaa79834c": "fa2b919c9277a10c3eb30ed75c61256da3c8c215b241bc189a72082bd3c68e76",
+    "0d07e8698d5d4ec289d4138866f989b7479a1732": "4d5118ef3528d501e35d4a5dedc5f38a64f38dc1de80e6c7461b391491542ad6",
     "0d344a1f55f15a20a9d6057c79cface9c2aae13c": "b6f329976a0dea90260c58084abae3307e7072b61153d63780e7b1ac6d8e3867",
     "0e01fe1ded1cdcd3623a5bcba905027d9c953b1b": "81c8d77f7cb1d8bad17708d0645b7d370060cac726520c07290efb1f5069f12d",
     "0ee0a24c5955e52dfb6f8f183bb6ac813252b446": "e68dc9e09bd5af0387a2814d66d294159d4c6a0165b0f96b511f0b77d835433b",
@@ -26030,7 +26204,7 @@
     "3d44fde714f8b795b6c88f78fa96054b6297d70d": "b945b28ce0c168d59512f476650d6083f0278d38334e29a76a60b0552354f20f",
     "3d72453c628224f3e4d3b1a4a291802e7e759278": "9b035e18525c7fe899c6d23a66e485f0674c81d0032cc4cba084e2d8b1b6bea9",
     "3d97c8a7dd9e1377a67a6447f130f062a1dfbd9a": "dfb3d9bfefa55da97741d4a0c090f3daf660500b16faca800a9b98a0fdd2c83f",
-    "3dafd59c22c9efdaf3c7658cead71c8c1848997c": "9287df40b53a499e16bb84ea5d9a01fc16adf4bdc498a160a5756e40490ce82f",
+    "3dafd59c22c9efdaf3c7658cead71c8c1848997c": "71ac5839c283a4353f148d0389e606cddf4ad5789b914b6290da0be9a52e1fcc",
     "3e003a5152d6a6cb3b236c3eef2cb644beeef179": "c01df4d57fd570c1127f909c6fcad8be4dae5b326ba833fa34d82cadb0082aa7",
     "3e51f8ab5e458371b91832d728eb9c4400232965": "f75100c751dba9ccc6f931fecade43e78f0cd48cbc92243627eb5f4f9784fa6c",
     "3e581266d47877719fd1d32b1caa7a4594c0cb11": "7c2e2c13d436391e482d5656850705b0cf18ffd44839e0ded4905616267b9391",
@@ -26136,6 +26310,7 @@
     "5fb07911e3a1b1530f34aee2cca47f9df7319910": "3f249cb0446e825f691fa1310e1689cc0ecf785653eba367f95009d04f6b58db",
     "5fb446a3ea368317de9b56df62f93597a25a6251": "455370f9f9a7cff5ffec9e33b7d5c36088643ff21cc45b3ecfdae4d1fb0a3f05",
     "6065daf3348b10390630e916cf97cdb187a176df": "fff1f9db49c321ea315a717da1c85f7523f0a056ad9b39befb2cf4d29821c163",
+    "6077e918270fb1c09550256bdb70eb9dce6084b8": "81f6744d179d5665d86ba27e21d3b48f1865f8a95a2b1ad555d79b338dcf7d82",
     "6124588d6975f572630cb72a9e5a4b8872406169": "b50b8f965a50f8be0109c9f1b9312ee719faf4f1ba0f206e6e5f0f03d66f45c4",
     "612c67183e532bc4741342d2736b808a05c67ed1": "08c25a3f9950cf0bd4c52d71e42948a717e384403ba72f65d63a818339a62401",
     "615ea284259ebe8dd27d99421dba26e08e8d491e": "25a62b488fa3215b28c657c2b9f2822c98c5528bd7b96f5d993cc595facf10b6",
@@ -26401,7 +26576,9 @@
     "ba489a8114650d77ae505ff1589d78df666ba4f6": "a30d14e597296433509212a5d089a7fd2dcaa2249cf5321068abaf0713fdfa39",
     "ba56e30eae3b3c06cfaccf575781d19a06fc3310": "f84531b15b6160ff5e3ccb97bc1e298f17baa29cb597ae9a9109df2d3bd89224",
     "baac57eb1582698d4cdfef2cbf63b2c34d3ba9fd": "aa2d3a7e17fc25281aa6de9d0ed537a978c6135d503ea2d102f1f92a57f97ca3",
+    "bac7e2d599d88abcfc18aac076494cd66e2fb73d": "de728d76d8076739069a0fbe3d3f80c260f0759278d1ef4c0feaebc8b905aded",
     "bacb81cbe48f1afdad79bcc135778af4ffe1c2b4": "60e3d7b0291406611a381e27097a75a3491203fda742b22894b8ea8436ddbd35",
+    "bb3b9723cc7177d1d9cddaecae7cd4b658aa7dee": "a10e8eefbf0dba3c15011d642dd47cec687defde36082e6a5caaa4f08969eb7d",
     "bb443799f1e91b44f68c4dafc430ac27fb685514": "210fdb8bf826433f4cde1787ad5a8f779ebc26110e821a2c3b810aa627061c8b",
     "bb486531acd4c7635b12cbd0962f3d261f96b311": "b17f1b64ad600eaee716e723620fb360f15181654ab8e7da7d23053f28ae0de0",
     "bbe11d2a80604207b8efaba5c521834acad779b3": "16f755f39ab221321d683242cb460fec7e8a20eb3be2a564fe3b98480f8374d2",
@@ -26964,6 +27141,10 @@
     },
     {
       "observed_at_commit": "5fb07911e3a1b1530f34aee2cca47f9df7319910",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
+      "observed_at_commit": "6077e918270fb1c09550256bdb70eb9dce6084b8",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
@@ -27844,7 +28025,7 @@
     },
     {
       "source_commits": [
-        "3dafd59c22c9efdaf3c7658cead71c8c1848997c"
+        "6077e918270fb1c09550256bdb70eb9dce6084b8"
       ],
       "tagged": false,
       "tags": [],
@@ -27855,7 +28036,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "3dafd59c22c9efdaf3c7658cead71c8c1848997c",
+  "source_commit": "6077e918270fb1c09550256bdb70eb9dce6084b8",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
