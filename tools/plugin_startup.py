@@ -204,11 +204,16 @@ class HostAdapter:
         entries = [entry for entry in declared if entry.get('name') == self.name]
         if len(entries) != 1:
             raise ExceptionStatus('unknown-source')
-        if (self.installed_root / '.git').exists():
-            raise ExceptionStatus('development-checkout')
         version = package(self.installed_root, self.name)
         if version != row.get('version'):
             raise ExceptionStatus('installed-version-unverified')
+        if (self.installed_root / '.git').exists():
+            # Codex can copy .git into the cache when the plugin is the whole marketplace.
+            try:
+                self.verify_installed_path({'marketplace':name, 'version':version,
+                                            'host_installed_path':row.get('installedPath')})
+            except ExceptionStatus:
+                raise ExceptionStatus('development-checkout') from None
         recorded = market.get('marketplaceSource', {})
         origin = recorded.get('source') if recorded.get('sourceType') == 'git' else None
         provenance = Path(market['root']) / '.figma-flow-source.json'
