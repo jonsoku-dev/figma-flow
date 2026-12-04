@@ -2,13 +2,13 @@
 
 > Figma Flow をインストールし、登録した Design ファイルで選択したレイヤーを読み取ります。
 
-初回は練習用の Design ファイルで、レイヤーを 1 つ選んで位置と大きさを読み取ります。Codex と Figma Desktop を同じコンピューターで実行し、編集できる Figma Design ファイルを用意してください。以下のワークスペース登録用 CLI は、macOS と Linux の POSIX ファイル保護を使用します。Windows で利用する場合は、[環境設定の案内](https://github.com/jonsoku-dev/figma-flow/blob/v1.6.0/docs/guide.md#environment)で対応する手順を確認してください。
+初回は練習用の Design ファイルで、レイヤーを 1 つ選んで位置と大きさを読み取ります。Codex と Figma Desktop を同じコンピューターで実行し、編集できる Figma Design ファイルを用意してください。以下のワークスペース登録用 CLI は、macOS と Linux の POSIX ファイル保護を使用します。Windows で利用する場合は、[環境設定の案内](https://github.com/jonsoku-dev/figma-flow/blob/v1.6.1/docs/guide.md#environment)で対応する手順を確認してください。
 
 ## Codex にインストールを依頼する
 
-[公開リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)で使うタグを確認します。既存のクローンか空のフォルダーを Codex で開き、新しい会話で次のように依頼します。この例では `v1.6.0` を使います。
+[公開リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)で使うタグを確認します。既存のクローンか空のフォルダーを Codex で開き、新しい会話で次のように依頼します。この例では `v1.6.1` を使います。
 
-> `https://github.com/jonsoku-dev/figma-flow.git` の `v1.6.0` をインストールしてください。`docs/guide.md` に従って実際のインストール先（`installedPath`）とバージョンを確認し、登録済みの Figma Flow ワークスペースがあれば再利用してください。Figma で私が行う操作を案内し、選択したレイヤーを 1 つ読み取れるところまで確認してください。
+> `https://github.com/jonsoku-dev/figma-flow.git` の `v1.6.1` をインストールしてください。`docs/guide.md` に従って実際のインストール先（`installedPath`）とバージョンを確認し、登録済みの Figma Flow ワークスペースがあれば再利用してください。Figma で私が行う操作を案内し、選択したレイヤーを 1 つ読み取れるところまで確認してください。
 
 インストール後は、Codex の新しい会話で **$figma-plugin-setup** を使えます。Codex はまず `figma_control.py setup-status` で保存済みのワークスペースとサーバーの状態を確認します。登録済みのワークスペースは同じ ID と登録パスで使います。
 
