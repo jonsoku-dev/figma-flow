@@ -18,6 +18,13 @@ TOOL = Path(__file__).resolve().parents[1] / 'tools/major_release.py'
 
 
 class ForkArchiveAdmission(unittest.TestCase):
+    def test_hosted_snapshot_uses_its_organization_server(self):
+        from unittest.mock import patch
+        from tools.fork_release_policy import organization
+        with patch.dict(os.environ, {'GITHUB_ACTIONS':'true','GITHUB_SERVER_URL':'https://git.company.example',
+                                     'GITHUB_REPOSITORY':'design/flow'}):
+            self.assertEqual(organization(Path.cwd()), 'https://git.company.example/design/flow')
+
     def test_fork_cannot_package_version_ahead_of_original(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
