@@ -14,11 +14,13 @@
 
 ## v1.8.0
 
-기준 릴리스는 `v1.7.0`이고 최종 1.8.0 제품 소스는 `bdb088aecd09e4f12182cebae27c3ffcf315eeb0`이다. 독립 조직 저장소는 정본 최신 안정 태그의 커밋과 공식 릴리스 API의 ZIP SHA-256, ZIP 주석과 파일 목록을 확인한다. 조직 패키지의 `.figma-flow-provenance/snapshot.json`은 등록된 조직 저장소에서 보호하는 `refs/tags/figma-flow-approvals/v<VERSION>`의 영수증과 바이트 단위로 일치해야 한다. 이 검증에는 SSH 키와 정본 서명 자산이 필요 없다. 표식이 있는 스냅샷에 대해 증명이 실패하면 Git 계보 검사로 전환하지 않는다. [1.8.0 변경 기록](../../CHANGELOG.md) · [키 없는 검증 구현](patches/bdb088aecd09e4f12182cebae27c3ffcf315eeb0.md) · [조직 운영 절차](../../CONTRIBUTING.md#keyless-snapshot-distribution)
+기준 릴리스는 `v1.7.0`이고 최종 1.8.0 제품 소스는 `9c79f48d3cde7601a80f59a72fa066d5656e405b`이다. 독립 조직 저장소는 정본 최신 안정 태그의 커밋과 공식 릴리스 API의 ZIP SHA-256, ZIP 주석과 파일 목록을 확인한다. 조직 패키지의 `.figma-flow-provenance/snapshot.json`은 등록된 조직 저장소에서 보호하는 `refs/tags/figma-flow-approvals/v<VERSION>`의 영수증과 바이트 단위로 일치해야 한다. 이 검증에는 SSH 키와 정본 서명 자산이 필요 없다. 표식이 있는 스냅샷에 대해 증명이 실패하면 Git 계보 검사로 전환하지 않는다. [1.8.0 변경 기록](../../CHANGELOG.md) · [키 없는 검증 구현](patches/bdb088aecd09e4f12182cebae27c3ffcf315eeb0.md) · [조직 운영 절차](../../CONTRIBUTING.md#keyless-snapshot-distribution)
 
 실제 공개 HTTPS 경로에서 이전 v1.7.0 공식 릴리스의 ZIP을 확인했다. HTTPS 응답을 고정한 통합 검사 6개는 임시 독립 조직 저장소의 실제 Git 승인 영수증과 조직 체크아웃·ZIP·설치 시작 경로를 검증했고, 독립 승인 출처 누락과 승인 후 실행 비트 변경을 차단했다. 핵심 검사 8개도 통과했다. 한국어 9개·일본어 9개 내장 문서를 다시 빌드하고 번들의 `--check`를 통과했다. [고정 검사](patches/55518235ad093481c4e6b13e7393844c2f65685d.md)
 
 첫 1.8.0 후보의 호스팅 검사 47283906303은 README 설치 프롬프트 필수 문구 검사에서 실패했다. 동일한 `tests/test_guide_source_contract.py` blob `0eb1a90da7dd8b23bb05e5f6591f17bfa6b2aaeb`로 이전 후보의 실패와 수정 소스의 통과를 확인했다. 이전 후보는 태그를 발행하지 않았다. [초기 후보 CI](https://github.com/jonsoku-dev/figma-flow/actions/runs/47283906303) · [초기 후보 Wiki](patches/8f9631a11fe60969d32e4b595f4a2e292f590e65.md)
+
+키 없는 구현의 첫 릴리스 프로필 검사는 HTTP 요청 시간과 승인 영수증 크기를 인라인 값으로 지정한 세 곳에서 실패했다. 공유 요청 제한과 승인 크기 제한을 명명한 후 유지보수 검사와 집중 테스트 24개를 통과했다. [제한 값과 검사](patches/9c79f48d3cde7601a80f59a72fa066d5656e405b.md)
 
 ### 이전 서명 방식 검증 기록
 

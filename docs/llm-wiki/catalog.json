@@ -26699,6 +26699,56 @@
           "version": "1.8.0"
         }
       ]
+    },
+    {
+      "commit": "154cb8cc3f95abbac922917d0cb801e1eeeeadaa",
+      "diff_sha256": "0812720dc94a1b66e9316a8fbee3d048e7b3593e974a5a5e0241f25303da3045",
+      "files": [
+        "docs/llm-wiki/catalog.json",
+        "docs/llm-wiki/patches/55518235ad093481c4e6b13e7393844c2f65685d.md",
+        "docs/llm-wiki/patches/8f9631a11fe60969d32e4b595f4a2e292f590e65.md",
+        "docs/llm-wiki/patches/92ded21c3769b6a580be5fe898671ebfafe19d05.md",
+        "docs/llm-wiki/patches/bdb088aecd09e4f12182cebae27c3ffcf315eeb0.md",
+        "docs/llm-wiki/releases.md"
+      ],
+      "parents": [
+        "bdb088aecd09e4f12182cebae27c3ffcf315eeb0"
+      ],
+      "subject": "docs(wiki): record keyless Figma Flow 1.8.0 release evidence",
+      "tree": "d1393024e43e8021314b0e5d8c5cd73da7bf848a",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
+    },
+    {
+      "commit": "9c79f48d3cde7601a80f59a72fa066d5656e405b",
+      "diff_sha256": "c242f2d4faedcc09f4ec47f0734d31bf6cd13a58af1acafe65e356e1e2c8ac9e",
+      "files": [
+        "tools/fork_release_policy.py",
+        "tools/snapshot_provenance.py"
+      ],
+      "parents": [
+        "154cb8cc3f95abbac922917d0cb801e1eeeeadaa"
+      ],
+      "subject": "fix: name the release request timeout and approval blob limit",
+      "tree": "18c2d0955109f545ebe7521e8189ebce68f27930",
+      "versions": [
+        {
+          "path": "plugin.json",
+          "version": "1.8.0"
+        },
+        {
+          "path": ".codex-plugin/plugin.json",
+          "version": "1.8.0"
+        }
+      ]
     }
   ],
   "pages": {
@@ -26770,6 +26820,7 @@
     "15051541950b339c5f23dd246f4910e794a597c9": "b63931105a4d263c0d5734bdbfe53cd25cf1a3fc7405081194b9a9a29d614518",
     "150aeeb1fc28b14fec5af09af0b6351f1b709f74": "efa387a7ee7934052ab67a630bdc0b33f7f5a59a55cd34cad5e4d7be877d2e68",
     "1542608b504d30d3146b77f244292f7bdad82001": "c370782b58ada339dc2412a75e7411577f162cbe35b88a599094489d0304cbc1",
+    "154cb8cc3f95abbac922917d0cb801e1eeeeadaa": "8a83c56de4d6aeab32c499a536d4f28e0076cd134970e79bb39677e6088052ce",
     "159f3ae64bca897fe04734929bd406744b27932f": "ac67c67b1a72f2754170de1701582c6dd1c40461f5b96cb58096aa8db24a8a01",
     "15f29963c1f4e7685a7deb6b851a1d360fcbad6b": "5001d2f08dba44969ed63b29f62eb2531ddb3a9df18484c3b7355c555ac6b6b5",
     "163aab118eb134d6fd8d677a1644f2d78dde4532": "3eb71f867b0c3979ba6c26d48ca5cae2e126cc8014083f2de15fcc8078ef3ec2",
@@ -27167,6 +27218,7 @@
     "9c183e7eec9d6be732529a86a061fd70a378e98a": "fd1d657af347fa9fd5bcea25e3a602578448c95dc99f08e4f933f7c89aab7d24",
     "9c2cec203451ff81f6a0e3f83787d28c2154efca": "8dcefed36e978a21bd7209fac1979413a7e108af195fe248c3746320ceb4aed4",
     "9c4e7872c29fd70716b8f87da30f9f09aef8cd3f": "348a371ece015ae01f982c085182435ad8401122dddcc0c96abfb01dd1eaa714",
+    "9c79f48d3cde7601a80f59a72fa066d5656e405b": "780109671d3ab4c1df358731a31df8e50ef7e522ace52c63617babcfe748138a",
     "9c987ca93d3e5edc779322388688f6001f8c48d4": "cfd29777ee024eceea6cd92d2cbd15e12dde184bac648394e593d7b989aeb64f",
     "9c9d5575eea6d883620407e591972c7e92cc244f": "b707929ad2d5c3aa87de7114e5e2b16f41fce5f17c11804acaf109b13f95f1b7",
     "9cc41a0c7ca53a233113fd45b86dc330907094fa": "0564b8353cdc3474fc21e05819915c2b89b9165e71a05c746cf4a3b5e9695353",
@@ -28018,6 +28070,10 @@
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
     {
+      "observed_at_commit": "9c79f48d3cde7601a80f59a72fa066d5656e405b",
+      "remote": "github.com/jonsoku-dev/figma-flow.git"
+    },
+    {
       "observed_at_commit": "9c9d5575eea6d883620407e591972c7e92cc244f",
       "remote": "github.com/jonsoku-dev/figma-flow.git"
     },
@@ -28761,7 +28817,7 @@
     },
     {
       "source_commits": [
-        "bdb088aecd09e4f12182cebae27c3ffcf315eeb0"
+        "9c79f48d3cde7601a80f59a72fa066d5656e405b"
       ],
       "tagged": false,
       "tags": [],
@@ -28772,7 +28828,7 @@
     "github.com/jonsoku-dev/figma-flow.git"
   ],
   "schema": "figma-flow-patch-catalog-v1",
-  "source_commit": "bdb088aecd09e4f12182cebae27c3ffcf315eeb0",
+  "source_commit": "9c79f48d3cde7601a80f59a72fa066d5656e405b",
   "tags": [
     {
       "commit": "f18f8f53dfdadd89db0781d13d404ab4b8bc3d0c",
