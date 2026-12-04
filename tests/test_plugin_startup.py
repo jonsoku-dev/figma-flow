@@ -376,6 +376,13 @@ class StartupTests(unittest.TestCase):
             aligned = startup.require(updated, **check)
             self.assertEqual(aligned['status'], 'ready', aligned)
             self.assertEqual(aligned['codex']['marketplace_target'], 'current')
+            copied = self.root / 'extracted-same-version'
+            shutil.copytree(result['installedPath'], copied)
+            clone = startup.HostAdapter(installed_root=copied)
+            clone.native = updated.native
+            rejected = startup.require(clone, **check)
+            self.assertEqual(rejected['status'], 'blocked')
+            self.assertEqual(rejected['codex']['reason'], 'installed-path-unverified')
 
     def test_required_cli_offline_is_nonzero_and_redacted(self):
         bin_dir = self.root / 'bin'

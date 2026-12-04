@@ -296,6 +296,7 @@ class SetupContinuityTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(control.main([*args, *target]), 2)
         self.assertFalse(workspace.current(self.root)['tasks'])
+        release_check.assert_called_with(self.root.resolve(), apply=False, recovery_scope=None, file_key=None)
         release_check.return_value = {'status': 'ready'}
         code, report = first_read(*target)
         self.assertEqual((code, report['next_action']), (2, 'reopen-same-plugin'))

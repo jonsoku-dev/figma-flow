@@ -592,7 +592,7 @@ class ControlTests(unittest.TestCase):
         self.claim()
         with contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(control.main(self.run_args('--no-wait')), 0)
-        self.release_check.assert_called_once_with(self.root, apply=False, recovery_scope=('fixturefile', '12:1'))
+        self.release_check.assert_called_once_with(self.root, apply=False, recovery_scope=('fixturefile', '12:1'), file_key='fixturefile')
 
     def test_follow_checks_release_before_opening_its_change_feed(self):
         from types import SimpleNamespace
@@ -607,6 +607,7 @@ class ControlTests(unittest.TestCase):
         with patch.object(control, 'change_request') as feed, self.assertRaisesRegex(ValueError, 'startup blocked'):
             figma_follow.follow(args)
         feed.assert_not_called()
+        self.release_check.assert_called_once_with(self.root, apply=False, recovery_scope=None, file_key='fixturefile')
         self.assertFalse((self.root / '.control/followers').exists())
         self.release_check.return_value = {'status': 'ready'}
         self.assertEqual(figma_follow.settings(args), self.root)
