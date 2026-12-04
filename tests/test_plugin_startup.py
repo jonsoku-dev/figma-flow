@@ -320,6 +320,7 @@ class StartupTests(unittest.TestCase):
         market = repo / '.agents/plugins'
         market.mkdir(parents=True)
         names = ('figma-flow','sibling')
+        package(repo)
         for name in names:
             package(repo / 'plugins' / name, name=name)
         rows = [{'name':name,'source':{'source':'local','path':'./plugins/'+name},
@@ -335,7 +336,9 @@ class StartupTests(unittest.TestCase):
             run('git','add','.')
             run('git','-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm',tag)
             run('git','tag',tag)
-        with patch.dict(os.environ, {'CODEX_HOME':str(home), 'GIT_CONFIG_COUNT':'1',
+        with patch.dict(os.environ, {'CODEX_HOME':str(home), 'GIT_CONFIG_COUNT':'2',
+                        'GIT_CONFIG_KEY_1':'url.'+repo.resolve().as_uri()+'.insteadOf',
+                        'GIT_CONFIG_VALUE_1':'https://github.com/jonsoku-dev/figma-flow.git',
                         'GIT_CONFIG_KEY_0':'url.'+repo.resolve().as_uri()+'.insteadOf',
                         'GIT_CONFIG_VALUE_0':authority, 'GIT_ALLOW_PROTOCOL':'file'}):
             run('git','init','-q')
@@ -346,6 +349,8 @@ class StartupTests(unittest.TestCase):
             registered_config = (home/'config.toml').read_bytes()
             old_bytes = startup.source_bytes(original)
             sibling_bytes = startup.source_bytes(sibling)
+            for path in ('plugin.json','.codex-plugin/plugin.json'):
+                (repo/path).write_text(json.dumps({'name':'figma-flow','version':'1.1.0'}))
             package(repo / 'plugins/figma-flow', '1.1.0')
             package(repo / 'plugins/sibling', '1.9.0', name='sibling')
             release('v1.1.0')
@@ -376,6 +381,7 @@ class StartupTests(unittest.TestCase):
             aligned = startup.require(updated, **check)
             self.assertEqual(aligned['status'], 'ready', aligned)
             self.assertEqual(aligned['codex']['marketplace_target'], 'current')
+            self.assertEqual(aligned['codex']['upstream']['version'], '1.1.0')
             copied = self.root / 'extracted-same-version'
             shutil.copytree(result['installedPath'], copied)
             clone = startup.HostAdapter(installed_root=copied)
