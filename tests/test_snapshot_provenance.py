@@ -1,8 +1,7 @@
 import json
-import os
+import contextlib
+import io
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -11,7 +10,7 @@ import zipfile
 from tools import snapshot_provenance as provenance
 
 
-class SignedSnapshot(unittest.TestCase):
+class KeylessSnapshot(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -19,7 +18,6 @@ class SignedSnapshot(unittest.TestCase):
         self.root = self.work / "final"
         self.root.mkdir()
         self.archive = self.work / "original.zip"
-        self.canonical = self.work / "canonical"
         self.version = "1.7.0"
         self.commit = "a" * 40
         self.org = "git.example.invalid/team/package"
@@ -31,30 +29,35 @@ class SignedSnapshot(unittest.TestCase):
             archive.comment = self.commit.encode()
             for path in self.root.rglob("*"):
                 archive.write(path, "figma-flow-plugin/" + path.relative_to(self.root).as_posix())
-        trust = self.work / "allowed_signers"
-        for role, identity in (("canonical", "canonical"), ("organization", provenance.principal(self.org))):
-            key = self.work / (role + ".key")
-            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
-            with trust.open("a") as dest:
-                dest.write(f'{identity} namespaces="figma-flow-{role}-v1" {key.with_suffix(".key.pub").read_text()}')
-        env = patch.dict(os.environ, FIGMA_FLOW_SNAPSHOT_SIGNERS=str(trust))
-        env.start()
-        self.addCleanup(env.stop)
-        self.command("canonical", "--out", self.canonical)
+        self.api = f"https://api.github.com/repos/jonsoku-dev/figma-flow/releases/tags/v{self.version}"
+        self.name = f"figma-flow-plugin-{self.version}.zip"
+        self.url = f"https://github.com/jonsoku-dev/figma-flow/releases/download/v{self.version}/{self.name}"
+        self.zip_bytes = self.archive.read_bytes()
+        self.asset = {"name": self.name, "browser_download_url": self.url,
+                      "digest": "sha256:" + provenance.digest(self.zip_bytes)}
+        self.release = {"tag_name": "v" + self.version, "draft": False, "prerelease": False, "assets": [self.asset]}
+        def transport(url, *, timeout):
+            self.assertIn(url, (self.api, self.url))
+            data = io.BytesIO(json.dumps(self.release).encode() if url == self.api else self.zip_bytes)
+            data.geturl = lambda: url
+            return data
+        patcher = patch.object(provenance.request, "urlopen", side_effect=transport)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.manifest = provenance.official_manifest(self.version, self.commit)
 
-    def command(self, role, *args, key=None, ok=True):
-        result = subprocess.run([sys.executable, "-B", provenance.__file__, role, "--zip", self.archive,
-                                 "--version", self.version, "--canonical-commit", self.commit,
-                                 "--key", key or self.work / (role + ".key"), *args], capture_output=True)
-        self.assertEqual(result.returncode == 0, ok, result.stderr)
+    def command(self, role, *args):
+        return provenance.main([role, "--zip", str(self.archive), "--version", self.version,
+                                "--canonical-commit", self.commit, "--root", str(self.root), *args])
 
-    def organization(self, **options):
-        approved = provenance.digest(provenance.encoded(provenance.tree_inventory(self.root)))
-        self.command("organization", "--approved-tree-sha256", approved, "--canonical", self.canonical, "--root", self.root,
-                     "--organization", self.org, **options)
+    def organization(self, approved=None):
+        approved = approved or provenance.digest(provenance.encoded(provenance.tree_inventory(self.root)))
+        self.command("prepare", "--approved-tree-sha256", approved, "--organization", self.org)
+        self.approval = (self.root / provenance.META / provenance.RECEIPT).read_bytes()
 
-    def verify(self, version=None):
-        return provenance.verify_candidate(self.root, version or self.version, self.commit, self.org)
+    def verify(self, version=None, **kwargs):
+        return provenance.verify_candidate(self.root, version or self.version, self.commit, self.org,
+                                           canonical_manifest=self.manifest, organization_approval=self.approval, **kwargs)
 
     def test_final_files_modes_and_evidence_are_bound(self):
         (self.root / "tool").unlink()
@@ -62,7 +65,7 @@ class SignedSnapshot(unittest.TestCase):
         new.write_text("approved")
         new.chmod(0o755)
         self.organization()
-        self.assertEqual(self.verify()["provenanceMode"], "signed-snapshot")
+        self.assertEqual(self.verify()["provenanceMode"], "keyless-snapshot")
         with self.assertRaises(ValueError):
             self.verify("2.0.0")
         for tamper in ("content", "mode", "addition", "deletion", "symlink", "metadata"):
@@ -85,39 +88,42 @@ class SignedSnapshot(unittest.TestCase):
                 new.write_text("approved")
                 new.chmod(0o755)
 
-    def test_rejects_wrong_organization_key_and_repacked_archive(self):
-        self.organization(key=self.work / "canonical.key", ok=False)
-        with self.archive.open("ab") as stream:
-            stream.write(b"extra input bytes")
-        self.organization(ok=False)
-        self.assertFalse((self.root / provenance.META).exists())
+    def test_rejects_wrong_archive_and_release_authority(self):
+        self.archive.write_bytes(self.zip_bytes + b"extra")
+        with self.assertRaisesRegex(ValueError, "ZIP digest mismatch"):
+            provenance.official_manifest(self.version, self.commit, self.archive)
+        for field, alternate in (("digest", None), ("name", "another.zip"),
+                                 ("browser_download_url", "https://example.com/test.zip")):
+            with self.subTest(field=field), patch.dict(self.asset, {field: alternate}), self.assertRaises(ValueError):
+                provenance.official_manifest(self.version, self.commit)
+        for field, alternate in (("prerelease", True), ("draft", True), ("tag_name", "v7.0.0"),
+                                 ("assets", [self.asset, self.asset])):
+            with self.subTest(field=field), patch.dict(self.release, {field: alternate}), self.assertRaises(ValueError):
+                provenance.official_manifest(self.version, self.commit)
 
-    def test_rejects_replaced_signature_and_candidate_supplied_trust(self):
+    def test_rejects_rewritten_marker_without_external_approval(self):
         self.organization()
-        evidence = self.root / provenance.META
-        (evidence / "canonical.json.sig").write_bytes((evidence / "organization.json.sig").read_bytes())
+        (self.root / "tool").write_text("edited")
+        statement = json.loads(self.approval)
+        statement["candidateTreeSha256"] = provenance.digest(provenance.encoded(provenance.tree_inventory(self.root)))
+        (self.root / provenance.META / provenance.RECEIPT).write_bytes(provenance.encoded(statement))
         with self.assertRaises(ValueError):
             self.verify()
-        trust = self.root / "trust"
-        trust.write_bytes((self.work / "allowed_signers").read_bytes())
-        with patch.dict(os.environ, FIGMA_FLOW_SNAPSHOT_SIGNERS=str(trust)), self.assertRaises(ValueError):
-            self.verify()
 
-    def test_signer_checks_reviewed_tree_and_receipt(self):
-        plan_args = ["--canonical", self.canonical, "--root", self.root, "--version", self.version,
-                     "--canonical-commit", self.commit, "--zip", self.archive]
-        result = subprocess.check_output([sys.executable, "-B", provenance.__file__, "plan", *plan_args])
-        plan = json.loads(result)
+    def test_preparation_checks_reviewed_tree_and_receipt(self):
+        with contextlib.redirect_stdout(io.StringIO()) as stream:
+            self.command("plan")
+        plan = json.loads(stream.getvalue())
         self.assertEqual(plan["added"], [])
         (self.root / "tool").write_text("unreviewed edit")
-        self.command("organization", "--approved-tree-sha256", plan["candidateTreeSha256"],
-                     "--canonical", self.canonical, "--root", self.root, "--organization", self.org, ok=False)
+        with self.assertRaises(SystemExit):
+            self.organization(plan["candidateTreeSha256"])
         self.organization()
         receipt = self.root / ".figma-flow-source.json"
         receipt.write_bytes(b"source")
         def verify_receipt():
-            return provenance.verify_candidate(self.root, self.version, self.commit, self.org, source_receipt=b"source")
-        self.assertEqual(verify_receipt()["provenanceMode"], "signed-snapshot")
+            return self.verify(source_receipt=b"source")
+        self.assertEqual(verify_receipt()["provenanceMode"], "keyless-snapshot")
         receipt.chmod(0o755)
         with self.assertRaises(ValueError):
             verify_receipt()
@@ -129,11 +135,13 @@ class SignedSnapshot(unittest.TestCase):
     def test_zip_commit_and_secondary_manifest_identity(self):
         with zipfile.ZipFile(self.archive, "a") as archive:
             archive.comment = b"b" * 40
-        self.command("canonical", "--out", self.work / "wrong-commit", ok=False)
+        with self.assertRaisesRegex(ValueError, "ZIP commit"):
+            provenance.archive_manifest(self.archive, self.version, self.commit)
         with zipfile.ZipFile(self.archive, "a") as archive:
             archive.comment = self.commit.encode()
         (self.root / ".codex-plugin/plugin.json").write_text('{"name":"other","version":"1.7.0"}')
-        self.organization(ok=False)
+        with self.assertRaises(SystemExit):
+            self.organization()
 
     def test_portable_permissions_preserve_git_executable_flag(self):
         self.organization()
@@ -151,15 +159,14 @@ class SignedSnapshot(unittest.TestCase):
         metadata.mkdir()
         with self.assertRaises(ValueError):
             self.verify()
-        args = (self.root, self.version, self.commit, self.org)
-        provenance.verify_candidate(*args, git_metadata=True)
+        self.verify(git_metadata=True)
         metadata.rmdir()
         metadata.symlink_to(self.work)
         with self.assertRaises(ValueError):
-            provenance.verify_candidate(*args, git_metadata=True)
+            self.verify(git_metadata=True)
 
     def test_organization_can_approve_consistent_rename(self):
         for name in provenance.PLUGIN_MANIFESTS:
             (self.root / name).write_text('{"name":"team-flow","version":"1.7.0"}')
         self.organization()
-        self.assertEqual(self.verify()["provenanceMode"], "signed-snapshot")
+        self.assertEqual(self.verify()["provenanceMode"], "keyless-snapshot")

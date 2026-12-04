@@ -104,21 +104,46 @@ class ForkReleaseTests(unittest.TestCase):
                 self.align()
 
     def test_even_an_aligned_fork_cannot_hide_its_marker_with_export_ignore(self):
-        trust = self.root / 'allowed_signers'
-        trust.write_text('')
         marker = self.org / '.figma-flow-provenance'
         marker.mkdir()
         (marker / 'incomplete').write_text('incomplete evidence')
         (self.org / '.gitattributes').write_text('.figma-flow-provenance export-ignore\n')
         self.commit(self.org)
         self.git(self.org, 'tag', '-f', 'v1.0.0')
-        with patch.dict(os.environ, {'FIGMA_FLOW_SNAPSHOT_SIGNERS':str(trust)}):
-            with self.assertRaises(startup.ExceptionStatus):
-                self.align()
-            result = subprocess.run([sys.executable, '-B', str(CLI), '--checkout', str(self.org)],
-                                    capture_output=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertEqual(json.loads(result.stdout)['status'], 'blocked')
+        with self.assertRaises(startup.ExceptionStatus):
+            self.align()
+        result = subprocess.run([sys.executable, '-B', str(CLI), '--checkout', str(self.org)],
+                                capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)['status'], 'blocked')
+
+    def test_approval_tag_changed_after_lookup_is_rejected(self):
+        policy = startup.fork_release_policy
+        ref = 'figma-flow-approvals/v1.0.0'
+        self.git(self.org, 'tag', '-am', 'first', ref)
+        original = policy.git
+
+        def replace_tag(repo, *args, **options):
+            result = original(repo, *args, **options)
+            if args[0] == 'ls-remote':
+                self.git(self.org, 'tag', '-fam', 'replacement', ref)
+            return result
+
+        with patch.object(policy, 'git', side_effect=replace_tag):
+            with self.assertRaisesRegex(policy.PolicyError, 'release-changed-during-check'):
+                policy.approval_evidence(self.upstream, {'version':'1.0.0'}, ORGANIZATION)
+
+    def test_approval_blob_is_bounded_and_regular(self):
+        policy = startup.fork_release_policy
+        receipt = self.org / 'snapshot.json'
+        for content, mode in ((b'x' * 4097, 0o644), (b'{}', 0o755)):
+            with self.subTest(mode=mode):
+                receipt.write_bytes(content)
+                receipt.chmod(mode)
+                self.commit(self.org)
+                self.git(self.org, 'tag', '-f', 'figma-flow-approvals/v1.0.0')
+                with self.assertRaisesRegex(policy.PolicyError, 'snapshot-approval-unverified'):
+                    policy.approval_evidence(self.upstream, {'version':'1.0.0'}, ORGANIZATION)
 
     def test_ambiguous_and_offline_upstream_are_rejected(self):
         (self.upstream/'different').write_text('different')
