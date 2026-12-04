@@ -15,9 +15,9 @@ See [request.md](request.md). Requirements are registered as observed source fac
 
 ## Startup contract
 
-At every workflow start, run the local check/ensure path for the Codex package and Figma runtime files. Only update when source authority, workspace, package identity, and applicable runtime freshness are known and verified. Pin/dev/offline/auth/claimed-or-uncertain/unknown-source/access-forbidden states remain explicit exceptions. An installed version that resembles a known release does not prove repository identity.
+Run `python3 -B tools/plugin_startup.py require --figma-access allowed --workspace PATH` from the actual installation before each supported product workflow, including local-only work. Start preparation and execution only after exit code 0. Require the organization-designated marketplace's latest stable package and the current authenticated Figma runtime. Pin, development, offline, authentication failure, active or uncertain work, unknown source and forbidden access are explicit blocked states whenever they prevent proof. Authorized diagnostics, update and repair, and documentation remain available. An installed version that resembles a known release does not prove repository identity.
 
-The local CLI accepts `check` and `ensure` with source, authority, workspace, `--figma-access forbidden|allowed`, and optional pin inputs. Persisted arguments and input pins, including nested source inputs, remain private and replayable. A stale or versionless loaded runtime blocks writes. The actual loaded version must come from authenticated runtime information and include an authenticated generation/digest no older than 15 seconds; filesystem, package, or server version is insufficient. If Desktop did not reload after an update, reopen the same plugin. This does not authorize updating another app, workspace, or plugin.
+The recovery CLI accepts `check` and `ensure` with source, authority, workspace, `--figma-access forbidden|allowed`, and optional pin inputs. Persisted arguments and input pins, including nested source inputs, remain private and replayable. A stale, unknown or versionless loaded runtime blocks product work. The actual loaded version must come from authenticated runtime information and include an authenticated generation/digest no older than 15 seconds; filesystem, package, or server version is insufficient. If Desktop did not reload after an update, reopen the same plugin. This does not authorize updating another app, workspace, or plugin.
 
 An accepted result may refresh the liveness timestamp only when its authenticated claim belongs to the same recorded session and current runtime. It never supplies or replaces runtime identity. The 15-second offline expiry remains unchanged.
 
@@ -27,13 +27,13 @@ Changed inputs keep an old prepared task non-executable. When that obsolete task
 
 ## Acceptance criteria
 
-- **AC-UPDATE-01** — At each workflow start, check and safely ensure both the Codex package and Figma runtime files, unless a recorded exception applies.
-- **AC-UPDATE-02** — Keep pin, development, offline, authentication, claimed/uncertain, unknown-source, and forbidden-Figma-access exceptions explicit; do not auto-update through them.
-- **AC-UPDATE-03** — Require the exact registered plugin name and Git URI/private provenance; do not infer authority from a public upstream or installed version.
+- **AC-UPDATE-01** — Every supported product workflow, including local-only work, begins only after the required startup command succeeds.
+- **AC-UPDATE-02** — Keep pin, development, offline, authentication, claimed/uncertain, unknown-source, and forbidden-Figma-access blocked states explicit. Preserve unsafe-to-update installations and workspaces.
+- **AC-UPDATE-03** — Require the latest stable release from the exact organization-designated marketplace and verified Git URI/private provenance; do not infer authority from a public upstream or installed version.
 - **AC-UPDATE-04** — Preserve stable manifest/plugin identity, secrets, workspace and pairing state, and unrelated workspaces.
-- **AC-UPDATE-05** — Determine the loaded Figma version from authenticated runtime information, with a runtime generation/digest no older than 15 seconds; package/server/filesystem versions alone cannot authorize writes.
+- **AC-UPDATE-05** — Determine the loaded Figma version from authenticated runtime information, with a runtime generation/digest no older than 15 seconds; package/server/filesystem versions alone cannot authorize workflow entry.
 - **AC-UPDATE-06** — Provide local `check` and safe `ensure` commands with source, authority, workspace, Figma-access, and pin inputs; `ensure` updates only when identity, provenance, and runtime conditions are verified safe.
-- **AC-UPDATE-07** — When Figma access is forbidden, keep native/server/cache/install/deploy state unverified; local checks and mock tests cannot be reported as actual Figma proof.
+- **AC-UPDATE-07** — When Figma access is forbidden, block the workflow without accessing Figma. Keep authorized diagnostic and documentation paths available.
 - **AC-UPDATE-08** — Retire multiple selected stale tasks atomically with exact revision checks; retain their immutable artifacts/receipts and a recovery record; allow remaining valid/new work. Unknown keys, mismatched revisions, active claims, uncertain mutations and corrupted remaining artifacts fail without silently dropping tasks.
 
 ## Evidence boundary

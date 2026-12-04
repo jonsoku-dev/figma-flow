@@ -21,9 +21,15 @@ Figma Flow의 **Codex 설치**, 한 번 등록하는 고정 workspace와 수동 
 - 최신화·복구: [업데이트와 되돌리기](../../docs/guide.md#updates).
 - 설치·업데이트·후보 검수·릴리스 검증: [이전 설치 정리와 실제 실행본 확인](../../docs/guide.md#install-replacement). 매번 필수다. 대체된 설치와 중복 개발 등록은 확인한 항목만 해제하고, 실제 로드된 실행본과 실제 읽기 하나를 확인하기 전에는 진행하지 않는다.
 
+## 제품 작업 시작과 설치·복구
+
+Codex에서 작업 준비·실행·검증·프로필 변경을 요청받으면 실제 설치본의 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"`를 먼저 실행한다. 현재 Figma 연결과 실행 정보 조회가 허용된 경우에만 실행한다. 조직 지정 마켓플레이스의 최신 안정 릴리스와 실제 실행본의 최신 인증 정보 검사가 통과할 때까지 설치·업데이트·복구와 문서 안내만 진행한다. `setup-status`의 준비 상태는 복구 단계 선택에 사용한다. [필수 시작 검사](../../docs/guide.md#automatic-startup)
+
+아래 초기 설정·진단·복구 단계는 현재 사용자가 허용한 범위에서 수행한다. Figma 접근 금지·미확인 시 파일·연결·재로드·네이티브 읽기를 실행하지 않는다.
+
 ## 1. 현재 상태 확인
 
-가장 먼저 작업공간 경로를 사용자에게 다시 묻거나 초기 등록을 안내하기 전에 `python3 -B tools/figma_control.py setup-status`를 실행해 이 PC에 이미 등록된 작업공간(`workspaces.json`)과 서버·플러그인(`connected_session_count`, `connected_sessions`)·프로필 상태를 확인한다. `already_configured: true`이면 **새 플러그인 생성, `init`, `manifest.json` 재등록, `enable`을 다시 요구하지 말고** `next_action`에 나온 단일 단계(`start-serve`, `reopen-plugin`, `confirm-profile`)만 수행한다. `ready_for_work: true`이면 설정 안내 없이 바로 요청된 작업으로 진행한다.
+가장 먼저 작업공간 경로를 사용자에게 다시 묻거나 초기 등록을 안내하기 전에 `python3 -B tools/figma_control.py setup-status`를 실행해 이 PC에 이미 등록된 작업공간(`workspaces.json`)과 서버·플러그인(`connected_session_count`, `connected_sessions`)·프로필 상태를 확인한다. `already_configured: true`이면 **새 플러그인 생성, `init`, `manifest.json` 재등록, `enable`을 다시 요구하지 말고** `next_action`에 나온 단일 단계(`start-serve`, `reopen-plugin`, `confirm-profile`)만 수행한다. `ready_for_work: true`이면 등록을 반복하지 않고 필수 시작 검사를 실행한다.
 
 > **1회 설정 vs 세션 사용 구분 & 중복 플러그인 방지:**
 PC에 경로를 기억해 달라는 요청이 있을 때 `figma_workspace.py remember --workspace WORKSPACE`를 사용한다. 기본값 지정을 요청한 경우에만 `--default`를 붙인다. 등록된 유효 후보가 여러 개이고 기본값이 없으면 `setup-status --workspace PATH`로 선택한 경로를 확인한다. 설치 검수 및 합성 프로브는 `python3 -B tools/test_env.py COMMAND [ARG ...]`로 실행하고 테스트용 workspace만 지정한다.
@@ -31,8 +37,6 @@ PC에 경로를 기억해 달라는 요청이 있을 때 `figma_workspace.py rem
 > - **처음 1회만:** ID 발급용 임시 `Custom UI` 템플릿 생성 → `figma_workspace.py init` → `figma_control.py enable --port 43180 --refresh` → Figma 개발 메뉴에서 임시 템플릿은 제거하고 고정 `WORKSPACE/manifest.json` **하나만** 등록한다. (최소 연결 확인 시 `demo.py` 워크숍 생성은 생략 가능)
 > - **세션마다:** `setup-status` 확인 → `serve` 유지 → 사용자는 작업할 Figma 탭에서 등록한 `Figma Flow` 한 번 열기(멀티탭 동시 실행 지원).
 > - **갱신 시에만:** 새 작업을 `prepare`·`refresh`해 패널에 "작업공간이 갱신되었습니다" 안내가 뜨면 창을 닫고 같은 플러그인을 한 번 다시 연다.
-
-매 사용의 첫 단계는 실제 설치본의 `tools/plugin_startup.py ensure`다. Figma 접근이 허용된 요청에만 `--figma-access allowed --workspace DIR`을 전달한다. 텍스트 전용·접근 금지에서는 `--figma-access forbidden`으로 Codex/출처 점검만 하고 Figma 파일 갱신·접속·재로드를 실행하지 않는다. 자동 업데이트와 예외는 [통합 가이드](../../docs/guide.md#automatic-startup)를 따른다. 점검만 필요한 개발·검토는 `check`를 사용한다. 변경된 원본·고정된 버전·실행 중 요청·불명확한 복제본 출처를 임의로 덮어쓰지 않는다.
 
 시작 검사 결과에 `diagnostic`이 있으면 `stage`와 `kind`로 실행 파일 누락, 시간 초과, 비정상 종료를 구분한다. `action`을 따라 원인을 확인한 뒤 `check`로 다시 점검한다. `update-failed-recovery-required`이면 보존된 복구 경로와 설치 상태를 먼저 확인한다. 사용자에게는 단계와 조치를 보고한다.
 
@@ -45,7 +49,7 @@ PC에 경로를 기억해 달라는 요청이 있을 때 `figma_workspace.py rem
 ## 2. Codex 플러그인과 환경 준비
 
 1. 최초 설치는 실제 마켓플레이스 이름으로 `codex plugin marketplace add <source> --json`, `codex plugin add figma-flow@<name> --json`을 사용한다. 기존 소스가 맞으면 재사용한다. `add`의 `installedPath`, 목록의 `installed`, `enabled`, `version`, `marketplaceSource`를 읽고 설치 복사본의 두 manifest를 대조한다.
-   그 실제 설치본에서 `python3 tools/skill_dependencies.py --check`를 실행한다. 동봉한 원문·참조·라이선스가 준비되면 디자인 작업으로 진행하고, 실패하면 해당 설치본의 누락·변조를 복구한다. 다른 PC의 전역 스킬 폴더를 요구하지 않는다.
+   그 실제 설치본에서 `python3 tools/skill_dependencies.py --check`를 실행한다. 동봉한 원문·참조·라이선스가 준비되면 필수 시작 검사에서 실제 실행을 확인하고, 실패하면 해당 설치본의 누락·변조를 복구한다. 다른 PC의 전역 스킬 폴더를 요구하지 않는다.
 2. 새 스킬이 현재 채팅에 로드되지 않으면 설치 경로·버전·프로젝트·다음 단계를 넣은 이어가기 프롬프트를 제공한다. 사용자가 새 채팅에서 계속할 수 있게 한다. 요청 없이 새 채팅을 생성하거나 사용자의 Codex UI를 자동 조작하지 않는다.
 3. `.nvmrc`에 고정된 현재 LTS와 실제 `node --version`을 대조한다. “현재 LTS로 변경” 요청일 때는 공식 Node.js 자료에서 당시 최신 LTS를 확인하고 정확한 버전을 쓴다. 설정 파일만 확인했으면 실제 런타임 검증과 구분한다.
 4. npm 문서에 따라 사용자가 지정한 URL·스코프만 프로젝트 `.npmrc`에 반영한다. URL은 HTTPS, 정상 host, userinfo/query/fragment/공백·제어 문자 없음으로 검증하고 서비스 경로를 보존한다. 인증은 사용자별 registry 범위 설정으로 유지한다. 기존 `.npmrc`를 저장소 밖의 전용 위치에 보존하고 필요한 키만 편집한다. `npm config set`이 제거한 주석은 백업과 대조해 복원한다. `package-lock=false`, lockfile ignore와 실제 추적 여부를 확인한다. lockfile을 GitHub에 올리지 않는다.
@@ -57,11 +61,11 @@ PC에 경로를 기억해 달라는 요청이 있을 때 `figma_workspace.py rem
 
 ## 3. 한 번 등록·실행하고 Codex 로컬 제어
 
-1. 설치된 복사본의 `examples/native-direction-review/demo.py --out <새 폴더>`로 첫 워크숍을 만들고 `design_actions.py status`에서 `NATIVE_REVIEW_PENDING`을 확인한다. 기존 프로젝트를 무단 재생성하지 않는다.
-2. 기존 작업공간 ID가 있으면 고정 manifest에서 숫자 문자열을 읽는다. 최초 한 번만 Figma Desktop의 **플러그인 → 개발 → 새 플러그인 → Figma Design → 사용자 정의 UI → 전용 폴더에 저장**으로 사용자 소유 ID를 발급받는다. 계정 로그인·접근 승인은 사용자 단계다.
-3. [작업공간 명령과 등록 절차](../../docs/guide.md)에 따라 고정 manifest를 준비하고 Desktop에 한 번 등록한다. 실제 ID와 등록 경로를 기록한다. 작업공간 CLI의 현재 POSIX 지원 범위를 확인한다. Windows 로컬은 standalone 호환 경로를 유지한다. 원격 생성했다면 숨김 generation을 포함한 작업공간 전체를 Desktop 머신에 전달하고 실제 실행 범위를 구분한다.
-4. 현재 `CODEX_THREAD_ID` 또는 명시적인 실제 `--thread-id`로 `prepare --kind review`를 실행한다. 둘 다 없으면 오프라인 작업으로 두고 채팅 ID를 만들지 않는다.
-5. `figma_control.py enable --workspace DIR --port PORT` 후 workspace `refresh`와 control `serve`를 준비한다. 사용자가 대상 파일에서 플러그인을 한 번 직접 실행하면 Codex가 정확한 키·operation·파일·페이지·현재 revision으로 `run`한다. 반환 readback을 보존하며 실제 성공은 정상 검사기로 대조한다. Figma viewer에서 대화나 작업 실행 경로를 찾지 않는다. 실행 중에는 Codex가 완료·오류 상태를 확인한다.
+1. 기존 작업공간 ID가 있으면 고정 manifest에서 숫자 문자열을 읽는다. 최초 한 번만 Figma Desktop의 **플러그인 → 개발 → 새 플러그인 → Figma Design → 사용자 정의 UI → 전용 폴더에 저장**으로 사용자 소유 ID를 발급받는다. 계정 로그인·접근 승인은 사용자 단계다.
+2. [작업공간 명령과 등록 절차](../../docs/guide.md)에 따라 고정 manifest를 준비하고 Desktop에 한 번 등록한다. 실제 ID와 등록 경로를 기록한다. 작업공간 CLI의 현재 POSIX 지원 범위를 확인한다. 원격 생성했다면 숨김 generation을 포함한 작업공간 전체를 Desktop 머신에 전달하고 실제 실행 범위를 구분한다.
+3. 최초 연결에는 `figma_control.py enable --workspace DIR --port PORT`, workspace `refresh`, control `serve`를 사용한다. 사용자가 대상 파일에서 같은 고정 플러그인을 실행하면 `require`를 실행한다.
+4. 시작 검사를 통과한 뒤 첫 비교 예제가 필요하면 설치본의 `examples/native-direction-review/demo.py --out <새 폴더>`로 워크숍을 만들고 `design_actions.py status`에서 `NATIVE_REVIEW_PENDING`을 확인한다. 기존 프로젝트를 무단 재생성하지 않는다. 현재 `CODEX_THREAD_ID` 또는 명시적인 실제 `--thread-id`로 `prepare --kind review`를 실행한다. 스레드 ID를 추측하지 않는다.
+5. Codex가 정확한 키·operation·파일·페이지·현재 revision으로 `run`한다. 반환 readback을 보존하고 정상 검사기로 대조한다. 실행 중에는 Codex가 완료·오류 상태를 확인한다.
 6. 실제 JSON을 받은 뒤 현재 `directions.json`과 `verify-native-review`·`status`로 대조한다. 성공 상태는 `WAIT_SELECTION`이다. 오류 자료는 보존하고 원본 입력에서 수정해 같은 작업 키를 갱신한다. 갱신 후 실제 실행 revision을 확인하고, 이전 코드가 남아 있으면 같은 고정 플러그인을 다시 실행한다.
 7. 실제 화면·프로토타입·주석을 확인하고 현재 후보를 비교·추천한다. 실제 사용자 선택 전에는 선택 기록이나 본제작을 만들지 않는다. 다음 본제작·문서 읽기·동기화도 같은 작업공간에 별도 작업 키로 준비한다.
 

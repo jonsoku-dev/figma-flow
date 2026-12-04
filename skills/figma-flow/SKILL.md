@@ -11,11 +11,19 @@ Maintain one canonical JSON graph with stable semantic IDs. The graph owns relat
 
 “문서 열어줘”, “개발자 문서 열어줘”, “日本語のドキュメントを開いて”처럼 문서를 열어 달라는 요청은 [내장 문서 스킬](../figma-flow-docs/SKILL.md)의 로컬 실행기로 처리한다. 언어와 독자에 맞는 문서 URL을 열고 같은 링크를 반환한다. 이 읽기 경로는 아래 Figma 작업공간 시작 절차와 독립적이다.
 
-## 시작할 때 최신 실행본 확인
+## 필수 시작 검사
 
-작업 시작마다 실제 설치 루트의 `tools/plugin_startup.py ensure`로 Codex 패키지와 Figma 실행 파일을 확인한다. Figma 작업이 허용된 경우만 `--figma-access allowed --workspace 실제_작업공간`을 전달하고, 로컬·텍스트 전용 또는 Figma 접근 금지 요청에는 `--figma-access forbidden`을 사용한다. 금지 분기에서는 Figma 연결·파일 갱신·재로드를 실행하지 않는다. 읽기 전용 점검은 `check`를 사용한다.
+로컬 산출물·웹 전용 결과·텍스트 분석을 포함해 제품 작업을 시작할 때마다 실제 Codex 설치 루트에서 아래 명령을 먼저 실행한다. Figma 연결과 실행 정보 조회가 현재 요청에서 허용되어 있고 등록된 작업공간 경로를 확인한 경우에만 실행한다.
 
-업데이트 원본은 현재 등록된 Git 소스나 기존의 신뢰한 출처 기록을 따른다. 로컬 스냅샷의 출처가 없으면 임의 upstream을 추정하지 않는다. `--source`와 `--authority`는 실제 설치 요청·검증된 출처가 있을 때만 지정한다. 같은 이름의 사내 복제본을 공개 저장소로 교체하지 않는다. 업데이트가 성공하면 반환된 실제 설치 경로에서 다음 명령을 실행한다. 버전 고정·개발 변경·오프라인·실행 중 작업·입력 변경·접근 금지 등의 예외는 이유를 기록하고 독립적인 허용 작업을 계속한다. 파일 최신화와 실제 로드된 Figma 버전은 구분하며, 필요한 같은 플러그인의 재실행을 숨겨서 자동화하지 않는다. [업데이트 계약](../../docs/guide.md#automatic-startup).
+```sh
+python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"
+```
+
+설치된 플러그인에서 아래의 로컬 제작·변환 도구를 실행할 때는 시작 검사와 실행을 한 명령으로 묶는다. 예를 들어 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE" -- tools/figma_feature.py route "요청"`을 사용한다. `--` 뒤에는 원래의 패키지 상대 스크립트 경로와 인수를 전달한다. 차단되면 도구 프로세스를 시작하지 않는다.
+
+종료 코드 0이면 반환된 실제 설치본에서 작업을 시작한다. 이 검사는 조직 지정 마켓플레이스의 최신 안정 릴리스 설치와 현재 등록 작업공간에 실제 로드된 Figma 실행본의 최신 인증 응답을 요구한다. 대상 파일에 대한 이후 작업은 사용자 요청의 범위를 따른다.
+
+접근 금지·미확인, 구버전, 설치 증거 부족, 실제 실행 정보 미확인은 차단이다. 기존 파일이나 워크스페이스 상태를 보존하고 작업 준비·생성·검사·실행을 시작하지 않는다. 허용된 범위의 진단·업데이트·복구 후 `require`를 다시 실행한다. `check`, `ensure`, `native`는 진단·복구 명령이다. 접근이 금지되면 Figma 파일·서버·연결·네이티브 읽기에 접근하지 않는다. 이때 내장 문서와 복구 안내를 사용할 수 있다. [시작과 복구 계약](../../docs/guide.md#automatic-startup).
 
 ## 저장소 유지보수 경로
 
@@ -80,7 +88,7 @@ Computer Use가 없는 환경에서는 `figma_control.py metrics doctor --worksp
 ## Start and choose scope
 
 1. Read the supplied idea/brief and workspace instructions. Inspect the destination repository, working tree, existing components and commands. Preserve unrelated work. Record a fresh run directory, source identity/hash, requested outcome and authorized destinations.
-2. **경로를 선택한다.** 새 UI·캠페인·리디자인은 별도 옵션 없이 로컬 Figma 일반 디자인 모드의 시안·주석 보드·팔레트·왕복 프로토타입 검토를 기본으로 계획한다. 사용자가 Figma 제외나 로컬 HTML만 요청하면 로컬 검토를 사용한다. Dev Mode·MCP·Computer Use를 제외하는 지시는 Figma 파일 제외가 아니다. 조사·기술 변경에는 이 기본값을 적용하지 않는다. 실제 파일 작성은 사용자가 지정한 파일 또는 Figma에서 플러그인을 실행한 파일로 한정한다. 디자인 토큰, Figma 출력, 소스/기획 감사 또는 변경 테스트가 필요하면 [local-design-audit.md](references/local-design-audit.md)를 읽는다. Figma 기능 요청은 `python3 tools/figma_feature.py route FEATURE`로 실행 경로를 찾고 [기능별 실행 경로](references/figma-feature-routes.md)를 읽는다. 지원 쓰기는 기존 등록 작업공간 또는 검토한 로컬 SDK 프로젝트에서 실행한다. Figma MCP를 초기 확인이나 대체 경로로 호출하지 않는다. 세부 네이티브 검증은 [figma-workflow.md](references/figma-workflow.md)를 따른다. Figma를 포함하는 모든 경로는 일반 번들·맞춤 로컬 SDK와 관계없이 [필수 네이티브 전달 검사](references/local-design-audit.md#필수-네이티브-전달-검사-0130)를 수행한다. 실제 캡처와 기대 계약을 `bindings.native_handoff`에 연결하고 `check_project.py`의 네이티브 게이트가 통과해야 해당 디자인을 완료로 보고한다. Figma 접근·주석·컴포넌트·변수 증거가 없으면 `pending_native_handoff` 또는 `blocked`로 남기고 독립적인 로컬 작업을 계속한다.
+2. **경로를 선택한다.** 새 UI·캠페인·리디자인은 별도 옵션 없이 로컬 Figma 일반 디자인 모드의 시안·주석 보드·팔레트·왕복 프로토타입 검토를 기본으로 계획한다. 사용자가 Figma 제외나 로컬 HTML만 요청하면 로컬 검토를 사용한다. Dev Mode·MCP·Computer Use를 제외하는 지시는 Figma 파일 제외가 아니다. 조사·기술 변경에는 이 기본값을 적용하지 않는다. 실제 파일 작성은 사용자가 지정한 파일 또는 Figma에서 플러그인을 실행한 파일로 한정한다. 디자인 토큰, Figma 출력, 소스/기획 감사 또는 변경 테스트가 필요하면 [local-design-audit.md](references/local-design-audit.md)를 읽는다. Figma 기능 요청은 `python3 tools/figma_feature.py route FEATURE`로 실행 경로를 찾고 [기능별 실행 경로](references/figma-feature-routes.md)를 읽는다. 지원 쓰기는 기존 등록 작업공간 또는 검토한 로컬 SDK 프로젝트에서 실행한다. Figma MCP를 초기 확인이나 대체 경로로 호출하지 않는다. 세부 네이티브 검증은 [figma-workflow.md](references/figma-workflow.md)를 따른다. Figma를 포함하는 모든 경로는 일반 번들·맞춤 로컬 SDK와 관계없이 [필수 네이티브 전달 검사](references/local-design-audit.md#필수-네이티브-전달-검사-0130)를 수행한다. 실제 캡처와 기대 계약을 `bindings.native_handoff`에 연결하고 `check_project.py`의 네이티브 게이트가 통과해야 해당 디자인을 완료로 보고한다. Figma 접근·주석·컴포넌트·변수 증거가 없으면 `pending_native_handoff` 또는 `blocked`로 남기고 시작 검사가 이미 통과한 작업은 승인 범위 내에서 후속 로컬 산출물을 이어갈 수 있다.
 3. **Figma 버튼 동기화·재읽기 값을 앱에 반영하거나 이어서 편집할 때** [token-sync.md](references/token-sync.md)를 읽는다. 0.8.0 버튼 방식은 `tools/serve_figma_sync.py`로 앱 밖 비공개 상태 폴더에 페어링 플러그인을 생성한다. 처음에는 원본 그대로 기준선을 저장하거나 정확한 0.7.0 성공 적용 체인을 지정하고, 이후 현재 페이지만 읽어 적용한다. 도우미와 상태 폴더를 유지하고 키를 공유하지 않는다. 작업공간과 ID가 같은 지원 상태는 `prepare --kind import`의 `--paired-state`로 홈에 준비하며, 다른 ID의 standalone 경로를 억지로 합치지 않는다. 수동 JSON 방식은 `tools/apply_figma_change.py`에서 먼저 계획을 검토한 뒤 `--apply`로 적용한다. 두 방식 모두 최초 `resolved.json`을 유지하며 `design.json`과 영향받는 기존 생성 자산만 쓴다. 0.9.0의 별도 읽기 전용 실제 앱 비교는 복습 카드의 네이티브 색과 패딩 네 방향·반경 네 모서리·변수에 연결된 버튼 라벨 글자 크기를 CSS px로 다룬다. 라이브 클릭에 연결된 이전 상태가 있을 때 실제 앱의 전후 값을 수집하며, 누락·혼합 값이나 과거 실측 부재는 `unknown`으로 남긴다. 파일 키·페이지·최초 원본과 보호된 체인을 유지하고 토큰 연결 구조·바인딩 변경은 새 가져오기 페이지로 분리한다. 그래프 선언, 정적 코드 후보, 실제 브라우저 결과와 미검증 범위를 구분하고 테스트만으로 Figma·런타임 성공을 주장하지 않는다.
 4. Read [graph-contract.md](references/graph-contract.md) for exact schemas/CLIs and [run-record.md](references/run-record.md) for evidence and resumption. For a runnable bundled example or self-study, read [live-example.md](references/live-example.md). For a selected catalog draft, workbench build, prepared promotion, per-rule specification/test evidence, or affected-test run, read [draft-build.md](references/draft-build.md). Resolve scripts relative to this installed skill, never a remembered project path.
 

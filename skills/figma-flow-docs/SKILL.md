@@ -13,4 +13,4 @@ description: Open or read the installed Figma Flow documentation in Korean or Ja
 
 문서 내용을 묻는 경우에는 설치본의 `library/docs-site/llms.txt` 또는 `library/docs-site/ja/llms.txt`에서 관련 항목을 찾는다. 세부 내용은 같은 폴더의 `llms-full.txt` 또는 해당 페이지를 읽는다.
 
-문서 열기와 읽기는 설치본을 사용하는 별도 경로다. `plugin_startup.py`, Figma 연결, 로컬 제어 서버, Node 설치를 실행하지 않는다. 동봉 문서가 누락되었다는 오류가 나오면 그 설치본의 상태와 누락된 경로를 안내한다.
+문서 열기와 읽기는 제품 작업이 차단된 상태에서도 사용할 수 있다. 작업 실행이나 재개 요청에는 [필수 시작 검사](../../docs/guide.md#automatic-startup)를 적용한다. `plugin_startup.py`, Figma 연결, 로컬 제어 서버, Node 설치를 실행하지 않는다. 동봉 문서가 누락되었다는 오류가 나오면 그 설치본의 상태와 누락된 경로를 안내한다.

@@ -31,6 +31,7 @@ import local_endpoint
 import metrics
 from metrics import cli as metrics_cli, retouch as metrics_retouch
 from metrics.types import MetricSample
+import plugin_startup
 import private_io
 import runtime_limits
 import workspace_registry
@@ -59,6 +60,7 @@ def operation_options(operation, options):
         raise ValueError('Operation options are not admitted for this operation')
     return None
 # Capture the implementation loaded by this process, even if installation files change later.
+LOADED_NATIVE_IMPLEMENTATION = workspace.trusted_sources()
 LOADED_VERSION = json.loads((Path(__file__).resolve().parents[1] / 'plugin.json').read_bytes())['version']
 PROFILE_POLICY_PATH = Path(__file__).resolve().parents[1] / 'library' / 'figma-profile' / 'policy.json'
 PROFILE_POLICY = json.loads(PROFILE_POLICY_PATH.read_bytes())
@@ -95,6 +97,7 @@ LOADED_IMPLEMENTATION = hashlib.sha256(
     + b'\0' + (relay_limits.ROOT / relay_limits.LIMITS_FILE).read_bytes()
     + b'\0' + Path(workspace_registry.__file__).read_bytes()
     + b'\0' + Path(local_endpoint.__file__).read_bytes()
+    + b'\0' + Path(plugin_startup.__file__).read_bytes()
     + b'\0' + Path(private_io.__file__).read_bytes()
     + b'\0' + Path(schema_ids.__file__).read_bytes()
     + b'\0' + schema_ids.REGISTRY_PATH.read_bytes()
@@ -543,6 +546,8 @@ def _relay_command_unlocked(root, payload):
 
 
 def relay_command(root, payload):
+    if isinstance(payload, dict) and payload.get('action') == 'profile-set':
+        require_work_current(root)
     with workspace.locked(root):
         with RELAY_LOCK:
             return _relay_command_unlocked(root, payload)
@@ -563,7 +568,8 @@ def relay_request(root, action, *, profile=None, request_id=None, expected_conte
         payload['session_id'] = session_id
     try:
         reply = local_endpoint.request(settings['port'], settings['token'], 'POST', '/control/relay',
-                                       workspace.encode(payload), limit=RELAY_REPLY_LIMIT)
+                                       workspace.encode(payload), limit=RELAY_REPLY_LIMIT,
+                                       timeout_kind='serverLongPoll' if action == 'profile-set' else 'request')
     except (OSError, http.client.HTTPException):
         raise ReadinessError('Control server unavailable; reopen the same Figma Flow plugin') from None
     if reply.status != 200 or len(reply.body) > RELAY_REPLY_LIMIT:
@@ -584,7 +590,7 @@ def change_query(root, file_key, page_id, *, cursor=None, timeout=0):
             observed = CHANGE_CLIENTS.get(key)
         if observed:
             current, runtime, seen = observed
-            online = time.time() - seen <= RELAY_TTL and runtime == workspace.current(root,repair=False).get('runtime')
+            online = time.time() - seen <= RELAY_TTL and loaded_native_matches(workspace.current(root, repair=False), runtime)
             return current, online
         return None, False
     return change_journal.query(state_dir(root) / 'changes.json', file_key, page_id, cursor, timeout,
@@ -610,19 +616,32 @@ def change_request(root, file_key, page_id, *, cursor=None, timeout=0):
     return value
 
 
-def native_state(root, *, session_id=None, file_key=None):
+def loaded_native_matches(catalogue, observed):
+    expected = catalogue.get('runtime')
+    return (isinstance(expected, dict) and expected == observed and expected.get('version') == LOADED_VERSION
+            and expected.get('implementation') == LOADED_NATIVE_IMPLEMENTATION
+            and expected.get('generation') == catalogue['generation'])
+
+
+def native_state(root, *, session_id=None, file_key=None, page_id=None):
     catalogue = workspace.current(workspace.private_dir(root), repair=False)
     expected = catalogue.get('runtime')
-    client = _native_client(str(Path(root).resolve()), session_id=session_id, file_key=file_key)
+    root_key = str(Path(root).resolve())
+    client = _native_client(root_key, session_id=session_id, file_key=file_key)
+    if file_key is not None:
+        entry = NATIVE_SESSIONS.get((root_key, client.get('session_id'))) if client else None
+        if not entry or entry['file_key'] != file_key or (page_id is not None and entry['page_id'] != page_id):
+            client = None
     observed = client['runtime'] if client and time.time() - client['seen_at'] <= RELAY_TTL else None
+    current = loaded_native_matches(catalogue, observed)
     return {'expected_native': expected, 'observed_native': observed,
-            'native_status': 'current-self-reported' if expected and expected == observed else 'unverified',
-            'native_action': None if expected and expected == observed else 'Reopen the SAME registered Figma Flow plugin; then wait for its authenticated poll.'}
+            'native_status': 'current-self-reported' if current else 'unverified',
+            'native_action': None if current else 'Reopen the SAME registered Figma Flow plugin; then wait for its authenticated poll.'}
 
 
-def readiness(root=None):
+def readiness(root=None, *, file_key=None, page_id=None):
     return {'schema': SCHEMA, 'protocol': READINESS_PROTOCOL, 'version': LOADED_VERSION,
-            **(native_state(root) if root is not None else {'expected_native': None, 'observed_native': None, 'native_status': 'unverified', 'native_action': 'Reopen the SAME registered Figma Flow plugin; then wait for its authenticated poll.'}),
+            **(native_state(root, file_key=file_key, page_id=page_id) if root is not None else {'expected_native': None, 'observed_native': None, 'native_status': 'unverified', 'native_action': 'Reopen the SAME registered Figma Flow plugin; then wait for its authenticated poll.'}),
             'implementation': LOADED_IMPLEMENTATION,
             'operations': {kind: sorted(operations) for kind, operations in OPERATIONS.items()}}
 
@@ -637,16 +656,20 @@ class ReadinessError(ControlDiagnostic):
 
 def require_ready(root, key, operation, file_key, page_id, revision, *, focus_page=False, viewer_options=None):
     root = workspace.private_dir(root)
-    settings = config(root)
     task_request = {'key': key, 'operation': operation, 'file_key': file_key,
                     'page_id': page_id, 'revision': revision, 'focus_page': focus_page}
     if operation in relay_view.OPERATIONS | CAROUSEL_OPERATIONS:
         task_request['viewer_options'] = operation_options(operation, viewer_options or {})
     row = task(root, task_request)
+    require_scope_ready(root, file_key, page_id, focus_page=focus_page, kind=row['kind'], operation=operation)
+
+
+def require_scope_ready(root, file_key, page_id, *, focus_page=False, kind=None, operation=None):
+    settings = config(workspace.private_dir(root))
     repair = '; restart only this workspace\'s existing serve command using the current installed plugin root'
     try:
         reply = local_endpoint.request(settings['port'], settings['token'], 'POST', local_endpoint.READINESS_ROUTE,
-                                       b'{}', limit=MAX_READINESS)
+                                       workspace.encode({'file_key': file_key, 'page_id': page_id, 'focus_page': focus_page}), limit=MAX_READINESS)
         if reply.status != 200:
             raise ReadinessError(f'Control readiness rejected (HTTP {reply.status})' + repair)
         length = reply.content_length
@@ -668,12 +691,12 @@ def require_ready(root, key, operation, file_key, page_id, revision, *, focus_pa
         if (not isinstance(capabilities, dict) or not all(isinstance(kind, str) and isinstance(operations, list)
                 and all(isinstance(item, str) for item in operations) for kind, operations in capabilities.items())):
             raise ReadinessError('Control readiness capabilities are malformed' + repair)
-        if operation != 'read' and (value.get('native_status') != 'current-self-reported' or
+        if operation is not None and operation not in capabilities.get(kind, []):
+            raise ReadinessError('Control server does not support the requested task kind and operation' + repair)
+        if (value.get('native_status') != 'current-self-reported' or
                 not value.get('expected_native') or value['expected_native'] != value.get('observed_native') or
                 value['expected_native'] != workspace.current(root, repair=False).get('runtime')):
             raise ReadinessError('Native plugin runtime is stale or unknown; reopen the SAME registered Figma Flow plugin')
-        if operation not in capabilities.get(row['kind'], []):
-            raise ReadinessError('Control server does not support the requested task kind and operation' + repair)
     except ConnectionRefusedError:
         raise ReadinessError('Control server is not running' + repair) from None
     except TimeoutError:
@@ -719,7 +742,7 @@ def handoff_request_signature(root, request):
 
 
 def task(root, request):
-    catalogue = workspace.current(root)
+    catalogue = workspace.current(root, repair=False)
     matches = [row for row in catalogue['tasks'] if row['key'] == request['key']]
     if len(matches) != 1 or matches[0]['revision'] != request['revision']:
         raise ControlDiagnostic(
@@ -778,7 +801,7 @@ def save(directory, request):
         workspace.atomic(directory / 'receipts' / (request['id'] + '.json'), workspace.encode(request))
 
 
-def uncertainties(directory):
+def uncertainties(directory, *, persist=True):
     path = directory / 'uncertainty.json'
     if path.exists():
         pending = workspace.read(path, private=True, limit=1_000_000)
@@ -792,7 +815,8 @@ def uncertainties(directory):
         if request.get('state') == 'uncertain' and request.get('operation') not in READ_ONLY_OPERATIONS:
             operations[request['id']] = request
     pending = {'schema': SCHEMA, 'operations': operations}
-    workspace.atomic(directory / 'uncertainty.json', workspace.encode(pending))
+    if persist:
+        workspace.atomic(directory / 'uncertainty.json', workspace.encode(pending))
     return pending
 
 
@@ -860,15 +884,21 @@ def _asset_find_recovery(root, request, row, data, original):
     return True
 
 
+def recovery_task_matches(request, row, original):
+    scope = (request['file_key'], request['page_id'])
+    return (request['operation'] == 'read' and scope == (original.get('file_key'), original.get('page_id'))
+            and ((request['key'], request['revision']) == (original.get('key'), original.get('revision'))
+                 or (row['kind'] == 'discover' and (row.get('fileKey'), row.get('pageId')) == scope)))
+
+
 def recovery_read(request, row, data, original, *, root=None):
     """A signed read of the original scope can reconcile an uncertain operation."""
     if data.get('schema') == schema_ids.ID['assetReadback']:
         return _asset_find_recovery(root, request, row, data, original)
-    if request['operation'] != 'read' or any(request[field] != original[field] for field in ('file_key', 'page_id')):
+    if not recovery_task_matches(request, row, original):
         return False
     same_task = (request['key'], request['revision']) == (original['key'], original['revision'])
-    scoped_discovery = (row['kind'] == 'discover' and row.get('fileKey') == original['file_key'] and row.get('pageId') == original['page_id'])
-    if not (same_task or scoped_discovery) or data.get('error') or data.get('status') not in (None, 'ok', 'success') or data.get('rollback_conflicts'):
+    if data.get('error') or data.get('status') not in (None, 'ok', 'success') or data.get('rollback_conflicts'):
         return False
     if data.get('schema') == schema_ids.ID['webScreenDiscovery']:
         edit, web = data.get('native_edit'), data.get('web_design')
@@ -1669,7 +1699,7 @@ def _poll_once(root, payload):
         if not request or request['state'] != 'pending':
             advice = {'native_action': LEGACY_RECOVERY} if legacy and not request else {}
             return poll_reply({'operation': None, **native, **advice})
-        if request['operation'] != 'read' and native['native_status'] != 'current-self-reported':
+        if native['native_status'] != 'current-self-reported':
             return poll_reply({'operation': None, **native})
         if legacy in ('unchecked', 'held') and request['operation'] not in READ_ONLY_OPERATIONS:
             return poll_reply({'operation': None, **native, 'native_action': LEGACY_RECOVERY})
@@ -1681,7 +1711,9 @@ def _poll_once(root, payload):
         if request['file_key'] != payload['file_key'] or request['page_id'] != payload['page_id'] and not request.get('focus_page', False):
             return poll_reply({'operation': None, **native})
         try:
-            task(root, request)
+            row = task(root, request)
+            if row.get('generator_sha256') != LOADED_NATIVE_IMPLEMENTATION:
+                raise ValueError('Prepared task generator differs from the running relay')
         except ValueError:
             request.update(state='error', error='Prepared task changed before claim', completed_at=time.time())
             save(directory, request)
@@ -1929,10 +1961,9 @@ def pinned_operation_transitions(root, discovery_revision, mutation_revision, ot
             native_started = True
         return value
 
-    def claim_page(page_id, runtime=False):
-        payload = {'session_id': 'plugin-session-1', 'file_key': 'fixturefile', 'page_id': page_id}
-        if runtime:
-            payload['runtime'] = workspace.current(root)['runtime']
+    def claim_page(page_id):
+        payload = {'session_id': 'plugin-session-1', 'file_key': 'fixturefile', 'page_id': page_id,
+                   'runtime': workspace.current(root)['runtime']}
         return poll(root, payload)
 
     def finish(claim, raw):
@@ -1975,7 +2006,7 @@ def pinned_operation_transitions(root, discovery_revision, mutation_revision, ot
             read_claim_timeout_blocks_later_commands = True
 
         request = enqueue(root, 'mutation', 'apply', 'fixturefile', '12:1', mutation_revision, 1)
-        claim_page('12:1', runtime=True)
+        claim_page('12:1')
         time.time = lambda: request['deadline'] + 1
         mutation_claim_timeout = note(status(root))['state']
         mutation_id = request['id']
@@ -1987,11 +2018,11 @@ def pinned_operation_transitions(root, discovery_revision, mutation_revision, ot
             mutation_reenqueued_while_uncertain = 'blocked' if 'uncertain' in str(error) else 'other'
 
         enqueue(root, 'other-page', 'read', 'fixturefile', '12:9', other_revision, 30)
-        finish(claim_page('12:9', runtime=True)['operation'], discovery('12:9'))
+        finish(claim_page('12:9')['operation'], discovery('12:9'))
         other_page_read_reconciles = note(status(root)).get('reconciles') == [mutation_id]
 
         enqueue(root, 'discovery', 'read', 'fixturefile', '12:1', discovery_revision, 30)
-        recovery_claim = claim_page('12:1', runtime=True)['operation']
+        recovery_claim = claim_page('12:1')['operation']
         finish(recovery_claim, discovery('12:1'))
         current = note(status(root))
         same_scope_discovery_reconciles = current.get('reconciles') == [mutation_id] and current['uncertain_operations'] == []
@@ -2045,9 +2076,9 @@ def note_native_started(root, payload):
         if not lifecycle_present(request):
             raise ValueError('Invalid operation lifecycle')
         validate_lifecycle(request)
-        current = workspace.current(root, repair=False).get('runtime')
+        catalogue = workspace.current(root, repair=False)
         client = _native_client(str(root.resolve()), session_id=payload['session_id'], file_key=payload['file_key'])
-        if payload['runtime'] != current or not client or client.get('session_id') != payload['session_id'] or client.get('runtime') != payload['runtime']:
+        if not loaded_native_matches(catalogue, runtime) or not client or client.get('session_id') != payload['session_id'] or client.get('runtime') != payload['runtime']:
             raise ValueError('Native start runtime does not match the claimed session')
         if any(isinstance(event, dict) and event.get('phase') == 'native-started' for event in request['phase_events']):
             raise ValueError('Native start was already recorded')
@@ -2264,8 +2295,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Object required')
             if self.path == '/control/readiness':
                 if payload:
-                    raise ValueError('Exact empty readiness object required')
-                value = readiness(self.server.workspace)
+                    if set(payload) != {'file_key', 'page_id', 'focus_page'} or type(payload['focus_page']) is not bool:
+                        raise ValueError('Invalid readiness scope')
+                    scope(payload['file_key'], payload['page_id'], '0' * 64)
+                value = readiness(self.server.workspace, file_key=payload.get('file_key'),
+                                  page_id=None if payload.get('focus_page') else payload.get('page_id'))
             elif self.path == '/control/native-started':
                 value = note_native_started(self.server.workspace, payload)
             elif self.path == '/control/history':
@@ -2447,8 +2481,28 @@ def setup_status(root=None):
     return result
 
 
+def require_work_current(root, *, recovery_scope=None, file_key=None):
+    report = plugin_startup.require_current(root, apply=False, recovery_scope=recovery_scope, file_key=file_key)
+    if report.get('status') != 'ready':
+        raise ControlDiagnostic('Figma Flow startup blocked. Run plugin_startup.py require --workspace WORKSPACE --figma-access allowed and follow its recovery guidance.')
+
+
+def require_watch_current(root, file_key, page_id):
+    require_work_current(root, file_key=file_key)
+    require_scope_ready(root, file_key, page_id)
+
+
 def run_control_operation(root, key, operation, file_key, page_id, revision, timeout, *,
                           focus_page=False, no_wait=False, viewer_options=None, **admission):
+    recovery_scope = None
+    if operation == 'read':
+        pending = uncertainties(Path(root) / '.control', persist=False)['operations']
+        if pending:
+            request = dict(key=key, revision=revision, operation=operation, file_key=file_key, page_id=page_id)
+            row = task(root, request)
+            if any(recovery_task_matches(request, row, original) for original in pending.values()):
+                recovery_scope = (file_key, page_id)
+    require_work_current(root, recovery_scope=recovery_scope, file_key=file_key)
     require_ready(root, key, operation, file_key, page_id, revision,
                   focus_page=focus_page, viewer_options=viewer_options)
     value = enqueue(root, key, operation, file_key, page_id, revision, timeout,
@@ -2504,6 +2558,7 @@ def first_read(root=None, *, file_key=None, page_id=None, timeout=30):
     catalogue = workspace.current(root, repair=False)
     row = next((item for item in catalogue['tasks'] if item['key'] == key), None)
     if row is None:
+        require_work_current(root)
         prepared = workspace.prepare(root, key, 'First selected-node read', 'discover', task_args, infer_thread=False)
         return {**base, 'state': 'action-required', 'next_action': 'reopen-same-plugin',
                 'guidance': 'Close and reopen the same registered Figma Flow on the target page, then rerun first-read.',
@@ -2648,6 +2703,7 @@ def main(argv=None):
             cursor = json.loads(args.cursor) if args.cursor else None
             if not 0 <= args.timeout <= 60:
                 raise ValueError('Changes timeout must be between 0 and 60 seconds')
+            require_watch_current(args.workspace, args.file_key, args.page_id)
             value = change_request(args.workspace, args.file_key, args.page_id,
                                    cursor=cursor, timeout=args.timeout)
         elif args.command == 'profile':

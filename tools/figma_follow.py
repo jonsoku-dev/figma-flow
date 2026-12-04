@@ -101,6 +101,7 @@ def settings(args):
             if (row['kind'] not in ('sync','discover') or plan.get('file_key') != args.file_key or
                     plan.get('page_id') != args.page_id):
                 raise ValueError('The read task and graph pairing must describe the watched scope.')
+    control.require_watch_current(ws, args.file_key, args.page_id)
     return ws
 
 

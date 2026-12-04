@@ -6,9 +6,11 @@
 
 <a id="korean"></a>
 
-이 가이드는 선택한 릴리스 태그의 `plugin.json`에 선언된 버전에 적용됩니다. 실제 태그와 반환된 `installedPath`의 두 plugin manifest를 대조하세요. 버전 문자열만으로 배포·설치·Figma 인수를 증명할 수 없습니다. **과거 0.36.0 검증 스냅샷:** Design-only(`editorType: ["figma"]`) 정본 그래프에서 P0 참조 분리, P1 확장, P2 첫 fresh-read 기준선이 기록됐습니다. FAQ 모바일 키보드·복합 렌더 정밀도·증분 읽기는 당시 `proposed`였습니다. `0.35.0` FAQ·G1 소스 재생성·P0 프로토타입/프레젠테이션 관찰은 과거 근거입니다. 이 스냅샷에서 P2 재생 범위는 늘지 않았으며 클라우드 동기화와 실물 기기는 범위 밖이었습니다. 현재 범위는 [최종 인수 행렬](development-roadmap/FINAL_ACCEPTANCE.md)과 후속 기록([P0](next-roadmap/p0-reference-acceptance.md) · [P1](next-roadmap/p1-acceptance.md) · [P2](next-roadmap/p2-wave1-acceptance.md))에서 확인합니다.
+조직이 지정한 배포처의 최신 안정 릴리스와 반환된 `installedPath`의 두 plugin manifest를 대조하세요. 버전 문자열만으로 배포·설치·Figma 인수를 증명할 수 없습니다. **과거 0.36.0 검증 스냅샷:** Design-only(`editorType: ["figma"]`) 정본 그래프에서 P0 참조 분리, P1 확장, P2 첫 fresh-read 기준선이 기록됐습니다. FAQ 모바일 키보드·복합 렌더 정밀도·증분 읽기는 당시 `proposed`였습니다. `0.35.0` FAQ·G1 소스 재생성·P0 프로토타입/프레젠테이션 관찰은 과거 근거입니다. 이 스냅샷에서 P2 재생 범위는 늘지 않았으며 클라우드 동기화와 실물 기기는 범위 밖이었습니다. 현재 범위는 [최종 인수 행렬](development-roadmap/FINAL_ACCEPTANCE.md)과 후속 기록([P0](next-roadmap/p0-reference-acceptance.md) · [P1](next-roadmap/p1-acceptance.md) · [P2](next-roadmap/p2-wave1-acceptance.md))에서 확인합니다.
 
 설치·사용·업데이트 안내의 정본은 이 문서 하나입니다. [설치 프롬프트](#setup-prompt) · [환경 설정](#environment) · [업데이트와 복구](#updates) · [이전 설치 정리](#install-replacement) · [회사 private 배포](#private-distribution)
+
+모든 제품 절차는 [필수 시작 검사](#automatic-startup) 통과 후 시작합니다. 최초 등록·연결 복구 단계는 검사에 필요한 환경을 준비합니다.
 
 이 가이드의 워크숍 예제는 두 시안을 비교합니다. 실제 작업은 구체적인 방향·참조가 있으면 한 안으로 진행하고, 비교를 요청했거나 방향 선택이 필요할 때만 여러 안을 만듭니다. 실제 프로젝트로 옮길 때는 8단계에서 내 브리프와 디자인 시스템을 연결하세요. 사용자가 대상 파일에서 Figma Flow를 실행 세션마다 한 번 열면 Codex가 localhost 명령으로 작업합니다. 대화·승인·프로필·작업 준비·결과 검증은 Codex에서 진행합니다. Figma 패널은 현재 문맥과 연결·실행 상태를 표시합니다. [복사해서 쓰는 설치 프롬프트](#setup-prompt)
 
@@ -21,7 +23,7 @@
 | 언제 | 누가 | 무엇을 하나요 |
 |---|---|---|
 | **처음 1회만** | 사용자 + Codex | Codex 플러그인 설치 → Figma 개발 메뉴에서 ID 1회 발급 → 고정 `WORKSPACE/manifest.json` 생성·등록 → ID 발급용 임시 템플릿은 개발 목록에서 정리해 `Figma Flow` 하나만 남김 → `enable --refresh` 실행 |
-| **작업 세션마다** | Codex (`serve`) + 사용자 (`Figma Flow` 열기) | Codex가 `setup-status`로 기존 PC 작업공간을 찾고 `serve`를 유지 → 사용자는 작업할 Figma Design 탭에서 등록된 `Figma Flow`를 한 번 엶(자동으로 로컬 연결 및 파일별 프로필 복원) |
+| **작업 세션마다** | Codex (`serve`) + 사용자 (`Figma Flow` 열기) | Codex가 `setup-status`로 기존 PC 작업공간을 찾고 `serve`를 유지 → 사용자는 작업할 Figma Design 탭에서 등록된 `Figma Flow`를 한 번 엶 → Codex가 `require`를 통과한 뒤 제품 작업 시작 |
 | **새 작업을 `prepare`·`refresh` 했을 때만** | Codex + 사용자 | 패널에 **작업공간 갱신 후 재실행 필요** 안내가 뜨면 열린 플러그인 창만 닫고 같은 `Figma Flow`를 한 번 다시 엶 |
 
 ### 처음 연결하고 선택 노드 읽기
@@ -332,7 +334,7 @@ Figma Flow 패널은 수동 상태 뷰어입니다. 작업·대화·프로필을
 
 ## 2. 클론하고 Codex에 설치
 
-아래 셸 예제는 macOS/Linux의 새 작업 폴더 기준입니다. Windows에서는 [설치 프롬프트](#setup-prompt)가 PowerShell과 실제 경로에 맞는 명령을 실행하도록 할 수 있습니다. Figma를 직접 조작할 때는 Desktop을 실행한 컴퓨터가 생성된 패키지에 접근할 수 있어야 합니다.
+아래 셸 예제는 조직에서 공식 저장소 배포를 지정한 macOS/Linux 환경의 예입니다. 회사 소스가 따로 지정되었으면 해당 배포 경로를 사용하고 실제 호스트 목록의 마켓플레이스 이름을 확인합니다. Windows에서는 [설치 프롬프트](#setup-prompt)가 PowerShell과 실제 경로에 맞는 명령을 실행하도록 할 수 있습니다. Figma를 직접 조작할 때는 Desktop을 실행한 컴퓨터가 생성된 패키지에 접근할 수 있어야 합니다.
 
 ```sh
 RELEASE_TAG=vX.Y.Z # Set this to the exact published release tag you intend to install.
@@ -357,12 +359,9 @@ python3.13 -m venv ../figma-flow-env
 PY="$(cd ../figma-flow-env/bin && pwd)/python"
 "$PY" -m pip install -r "$PLUGIN_ROOT/requirements-optional.txt"
 "$PY" -B "$PLUGIN_ROOT/tools/skill_dependencies.py" --check
-"$PY" -B "$PLUGIN_ROOT/examples/native-direction-review/demo.py" --out ../workshop-run
-PROJECT="$(cd ../workshop-run && pwd)"
-"$PY" -B "$PLUGIN_ROOT/tools/design_actions.py" status --manifest "$PROJECT/review/directions.json"
 ```
 
-워크숍 안내 게시판과 일정표 두 안이 생성됩니다. 예제 미리보기는 동봉된 Pillow 렌더입니다. 이 시점의 예상 단계는 `NATIVE_REVIEW_PENDING`입니다. 다음 단계에 쓸 매니페스트는 `workshop-run/review/directions.json`입니다.
+고정 작업공간 연결과 필수 시작 검사까지 마치고 5절에서 워크숍 예제를 생성합니다.
 
 <a id="4-figma에서-내-프로젝트-전용-id-받기"></a>
 
@@ -396,9 +395,25 @@ WORKSPACE="/내/비공개/Figma-Flow-Workspace"
 "$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" enable --workspace "$WORKSPACE" --port 43180 --refresh
 ```
 
-워크숍 시안 검토를 바로 이어가려면 아래 `prepare`·`list`를 함께 실행하고, 바로 연결만 확인하려면 11절로 넘어가도 됩니다.
+1. Figma Desktop에서 4단계에 잠깐 만들었던 ID 발급용 임시 템플릿(`Figma Flow ID 발급용`)이 개발 메뉴에 남아 있다면 우클릭(또는 개발 플러그인 관리)으로 목록에서 제거합니다.
+2. **플러그인 → 개발 → 매니페스트에서 플러그인 가져오기…**를 선택하고 고정 경로의 **`WORKSPACE/manifest.json`** 하나만 한 번 등록합니다. 내부 `.generations`의 파일이나 개별 작업 manifest를 대신 등록하지 않습니다.
+3. 같은 ID의 템플릿을 이미 등록했다가 교체할 때는 실제 등록 경로와 ID를 먼저 대조하고 고정 `WORKSPACE/manifest.json`으로 등록 경로를 맞춥니다. 다른 플러그인 폴더를 덮어쓰지 않습니다.
+4. 개발 메뉴에서 **Figma Flow**를 열고 열린 상태로 둡니다. 여러 Design 탭을 동시에 쓰려면 각 탭에서 같은 **Figma Flow**를 열어 두면 됩니다. Codex가 작업을 준비·실행하며 패널에서 **연결 정보**의 `플러그인 ID · 제어 포트 · 세대`로 올바른 등록본인지 바로 확인할 수 있습니다.
+
+![Figma 파일 선택 창에서 manifest를 등록하는 위치](images/manifest-picker.png)
+
+같은 컴퓨터에서 아래 서버를 유지합니다. 사용자가 대상 Design 파일에서 같은 플러그인을 열고 Figma 연결과 실행 정보 조회가 허용된 경우 [필수 시작 검사](#automatic-startup)를 실행합니다.
 
 ```sh
+"$PY" -B "$PLUGIN_ROOT/tools/figma_control.py" serve --workspace "$WORKSPACE"
+```
+
+시작 검사에 통과하면 아래 예제로 워크숍 안내 게시판과 일정표 두 안을 생성하고 검토 작업을 준비합니다. 초기 상태는 `NATIVE_REVIEW_PENDING`입니다. 연결만 확인하려면 예제를 생략할 수 있습니다.
+
+```sh
+"$PY" -B "$PLUGIN_ROOT/examples/native-direction-review/demo.py" --out ../workshop-run
+PROJECT="$(cd ../workshop-run && pwd)"
+"$PY" -B "$PLUGIN_ROOT/tools/design_actions.py" status --manifest "$PROJECT/review/directions.json"
 "$PY" -B "$PLUGIN_ROOT/tools/figma_workspace.py" prepare \
   --workspace "$WORKSPACE" --key workshop-review --title "워크숍 시안 검토" \
   --project "워크숍" --kind review -- \
@@ -407,13 +422,6 @@ WORKSPACE="/내/비공개/Figma-Flow-Workspace"
 ```
 
 Codex는 작업을 요청한 기본 채팅의 `CODEX_THREAD_ID`를 기록하며 하위 실행용 임의 ID로 바꾸지 않습니다. 일반 셸에서는 실제 채팅 UUID를 `prepare --thread-id UUID`로 지정할 수 있습니다. 둘 다 없으면 오프라인 작업으로 준비되고 **대화 미연결**로 표시됩니다. 잘못된 UUID는 거부하며 임의의 ID를 만들지 않습니다. 명령의 `--` 뒤에는 해당 종류의 생성기 **옵션만** 전달합니다. `--out`·`--plugin-id`·`--web-module`은 작업공간 도구가 관리합니다.
-
-1. Figma Desktop에서 4단계에 잠깐 만들었던 ID 발급용 임시 템플릿(`Figma Flow ID 발급용`)이 개발 메뉴에 남아 있다면 우클릭(또는 개발 플러그인 관리)으로 목록에서 제거합니다.
-2. **플러그인 → 개발 → 매니페스트에서 플러그인 가져오기…**를 선택하고 고정 경로의 **`WORKSPACE/manifest.json`** 하나만 한 번 등록합니다. 내부 `.generations`의 파일이나 개별 작업 manifest를 대신 등록하지 않습니다.
-3. 같은 ID의 템플릿을 이미 등록했다가 교체할 때는 실제 등록 경로와 ID를 먼저 대조하고 고정 `WORKSPACE/manifest.json`으로 등록 경로를 맞춥니다. 다른 플러그인 폴더를 덮어쓰지 않습니다.
-4. 개발 메뉴에서 **Figma Flow**를 열고 열린 상태로 둡니다. 여러 Design 탭을 동시에 쓰려면 각 탭에서 같은 **Figma Flow**를 열어 두면 됩니다. Codex가 작업을 준비·실행하며 패널에서 **연결 정보**의 `플러그인 ID · 제어 포트 · 세대`로 올바른 등록본인지 바로 확인할 수 있습니다.
-
-![Figma 파일 선택 창에서 manifest를 등록하는 위치](images/manifest-picker.png)
 
 같은 작업 키의 입력이 같으면 재시도는 같은 작업을 유지합니다. 바뀐 원본으로 교체할 때는 `list`가 표시한 현재 revision을 **`--replace-expected REVISION`**에 전달합니다. 작업공간 manifest와 Figma ID는 유지하고 열린 이전 창을 닫아 다시 실행합니다.
 
@@ -912,8 +920,8 @@ Figma Flow가 사용하는 격리 브라우저에서는 `localhost`와 `127.0.0.
 빈 폴더 또는 기존 클론의 새 Codex 채팅에서 복사해 사용합니다. 첫 설치 전에는 스킬이 아직 없으므로 일반 요청으로 시작합니다.
 
 ```text
-선택한 공개 릴리스 태그의 Figma Flow를 설치하고 실제 Figma 연결 테스트까지 진행해 줘.
-저장소는 https://github.com/jonsoku-dev/figma-flow.git이고 정본 안내는 docs/guide.md야.
+이 호스트에 등록된 조직 지정 Figma Flow 마켓플레이스의 최신 안정 릴리스를 설치하고 실제 Figma 연결 테스트까지 진행해 줘.
+출처는 Codex 마켓플레이스 목록 또는 조직 관리자가 지정한 주소를 확인하고 docs/guide.md를 따라.
 기존 작업·설치·작업공간 ID를 보존하고, 실제 installedPath와 버전을 확인한 뒤 설치된 figma-plugin-setup 스킬로 이어가.
 CLI·파일 작업은 네가 하고 Figma Flow 최초 등록과 실행은 내가 할게. 실행 세션마다 한 번 연 뒤 localhost 제어로 진행해.
 회사 npm이 필요할 때만 정확한 HTTPS URL과 전체 미러/스코프를 확인하고 인증값은 요청하지 마.
@@ -946,30 +954,27 @@ npm ping --registry="$REGISTRY_URL"
 
 <a id="automatic-startup"></a>
 
-## 매번 시작할 때 최신 플러그인 확인
+## 제품 작업을 시작할 때 필수 검사
 
-Codex 작업 시작마다 두 플러그인의 상태를 함께 확인합니다. 등록된 원본의 최신 안정 태그와 실제 설치 파일을 대조한 뒤 안전한 경우 Codex 패키지와 Figma 실행 파일·준비된 작업을 갱신합니다. 이 자동 확인·단일안·사람용 스펙 경로는 0.26.0에 포함됩니다. 기존 설치는 실제 설치 파일과 실행본을 확인한 뒤 갱신합니다. Codex 앱이나 Figma 앱의 버전을 바꾸는 기능은 아닙니다. 아래 명령의 `PLUGIN_ROOT`는 현재 호스트가 반환한 실제 설치 경로입니다.
+로컬·웹·텍스트 전용 결과를 포함한 모든 Figma Flow 제품 작업은 시작 전에 조직 지정 마켓플레이스의 최신 안정 릴리스와 실제 Figma 실행을 확인합니다. 아래 명령은 현재 요청에서 등록 작업공간의 Figma 연결과 실행 정보 조회가 허용된 경우에만 실행합니다. `PLUGIN_ROOT`는 호스트가 반환한 실제 Codex 설치 경로입니다.
 
 ```sh
-# Figma 작업이 허용된 세션
-"$PY" -B "$PLUGIN_ROOT/tools/plugin_startup.py" ensure \
-  --figma-access allowed --workspace "$WORKSPACE"
-# 로컬/텍스트 전용 또는 Figma 접근이 금지된 세션
-"$PY" -B "$PLUGIN_ROOT/tools/plugin_startup.py" ensure --figma-access forbidden
-# 설치를 바꾸지 않는 점검은 ensure 대신 check
+"$PY" -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"
 ```
 
-호스트 명령 실패에 `diagnostic`이 있으면 `stage`에서 실패 단계, `kind`에서 실행 파일 누락(`executable-missing`), 시간 초과(`command-timeout`), 비정상 종료(`command-failed`)를 확인할 수 있습니다. 비정상 종료에는 숫자 `exit_code`가 포함됩니다. `action`의 안내에 따라 원인을 확인합니다. `update-failed-recovery-required`이면 재시도 전에 보존된 복구 경로와 설치 상태를 확인합니다.
+종료 코드 0일 때만 실제 설치 경로에서 요청된 준비·분석·생성·실행을 시작합니다. 검사에는 최신 안정 릴리스의 설치 근거, 현재 서비스에 연결된 실제 Figma 플러그인의 버전·구현·generation을 증명하는 최신 인증 응답이 필요합니다. 선택 레이어나 디자인 값의 확인은 해당 작업의 실제 읽기로 검증합니다. 설치 파일·메뉴·서비스 상태만 확인했거나 Figma 연결·조회가 금지되었으면 작업은 차단됩니다.
 
-버전 고정, 개발 체크아웃·사용자 변경, 출처 불명, 공유 marketplace, 오프라인·인증 실패, 실행 중이거나 결과가 불확실한 작업, 변경된 입력은 예외로 남깁니다. 사내 복제본을 공개 upstream으로 바꾸지 않습니다. `--authority`는 확인한 원래 출처가 있을 때만 지정합니다. 정상 업데이트는 제거 전에 이전 설치의 독립적인 복구 사본을 검증합니다. 등록할 릴리스와 복구 사본은 임시 폴더 밖의 사용자 전용 영구 상태 폴더에 보관하며, 일반 임시 폴더 정리로 지워지지 않습니다. 실패하면 원래 바이트를 복원하고 예외를 보고합니다. Git 등록의 복구에 로컬 사본을 사용하면 그 변경과 원래 authority/SHA를 기록합니다. 복구 근거가 없으면 제거 전에 중단합니다.
+차단된 경우 종료 코드와 결과의 원인·다음 조치를 확인하고 허용된 진단·업데이트·복구만 진행합니다. 설치를 바꾸지 않는 진단은 `check`, 안전한 원본과 작업공간이 확인된 갱신은 `ensure`, 실제 실행본 진단은 `native`를 사용합니다. 접근 금지·미확인 상태에서는 Figma 작업공간 파일·서버·연결·읽기·갱신에 접근하지 않습니다. 내장 문서와 설치 복구 도움말은 사용할 수 있습니다. 복구 후 `require`를 다시 실행합니다.
 
-Codex 갱신 결과가 `current` 또는 `updated`일 때만 Figma 파일 갱신을 진행합니다. `--figma-access forbidden`은 Figma 작업공간·연결·읽기·갱신을 실행하지 않습니다. 성공 후에는 반환한 실제 설치 경로에서 다음 명령을 실행합니다. 파일이 최신이어도 열린 Figma 플러그인이 최신이라는 뜻은 아닙니다. 같은 고정 플러그인을 다시 열고 인증된 실행 버전·코드 해시·generation을 확인합니다. 오래되었거나 버전을 보내지 않는 실행기는 쓰기를 거부합니다. 실제 실행 확인 전에는 `loaded: unverified`로 남깁니다.
+`diagnostic`에는 실패 단계(`stage`), 오류 종류(`kind`), 다음 조치(`action`)가 표시됩니다. `update-failed-recovery-required`이면 재시도 전에 보존된 복구 경로와 설치 상태를 확인합니다. 구버전에서 `require`를 지원하지 않으면 [업데이트와 되돌리기](#updates)에 따라 승인된 소스에서 최신판을 설치하고 새 채팅으로 이어갑니다. 과거에 설치한 실행 파일의 동작은 새 저장소의 시작 계약으로 소급 제어할 수 없습니다.
+
+갱신은 확인된 출처와 기존 workspace/manifest/ID를 유지하고 복구 사본을 검증한 뒤 수행합니다. 고정 버전, 실행 중·불확실 작업, 모르는 출처, 변경된 입력, 인증 실패, 오프라인은 갱신 조건을 확인하는 동안 차단 상태로 남습니다. 회사 배포본을 다른 소스로 교체하지 않습니다. Figma가 구버전을 계속 실행 중이면 사용자가 같은 고정 플러그인을 다시 열고, 필요하면 해당 작업공간의 서비스만 현재 설치본으로 다시 시작합니다.
 
 <a id="updates"></a>
 
 ## 업데이트와 되돌리기
 
-1. `marketplace list`의 소스, `plugin list`의 버전·활성, `plugin add --json`이 반환했던 설치 경로와 workspace 전체(숨김 `.generations` 포함), 고정 manifest·ID·등록 경로, 작업 키/revision, 실제 Figma 페이지·선택·읽기 자료를 보존합니다. 캐시 경로만으로는 재설치 가능한 롤백 사본이 되지 않으므로 이전의 깨끗한 소스와 태그도 확보합니다.
+1. `codex plugin marketplace list --json`에서 조직 지정 이름을 `MARKETPLACE`로 확인하고 그 소스와 `codex plugin list --json`의 버전·활성, `plugin add --json`이 반환했던 설치 경로와 workspace 전체(숨김 `.generations` 포함), 고정 manifest·ID·등록 경로, 작업 키/revision, 실제 Figma 페이지·선택·읽기 자료를 보존합니다. 캐시 경로만으로는 재설치 가능한 롤백 사본이 되지 않으므로 이전의 깨끗한 소스와 태그도 확보합니다.
 2. [변경 기록](../CHANGELOG.md)과 실제 정식 릴리스 또는 지정한 회사 릴리스를 확인하고 새 전용 클론에 받습니다. `main`이나 태그 문자열 정렬을 최신 배포판으로 간주하지 않습니다. 기존 작업에서 강제 checkout·reset·stash를 하지 않습니다.
 3. 현재 `codex plugin ... --help`를 확인해 정확한 소스만 갱신합니다. `marketplace upgrade NAME`은 소스 갱신이며 설치 캐시 교체를 보장하지 않습니다. 태그를 바꿀 때는 새 클론을 등록하거나 지원되는 ref 변경 절차를 사용합니다. 이전 소스를 기록하고 필요하면 해당 marketplace만 remove/add합니다. 새 소스와 롤백 수단을 준비한 뒤 해당 플러그인만 재설치합니다.
 
@@ -1153,9 +1158,9 @@ tar -xf "$PRIVATE_DIR/release.tar" -C "$PRIVATE_DIR"
 
 ## English quick start
 
-This guide follows the exact published release tag selected for installation. Compare the tag with both plugin manifests at the returned `installedPath`; the version string alone does not prove publication, installation or native acceptance. See the [acceptance matrix](development-roadmap/FINAL_ACCEPTANCE.md) and historical verification records ([P0 reference acceptance](next-roadmap/p0-reference-acceptance.md), [P1 acceptance](next-roadmap/p1-acceptance.md), [P2 Wave 1 acceptance](next-roadmap/p2-wave1-acceptance.md)). **Historical 0.36.0 verification snapshot:** recorded P0 reference separation, P1 Design-only (`editorType: ["figma"]`) NF-01 family/NF-03 history expansion, and P2 Wave 1 fresh-read baselines alongside `0.35.0` G1 source regeneration (`apps/little-hands/design/source.py`, preserving explicit IDs, adopted tokens, authored links, and `retained_without_source` orphan candidates across blocked CSS epochs and retries); FAQ mobile keyboard, complex render fidelity, and incremental native read remained `proposed`. Verified `0.35.0` FAQ and P0 presentation proofs remain preserved with no new P2 playback claim or expanded coverage; remote cloud sync and physical-device coverage remain out of scope.
+Compare the latest stable release from the organization-designated marketplace with both plugin manifests at the returned `installedPath`; the version string alone does not prove publication, installation or native acceptance. See the [acceptance matrix](development-roadmap/FINAL_ACCEPTANCE.md) and historical verification records ([P0 reference acceptance](next-roadmap/p0-reference-acceptance.md), [P1 acceptance](next-roadmap/p1-acceptance.md), [P2 Wave 1 acceptance](next-roadmap/p2-wave1-acceptance.md)). **Historical 0.36.0 verification snapshot:** recorded P0 reference separation, P1 Design-only (`editorType: ["figma"]`) NF-01 family/NF-03 history expansion, and P2 Wave 1 fresh-read baselines alongside `0.35.0` G1 source regeneration (`apps/little-hands/design/source.py`, preserving explicit IDs, adopted tokens, authored links, and `retained_without_source` orphan candidates across blocked CSS epochs and retries); FAQ mobile keyboard, complex render fidelity, and incremental native read remained `proposed`. Verified `0.35.0` FAQ and P0 presentation proofs remain preserved with no new P2 playback claim or expanded coverage; remote cloud sync and physical-device coverage remain out of scope.
 
-At each workflow start, check and safely update both plugin packages/runtime files from the exact registered source. Pins, active work, unknown source, offline/auth failures and forbidden Figma access are explicit exceptions; actual loaded runtime remains separately verified. A concrete direction uses one `direct` draft; `compare` is for requested alternatives. Human specifications come from graph meaning and appear outside artwork, with technical ownership retained separately. [Startup](#automatic-startup) · [Readable specifications](#readable-specifications) · [Direction contract](../skills/figma-flow/references/direction-selection.md).
+Every Figma Flow workflow, including local and text-only delivery, requires a successful startup check of the latest stable package from the organization's designated marketplace and the running Figma plugin, using a fresh authenticated response from the registered workspace. With permission to connect and check the runtime, run `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"` from the actual installed path. If access is forbidden or the check fails, use documentation and authorized diagnostics, update or repair. Rerun the check before starting work. A concrete direction uses one `direct` draft; `compare` is for requested alternatives. Human specifications come from graph meaning and appear outside artwork, with technical ownership retained separately. [Startup](#automatic-startup) · [Readable specifications](#readable-specifications) · [Direction contract](../skills/figma-flow/references/direction-selection.md).
 
 Version 0.24.1 checks the running local server before queueing every run, including --no-wait. Restart only this workspace's service with the current installed tools if the version, implementation or capability check fails. Full native discovery imports must match the pairing marker before writing graph or web files.
 
@@ -1173,6 +1178,8 @@ Codex retrieves and verifies the actual readback while local control is connecte
 
 ## Install once
 
+This example applies when your organization designates the first-party distribution. Otherwise use your organization's approved source and the marketplace name reported by the host.
+
 ```sh
 RELEASE_TAG=vX.Y.Z # Set this to the exact published release tag you intend to install.
 git clone --branch "$RELEASE_TAG" https://github.com/jonsoku-dev/figma-flow.git
@@ -1188,9 +1195,6 @@ Reuse your workspace if it exists. Otherwise obtain your own ID in Figma Desktop
 
 ```sh
 python3 tools/figma_workspace.py init --workspace PRIVATE_DIR --id-from OWN_MANIFEST.json
-python3 tools/figma_workspace.py prepare --workspace PRIVATE_DIR \
-  --key invite-discovery --title "Invite baseline" --project "Invite" --kind discover -- \
-  --file-key FILE --page-id PAGE
 ```
 
 Replace placeholders with actual paths and native scope. Register only `PRIVATE_DIR/manifest.json`. Keep the complete private directory, including hidden generations. Private plugin data is tied to its original Figma plugin ID; changing an ID does not migrate ownership. [Full identity and migration guidance](#5-고정-작업공간-등록과-검토-작업-준비).
@@ -1207,7 +1211,7 @@ python3 -B tools/figma_workspace.py refresh --workspace PRIVATE_DIR
 python3 -B tools/figma_control.py serve --workspace PRIVATE_DIR
 ```
 
-Launch Figma Flow in the target file. Keep the viewer open while Codex runs commands.
+Launch Figma Flow in the target file. Keep the viewer open and pass the [required startup check](#automatic-startup) before preparing or running work.
 
 Read the current context and profile from Codex:
 
@@ -1366,9 +1370,9 @@ For updates, preserve the old source and complete workspace, install the chosen 
 
 ## 日本語クイックスタート
 
-このガイドはインストール対象として選んだ公開タグに従います。返された `installedPath` の両方の plugin manifest とタグを照合してください。バージョン文字列だけでは公開・インストール・native受入を証明しません。[受入表](development-roadmap/FINAL_ACCEPTANCE.md)と過去の検証記録（[P0 参照分離](next-roadmap/p0-reference-acceptance.md) · [P1 受入](next-roadmap/p1-acceptance.md) · [P2 1次基準線](next-roadmap/p2-wave1-acceptance.md)）で確認します。**過去の0.36.0検証スナップショット:** Design-only（`editorType: ["figma"]`）の正本グラフ経路における P0/P1/P2 1次成果と `0.35.0` G1 ソース再生成が記録されました。FAQ モバイルキーボード・複合レンダー精度・増分読み込みは当時 `proposed` でした。検証済みの `0.35.0` FAQ・P0 プレゼンテーション再生証明は維持され、P2 での新たな再生主張・拡張はありません。クラウド同期と実機検証は対象外でした。
+組織指定のマーケットプレイスの最新安定版と、返された `installedPath` の両方の plugin manifest を照合してください。バージョン文字列だけでは公開・インストール・native受入を証明しません。[受入表](development-roadmap/FINAL_ACCEPTANCE.md)と過去の検証記録（[P0 参照分離](next-roadmap/p0-reference-acceptance.md) · [P1 受入](next-roadmap/p1-acceptance.md) · [P2 1次基準線](next-roadmap/p2-wave1-acceptance.md)）で確認します。**過去の0.36.0検証スナップショット:** Design-only（`editorType: ["figma"]`）の正本グラフ経路における P0/P1/P2 1次成果と `0.35.0` G1 ソース再生成が記録されました。FAQ モバイルキーボード・複合レンダー精度・増分読み込みは当時 `proposed` でした。検証済みの `0.35.0` FAQ・P0 プレゼンテーション再生証明は維持され、P2 での新たな再生主張・拡張はありません。クラウド同期と実機検証は対象外でした。
 
-各作業の開始時に、登録済みの正確な配布元から Codex パッケージと Figma 実行ファイルを確認し、安全な場合は更新します。バージョン固定・実行中・配布元不明・オフライン・認証失敗・Figma アクセス禁止は例外として記録し、実際に読み込まれた実行版は別途確認します。具体的な方向指定は `direct` 一案、比較の依頼は `compare` を使います。説明は graph の意味から生成して画面の外に表示し、技術情報と所有権は別に保持します。[開始時の確認](#automatic-startup) · [説明の契約](#readable-specifications) · [方向の契約](../skills/figma-flow/references/direction-selection.md)。
+ローカルやテキストのみの成果物を含め、すべての Figma Flow 作業には開始時の確認が必要です。組織指定のマーケットプレイスの最新安定版、登録済みワークスペースで実行中の Figma プラグインから最新の認証済み応答を確認します。対象ワークスペースへの接続と実行情報の取得が許可されている場合に限り、実際のインストール先から `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"` を実行します。アクセスが禁止されている場合や確認に失敗した場合、ドキュメントと許可された範囲の診断・更新・復旧を利用できます。作業は再確認が成功してから開始します。具体的な方向指定は `direct` 一案、比較の依頼は `compare` を使います。説明は graph の意味から生成して画面の外に表示し、技術情報と所有権は別に保持します。[開始時の確認](#automatic-startup) · [説明の契約](#readable-specifications) · [方向の契約](../skills/figma-flow/references/direction-selection.md)。
 
 0.25.0 の `graph_sync.py probe --component ID` と `combine-web --proof ACTUAL.json` は、画面切替や表示幅ごとに存在するコンポーネントの実測を結合します。全宣言の実測が必要で、不足・競合・古いグラフは拒否します。元の JSON とハッシュも pairing 時に再確認するため、元ファイルを保存してください。通常の probe と最終 pairing は全範囲を要求します。[コマンドとアイコンボタンの配置](#multi-screen-web-proof)。
 
@@ -1392,6 +1396,8 @@ For updates, preserve the old source and complete workspace, install the chosen 
 
 ## 初回だけ登録
 
+次のコマンドは、組織が公式配布元を指定している場合の例です。別の配布元が指定されている場合は、その配布元とホストが返すマーケットプレイス名を使用してください。
+
 ```sh
 RELEASE_TAG=vX.Y.Z # インストールする公開タグを指定します。
 git clone --branch "$RELEASE_TAG" https://github.com/jonsoku-dev/figma-flow.git
@@ -1407,9 +1413,6 @@ codex plugin list --marketplace figma-flow-local
 
 ```sh
 python3 tools/figma_workspace.py init --workspace PRIVATE_DIR --id-from OWN_MANIFEST.json
-python3 tools/figma_workspace.py prepare --workspace PRIVATE_DIR \
-  --key invite-discovery --title "招待画面の基準" --project "招待" --kind discover -- \
-  --file-key FILE --page-id PAGE
 ```
 
 プレースホルダーは実際のパス・対象に置き換えます。Figma に登録するのは `PRIVATE_DIR/manifest.json` だけです。隠し generation を含むフォルダー全体を保管してください。private plugin data は元のプラグイン ID に属します。ID の書き換えは所有権の移行になりません。[ID と移行の詳細](#5-고정-작업공간-등록과-검토-작업-준비)。
@@ -1426,7 +1429,7 @@ python3 -B tools/figma_workspace.py refresh --workspace PRIVATE_DIR
 python3 -B tools/figma_control.py serve --workspace PRIVATE_DIR
 ```
 
-対象ファイルで Figma Flow を起動し、Codex がコマンドを実行する間はビューアを開いたままにします。
+対象ファイルで Figma Flow を起動します。ビューアを開いたまま[必須の起動確認](#automatic-startup)を通過してから、作業を準備・実行します。
 
 Codex から現在の文脈とプロファイルを読み取ります。
 

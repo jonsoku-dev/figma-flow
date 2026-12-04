@@ -2,6 +2,8 @@
 
 ## 제품 범위
 
+Codex의 Figma Flow 제품 작업은 로컬·텍스트 전용 결과를 포함해 [필수 시작 검사](docs/guide.md#automatic-startup)를 먼저 통과해야 한다. 현재 요청에서 Figma 연결과 실행 정보 조회가 허용된 경우에만 실제 설치본의 `python3 -B "$PLUGIN_ROOT/tools/plugin_startup.py" require --figma-access allowed --workspace "$WORKSPACE"`를 실행한다. 차단 시 허용된 진단·업데이트·복구 및 읽기 전용 도움말을 사용할 수 있다. 저장소 자체의 유지보수와 합성 테스트는 개발 경로다.
+
 현재 등록 작업공간은 Codex 중심 릴레이·뷰어다. 요청·선택 확인·승인·프로필 설정·이력과 결과 전달은 Codex에서 수행한다. Figma 패널에 별도 대화 입력, 작업 관리, 프로필 작성 또는 중복 승인을 추가하지 않는다. [중계 계약](specs/codex-relay/spec.md)의 현재 맥락과 서명된 작업 범위를 확인한다.
 
 [제품 헌법](CONSTITUTION.md)과 [Design 전용 설계서](specs/design-specialization/spec.md)를 먼저 적용한다. 신규 기능·리팩터링·성능 개선에는 실제 Figma Design 편집 또는 검토 시나리오와 정본 graph의 인수 조건을 연결한다. 다른 편집기용 코드·메뉴·SDK 생성기·테스트 앱을 추가하거나 복구하지 않는다. 편집기 범위는 `python3 -B -m unittest tests.test_design_specialization`으로 확인한다.

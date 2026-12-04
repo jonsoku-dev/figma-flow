@@ -2,15 +2,15 @@
 
 > Figma Flow를 설치하고 등록된 Design 파일에서 선택한 레이어를 실제로 읽습니다.
 
-첫 연결에서는 연습용 Design 파일에서 레이어 하나의 위치와 크기를 읽습니다. 같은 컴퓨터에서 Codex와 Figma Desktop을 실행하고 편집할 수 있는 Figma Design 파일을 준비하세요. 아래 등록 작업공간 CLI는 macOS와 Linux의 POSIX 파일 보호를 사용합니다. Windows에서는 [설치 환경 안내](https://github.com/jonsoku-dev/figma-flow/blob/v1.6.1/docs/guide.md#environment)에서 지원되는 경로를 확인하세요.
+첫 연결에서는 연습용 Design 파일에서 레이어 하나의 위치와 크기를 읽습니다. 같은 컴퓨터에서 Codex와 Figma Desktop을 실행하고 편집할 수 있는 Figma Design 파일을 준비하세요. 아래 등록 작업공간 CLI는 macOS와 Linux의 POSIX 파일 보호를 사용합니다. Windows에서는 [설치 환경 안내](https://github.com/jonsoku-dev/figma-flow/blob/v1.7.0/docs/guide.md#environment)에서 지원되는 경로를 확인하세요.
 
 ## Codex에 설치 맡기기
 
-[공개 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases)에서 사용할 태그를 확인합니다. 기존 클론이나 빈 폴더를 Codex에서 열고 새 대화에 다음처럼 요청하세요. 이 예시는 `v1.6.1`을 사용합니다.
+조직에서 지정한 마켓플레이스의 최신 안정 릴리스를 사용합니다. 공식 마켓플레이스를 쓰는 경우 이 문서의 버전은 `v1.7.0`입니다. [공식 릴리스 목록](https://github.com/jonsoku-dev/figma-flow/releases) Codex에 설치나 기존 설치의 복구를 다음처럼 요청할 수 있습니다.
 
-> `https://github.com/jonsoku-dev/figma-flow.git`의 `v1.6.1`을 설치해 줘. `docs/guide.md`를 따라 실제 설치 경로(`installedPath`)와 버전을 확인하고, 기존 Figma Flow 작업공간이 있으면 그대로 사용해. Figma에서 내가 할 단계만 알려 주고 선택한 레이어 하나의 실제 읽기까지 확인해 줘.
+> 이 호스트에 등록된 조직 지정 Figma Flow 마켓플레이스를 확인하고 최신 안정 릴리스를 설치해 줘. 실제 설치 경로와 기존 작업공간을 확인하고, Figma에서 내가 할 등록·실행 단계를 알려 줘.
 
-설치 후에는 Codex에서 새 대화를 열어 **$figma-plugin-setup**으로 이어갈 수 있습니다. Codex는 먼저 `figma_control.py setup-status`로 기억된 작업공간과 서버 상태를 확인합니다. 이미 구성한 작업공간은 같은 ID와 등록 경로를 사용합니다.
+설치 후 Codex 새 대화에서 **$figma-plugin-setup**으로 이어갈 수 있습니다. 등록된 작업공간은 같은 ID와 등록 경로를 사용합니다. 각 작업에 앞서 Codex는 승인된 Figma 연결과 실제 실행 정보로 필수 시작 검사(`plugin_startup.py require`)를 통과해야 합니다. 로컬 결과만 만드는 작업에도 적용되며, 차단 시 문서와 허용된 진단·업데이트·복구 안내를 사용할 수 있습니다.
 
 ## 처음 한 번만 등록하기
 

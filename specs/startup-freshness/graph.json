@@ -7,7 +7,7 @@
       "title": "Check both plugin installations at workflow start",
       "status": "observed",
       "source": "request.md",
-      "detail": "Every plugin workflow starts by checking and safely ensuring that the Codex package and Figma runtime files are current; exceptions are explicit and bounded."
+      "detail": "Every supported product workflow, including local-only work, starts only after require verifies the current package and actually loaded Figma runtime."
     },
     {
       "id": "REQ-UPDATE-02",
@@ -15,7 +15,7 @@
       "title": "Prove exact plugin source authority",
       "status": "observed",
       "source": "request.md",
-      "detail": "Identify the exact plugin name and its registered Git URI or private provenance. Never guess a public upstream from similar names or installed files."
+      "detail": "Verify the latest stable release from the organization-designated marketplace, exact installed plugin identity and registered Git URI or private provenance."
     },
     {
       "id": "REQ-UPDATE-03",
@@ -39,7 +39,7 @@
       "title": "Replay startup inputs and block uncertain writes",
       "status": "observed",
       "source": "request.md",
-      "detail": "Persist and replay startup arguments, input pins, and nested source inputs privately. Pin, development, offline, authentication, claimed/uncertain state, unknown source, or forbidden access are explicit exceptions; stale or versionless runtime state blocks writes. Reopen the same plugin only when Desktop did not reload it."
+      "detail": "Preserve private replay inputs. Pin, development, offline, auth, claimed or uncertain work, unknown source and forbidden access can block admission. Authorized diagnostics, updating, repair and documentation remain available."
     },
     {
       "id": "SCR-UPDATE-01",
@@ -51,7 +51,7 @@
     {
       "id": "ACT-UPDATE-01",
       "type": "action",
-      "title": "Check and safely ensure package/runtime freshness",
+      "title": "Require verified package and native runtime before workflow entry",
       "status": "planned",
       "source": "screen-spec.md",
       "source_screen": "SCR-UPDATE-01",
@@ -60,7 +60,7 @@
     {
       "id": "CODE-UPDATE-01",
       "type": "code",
-      "title": "Startup check and safe ensure implementation",
+      "title": "Required startup admission and recovery CLI",
       "status": "unverified",
       "source": "../../tools/plugin_startup.py",
       "detail": "File exists; this registration does not assert its execution or native effects."
@@ -100,7 +100,7 @@
     {
       "id": "AC-UPDATE-01",
       "type": "acceptance",
-      "title": "At each workflow start, check and safely ensure both the Codex package and Figma runtime files, unless a recorded exception applies.",
+      "title": "Every supported product workflow, including local-only work, starts only after the required startup command succeeds.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -108,7 +108,7 @@
     {
       "id": "AC-UPDATE-02",
       "type": "acceptance",
-      "title": "Keep pin, development, offline, authentication, claimed/uncertain, unknown-source, and forbidden-Figma-access exceptions explicit; do not auto-update through them.",
+      "title": "Blocked states remain explicit. Preserve unsafe-to-update installations and workspaces.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -116,7 +116,7 @@
     {
       "id": "AC-UPDATE-03",
       "type": "acceptance",
-      "title": "Require the exact registered plugin name and Git URI/private provenance; do not infer authority from a public upstream or installed version.",
+      "title": "Require the latest stable release from the organization-designated marketplace and verify its exact registered authority.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -132,7 +132,7 @@
     {
       "id": "AC-UPDATE-05",
       "type": "acceptance",
-      "title": "Determine the loaded Figma version from authenticated runtime information, with a fresh runtime generation/digest; package/server/filesystem versions alone cannot authorize writes.",
+      "title": "Require fresh authenticated Figma runtime identity and generation/digest for workflow entry.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."
@@ -148,7 +148,7 @@
     {
       "id": "AC-UPDATE-07",
       "type": "acceptance",
-      "title": "When Figma access is forbidden, keep native/server/cache/install/deploy state unverified; local checks and mock tests cannot be reported as actual Figma proof.",
+      "title": "Forbidden Figma access blocks product work without accessing Figma, while allowing authorized diagnostics and documentation.",
       "status": "unverified",
       "source": "spec.md",
       "detail": "Acceptance source is registered. No Figma runtime/server/cache/install/deploy inspection was performed; actual native proof remains blocked/unverified."

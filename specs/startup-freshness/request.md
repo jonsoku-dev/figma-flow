@@ -9,3 +9,8 @@ This excerpt records the requested policy; it is not proof of execution or nativ
 ## Stale prepared tasks · 2026-11-12
 
 The user authorized safe consolidation and cleanup, preserving backups and existing work, and allowed plugin changes when the workflow was broken. During actual verification, the normal review verifier updated its manifest; a later graph specification correction also changed a pinned source. Those obsolete tasks then blocked publication of unrelated fresh tasks. Explicit revision-checked task retirement is the bounded implementation requirement derived from that observed failure. It preserves the original artifacts and does not waive source freshness.
+
+
+## Required workflow admission
+
+The current request requires every supported Figma Flow product workflow, including local-only work, to begin only after the organization marketplace's latest stable release and the running Figma plugin are verified. Older installations and missing or unknown evidence block work. Authorized update, repair and documentation remain available. Figma access forbidden for the current task cannot be inferred or replaced by a local result.
