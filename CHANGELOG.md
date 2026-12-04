@@ -1,8 +1,8 @@
 # 변경 기록
 
-## 미출시
+## 1.8.0 · 2026-12-04
 
-- 공개 릴리스 ZIP을 조직 저장소로 가져오는 배포를 지원합니다. 정본 서명과 조직 CI 서명을 검증하고, 설치 파일과 ZIP에서 같은 파일 목록·실행 권한·해시를 확인합니다. [조직 CI 설정](CONTRIBUTING.md#signed-snapshot-distribution) · [검증 기록](docs/llm-wiki/releases.md#unreleased-signed-snapshot)
+- 공개 릴리스 ZIP을 조직 저장소로 가져오는 배포를 지원합니다. 정본 서명과 조직 CI 서명을 검증하고, 설치 파일과 ZIP에서 같은 파일 목록·실행 권한·해시를 확인합니다. [조직 CI 설정](CONTRIBUTING.md#signed-snapshot-distribution) · [검증 기록](docs/llm-wiki/releases.md#v1.8.0)
 
 ## 1.7.0 · 2026-12-04
 

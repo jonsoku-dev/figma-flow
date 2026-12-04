@@ -9,7 +9,7 @@ description: Figma Flow をインストールし、登録した Design ファイ
 
 ## Codex にインストールを依頼する
 
-組織版は公式の最新公開安定版と同じバージョンを使います。Git の履歴または[署名付きスナップショット](https://github.com/jonsoku-dev/figma-flow/blob/main/CONTRIBUTING.md#signed-snapshot-distribution)で配布元を確認します。署名の検証に使う信頼ファイルは、運用担当者がパッケージの外部に用意します。バージョンが古い場合や配布元を確認できない場合は、組織の管理者に更新を依頼してください。公式マーケットプレイスを使用する場合、このガイドの対象は `v1.7.0` です。[公式リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)
+組織版は公式の最新公開安定版と同じバージョンを使います。Git の履歴または[署名付きスナップショット](https://github.com/jonsoku-dev/figma-flow/blob/main/CONTRIBUTING.md#signed-snapshot-distribution)で配布元を確認します。署名の検証に使う信頼ファイルは、運用担当者がパッケージの外部に用意します。バージョンが古い場合や配布元を確認できない場合は、組織の管理者に更新を依頼してください。公式マーケットプレイスを使用する場合、このガイドの対象は `v1.8.0` です。[公式リリース一覧](https://github.com/jonsoku-dev/figma-flow/releases)
 
 組織指定のマーケットプレイスから最新安定版を使います。Codex にインストールや復旧を依頼できます。
 
