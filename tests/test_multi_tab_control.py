@@ -27,6 +27,9 @@ from test_graph_sync import fixture as graph_fixture
 @unittest.skipUnless(os.name == 'posix', 'Private workspace requires POSIX')
 class MultiTabControlTests(unittest.TestCase):
     def setUp(self):
+        authority = patch.object(control.plugin_startup, 'require_current', return_value={'status': 'ready'})
+        self.release_check = authority.start()
+        self.addCleanup(authority.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)

@@ -22,7 +22,8 @@ class PublishGuardTests(unittest.TestCase):
         prepared = self.prepare()
         control.enable(self.path, 49198)
         request = control.enqueue(self.path, 'read-test', 'read', 'fixturefile', '12:1', prepared['revision'], 120)
-        claim = control.poll(self.path, {'session_id': 'synthetic-session', 'file_key': 'fixturefile', 'page_id': '12:1'})['operation']
+        claim = control.poll(self.path, {'session_id': 'synthetic-session', 'file_key': 'fixturefile', 'page_id': '12:1',
+                                     'runtime': workspace.current(self.path)['runtime']})['operation']
         self.assertEqual(claim['id'], request['id'])
         return request
 

@@ -41,7 +41,7 @@ class StartupTests(unittest.TestCase):
         self.old = package(self.root / 'old')
         self.new = package(self.root / 'new', '1.1.0')
         self.inventory = {'version':'1.0.0','installedPath':str(self.old),'marketplace':'company-private',
-            'marketplace_root':str(self.old),'source_type':'local','shared':False,'pin':None,'authority':'https://company.example/private/plugin'}
+            'marketplace_root':str(self.old),'source_type':'local','shared':False,'pin':None,'enabled':True,'authority':'https://company.example/private/plugin'}
         self.candidate = {'version':'1.1.0','authority':self.inventory['authority'],'path':str(self.new),
             'bytes':startup.source_bytes(self.new)}
         make_temp = tempfile.mkdtemp
@@ -164,6 +164,39 @@ class StartupTests(unittest.TestCase):
             with self.subTest(uri=uri), self.assertRaises(startup.ExceptionStatus):
                 startup.authority(uri)
 
+    def test_explicit_authority_requires_installed_provenance(self):
+        host = startup.HostAdapter(authority_url=self.inventory['authority'])
+        host.git = Mock(side_effect=AssertionError('unexpected network lookup'))
+        with self.assertRaisesRegex(startup.ExceptionStatus, 'unknown-source'):
+            host.candidate(None, {**self.inventory, 'authority': None})
+
+    def test_require_checks_current_shared_package_and_runtime(self):
+        adapter = self.adapter()
+        self.inventory['shared'] = True
+        adapter.candidate.return_value = {**self.candidate, 'version':'1.0.0', 'bytes':startup.source_bytes(self.old)}
+        runtime = {'version':'1.0.0', 'implementation':'a'*64, 'generation':'b'*32}
+        online = {'status':'files-current','loaded':'current-self-reported','server_online':True,'runtime':runtime}
+        for native, expected in ((online,'ready'), ({**online,'status':'files-updated'},'blocked'),
+                                 ({**online,'loaded':'unverified'},'blocked'),
+                                 ({**online,'runtime':{**runtime,'version':'0.9.0'}},'blocked')):
+            adapter.native.return_value = native
+            self.assertEqual(startup.require(adapter, workspace_path=self.root, figma_access='allowed')['status'],expected)
+        adapter.candidate.return_value = self.candidate
+        result = startup.require(adapter, workspace_path=self.root, figma_access='allowed')
+        self.assertEqual(result['status'],'blocked')
+        self.assertEqual(result['codex']['reason'],'shared-marketplace')
+        adapter.upgrade.assert_not_called()
+
+    def test_strict_update_requires_new_session_and_unknown_enabled_blocks(self):
+        adapter = self.adapter()
+        adapter.native.return_value = {'status':'files-current','loaded':'current-self-reported',
+            'server_online':True,'runtime':{'version':'1.1.0','implementation':'a'*64,'generation':'b'*32}}
+        result = startup.require(adapter, figma_access='allowed', workspace_path=self.root)
+        self.assertEqual((result['status'], result['reason']), ('blocked','restart-updated-package'))
+        del self.inventory['enabled']
+        result = startup.require(adapter, figma_access='allowed', workspace_path=self.root)
+        self.assertEqual(result['codex']['reason'], 'installed-plugin-not-enabled')
+
     def test_dirty_source_fails_before_network(self):
         host = startup.HostAdapter()
         host.git = Mock(return_value=' M runtime.py')
@@ -197,7 +230,8 @@ class StartupTests(unittest.TestCase):
                 if path.is_file():
                     archive.add(path,arcname=str(path.relative_to(self.new)))
         host = startup.HostAdapter()
-        host.git = Mock(side_effect=['',self.inventory['authority'], 'a'*40+'\trefs/tags/v1.1.0', 'a'*40])
+        tags = 'b'*40+'\trefs/tags/v1.1.0\n'+'a'*40+'\trefs/tags/v1.1.0^{}'
+        host.git = Mock(side_effect=['',self.inventory['authority'], tags, 'a'*40])
         host.command = Mock(side_effect=lambda args, **kwargs: stream.getvalue() if 'archive' in args else b'')
         with patch.object(startup.tempfile,'mkdtemp',return_value=str(self.root / 'snapshot')):
             (self.root / 'snapshot').mkdir()
@@ -207,6 +241,138 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(provenance['authority'],self.inventory['authority'])
         self.assertEqual(candidate['bytes'],startup.source_bytes(candidate['path']))
         self.assertFalse(any(args[0][0] == 'codex' for args in host.command.call_args_list))
+
+    def test_shared_tag_selects_only_registered_plugin_subdirectory(self):
+        market = self.root / 'shared'
+        plugin = package(market / 'plugins/flow')
+        source = {'source':'local', 'path':'./plugins/flow'}
+        descriptor = market / '.agents/plugins/marketplace.json'
+        descriptor.parent.mkdir(parents=True)
+        descriptor.write_text(json.dumps({'name':'company-private', 'plugins':[
+            {'name':'figma-flow', 'source':source}, {'name':'another-plugin'}]}))
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode='w') as archive:
+            for path in sorted(market.rglob('*')):
+                if path.is_file():
+                    archive.add(path, arcname=str(path.relative_to(market)))
+        host = startup.HostAdapter()
+        host.git = Mock(side_effect=['a'*40+'\trefs/tags/v1.0.0', 'a'*40])
+        host.command = Mock(side_effect=lambda args, **kwargs: stream.getvalue() if 'archive' in args else b'')
+        self.addCleanup(host.discard)
+        result = host.candidate(None, {**self.inventory, 'shared':True, 'package_source':source})
+        self.assertEqual(result['bytes'], startup.source_bytes(plugin))
+
+    def test_shared_upgrade_installs_only_verified_target_after_scoped_git_refresh(self):
+        root = self.root / 'market'
+        descriptor = root / '.agents/plugins/marketplace.json'
+        descriptor.parent.mkdir(parents=True)
+        source = {'source':'local','path':'./plugins/flow'}
+        descriptor.write_text(json.dumps({'name':'company-private','plugins':[
+            {'name':'figma-flow','source':source}, {'name':'unrelated'}]}))
+        target = root / 'plugins/flow'
+        shutil.copytree(self.new, target)
+        inventory = {**self.inventory, 'marketplace_root':str(root), 'source_type':'git',
+                     'shared':True, 'package_source':source}
+        candidate = {**self.candidate, 'descriptor_sha256':workspace.digest(descriptor.read_bytes())}
+        config = self.root / 'config.toml'
+        config.write_text('[marketplaces.company-private]\nsource_type = "git"\nsource = "'
+                          + inventory['authority']+'"\n')
+        refresh = ['codex','plugin','marketplace','upgrade','company-private','--json']
+        add = ['codex','plugin','add','figma-flow@company-private','--json']
+        for scenario in ('success','bytes','descriptor','refresh-error','install-error','pin'):
+            host = startup.HostAdapter(installed_root=self.old)
+            commands = []
+            def command(args, **options):
+                if args == refresh:
+                    commands.append(args)
+                    staged = options['cwd'] / 'market'
+                    shutil.copytree(root, staged)
+                    if scenario == 'refresh-error':
+                        raise startup.ExceptionStatus('offline-auth-or-host-unavailable')
+                    return {'selectedMarketplaces':['company-private'],'upgradedRoots':[str(staged)],'errors':[]}
+                self.assertEqual(args[0:2], ['codex','-c'])
+                self.assertEqual(args[-4:], add[-4:])
+                commands.append(add)
+                if scenario == 'install-error':
+                    raise startup.ExceptionStatus('offline-auth-or-host-unavailable')
+                return {'name':'figma-flow','pluginId':'figma-flow@company-private','marketplaceName':'company-private',
+                        'version':'1.1.0','installedPath':str(self.new)}
+            host.command = command
+            expected = dict(candidate)
+            if scenario == 'bytes':
+                expected['bytes'] = {'wrong':'wrong'}
+            if scenario == 'descriptor':
+                expected['descriptor_sha256'] = 'wrong'
+            if scenario == 'pin':
+                config.write_text(config.read_text()+'ref = "v1.0.0"\n')
+            with self.subTest(scenario=scenario), patch.dict(os.environ, {'CODEX_HOME':str(self.root)}):
+                if scenario == 'success':
+                    self.assertEqual(host.upgrade_shared(expected, inventory)['status'], 'updated')
+                else:
+                    with self.assertRaises(startup.ExceptionStatus):
+                        host.upgrade_shared(expected, inventory)
+                self.assertEqual(commands, [] if scenario == 'pin' else
+                                 [refresh,add] if scenario in {'success','install-error'} else [refresh])
+
+    @unittest.skipUnless(shutil.which('codex') and shutil.which('git'), 'local Codex and Git required')
+    def test_installed_codex_upgrades_only_selected_shared_plugin(self):
+        repo = self.root / 'git-market'
+        market = repo / '.agents/plugins'
+        market.mkdir(parents=True)
+        names = ('figma-flow','sibling')
+        for name in names:
+            package(repo / 'plugins' / name, name=name)
+        rows = [{'name':name,'source':{'source':'local','path':'./plugins/'+name},
+                 'category':'Productivity','policy':{'installation':'AVAILABLE','authentication':'ON_INSTALL'}}
+                for name in names]
+        (market / 'marketplace.json').write_text(json.dumps({'name':'company-test','plugins':rows}))
+        authority = 'https://example.invalid/figma-flow-fixture'
+        home = self.root / 'codex'
+        home.mkdir()
+        def run(*args):
+            return subprocess.run(args, cwd=repo, check=True, capture_output=True, timeout=30).stdout
+        def release(tag):
+            run('git','add','.')
+            run('git','-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm',tag)
+            run('git','tag',tag)
+        with patch.dict(os.environ, {'CODEX_HOME':str(home), 'GIT_CONFIG_COUNT':'1',
+                        'GIT_CONFIG_KEY_0':'url.'+repo.resolve().as_uri()+'.insteadOf',
+                        'GIT_CONFIG_VALUE_0':authority, 'GIT_ALLOW_PROTOCOL':'file'}):
+            run('git','init','-q')
+            release('v1.0.0')
+            run('codex','plugin','marketplace','add',authority,'--json')
+            installed = [json.loads(run('codex','plugin','add',name+'@company-test','--json')) for name in names]
+            original, sibling = [Path(row['installedPath']) for row in installed]
+            registered_config = (home/'config.toml').read_bytes()
+            old_bytes = startup.source_bytes(original)
+            sibling_bytes = startup.source_bytes(sibling)
+            package(repo / 'plugins/figma-flow', '1.1.0')
+            package(repo / 'plugins/sibling', '1.9.0', name='sibling')
+            release('v1.1.0')
+            host = startup.HostAdapter(installed_root=original)
+            host.native = Mock(return_value={'status':'files-current','loaded':'unverified'})
+            receipt = startup.require(host, workspace_path=self.root, figma_access='allowed')
+            self.assertEqual(receipt.get('reason'), 'restart-updated-package', receipt)
+            result = receipt['codex']
+            self.assertEqual(result['version'], '1.1.0')
+            self.assertEqual(startup.source_bytes(result['installedPath']), startup.source_bytes(repo/'plugins/figma-flow'))
+            self.assertEqual(startup.source_bytes(result['recovery']['recovery_source']), old_bytes)
+            self.assertEqual(startup.source_bytes(sibling), sibling_bytes)
+            self.assertEqual((home/'config.toml').read_bytes(), registered_config)
+            current = json.loads(run('codex','plugin','list','--marketplace','company-test','--json'))
+            self.assertEqual({row['name']:row['version'] for row in current['installed']},
+                             {'figma-flow':'1.1.0','sibling':'1.0.0'})
+
+    def test_required_cli_offline_is_nonzero_and_redacted(self):
+        bin_dir = self.root / 'bin'
+        bin_dir.mkdir()
+        outcome = subprocess.run([sys.executable, '-B', startup.__file__, 'require', '--figma-access',
+                                  'allowed', '--workspace', str(self.root)],
+                                 env={**os.environ, 'PATH':str(bin_dir)}, capture_output=True, timeout=10)
+        self.assertEqual(outcome.returncode, 1)
+        receipt = json.loads(outcome.stdout)
+        self.assertEqual(receipt['status'], 'blocked')
+        self.assertEqual(receipt['codex']['diagnostic']['stage'], 'codex-plugin-list')
 
     def test_failed_local_upgrade_restores_exact_original_and_never_claims_current(self):
         host = startup.HostAdapter()
@@ -557,6 +723,49 @@ class StartupTests(unittest.TestCase):
         workspace.publish(root,catalogue)
         with self.assertRaisesRegex(startup.ExceptionStatus,'legacy-task-requires-admission'):
             startup.HostAdapter().native(root,False)
+
+    def test_wrong_serve_build_cannot_attest_loaded_runtime(self):
+        from figma_control import readiness
+        root = self.root / 'workspace'
+        assigned = self.root / 'assigned.json'
+        assigned.write_text('{"id":"12345"}')
+        workspace.init(root, assigned)
+        host = startup.HostAdapter()
+        runtime = workspace.current(root)['runtime']
+        value = {**readiness(), 'native_status':'current-self-reported',
+                 'observed_native':runtime, 'expected_native':runtime}
+        host._probe_live_runtime = Mock(return_value=value)
+        self.assertEqual(host.native(root, False)['runtime'], runtime)
+        for field in ('implementation', 'schema', 'protocol', 'version', 'expected_native'):
+            host._probe_live_runtime.return_value = {**value, field:'wrong'}
+            result = host.native(root, False)
+            self.assertNotIn('runtime', result)
+            self.assertTrue(result['action'])
+
+    def test_only_matching_read_scope_can_verify_current_native_during_uncertainty(self):
+        root = self.root / 'workspace'
+        assigned = self.root / 'assigned.json'
+        assigned.write_text('{"id":"12345"}')
+        workspace.init(root, assigned)
+        requests = root / '.control/requests'
+        requests.parent.mkdir(mode=0o700)
+        requests.mkdir(mode=0o700)
+        record = {'schema':'figma-flow-control-v1', 'state':'uncertain','operation':'apply',
+                  'file_key':'fixturefile','page_id':'12:1'}
+        request = requests / 'request.json'
+        workspace.atomic(request,workspace.encode(record))
+        host = startup.HostAdapter()
+        for scope in (None, ('fixturefile','12:2')):
+            host.recovery_scope = scope
+            with self.assertRaisesRegex(startup.ExceptionStatus,'active-or-uncertain'):
+                host.native(root,False)
+        host.recovery_scope = ('fixturefile','12:1')
+        self.assertEqual(host.native(root,False)['status'],'files-current')
+        with self.assertRaisesRegex(startup.ExceptionStatus,'active-or-uncertain'):
+            host.native(root,True)
+        workspace.atomic(request,workspace.encode({**record,'state':'pending'}))
+        with self.assertRaisesRegex(startup.ExceptionStatus,'active-or-uncertain'):
+            host.native(root,False)
 
     def test_native_check_is_read_only_and_replays_stale_task_generators(self):
         root = self.root / 'workspace'

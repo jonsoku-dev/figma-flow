@@ -57,12 +57,13 @@ class ActiveFileIndexTests(unittest.TestCase):
 
     def test_live_slots_block_before_any_new_request_is_saved(self):
         self.fixture.start_server()
+        self.fixture.claim()
         for n in range(64):
             self.record(f'F{n:02}', 'claimed' if n % 2 else 'pending')
         self.publish()
         control.uncertainties(self.directory)
         before = self.fixture.snapshot()
-        result = self.cli(*self.fixture.run_args('--no-wait'))
+        result = fixtures.run_fixture_cli(*self.fixture.run_args('--no-wait'))
         self.assertEqual(result.returncode, 2, 'saturation must reject before saving the new request')
         self.assertEqual(result.stdout, '')
         self.assertIn('64', result.stderr)

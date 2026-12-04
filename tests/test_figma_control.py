@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import threading
@@ -18,9 +19,23 @@ import figma_control as control
 import figma_workspace as workspace
 
 
+def run_fixture_cli(*args):
+    # Child processes need their own release authority fixture.
+    script = """from unittest.mock import patch
+import figma_control as control
+with patch.object(control.plugin_startup, 'require_current', return_value={'status': 'ready'}):
+    raise SystemExit(control.main())
+"""
+    return subprocess.run([sys.executable, '-B', '-c', script, *args], cwd=Path(control.__file__).parent,
+                          text=True, capture_output=True, timeout=30)
+
+
 @unittest.skipUnless(os.name == 'posix', 'Private workspace requires POSIX')
 class ControlTests(unittest.TestCase):
     def setUp(self):
+        authority = patch.object(control.plugin_startup, 'require_current', return_value={'status': 'ready'})
+        self.release_check = authority.start()
+        self.addCleanup(authority.stop)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.directory = Path(temporary.name)
@@ -463,6 +478,7 @@ class ControlTests(unittest.TestCase):
 
     def test_changes_cli_uses_authenticated_loopback_query(self):
         self.start_server()
+        self.claim()
         initial = control.change_query(self.root, 'fixturefile', '12:1')
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
@@ -555,6 +571,68 @@ class ControlTests(unittest.TestCase):
         code, recovered = self.post_control(server, '/control/poll', {**base, 'relay': {'context': context}})
         self.assertEqual(code, 200)
         self.assertIsNone(recovered['relay']['profile_request'])
+
+    def test_run_requires_current_release_and_target_before_queue(self):
+        self.start_server()
+        for poll in ({'file_key': 'otherfile'}, {'page_id': '12:9'}, {'runtime': None}):
+            self.claim(**poll)
+            with contextlib.redirect_stderr(io.StringIO()) as error:
+                self.assertEqual(control.main(self.run_args('--no-wait')), 2)
+            self.assertIn('Native plugin runtime', error.getvalue())
+        self.claim()
+        self.release_check.return_value = {'status': 'blocked'}
+        with contextlib.redirect_stderr(io.StringIO()) as error:
+            self.assertEqual(control.main(self.run_args('--no-wait')), 2)
+        self.assertIn('plugin_startup.py require', error.getvalue())
+        self.assertFalse(list((self.root / '.control/requests').glob('*.json')))
+
+    def test_signed_recovery_read_passes_exact_scope_to_startup(self):
+        self.uncertain_mutation()
+        self.start_server()
+        self.claim()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(control.main(self.run_args('--no-wait')), 0)
+        self.release_check.assert_called_once_with(self.root, apply=False, recovery_scope=('fixturefile', '12:1'))
+
+    def test_follow_checks_release_before_opening_its_change_feed(self):
+        from types import SimpleNamespace
+        import figma_follow
+        self.start_server()
+        self.claim()
+        args = SimpleNamespace(workspace=self.root, file_key='fixturefile', page_id='12:1',
+                               read_task=None, revision=None, graph=None, pairing=None, web_module=None,
+                               component_edits=False, inspect_task=None, inspect_revision=None,
+                               include_text=False, apply_clean=False)
+        self.release_check.return_value = {'status': 'blocked'}
+        with patch.object(control, 'change_request') as feed, self.assertRaisesRegex(ValueError, 'startup blocked'):
+            figma_follow.follow(args)
+        feed.assert_not_called()
+        self.assertFalse((self.root / '.control/followers').exists())
+        self.release_check.return_value = {'status': 'ready'}
+        self.assertEqual(figma_follow.settings(args), self.root)
+        args.page_id = '12:9'
+        with self.assertRaisesRegex(ValueError, 'runtime is stale'):
+            figma_follow.settings(args)
+
+    def test_pending_read_rejects_stale_signed_catalogue_and_matching_native(self):
+        request = self.enqueue()
+        catalogue = workspace.current(self.root)
+        runtime = catalogue['runtime']
+        for stale in ({**runtime, 'version': '0.0.1'}, {**runtime, 'implementation': '0' * 64}):
+            with self.subTest(stale=stale):
+                catalogue['runtime'] = stale
+                sealed = workspace.encode(workspace.sign_catalogue(self.root, catalogue))
+                workspace.atomic(self.root / '.generations' / catalogue['generation'] / 'catalogue.json', sealed)
+                self.assertIsNone(self.claim(runtime=stale))
+                self.assertEqual(control.readiness(self.root)['native_status'], 'unverified')
+                self.assertEqual(control.status(self.root, request['id'])['state'], 'pending')
+
+    def test_read_waits_for_authenticated_current_runtime(self):
+        request = self.enqueue()
+        self.assertIsNone(self.claim(runtime=None))
+        self.assertIsNone(self.claim(runtime={**workspace.current(self.root)['runtime'], 'generation': '0' * 32}))
+        self.assertEqual(control.status(self.root, request['id'])['state'], 'pending')
+        self.assertEqual(self.claim()['id'], request['id'])
 
     def test_native_runtime_must_be_current_before_mutation_claim(self):
         self.mutation()
@@ -707,6 +785,7 @@ class ControlTests(unittest.TestCase):
 
     def test_cli_explicit_focus_option_is_preserved(self):
         self.start_server()
+        self.claim()
         with contextlib.redirect_stdout(io.StringIO()) as output:
             code = control.main(['run', '--workspace', str(self.root), '--key', 'discovery', '--operation', 'read', '--file-key', 'fixturefile', '--page-id', '12:1', '--expected-revision', self.prepared['revision'], '--focus-page', '--no-wait'])
         self.assertEqual(code, 0)
@@ -714,8 +793,7 @@ class ControlTests(unittest.TestCase):
 
     def test_cli_viewer_history_run_preserves_options_through_readiness_and_signed_queue(self):
         self.start_server()
-        control.NATIVE_CLIENTS[str(self.root.resolve())] = {'runtime': workspace.current(self.root)['runtime'],
-            'session_id': 'plugin-session-1', 'seen_at': time.time()}
+        self.claim()
         common = ['run', '--workspace', str(self.root), '--key', 'discovery', '--operation', 'viewer-history',
                   '--file-key', 'fixturefile', '--page-id', '12:1', '--expected-revision', self.prepared['revision'], '--no-wait']
         with contextlib.redirect_stderr(io.StringIO()):
@@ -857,7 +935,7 @@ class ControlTests(unittest.TestCase):
         self.mutation()
 
     def test_create_only_review_recovers_via_signed_discovery_of_original_scope(self):
-        with patch.object(control, 'task', return_value={'kind': 'review'}):
+        with patch.object(control, 'task', return_value={'kind': 'review', 'generator_sha256': control.LOADED_NATIVE_IMPLEMENTATION}):
             original = self.enqueue(key='review-create', operation='create', revision='f' * 64, timeout=1)
             self.claim()
         with patch.object(control.time, 'time', return_value=original['deadline'] + 1):
@@ -884,7 +962,7 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(control.status(self.root)['state'], 'error')
 
     def test_sync_requires_actual_success_payload_and_preserves_preview_error(self):
-        with patch.object(control, 'task', return_value={'kind': 'import'}):
+        with patch.object(control, 'task', return_value={'kind': 'import', 'generator_sha256': control.LOADED_NATIVE_IMPLEMENTATION}):
             self.enqueue(operation='sync')
             claim = self.claim()
             for raw in (None, '{"status":"error"}', '{"status":"ok"}'):
@@ -898,6 +976,7 @@ class ControlTests(unittest.TestCase):
 
     def test_cli_wait_exits_nonzero_on_deadline(self):
         self.start_server()
+        self.claim()
         with contextlib.redirect_stdout(io.StringIO()) as output:
             code = control.main(['run', '--workspace', str(self.root), '--key', 'discovery', '--operation', 'read', '--file-key', 'fixturefile', '--page-id', '12:1', '--expected-revision', self.prepared['revision'], '--timeout', '1'])
         self.assertEqual(code, 2)
@@ -970,6 +1049,7 @@ class ControlTests(unittest.TestCase):
 
     def test_cli_no_wait_status_and_invalid_arguments(self):
         self.start_server()
+        self.claim()
         with contextlib.redirect_stdout(io.StringIO()) as output:
             code = control.main(['run', '--workspace', str(self.root), '--key', 'discovery', '--operation', 'read', '--file-key', 'fixturefile', '--page-id', '12:1', '--expected-revision', self.prepared['revision'], '--no-wait'])
         self.assertEqual(code, 0)
@@ -1049,7 +1129,7 @@ class ControlTests(unittest.TestCase):
                     self.assertIn('restart only this workspace', error.getvalue())
                     self.assertNotIn(control.config(self.root)['token'], error.getvalue())
                 self.assertEqual(self.snapshot(), before)
-            self.assertEqual(server.observed, ('/control/readiness', f'localhost:{server.server_port}', b'{}'))
+            self.assertEqual(server.observed, ('/control/readiness', f'localhost:{server.server_port}', workspace.encode({'file_key': 'fixturefile', 'page_id': '12:1', 'focus_page': False})))
         server.include_length = False
         server.code, server.body = 200, b'x' * (control.MAX_READINESS + 1)
         before = self.snapshot()

@@ -155,7 +155,8 @@ class AssetExchangeCLI(unittest.TestCase):
     def finish(self, readback=None):
         request = control.enqueue(self.workspace, self.task, 'read', 'fixturefile', '12:1', self.revision, 60)
         claim = control.poll(self.workspace, {'session_id': 'test-session', 'file_key': 'fixturefile',
-                                               'page_id': '12:1'})['operation']
+                                               'page_id': '12:1',
+                                     'runtime': workspace.current(self.workspace)['runtime']})['operation']
         payload = {field: claim[field] for field in asset_exchange.CLAIM_FIELDS}
         payload.update(status='ok', readback_json=json.dumps(readback or self.readback()) + '\n')
         self.assertTrue(control.result(self.workspace, payload)['accepted'])

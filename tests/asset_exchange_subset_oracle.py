@@ -47,7 +47,8 @@ def main(directory):
                     'pageId': '12:1', 'plan_sha256': plan_sha, 'items': rows,
                     'native_edit': {'applied': False, 'operation': 'read', 'plan_sha256': plan_sha}}
         request = control.enqueue(space, task, 'read', 'fixturefile', '12:1', revision, 60)
-        claim = control.poll(space, {'session_id': 'oracle', 'file_key': 'fixturefile', 'page_id': '12:1'})['operation']
+        claim = control.poll(space, {'session_id': 'oracle', 'file_key': 'fixturefile', 'page_id': '12:1',
+                                     'runtime': workspace.current(space)['runtime']})['operation']
         payload = {field: claim[field] for field in CLAIM}
         payload.update(status='ok', readback_json=json.dumps(readback) + '\n')
         assert control.result(space, payload)['accepted'], 'fixture export was not accepted'

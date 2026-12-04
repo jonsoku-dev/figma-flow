@@ -241,7 +241,8 @@ class SetupContinuityTests(unittest.TestCase):
         self.assertEqual(s6['next_action'], 'ready')
         self.assertIsNone(s6['next_command'])
 
-    def test_first_read_prepares_once_and_confirms_the_scoped_native_reply(self):
+    @patch.object(startup, 'require_current', return_value={'status': 'ready'})
+    def test_first_read_prepares_once_and_confirms_the_scoped_native_reply(self, release_check):
         self.root = self.dir / 'first workspace'
         args = ['first-read', '--workspace', str(self.root), '--timeout', '5']
         target = ['--file-key', 'fixturefile', '--page-id', '12:1']
@@ -291,6 +292,11 @@ class SetupContinuityTests(unittest.TestCase):
         self.assertEqual(first_read('--file-key', 'missingfixture', '--page-id', '12:1')[1]['next_action'], 'open-target-page')
         self.assertFalse(workspace.current(self.root)['tasks'])
 
+        release_check.return_value = {'status': 'blocked'}
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(control.main([*args, *target]), 2)
+        self.assertFalse(workspace.current(self.root)['tasks'])
+        release_check.return_value = {'status': 'ready'}
         code, report = first_read(*target)
         self.assertEqual((code, report['next_action']), (2, 'reopen-same-plugin'))
         self.assertEqual(shlex.split(report['next_command'])[-6:-2], target)

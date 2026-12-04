@@ -1,7 +1,6 @@
 """Run the public CLI against a private workspace and its real loopback server."""
 import json
 from pathlib import Path
-import subprocess
 import sys
 import unittest
 
@@ -15,12 +14,10 @@ class RunRejectionTests(unittest.TestCase):
         self.addCleanup(self.fixture.doCleanups)
         self.fixture.setUp()
         self.fixture.start_server()
+        self.fixture.claim()
 
     def run_cli(self, *extra):
-        return subprocess.run(
-            [sys.executable, '-B', fixtures.control.__file__, *self.fixture.run_args('--no-wait', *extra)],
-            capture_output=True, text=True, timeout=30,
-        )
+        return fixtures.run_fixture_cli(*self.fixture.run_args('--no-wait', *extra))
 
     def reject(self, *extra):
         before = self.fixture.snapshot()
