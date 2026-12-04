@@ -715,6 +715,26 @@ class StartupTests(unittest.TestCase):
         with self.assertRaisesRegex(startup.ExceptionStatus,'^offline-auth-or-host-unavailable$'):
             host.command(['codex','plugin','list','--json'])
 
+    def test_root_marketplace_git_metadata_requires_actual_install_path(self):
+        installed = self.root / 'plugins/cache/company-private/figma-flow/1.0.0'
+        installed.parent.mkdir(parents=True)
+        shutil.copytree(self.old, installed)
+        (installed / '.git').mkdir()
+        (self.old / '.git').mkdir()
+        row = {'pluginId':'figma-flow@company-private', 'name':'figma-flow', 'installed':True,
+               'marketplaceName':'company-private', 'version':'1.0.0'}
+        market = {'name':'company-private', 'root':str(self.old), 'marketplaceSource':{
+            'sourceType':'git', 'source':'https://company.example/market'}}
+        with patch.dict(os.environ, {'CODEX_HOME':str(self.root)}):
+            for path in (installed, self.old):
+                host = startup.HostAdapter(installed_root=path)
+                host.command = Mock(side_effect=[{'installed':[row]}, {'marketplaces':[market]}])
+                if path == installed:
+                    self.assertEqual(host.inventory()['installedPath'], str(installed))
+                else:
+                    with self.assertRaisesRegex(startup.ExceptionStatus, 'development-checkout'):
+                        host.inventory()
+
     def test_grounded_host_inventory_and_shared_marketplace_exception(self):
         installed = [{'pluginId':'figma-flow@company-private','name':'figma-flow','marketplaceName':'company-private',
             'version':'1.0.0','installed':True}]
