@@ -13,11 +13,13 @@ import {
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import pinReleaseLinks from "./release-links.cjs";
+
 const site = fileURLToPath(new URL(".", import.meta.url));
 const library = join(site, "..", "..", "library");
 const bundle = join(library, "docs-site");
 const stage = join(site, ".bundle-build");
-const pages = ["index.html", "user/index.html", "dev/index.html"];
+const pages = ["index.html", "search/index.html"];
 const textFiles = ["llms.txt", "llms-full.txt"];
 const locales = ["", "ja"];
 const fonts = [
@@ -45,28 +47,86 @@ function assertPlainTree(directory) {
   }
 }
 
+function documentationSlugs(locale, sourceFiles) {
+  const source = locale
+    ? join(site, "i18n", locale, "docusaurus-plugin-content-docs", "current")
+    : join(site, "docs");
+  const slugs = new Set();
+  for (const file of sourceFiles) {
+    const path = join(source, file);
+    const markdown = readFileSync(path, "utf8");
+    const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(markdown)?.[1];
+    const slug = frontMatter && /^slug:\s*\/([\w-]+(?:\/[\w-]+)*)\s*$/m.exec(frontMatter)?.[1];
+    if (!slug || slugs.has(slug)) {
+      throw new Error(`Expected a unique absolute documentation slug in ${path}`);
+    }
+    slugs.add(slug);
+  }
+  return slugs;
+}
+
+function assertNonemptyFile(path) {
+  const entry = lstatSync(path, { throwIfNoEntry: false });
+  if (!entry?.isFile() || entry.size === 0) {
+    throw new Error(`Missing or empty documentation file: ${path}`);
+  }
+}
+
+function validateIndex(directory, locale, text, slugs) {
+  const prefix = locale ? `/${locale}/` : "/";
+  const links = new Set();
+  for (const [, href] of text.matchAll(/^- \[(?:\\.|[^\]])+\]\(([^)\s]+)\)/gm)) {
+    if (!href.startsWith(prefix) ||
+        (!locale && locales.slice(1).some((other) => href.startsWith(`/${other}/`)))) {
+      throw new Error(`Documentation index links outside its locale: ${href}`);
+    }
+    const path = href.slice(prefix.length);
+    if (!/^(?:[\w-]+\/)*[\w-]+\.md$/.test(path)) {
+      throw new Error(`Unexpected documentation index link: ${href}`);
+    }
+    assertNonemptyFile(join(directory, locale, path));
+    links.add(href);
+  }
+  for (const slug of slugs) {
+    const href = `${prefix}${slug}.md`;
+    if (!links.has(href)) {
+      throw new Error(`Missing documentation index link: ${href}`);
+    }
+  }
+}
+
 function validate(directory, normalize = false) {
   assertPlainTree(directory);
+  const sourceFiles = readdirSync(join(site, "docs"), { recursive: true })
+    .filter((path) => /\.mdx?$/.test(path));
+  if (!sourceFiles.length) throw new Error("No documentation sources found");
   for (const locale of locales) {
-    for (const page of pages) {
-      const path = join(directory, locale, page);
-      const entry = lstatSync(path, { throwIfNoEntry: false });
-      if (!entry?.isFile() || entry.size === 0) {
-        throw new Error(`Missing or empty documentation page: ${path}`);
+    const slugs = documentationSlugs(locale, sourceFiles);
+    for (const page of pages) assertNonemptyFile(join(directory, locale, page));
+    for (const slug of slugs) {
+      assertNonemptyFile(join(directory, locale, slug, "index.html"));
+      const path = join(directory, locale, `${slug}.md`);
+      assertNonemptyFile(path);
+      const markdown = readFileSync(path, "utf8");
+      const pinned = pinReleaseLinks(markdown);
+      if (pinned !== markdown) {
+        if (!normalize) throw new Error(`Unpinned repository link: ${path}`);
+        writeFileSync(path, pinned);
       }
     }
     for (const textFile of textFiles) {
       const path = join(directory, locale, textFile);
       const text = readFileSync(path, "utf8");
-      const normalized = text.replaceAll(`${buildOrigin}/`, "/");
+      const normalized = pinReleaseLinks(text).replaceAll(`${buildOrigin}/`, "/");
       if (!normalized.trim()) {
         throw new Error(`Empty documentation text: ${path}`);
       }
       if (normalize) {
         writeFileSync(path, normalized);
       } else if (normalized !== text) {
-        throw new Error(`Documentation text is coupled to the build origin: ${path}`);
+        throw new Error(`Documentation text contains an unnormalized link: ${path}`);
       }
+      if (textFile === "llms.txt") validateIndex(directory, locale, normalized, slugs);
     }
   }
   for (const name of fonts) {

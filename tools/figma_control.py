@@ -1635,7 +1635,10 @@ def _poll_once(root, payload):
             seen = time.time()
             reconnected = previous is None or (previous[0] == batch_scope and seen - previous[2] > RELAY_TTL)
 
-            def record_change_client():
+            accepted_rows = []
+
+            def record_change_client(rows):
+                accepted_rows.extend(rows)
                 with CHANGE_CLIENTS_LOCK:
                     # Navigation in one plugin preserves separate documents and separate plugin sessions.
                     for key, (scope, _, _) in list(CHANGE_CLIENTS.items()):
@@ -1648,14 +1651,10 @@ def _poll_once(root, payload):
 
             change_receipt = change_journal.ingest(directory / 'changes.json', batch, batch_scope,
                                                    reconnected=reconnected, on_accepted=record_change_client)
-            batch_events = payload['change_batch'].get('events') or []
-            gap_reason = 'unavailable' if change_receipt.get('status') == 'unavailable' else (
-                'session_rollover' if change_receipt.get('session_rollover') else ('native_overflow' if change_receipt.get('gap') else None)
-            )
-            if batch_events or gap_reason:
+            if accepted_rows:
                 _record_metrics_source(root, 'live_changes', {
-                    'events': batch_events,
-                    'gap_reason': gap_reason,
+                    'events': [r['event'] for r in accepted_rows if r['kind'] == 'change'],
+                    'gap_reasons': [r['gap']['reason'] for r in accepted_rows if r['kind'] == 'gap'],
                     'file_key': payload['file_key'],
                     'page_id': payload['page_id'],
                 })

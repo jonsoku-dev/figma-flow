@@ -10,6 +10,7 @@
     {"id":"AC-DOC-02","type":"acceptance","title":"Keep both locales, audience routes, and bundled fonts complete","status":"unverified","source":"spec.md"},
     {"id":"AC-DOC-03","type":"acceptance","title":"Serve local language-specific LLM text and linked Markdown pages","status":"unverified","source":"spec.md"},
     {"id":"TEST-DOC-OPEN","type":"test","title":"Check the standalone documentation server and safe paths","status":"unverified","source":"../../tests/test_open_docs.py"},
+    {"id":"TEST-DOC-SEARCH","type":"test","title":"Restore bilingual search state across reload and history navigation","status":"observed","source":"../../tests/test_docs_search_browser.cjs"},
     {"id":"TEST-DOC-SITE","type":"test","title":"Check locale coverage, fonts and LLM links in the packaged site","status":"unverified","source":"../../tests/test_docs_bundle.py"}
   ],
   "edges": [
@@ -22,6 +23,7 @@
     {"from":"CODE-DOC-OPEN","type":"verified by","to":"TEST-DOC-OPEN"},
     {"from":"CODE-DOC-SITE","type":"verified by","to":"TEST-DOC-SITE"},
     {"from":"AC-DOC-01","type":"checked by","to":"TEST-DOC-OPEN"},
+    {"from":"AC-DOC-02","type":"checked by","to":"TEST-DOC-SEARCH"},
     {"from":"AC-DOC-02","type":"checked by","to":"TEST-DOC-SITE"},
     {"from":"AC-DOC-03","type":"checked by","to":"TEST-DOC-SITE"}
   ]

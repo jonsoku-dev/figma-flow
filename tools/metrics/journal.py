@@ -16,7 +16,7 @@ if os.name == 'posix':
 from . import local_context
 from .adapters.sink_jsonl import JsonlFileSinkAdapter
 from .registry import load_schema
-from .types import MetricSample, now_iso
+from .types import LIVE_GAP_REASONS, MetricSample, now_iso
 
 MAX_BYTES = 1024 * 1024
 MAX_BACKUPS = 3
@@ -43,7 +43,7 @@ _LABELS = {
         'change_type': {'CREATE', 'DELETE', 'PROPERTY_CHANGE', 'unknown'},
         'origin': {'figma-flow-plugin', 'unknown'},
     },
-    'figma_flow_live_change_gaps_total': {'reason': {'unavailable', 'session_rollover', 'native_overflow', 'unknown'}},
+    'figma_flow_live_change_gaps_total': {'reason': LIVE_GAP_REASONS},
     'figma_flow_tasks_prepared_total': {
         'kind': _TASK_KINDS,
         'status': {'prepared', 'unchanged', 'metadata-updated'},

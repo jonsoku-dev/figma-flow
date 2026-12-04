@@ -140,8 +140,10 @@ class LiveChangesSourceAdapter(SourceAdapter):
                 labels=labels,
                 timestamp_ns=ts,
             ))
-        gap_reason = payload.get('gap_reason')
-        if gap_reason:
+        gap_reasons = payload.get('gap_reasons', [])
+        if payload.get('gap_reason'):
+            gap_reasons = [*gap_reasons, payload['gap_reason']]
+        for gap_reason in gap_reasons:
             labels = {'reason': str(gap_reason), **scope_extras}
             samples.append(MetricSample(
                 name='figma_flow_live_change_gaps_total',

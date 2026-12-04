@@ -2,7 +2,7 @@
 
 > Figma Flow를 설치하고 등록된 Design 파일에서 선택한 레이어를 실제로 읽습니다.
 
-첫 연결에서는 연습용 Design 파일에서 레이어 하나의 위치와 크기를 읽습니다. 같은 컴퓨터에서 Codex와 Figma Desktop을 실행하고 편집할 수 있는 Figma Design 파일을 준비하세요. 아래 등록 작업공간 CLI는 macOS와 Linux의 POSIX 파일 보호를 사용합니다. Windows에서는 [설치 환경 안내](https://github.com/jonsoku-dev/figma-flow/blob/main/docs/guide.md#environment)에서 지원되는 경로를 확인하세요.
+첫 연결에서는 연습용 Design 파일에서 레이어 하나의 위치와 크기를 읽습니다. 같은 컴퓨터에서 Codex와 Figma Desktop을 실행하고 편집할 수 있는 Figma Design 파일을 준비하세요. 아래 등록 작업공간 CLI는 macOS와 Linux의 POSIX 파일 보호를 사용합니다. Windows에서는 [설치 환경 안내](https://github.com/jonsoku-dev/figma-flow/blob/v1.6.0/docs/guide.md#environment)에서 지원되는 경로를 확인하세요.
 
 ## Codex에 설치 맡기기
 

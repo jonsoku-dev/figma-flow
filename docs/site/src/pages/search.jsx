@@ -1,9 +1,10 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import {usePluginData} from '@docusaurus/useGlobalData';
-import {useLocation} from '@docusaurus/router';
+import useIsBrowser from '@docusaurus/useIsBrowser';
+import {useHistory, useLocation} from '@docusaurus/router';
 
 const copy = {
   ko: {title: '문서 검색', placeholder: '제목이나 본문에 있는 단어를 입력하세요.',
@@ -20,9 +21,21 @@ export default function SearchPage() {
   const {i18n} = useDocusaurusContext();
   const text = copy[i18n.currentLocale];
   const {entries} = usePluginData('figma-flow-local-search');
+  const history = useHistory();
   const location = useLocation();
-  const [query, setQuery] = useState('');
-  useEffect(() => setQuery(new URLSearchParams(location.search).get('q') || ''), [location.search]);
+  const isBrowser = useIsBrowser();
+  const query = isBrowser ? new URLSearchParams(location.search).get('q') || '' : '';
+
+  function updateQuery(value) {
+    const params = new URLSearchParams(location.search);
+    if (value) {
+      params.set('q', value);
+    } else {
+      params.delete('q');
+    }
+    history.replace({...location, search: params.toString()});
+  }
+
   const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
   const results = terms.length ? entries.filter(({title, description, body}) => {
     const haystack = normalize(title + '\n' + description + '\n' + body);
@@ -35,7 +48,7 @@ export default function SearchPage() {
         <h1>{text.title}</h1>
         <div role="search" className="portal-search">
           <input type="search" aria-label={text.title} placeholder={text.placeholder}
-            value={query} onChange={(event) => setQuery(event.target.value)} />
+            value={query} onChange={(event) => updateQuery(event.target.value)} />
         </div>
         <p role="status">{terms.length ? text.count(results.length) : text.hint}</p>
         {terms.length > 0 && results.length === 0 && <p>{text.empty}</p>}

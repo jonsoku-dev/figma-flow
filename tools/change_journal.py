@@ -77,7 +77,6 @@ def _append_gap(stream, reason, source_seq):
     stream['seq'] += 1
     gap = {'from': source_seq + 1, 'to': source_seq + 1, 'reason': reason}
     stream['events'].append({'at': time.time(), 'kind': 'gap', 'seq': stream['seq'], 'gap': gap})
-    return gap
 
 
 def ingest(path, batch, verified_scope, *, reconnected=False, on_accepted=None):
@@ -134,11 +133,11 @@ def ingest(path, batch, verified_scope, *, reconnected=False, on_accepted=None):
         now = time.time()
         prior_status = source.get('status') if source else None
         rollover = False
-        gap_added = None
+        first_new_row = len(stream['events'])
         if source is None:
             if sources:
                 prior = max(sources.values(), key=lambda item: item.get('last_seen', 0))
-                gap_added = _append_gap(stream, 'session_rollover', prior['cursor']['seq'])
+                _append_gap(stream, 'session_rollover', prior['cursor']['seq'])
                 rollover = True
             if len(sources) >= MAX_SOURCES:
                 stale = [item_key for item_key, item in sources.items() if now - item.get('last_seen', 0) > SOURCE_TTL]
@@ -148,37 +147,24 @@ def ingest(path, batch, verified_scope, *, reconnected=False, on_accepted=None):
                       'session_id': scope['session_id'], 'generation': scope['generation'],
                       'last_seen': now, 'status': status, 'reason': reason}
             sources[key] = source
-        epoch_changed = bool(source and source['epoch'] != cursor['epoch'])
+        if reconnected and not source_created:
+            _append_gap(stream, 'connection_restarted', source['cursor']['seq'])
+        epoch_changed = source['epoch'] != cursor['epoch']
         if epoch_changed:
-            gap_added = _append_gap(stream, 'cursor_epoch_changed', source['cursor']['seq'])
+            _append_gap(stream, 'cursor_epoch_changed', source['cursor']['seq'])
             source.update(epoch=cursor['epoch'], cursor={'epoch': cursor['epoch'], 'seq': 0})
-        if gap_added is None and not source_created:
-            if status == 'unavailable' and prior_status == 'available':
-                gap_added = _append_gap(stream, 'listener_unavailable', source['cursor']['seq'])
-            elif reconnected:
-                gap_added = _append_gap(stream, 'connection_restarted', source['cursor']['seq'])
+        if status == 'unavailable' and prior_status != 'unavailable':
+            _append_gap(stream, 'listener_unavailable', source['cursor']['seq'])
         source['last_seen'] = now
         source['status'], source['reason'] = status, reason
         stream['status'], stream['reason'] = status, reason
         stream['scope'] = scope
-        if status == 'unavailable':
-            changed = prior_status != status or gap_added is not None
-            if changed:
-                stream['events'] = stream['events'][-MAX_EVENTS:]
-                _write(path, value)
-            if on_accepted:
-                on_accepted()
-            if changed:
-                _condition.notify_all()
-            return {'scope': scope, 'status': status, 'reason': batch['reason'],
-                    'accepted_cursor': dict(source['cursor']), 'gap': None, 'session_rollover': rollover}
         accepted = source['cursor']
         if gap and gap['to'] > accepted['seq']:
             stream['seq'] += 1
-            gap_added = {'from': gap['from'], 'to': gap['to'], 'reason': 'native_overflow'}
-            stream['events'].append({'at': time.time(), 'kind': 'gap', 'seq': stream['seq'], 'gap': gap_added})
+            overflow = {**gap, 'reason': 'native_overflow'}
+            stream['events'].append({'at': time.time(), 'kind': 'gap', 'seq': stream['seq'], 'gap': overflow})
             accepted['seq'] = gap['to']
-        new_events = 0
         for event in events:
             if event['seq'] <= accepted['seq']:
                 continue
@@ -188,22 +174,20 @@ def ingest(path, batch, verified_scope, *, reconnected=False, on_accepted=None):
             stream['events'].append({'at': time.time(), 'kind': 'change', 'seq': stream['seq'],
                                      'source_epoch': cursor['epoch'], 'source_seq': event['seq'],
                                      'scope': scope, 'event': event})
-            new_events += 1
             accepted['seq'] = event['seq']
-        if cursor['seq'] > accepted['seq']:
+        if status == 'available' and cursor['seq'] > accepted['seq']:
             if not gap or gap['to'] < cursor['seq']:
                 raise ValueError('Native change cursor exceeds received events')
             accepted['seq'] = cursor['seq']
         source['cursor'] = accepted
-        unchanged_ack = (not source_created and not epoch_changed and new_events == 0 and
-                         gap_added is None and prior_status == status and
-                         source['cursor']['seq'] == cursor['seq'])
+        accepted_rows = stream['events'][first_new_row:]
+        changed = source_created or bool(accepted_rows) or prior_status != status
         stream['events'] = stream['events'][-MAX_EVENTS:]
-        if not unchanged_ack:
+        if changed:
             _write(path, value)
         if on_accepted:
-            on_accepted()
-        if not unchanged_ack:
+            on_accepted(accepted_rows)
+        if changed:
             _condition.notify_all()
         return {'scope': scope, 'status': status, **({'reason': reason} if reason else {}), 'accepted_cursor': dict(accepted), 'gap': gap,
                 'session_rollover': rollover}

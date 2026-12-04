@@ -25,6 +25,7 @@ import runtime_limits
 from .config import validate_http_url
 from .registry import load_schema
 from .secrets import SecretResolver
+from .types import LIVE_GAP_REASONS as GAP_REASONS
 
 SCHEMA = 'figma-flow-feedback-v1'
 START_SCHEMA = 'figma-flow-feedback-start-v1'
@@ -36,7 +37,6 @@ OPERATIONS = frozenset(op for ops in _POLICY['taskOperations'].values() for op i
 OUTCOMES = frozenset({'ok', 'error', 'uncertain', 'expired', 'unknown'})
 CHANGE_TYPES = frozenset({'CREATE', 'DELETE', 'PROPERTY_CHANGE', 'unknown'})
 ORIGINS = frozenset({'figma-flow-plugin', 'unknown'})
-GAP_REASONS = frozenset({'unavailable', 'session_rollover', 'native_overflow', 'unknown'})
 OS_FAMILIES = frozenset({'macos', 'windows', 'linux', 'other'})
 INTERVALS = frozenset({'complete', 'process_restart', 'counter_reset'})
 HISTOGRAMS = {

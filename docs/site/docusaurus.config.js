@@ -1,3 +1,4 @@
+const pinReleaseLinks = require('./release-links.cjs');
 const {version} = require('../../plugin.json');
 const {controlEndpoint} = require('../../library/figma-profile/policy.json');
 
@@ -9,7 +10,10 @@ module.exports = {
   baseUrl: '/',
   trailingSlash: true,
   onBrokenLinks: 'throw',
-  markdown: {hooks: {onBrokenMarkdownLinks: 'throw'}},
+  markdown: {
+    preprocessor: ({fileContent}) => pinReleaseLinks(fileContent),
+    hooks: {onBrokenMarkdownLinks: 'throw'},
+  },
   i18n: {
     defaultLocale: 'ko',
     locales: ['ko', 'ja'],

@@ -44,6 +44,16 @@ SCHEMA = 'figma-flow-startup-v1'
 class ExceptionStatus(ValueError):
     """A bounded exception code, never raw host command output."""
 
+    def __init__(self, reason, diagnostic=None):
+        super().__init__(reason)
+        self.diagnostic = diagnostic
+
+    def result(self, **fields):
+        result = {'status': 'exception', 'reason': str(self), **fields}
+        if self.diagnostic is not None:
+            result['diagnostic'] = self.diagnostic
+        return result
+
 
 def authority(value):
     if not isinstance(value, str) or not value or re.search(r'gh[pousr]_|github_pat_|glpat-|\bsk-', value, re.I):
@@ -115,13 +125,29 @@ class HostAdapter:
         self.native_root = self.installed_root
         self.temporary = None
 
-    def command(self, args, *, cwd=None, raw=False, timeout=120):
+    def command(self, args, *, stage='host-command', cwd=None, raw=False, timeout=120):
+        def failure(kind, action, **fields):
+            return ExceptionStatus('offline-auth-or-host-unavailable',
+                                   {'stage': stage, 'kind': kind, 'action': action, **fields})
+
         try:
             reply = self.runner(args, cwd=cwd, capture_output=True, timeout=timeout)
-        except (OSError, subprocess.TimeoutExpired):
-            raise ExceptionStatus('offline-auth-or-host-unavailable') from None
+        except FileNotFoundError as error:
+            if cwd is not None and error.filename == os.fspath(cwd):
+                raise failure('working-directory-missing', 'Verify that the source checkout still exists.') from None
+            raise failure('executable-missing', 'Make the required executable available on PATH and rerun check.') from None
+        except subprocess.TimeoutExpired:
+            raise failure('command-timeout', 'Check for a blocked prompt or unavailable service for this stage and rerun check.') from None
+        except OSError:
+            raise failure('command-unavailable', 'Verify executable permissions and the working directory for this stage.') from None
         if reply.returncode:
-            raise ExceptionStatus('offline-auth-or-host-unavailable')
+            if stage in {'git-release-tags', 'git-release-fetch'}:
+                action = 'Verify network access and Git credentials for the approved release source, then rerun check.'
+            elif stage.startswith('codex-'):
+                action = 'Verify that the Codex CLI supports this plugin operation and that its account has access.'
+            else:
+                action = 'Verify the local inputs and permissions for this stage, then rerun check.'
+            raise failure('command-failed', action, exit_code=reply.returncode)
         if raw:
             return reply.stdout
         try:
@@ -132,12 +158,12 @@ class HostAdapter:
         except (ValueError, UnicodeError):
             raise ExceptionStatus('unsupported-host-response') from None
 
-    def git(self, *args, cwd=None):
-        return self.command(['git', *args], cwd=cwd, raw=True).decode().strip()
+    def git(self, *args, stage, cwd=None):
+        return self.command(['git', *args], stage=stage, cwd=cwd, raw=True).decode().strip()
 
     def inventory(self):
-        listings = self.command(['codex', 'plugin', 'list', '--json'])
-        markets = self.command(['codex', 'plugin', 'marketplace', 'list', '--json'])
+        listings = self.command(['codex', 'plugin', 'list', '--json'], stage='codex-plugin-list')
+        markets = self.command(['codex', 'plugin', 'marketplace', 'list', '--json'], stage='codex-marketplace-list')
         rows = listings.get('installed', [])
         matches = [row for row in rows if row.get('name') == self.name and row.get('installed') is True]
         if len(matches) != 1:
@@ -189,12 +215,12 @@ class HostAdapter:
         trusted = authority(trusted)
         if source is not None:
             source = Path(source).resolve()
-            if self.git('status', '--porcelain', '--untracked-files=all', cwd=source):
+            if self.git('status', '--porcelain', '--untracked-files=all', stage='git-source-status', cwd=source):
                 raise ExceptionStatus('dirty-development-source')
-            if authority(self.git('remote', 'get-url', 'origin', cwd=source)) != trusted:
+            if authority(self.git('remote', 'get-url', 'origin', stage='git-source-origin', cwd=source)) != trusted:
                 raise ExceptionStatus('source-authority-mismatch')
         # Resolve remote release tags without modifying the caller's checkout or cache.
-        refs = self.git('ls-remote', '--tags', '--refs', trusted)
+        refs = self.git('ls-remote', '--tags', '--refs', trusted, stage='git-release-tags')
         tags = []
         for line in refs.splitlines():
             match = re.fullmatch(r'([a-f0-9]{40,64})\s+refs/tags/(v?(\d+)\.(\d+)\.(\d+))', line)
@@ -213,11 +239,11 @@ class HostAdapter:
         self.temporary = directory
         os.chmod(directory, 0o700)
         repo = directory / 'repo'
-        self.command(['git', 'init', '--bare', str(repo)], raw=True)
-        self.command(['git', '-C', str(repo), 'fetch', '--depth=1', candidate['authority'], 'refs/tags/' + candidate['tag']], raw=True)
-        if self.git('-C', str(repo), 'rev-parse', 'FETCH_HEAD') != candidate['sha']:
+        self.command(['git', 'init', '--bare', str(repo)], stage='git-release-init', raw=True)
+        self.command(['git', '-C', str(repo), 'fetch', '--depth=1', candidate['authority'], 'refs/tags/' + candidate['tag']], stage='git-release-fetch', raw=True)
+        if self.git('-C', str(repo), 'rev-parse', 'FETCH_HEAD', stage='git-release-verify') != candidate['sha']:
             raise ExceptionStatus('release-changed-during-check')
-        archive = self.command(['git', '-C', str(repo), 'archive', '--format=tar', 'FETCH_HEAD'], raw=True)
+        archive = self.command(['git', '-C', str(repo), 'archive', '--format=tar', 'FETCH_HEAD'], stage='git-release-archive', raw=True)
         release = directory / 'release'
         release.mkdir(mode=0o700)
         with tarfile.open(fileobj=io.BytesIO(archive)) as stream:
@@ -286,11 +312,11 @@ class HostAdapter:
         original_ref = None
         if inventory['source_type'] == 'git':
             if (old_root / '.git').exists():
-                if self.git('status', '--porcelain', '--untracked-files=all', cwd=old_root):
+                if self.git('status', '--porcelain', '--untracked-files=all', stage='git-recovery-status', cwd=old_root):
                     raise ExceptionStatus('source-recovery-unverified')
-                if authority(self.git('remote', 'get-url', 'origin', cwd=old_root)) != original_authority:
+                if authority(self.git('remote', 'get-url', 'origin', stage='git-recovery-origin', cwd=old_root)) != original_authority:
                     raise ExceptionStatus('source-authority-mismatch')
-                original_ref = self.git('rev-parse', 'HEAD', cwd=old_root)
+                original_ref = self.git('rev-parse', 'HEAD', stage='git-recovery-ref', cwd=old_root)
             else:
                 provenance = old_root / '.figma-flow-source.json'
                 if provenance.exists():
@@ -311,43 +337,45 @@ class HostAdapter:
             'marketplace':inventory['marketplace'], 'source_type':'local', **self.recovery,
             'source_sha256':workspace.digest(workspace.encode(old_bytes))}))
         try:
-            self.command(['codex', 'plugin', 'remove', target, '--json'])
-            self.command(['codex', 'plugin', 'marketplace', 'remove', inventory['marketplace'], '--json'])
+            self.command(['codex', 'plugin', 'remove', target, '--json'], stage='codex-plugin-remove')
+            self.command(['codex', 'plugin', 'marketplace', 'remove', inventory['marketplace'], '--json'], stage='codex-marketplace-remove')
             if inventory.get('source_type') == 'git':
-                self.command(['codex', 'plugin', 'marketplace', 'add', candidate['authority'], '--ref', candidate['tag'], '--json'])
+                self.command(['codex', 'plugin', 'marketplace', 'add', candidate['authority'], '--ref', candidate['tag'], '--json'], stage='codex-marketplace-add')
             else:
-                self.command(['codex', 'plugin', 'marketplace', 'add', str(release), '--json'])
-            installed = self.command(['codex', 'plugin', 'add', target, '--json'])
+                self.command(['codex', 'plugin', 'marketplace', 'add', str(release), '--json'], stage='codex-marketplace-add')
+            installed = self.command(['codex', 'plugin', 'add', target, '--json'], stage='codex-plugin-add')
             if installed.get('pluginId') != target or installed.get('name') != self.name or installed.get('marketplaceName') != inventory['marketplace'] or installed.get('version') != candidate['version'] or not isinstance(installed.get('installedPath'), str):
                 raise ExceptionStatus('installed-package-unverified')
             destination = Path(installed['installedPath'])
             if package(destination, self.name) != candidate['version'] or source_bytes(destination) != expected:
                 raise ExceptionStatus('installed-bytes-unverified')
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            diagnostic = error.diagnostic if isinstance(error, ExceptionStatus) else None
             if inventory.get('source_type') in {'local', 'git'}:
                 try:
                     try:
-                        self.command(['codex', 'plugin', 'marketplace', 'remove', inventory['marketplace'], '--json'])
+                        self.command(['codex', 'plugin', 'marketplace', 'remove', inventory['marketplace'], '--json'], stage='codex-recovery-marketplace-remove')
                     except (OSError, ValueError, KeyError, TypeError):
                         pass
-                    self.command(['codex', 'plugin', 'marketplace', 'add', str(snapshot), '--json'])
-                    restored = self.command(['codex', 'plugin', 'add', target, '--json'])
+                    self.command(['codex', 'plugin', 'marketplace', 'add', str(snapshot), '--json'], stage='codex-recovery-marketplace-add')
+                    restored = self.command(['codex', 'plugin', 'add', target, '--json'], stage='codex-recovery-plugin-add')
                     if restored.get('pluginId') == target and package(restored['installedPath'], self.name) == inventory['version'] and source_bytes(restored['installedPath']) == old_bytes:
                         self.recovery['restored_source_type'] = 'local'
-                        raise ExceptionStatus('update-failed-restored-original')
+                        raise ExceptionStatus('update-failed-restored-original', diagnostic) from None
                 except ExceptionStatus as error:
                     if str(error) == 'update-failed-restored-original':
                         raise
                 except (OSError, ValueError, KeyError, TypeError):
                     pass
-            raise ExceptionStatus('update-failed-recovery-required') from None
+            raise ExceptionStatus('update-failed-recovery-required', diagnostic) from None
         self.native_root = destination
         return {'status': 'updated', 'version': candidate['version'], 'installedPath': str(destination), 'source': str(release)}
 
     def native(self, path, apply):
         if self.native_root.resolve() != ROOT.resolve():
             return self.command([sys.executable, '-B', str(self.native_root / 'tools/plugin_startup.py'),
-                'native', '--workspace', str(path), '--figma-access', 'allowed', *([] if apply else ['--read-only'])], timeout=1800)
+                'native', '--workspace', str(path), '--figma-access', 'allowed', *([] if apply else ['--read-only'])],
+                stage='native-startup-apply' if apply else 'native-startup-check', timeout=1800)
         with (workspace.locked(path) if apply else nullcontext(workspace.private_dir(path))) as root:
             directory = root / '.control'
             if directory.exists():
@@ -423,6 +451,8 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
                 native_check = adapter.native(workspace_path, False)
                 if isinstance(native_check, dict) and native_check.get('status') == 'exception':
                     raise ExceptionStatus('native-ownership-or-inputs-unverified')
+            except ExceptionStatus as error:
+                raise ExceptionStatus('native-ownership-or-inputs-unverified', error.diagnostic) from None
             except (OSError, ValueError, KeyError, TypeError):
                 raise ExceptionStatus('native-ownership-or-inputs-unverified') from None
         candidate = adapter.candidate(source, inventory)
@@ -433,7 +463,7 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
         else:
             result['codex'] = adapter.upgrade(candidate, inventory)
     except ExceptionStatus as error:
-        result['codex'] = {'status':'exception', 'reason':str(error)}
+        result['codex'] = error.result()
         if getattr(adapter, 'recovery', None):
             result['codex']['recovery'] = adapter.recovery
     except (OSError, ValueError, KeyError, TypeError):
@@ -451,7 +481,7 @@ def ensure(adapter, *, apply=True, figma_access='forbidden', workspace_path=None
         try:
             result['native'] = adapter.native(workspace_path, apply)
         except ExceptionStatus as error:
-            result['native'] = {'status':'exception', 'reason':str(error), 'loaded':'unverified'}
+            result['native'] = error.result(loaded='unverified')
         except (OSError, ValueError, KeyError, TypeError):
             result['native'] = {'status':'exception', 'reason':'native-inputs-or-ownership-unverified', 'loaded':'unverified'}
     return result

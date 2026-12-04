@@ -7,6 +7,12 @@ import time
 from typing import Any
 
 
+LIVE_GAP_REASONS = frozenset({
+    'connection_restarted', 'cursor_epoch_changed', 'listener_unavailable', 'session_rollover',
+    'native_overflow', 'unavailable', 'unknown',
+})
+
+
 def now_unix_ns() -> int:
     """Return current UTC epoch time in nanoseconds."""
     return time.time_ns()
