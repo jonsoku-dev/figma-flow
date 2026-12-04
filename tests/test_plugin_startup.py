@@ -61,6 +61,66 @@ class StartupTests(unittest.TestCase):
         adapter.recovery = None
         return adapter
 
+    def test_cli_reports_redacted_host_failures(self):
+        secret = b'private-command-output'
+        failures = (
+            (FileNotFoundError(secret), 'executable-missing', None),
+            (subprocess.TimeoutExpired(['private-command-argument'], 1, stderr=secret), 'command-timeout', None),
+            (subprocess.CompletedProcess(['private-command-argument'], 9, stdout=secret, stderr=secret), 'command-failed', 9),
+        )
+        for mode in ('check', 'ensure'):
+            for failure, kind, exit_code in failures:
+                with self.subTest(mode=mode, kind=kind):
+                    runner = Mock()
+                    if isinstance(failure, Exception):
+                        runner.side_effect = failure
+                    else:
+                        runner.return_value = failure
+                    host = startup.HostAdapter(runner=runner, installed_root=self.old)
+                    output = io.StringIO()
+                    with patch.object(startup, 'HostAdapter', return_value=host), patch('sys.stdout', output):
+                        self.assertEqual(startup.main([mode]), 0)
+                    result = json.loads(output.getvalue())
+                    diagnostic = result['codex']['diagnostic']
+                    self.assertEqual(diagnostic['stage'], 'codex-plugin-list')
+                    self.assertEqual(diagnostic['kind'], kind)
+                    self.assertEqual(diagnostic.get('exit_code'), exit_code)
+                    self.assertTrue(diagnostic['action'])
+                    self.assertNotIn('private-command', output.getvalue())
+                    runner.assert_called_once()
+
+    def test_startup_script_classifies_real_subprocess_failures(self):
+        bin_dir = self.root / 'bin'
+        bin_dir.mkdir()
+        child_env = {**os.environ, 'PATH': str(bin_dir)}
+        script = Path(startup.__file__)
+        codex = bin_dir / 'codex'
+        for mode in ('check', 'ensure'):
+            with self.subTest(mode=mode):
+                codex.unlink(missing_ok=True)
+                reply = subprocess.run([sys.executable, '-B', str(script), mode], env=child_env,
+                                       capture_output=True, check=True, text=True, timeout=10)
+                diagnostic = json.loads(reply.stdout)['codex']['diagnostic']
+                self.assertEqual(diagnostic['kind'], 'executable-missing')
+                self.assertEqual(diagnostic['stage'], 'codex-plugin-list')
+                codex.write_text("#!/bin/sh\necho private-command-output >&2\nexit 9\n")
+                codex.chmod(0o700)
+                reply = subprocess.run([sys.executable, '-B', str(script), mode], env=child_env,
+                                       capture_output=True, check=True, text=True, timeout=10)
+                diagnostic = json.loads(reply.stdout)['codex']['diagnostic']
+                self.assertEqual(diagnostic['kind'], 'command-failed')
+                self.assertEqual(diagnostic['exit_code'], 9)
+                self.assertNotIn('private-command-output', reply.stdout + reply.stderr)
+
+    def test_release_source_failure_reports_git_stage(self):
+        runner = Mock(side_effect=subprocess.TimeoutExpired(['git', self.inventory['authority']], 1))
+        host = startup.HostAdapter(runner=runner, installed_root=self.old)
+        host.inventory = Mock(return_value=self.inventory)
+        value = startup.ensure(host, apply=False)['codex']
+        self.assertEqual(value['diagnostic']['stage'], 'git-release-tags')
+        self.assertEqual(value['diagnostic']['kind'], 'command-timeout')
+        self.assertNotIn(self.inventory['authority'], json.dumps(value))
+
     def test_default_ensure_applies_and_forbidden_calls_zero_native_adapters(self):
         adapter = self.adapter()
         result = startup.ensure(adapter, workspace_path=self.root / 'never-touch')

@@ -1,6 +1,14 @@
 import hashlib
+import http.client
+import json
 from pathlib import Path
+from queue import SimpleQueue
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from threading import Thread
 import unittest
 from urllib.parse import unquote, urlsplit
 
@@ -14,6 +22,96 @@ INDEX_LINK = re.compile(r'^- \[(?:\\.|[^\]])+\]\(([^)\s]+)\)', re.MULTILINE)
 
 
 class DocsBundleTests(unittest.TestCase):
+    def test_build_check_rejects_incomplete_documentation(self):
+        cases = (
+            ('library/docs-site/ja/user/quickstart/index.html', 'quickstart'),
+            ('library/docs-site/ja/user/quickstart.md', 'quickstart'),
+            ('library/docs-site/ja/search/index.html', 'search'),
+            ('docs/site/i18n/ja/docusaurus-plugin-content-docs/current/user/quickstart.md',
+             'quickstart'),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory)
+            for path in ('docs/site/docs', 'docs/site/i18n', 'docs/site/static/fonts',
+                         'library/docs-site'):
+                shutil.copytree(ROOT / path, fixture / path)
+            for path in ('docs/site/build.mjs', 'plugin.json', 'library/figma-profile/policy.json',
+                         *(p.relative_to(ROOT) for p in SITE.glob('*.cjs'))):
+                target = fixture / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, target)
+            command = ['node', str(fixture / 'docs/site/build.mjs'), '--check']
+            result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+            self.assertEqual(0, result.returncode, result.stderr)
+            for relative, expected in cases:
+                with self.subTest(missing=relative):
+                    missing = fixture / relative
+                    original = missing.read_bytes()
+                    missing.unlink()
+                    try:
+                        result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+                        self.assertNotEqual(0, result.returncode, relative)
+                        self.assertIn(expected, result.stderr)
+                    finally:
+                        missing.write_bytes(original)
+
+            index = fixture / 'library/docs-site/ja/llms.txt'
+            original = index.read_text(encoding='utf-8')
+            index.write_text('\n'.join(line for line in original.splitlines()
+                                      if '/ja/user/quickstart.md' not in line), encoding='utf-8')
+            result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn('/ja/user/quickstart.md', result.stderr)
+
+            for href in ('/ja/user/missing.md', '/user/quickstart.md'):
+                with self.subTest(href=href):
+                    index.write_text(f'{original}\n- [Invalid link]({href})\n', encoding='utf-8')
+                    result = subprocess.run(command, capture_output=True, text=True, timeout=10)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn(href.lstrip('/'), result.stderr)
+
+    def test_cli_serves_every_documentation_route(self):
+        command = [sys.executable, '-B', str(ROOT / 'tools/open_docs.py'), '--no-open']
+        with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as process:
+            try:
+                ready = SimpleQueue()
+                Thread(target=lambda: ready.put(process.stdout.readline()), daemon=True).start()
+                url = urlsplit(ready.get(timeout=5).strip())
+                self.assertEqual(('http', '127.0.0.1', '/'), (url.scheme, url.hostname, url.path))
+                connection = http.client.HTTPConnection(url.hostname, url.port, timeout=5)
+                try:
+                    for locale, prefix in LOCALES.items():
+                        routes = {'/', '/search/', '/llms.txt', '/llms-full.txt'}
+                        sources = SITE / 'docs' if locale == 'ko' else (
+                            SITE / 'i18n' / locale / 'docusaurus-plugin-content-docs' / 'current')
+                        for source in (SITE / 'docs').rglob('*.md*'):
+                            translation = sources / source.relative_to(SITE / 'docs')
+                            slug = re.search(r'^slug: (/.+)$',
+                                             translation.read_text(encoding='utf-8'), re.MULTILINE)
+                            self.assertIsNotNone(slug, translation)
+                            routes.update((slug[1] + '/', slug[1] + '.md'))
+                        expected = {'/' + prefix + route.lstrip('/') for route in routes}
+                        index = (BUNDLE / prefix / 'llms.txt').read_text(encoding='utf-8')
+                        expected.update(INDEX_LINK.findall(index))
+                        for route in sorted(expected):
+                            with self.subTest(route=route):
+                                target = BUNDLE / unquote(urlsplit(route).path).lstrip('/')
+                                if urlsplit(route).path.endswith('/'):
+                                    target /= 'index.html'
+                                connection.request('GET', route)
+                                response = connection.getresponse()
+                                contents = response.read()
+                                self.assertEqual(200, response.status)
+                                self.assertEqual(target.read_bytes(), contents)
+                                if target.suffix == '.html':
+                                    self.assertRegex(contents.decode('utf-8'),
+                                                     rf'<html\b[^>]*\blang="{locale}"')
+                finally:
+                    connection.close()
+            finally:
+                process.terminate()
+                process.wait(timeout=5)
+
     def test_localized_pages_and_llm_text(self):
         for locale, prefix in LOCALES.items():
             with self.subTest(locale=locale):
@@ -47,6 +145,20 @@ class DocsBundleTests(unittest.TestCase):
                     title = re.search(r'^title: (.+)$', source, re.MULTILINE).group(1)
                     self.assertIn(title, index)
                     self.assertIn(title, full_text)
+
+    def test_packaged_repository_links_match_plugin_version(self):
+        version = json.loads((ROOT / 'plugin.json').read_bytes())['version']
+        blob = 'https://github.com/jonsoku-dev/figma-flow/blob/'
+        for prefix in LOCALES.values():
+            for path in (BUNDLE / prefix / 'dev/architecture/index.html',
+                         BUNDLE / prefix / 'dev/architecture.md',
+                         BUNDLE / prefix / 'llms-full.txt'):
+                with self.subTest(path=path):
+                    text = path.read_text(encoding='utf-8')
+                    self.assertNotIn(blob + 'main/', text)
+                    self.assertIn(blob + 'v' + version + '/', text)
+            quickstart = (BUNDLE / prefix / 'user/quickstart.md').read_text(encoding='utf-8')
+            self.assertIn('https://github.com/jonsoku-dev/figma-flow/releases)', quickstart)
 
     def test_bundle_contains_regular_files_and_original_fonts(self):
         self.assertFalse(BUNDLE.is_symlink())

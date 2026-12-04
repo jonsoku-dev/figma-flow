@@ -184,6 +184,53 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(resume['events'][0]['node_id'], '13:2')
         self.assertEqual(control.change_query(self.root, 'fixturefile', '12:1', cursor=snapshot['cursor'])['events'], [])
 
+    def test_live_metrics_count_only_journaled_changes_and_each_gap(self):
+        from metrics.sources import LiveChangesSourceAdapter
+        from metrics import feedback, journal
+
+        runtime = workspace.current(self.root)['runtime']
+        context = {'file_key': 'fixturefile', 'page_id': '12:1', 'session_id': 'session-one',
+                   'user_id': None, 'selection': []}
+        observed = []
+
+        def record(root, source, payload):
+            if source == 'live_changes':
+                samples, _ = LiveChangesSourceAdapter().normalize(payload)
+                observed.extend(sample.labels.get('reason') or sample.labels['change_type'] for sample in samples)
+
+        def poll(epoch, seq, event_seqs=(), gap=None, unavailable=False):
+            scope = {k: context[k] for k in ('file_key', 'page_id', 'session_id')}
+            batch = {'scope': {**scope, 'generation': runtime['generation']},
+                     'cursor': {'epoch': epoch * 32, 'seq': seq}, 'gap': gap,
+                     'events': [{'seq': n, 'type': 'CREATE', 'node_id': '12:2', 'properties': [],
+                                 'origin': 'unknown'} for n in event_seqs],
+                     'status': 'unavailable' if unavailable else 'available'}
+            if unavailable:
+                batch['reason'] = 'page-listener-unavailable'
+            return control.poll(self.root, {**scope, 'runtime': runtime, 'relay': {'context': context},
+                                            'change_batch': batch})['changes']
+
+        with patch.object(control, '_record_metrics_source', side_effect=record):
+            poll('a', 1, [1])
+            poll('a', 2, [1, 2])
+            poll('a', 2, [1, 2])
+            with control.CHANGE_CLIENTS_LOCK:
+                control.CHANGE_CLIENTS.pop((str(self.root.resolve()), 'fixturefile', '12:1'))
+            poll('b', 3, [3], {'from': 1, 'to': 2})
+            poll('b', 3, [3], {'from': 1, 'to': 2})
+            poll('b', 3, unavailable=True)
+            poll('b', 3, unavailable=True)
+            context['session_id'] = 'session-two'
+            poll('c', 1, gap={'from': 1, 'to': 1})
+        expected_gaps = ['connection_restarted', 'cursor_epoch_changed', 'native_overflow',
+                         'listener_unavailable', 'session_rollover', 'native_overflow']
+        self.assertCountEqual(observed, ['CREATE'] * 3 + expected_gaps)
+        stream, = control.change_journal._read(control.state_dir(self.root) / 'changes.json')['streams'].values()
+        self.assertCountEqual([r['gap']['reason'] for r in stream['events'] if r['kind'] == 'gap'], expected_gaps)
+        for reason in expected_gaps + ['unavailable']:
+            self.assertIn(reason, feedback.GAP_REASONS)
+            self.assertIn(reason, journal._LABELS['figma_flow_live_change_gaps_total']['reason'])
+
     def test_following_two_open_pages_preserves_both_live_scopes(self):
         runtime = workspace.current(self.root)['runtime']
         for index, file_key in enumerate(('fixturefile', 'secondfile')):
