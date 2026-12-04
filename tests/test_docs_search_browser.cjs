@@ -1,17 +1,19 @@
-import assert from 'node:assert/strict';
-import {spawn} from 'node:child_process';
-import {once} from 'node:events';
-import {createInterface} from 'node:readline';
-import test from 'node:test';
-import {chromiumBinary, until, withChromiumPage} from '../tools/chromium_pipe.mjs';
+const assert = require('node:assert/strict');
+const {spawn} = require('node:child_process');
+const {once} = require('node:events');
+const {createInterface} = require('node:readline');
+const test = require('node:test');
 
-test('bundled search keeps edited query through reload and Back/Forward in both locales', {timeout: 60_000}, async () => {
+test('bundled search keeps edited query through reload and Back/Forward in both locales', {timeout: 60_000}, async (t) => {
+  const {chromiumBinary, until, withChromiumPage} = await import('../tools/chromium_pipe.mjs');
+  let binary;
+  try { binary = chromiumBinary(); } catch { return t.skip('Chromium executable unavailable'); }
   const server = spawn(process.env.PYTHON || 'python3', ['-B', 'tools/open_docs.py', '--no-open']);
   const lines = createInterface({input: server.stdout});
   try {
     const [url] = await once(lines, 'line');
     const origin = new URL(url).origin;
-    await withChromiumPage(chromiumBinary(), async ({command, evaluate}) => {
+    await withChromiumPage(binary, async ({command, evaluate}) => {
       const wait = (expression, label) => until(() => evaluate(expression), Date.now() + 5000, label);
       const selector = 'main input[type=search]';
       const input = `document.querySelector(${JSON.stringify(selector)})`;
@@ -47,8 +49,8 @@ test('bundled search keeps edited query through reload and Back/Forward in both 
         await state('Flow workspace');
 
         await evaluate(`${input}.focus(); ${input}.select();`);
-        await command('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Backspace'});
-        await command('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Backspace'});
+        await command('Input.dispatchKeyEvent', {type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
+        await command('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8});
         await wait(`${input}?.value === '' && !new URLSearchParams(location.search).has('q')`, 'Clearing search left a query in the URL');
       }
     });
