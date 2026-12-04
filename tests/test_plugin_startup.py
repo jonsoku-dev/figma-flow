@@ -781,6 +781,29 @@ class StartupTests(unittest.TestCase):
         with self.assertRaisesRegex(startup.ExceptionStatus,'active-or-uncertain'):
             host.native(root,False)
 
+    def test_current_native_checks_respect_independent_file_queues(self):
+        root = self.root / 'workspace'
+        assigned = self.root / 'assigned.json'
+        assigned.write_text('{"id":"12345"}')
+        workspace.init(root, assigned)
+        requests = root / '.control/requests'
+        requests.parent.mkdir(mode=0o700)
+        requests.mkdir(mode=0o700)
+        host = startup.HostAdapter()
+        host.file_key = 'fileA'
+        for state in ('pending', 'claimed', 'uncertain'):
+            for key in ('fileA', None, 'fileB'):
+                with self.subTest(state=state, key=key):
+                    request = {'schema':'figma-flow-control-v1','operation':'apply','state':state,'file_key':key}
+                    workspace.atomic(requests/'active.json',workspace.encode(request))
+                    if key == 'fileB':
+                        self.assertEqual(host.native(root,False)['status'], 'files-current')
+                    else:
+                        with self.assertRaisesRegex(startup.ExceptionStatus,'active-or-uncertain'):
+                            host.native(root,False)
+                    with self.assertRaisesRegex(startup.ExceptionStatus,'active-or-uncertain'):
+                        host.native(root,True)
+
     def test_native_check_is_read_only_and_replays_stale_task_generators(self):
         root = self.root / 'workspace'
         assigned = self.root / 'assigned.json'
