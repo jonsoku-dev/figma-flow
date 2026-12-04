@@ -211,6 +211,13 @@
       "title": "Keyless snapshot checkout, distribution ZIP, and startup checks with unrelated organization history",
       "status": "unverified",
       "source": "../../tests/test_snapshot_distribution.py"
+    },
+    {
+      "id": "TEST-UPDATE-07",
+      "type": "test",
+      "title": "Require approves a split Git catalog only when its plugin release pins, approval and installed package agree",
+      "status": "unverified",
+      "source": "../../tests/test_split_marketplace.py"
     }
   ],
   "edges": [
@@ -432,6 +439,11 @@
     {
       "from": "AC-UPDATE-03",
       "to": "TEST-UPDATE-06",
+      "type": "checked by"
+    },
+    {
+      "from": "AC-UPDATE-03",
+      "to": "TEST-UPDATE-07",
       "type": "checked by"
     }
   ]

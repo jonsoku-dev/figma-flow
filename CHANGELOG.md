@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 미출시
+
+- 사내 카탈로그와 플러그인이 서로 다른 Git 저장소에 있어도 `require`가 카탈로그의 버전·커밋과 플러그인 저장소의 릴리스·승인을 대조합니다. [분리형 카탈로그 설정](CONTRIBUTING.md#separate-git-catalog)
+
 ## 1.8.0 · 2026-12-04
 
 - 공개 릴리스 ZIP을 조직 저장소로 가져오는 배포를 지원합니다. 공식 릴리스의 ZIP 해시와 등록된 조직 저장소의 CI 승인 태그를 검증하고, 설치 파일과 ZIP에서 같은 파일 목록·실행 권한·해시를 확인합니다. [조직 CI 설정](CONTRIBUTING.md#keyless-snapshot-distribution) · [검증 기록](docs/llm-wiki/releases.md#v1.8.0)

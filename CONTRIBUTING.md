@@ -127,7 +127,7 @@ python3 -B "$VERIFIER/tools/snapshot_provenance.py" plan \
   --root "$PACKAGE" --version "$VERSION" --canonical-commit "$COMMIT" --zip "$ZIP"
 ```
 
-3. 보호된 조직 CI에서 아래 명령을 실행합니다. `ORG_URI`는 Codex에 등록된 조직 저장소의 정규화된 URL입니다. GitHub.com 조직 예시는 `https://github.com/acme/figma-flow`입니다.
+3. 보호된 조직 CI에서 아래 명령을 실행합니다. `ORG_URI`는 조직 플러그인 릴리스와 승인 태그를 게시하는 저장소의 정규화된 URL입니다. GitHub.com 조직 예시는 `https://github.com/acme/figma-flow`입니다.
 
 ```sh
 python3 -B "$VERIFIER/tools/snapshot_provenance.py" prepare \
@@ -149,3 +149,30 @@ python3 -B "$VERIFIER/tools/snapshot_provenance.py" prepare \
 5. 승인 태그가 원격에 올라온 뒤 `python3 -B "$VERIFIER/tools/fork_release_policy.py" --checkout . --ref HEAD`로 조직 커밋을 검사합니다. 하위 패키지는 `--package-path`를 지정합니다. 루트 플러그인 ZIP은 `tools/major_release.py --if-major --ref "$ORG_TAG" --archive "$OUT_ZIP"`로 생성합니다. 승인된 조직 태그에서 배포하고 실제 설치본의 시작 검사를 실행합니다.
 
 시작 검사·조직 CI·ZIP 패키징은 정본 릴리스와 조직 승인 태그를 조회합니다. 승인 기록이 누락되거나 맞지 않는 경우, 승인 후 파일을 추가·삭제하거나 내용·실행 비트를 바꾼 경우에는 차단됩니다. Git 포크는 기존 계보 검사를 사용합니다.
+
+<a id="separate-git-catalog"></a>
+
+### 카탈로그와 플러그인을 별도 Git 저장소에서 배포하기
+
+예를 들어 Codex에는 사내 카탈로그 `vibe-ops`를 등록하고, 릴리스 태그와 승인 태그는 사내 플러그인 저장소에 게시합니다. 카탈로그의 `.agents/plugins/marketplace.json`에서 `plugins` 배열의 항목을 다음과 같이 작성합니다.
+
+```json
+{
+  "name": "figma-flow",
+  "version": "1.8.0",
+  "source": {
+    "source": "url",
+    "url": "https://git.example.org/design/figma-flow.git",
+    "ref": "v1.8.0",
+    "sha": "<조직 플러그인 릴리스 커밋의 전체 SHA>"
+  },
+  "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+  "category": "Productivity"
+}
+```
+
+`sha`에는 플러그인 저장소에서 `git rev-parse 'v1.8.0^{commit}'`으로 확인한 값을 넣습니다. 버전과 태그는 배포할 안정 릴리스에 맞게 바꾸세요. 키 없는 스냅샷의 `--organization`과 승인 태그 `refs/tags/figma-flow-approvals/v1.8.0`은 모두 이 플러그인 저장소에 속합니다. 카탈로그 자체에는 제품 릴리스 태그가 필요 없습니다.
+
+저장소 루트가 패키지이면 위 예시처럼 `url`을 씁니다. 하위 디렉터리가 패키지이면 `source.source`를 `git-subdir`로 바꾸고 `"path": "./plugins/figma-flow"`를 추가하세요. 두 형식 모두 전체 커밋 SHA가 필수입니다. `version`과 안정 태그 `ref` 중 하나로 버전을 지정할 수 있으며 둘 다 제공하면 같은 릴리스를 가리켜야 합니다.
+
+사용자는 등록된 사내 카탈로그에서 `codex plugin add figma-flow@vibe-ops`로 설치합니다. 시작 검사는 등록된 카탈로그 항목, 플러그인 태그가 가리키는 커밋, 설치 파일을 대조합니다. 카탈로그 갱신이 늦었거나 승인이 누락되면 사내 배포를 바로잡은 뒤 같은 설치 출처에서 다시 검사하세요. 공개 릴리스는 버전과 출처 검증에만 사용합니다.
